@@ -645,8 +645,8 @@
     <string name="nova_shortcut_label">Shortcuts</string>
     <string name="nova_icon_pack_label">Icon pack</string>
 
-    <string name="create_backup_description">Export settings and launcher layout</string>
-    <string name="restore_backup_description">Import a previously created backup</string>
+    <string name="create_backup_description">Export layout, dock, widgets, settings and theme to a .zxbackup file</string>
+    <string name="restore_backup_description">Import a .zxbackup file and review its contents first</string>
     <string name="restore_nova_backup_description">Import layout from a Nova Launcher backup</string>
 
     <!--
@@ -1108,4 +1108,10 @@
     <string name="lawnchair_action_failed">Failed to trigger action</string>
 
     <string name="please_wait">Please wait…</string>
+    <string name="backup_summary_title">Backup details</string>
+    <string name="backup_summary_version">App version: %1$s</string>
+    <string name="backup_summary_date">Backup date: %1$s</string>
+    <string name="backup_summary_items">Includes: %1$s</string>
+    <string name="backup_summary_warning">Restoring will overwrite your current layout and settings, then restart the launcher.</string>
+    <string name="backup_summary_unknown">Unknown</string>
 </resources>

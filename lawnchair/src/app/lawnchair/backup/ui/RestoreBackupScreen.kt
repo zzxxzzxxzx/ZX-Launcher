@@ -10,6 +10,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -17,6 +18,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -54,7 +57,9 @@ import app.lawnchair.util.BackHandler
 import app.lawnchair.util.hasFlag
 import app.lawnchair.util.restartLauncher
 import com.android.launcher3.R
+import java.text.DateFormat
 import java.util.Base64
+import java.util.Date
 import kotlinx.coroutines.launch
 
 fun NavGraphBuilder.restoreBackupGraph() {
@@ -174,6 +179,8 @@ fun ColumnScope.RestoreBackupOptions(
         }
     }
 
+    BackupSummaryCard(backup)
+
     PreferenceGroup(
         modifier = modifier,
         heading = stringResource(id = R.string.what_to_restore),
@@ -227,8 +234,55 @@ fun restoreBackupOpener(): () -> Unit {
     return {
         Intent(Intent.ACTION_OPEN_DOCUMENT)
             .addCategory(Intent.CATEGORY_OPENABLE)
-            .setType(LawnchairBackup.MIME_TYPE)
+            .setType("*/*")
             .putExtra(Intent.EXTRA_MIME_TYPES, LawnchairBackup.EXTRA_MIME_TYPES)
             .let { request.launch(it) }
+    }
+}
+
+@Composable
+private fun BackupSummaryCard(backup: LawnchairBackup, modifier: Modifier = Modifier) {
+    val info = backup.info
+    val unknown = stringResource(id = R.string.backup_summary_unknown)
+    val version = info.versionName.ifEmpty { info.lawnchairVersion.takeIf { it > 0 }?.toString() ?: unknown }
+    val date = if (info.hasCreatedAt()) {
+        DateFormat.getDateTimeInstance().format(Date(info.createdAt.seconds * 1000))
+    } else {
+        unknown
+    }
+    val itemLabels = LawnchairBackup.contentOptions
+        .filter { info.contents.hasFlag(it.first) }
+        .map { stringResource(id = it.second) }
+    val items = itemLabels.joinToString(", ").ifEmpty { unknown }
+    Card(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(
+                text = stringResource(id = R.string.backup_summary_title),
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+            )
+            Text(
+                text = stringResource(id = R.string.backup_summary_version, version),
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+            )
+            Text(
+                text = stringResource(id = R.string.backup_summary_date, date),
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+            )
+            Text(
+                text = stringResource(id = R.string.backup_summary_items, items),
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+            )
+            Text(
+                text = stringResource(id = R.string.backup_summary_warning),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+            )
+        }
     }
 }

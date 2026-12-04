@@ -17,4 +17,12 @@
 <resources xmlns:tools="http://schemas.android.com/tools" xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="generic_smartspace_concatenated_desc">%1$s %2$s</string>
     <string name="accessibility_smartspace_page">หน้า %1$d จาก %2$d</string>
+    <string name="backup_summary_title">รายละเอียดข้อมูลสำรอง</string>
+    <string name="backup_summary_version">เวอร์ชันแอป: %1$s</string>
+    <string name="backup_summary_date">วันที่สำรอง: %1$s</string>
+    <string name="backup_summary_items">รายการที่รวมอยู่: %1$s</string>
+    <string name="backup_summary_warning">การกู้คืนจะเขียนทับเลย์เอาต์และการตั้งค่าปัจจุบัน แล้วรีสตาร์ท Launcher</string>
+    <string name="backup_summary_unknown">ไม่ทราบ</string>
+    <string name="create_backup_description">ส่งออกเลย์เอาต์ Dock วิดเจ็ต การตั้งค่า และธีมเป็นไฟล์ .zxbackup</string>
+    <string name="restore_backup_description">นำเข้าไฟล์ .zxbackup และตรวจสอบเนื้อหาก่อนกู้คืน</string>
 </resources>
