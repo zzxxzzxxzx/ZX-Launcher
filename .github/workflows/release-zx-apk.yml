@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - 16-dev
+      - rebrand/zx-launcher
     tags:
       - 'v*'
   workflow_dispatch:
