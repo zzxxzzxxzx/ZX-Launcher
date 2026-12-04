@@ -25,6 +25,7 @@ jobs:
       KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
       KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
       KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+      ZX_BUILD_NUMBER: ${{ github.run_number }}
     steps:
       - name: Verify signing secrets
         run: |
@@ -85,16 +86,18 @@ jobs:
           apk="build/outputs/apk/lawnWithQuickstepGithub/release/ZXLauncher.16.apk"
           if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
             tag="${GITHUB_REF_NAME}"
-            prerelease=""
+            if gh release view "$tag" >/dev/null 2>&1; then
+              gh release upload "$tag" "$apk" --clobber
+            else
+              gh release create "$tag" "$apk" --title "ZX Launcher $tag" --generate-notes
+            fi
           else
-            # Branch pushes publish a pre-release named after the run number.
-            tag="build-${GITHUB_RUN_NUMBER}"
-            prerelease="--prerelease"
-          fi
-          if gh release view "$tag" >/dev/null 2>&1; then
-            gh release upload "$tag" "$apk" --clobber
-          else
-            gh release create "$tag" "$apk" --target "$GITHUB_SHA" --title "ZX Launcher $tag" --generate-notes $prerelease
+            # Branch pushes replace one rolling pre-release, so the newest build always lives in the same place.
+            tag="zx-latest"
+            gh release delete "$tag" --cleanup-tag --yes >/dev/null 2>&1 || true
+            gh release create "$tag" "$apk" --target "$GITHUB_SHA" --prerelease \
+              --title "ZX Launcher latest (build ${GITHUB_RUN_NUMBER})" \
+              --notes "Automated build ${GITHUB_RUN_NUMBER} from commit ${GITHUB_SHA}. Replaced on every push."
           fi
       - name: Remove signing files
         if: always()
