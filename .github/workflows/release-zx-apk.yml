@@ -3,7 +3,7 @@ name: Release ZX Launcher APK
 on:
   push:
     branches:
-      - 16-dev
+      - Version-16
       - rebrand/zx-launcher
     tags:
       - 'v*'
