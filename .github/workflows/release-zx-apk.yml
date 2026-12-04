@@ -92,13 +92,23 @@ jobs:
               gh release create "$tag" "$apk" --title "ZX Launcher $tag" --generate-notes
             fi
           else
-            # Branch pushes replace one rolling pre-release, so the newest build always lives in the same place.
-            tag="zx-latest"
-            gh release delete "$tag" --cleanup-tag --yes >/dev/null 2>&1 || true
+            # Every branch push gets its own pre-release; nothing is deleted.
+            short="${GITHUB_SHA::7}"
+            tag="build-${GITHUB_RUN_NUMBER}-${short}"
+            title="ZX Launcher build ${GITHUB_RUN_NUMBER} (${GITHUB_REF_NAME} @ ${short})"
+            subject="$(git log -1 --pretty=%s)"
+            {
+              echo "**Build:** #${GITHUB_RUN_NUMBER}"
+              echo "**Branch:** ${GITHUB_REF_NAME}"
+              echo "**Commit:** ${GITHUB_SHA}"
+              echo "**Built at:** $(date -u '+%Y-%m-%d %H:%M UTC')"
+              echo "**Latest change:** ${subject}"
+              echo ""
+              echo "Higher build numbers are newer and install over older ones."
+            } > release_notes.md
             gh release create "$tag" "$apk" --target "$GITHUB_SHA" --prerelease \
-              --title "ZX Launcher latest (build ${GITHUB_RUN_NUMBER})" \
-              --notes "Automated build ${GITHUB_RUN_NUMBER} from commit ${GITHUB_SHA}. Replaced on every push."
+              --title "$title" --notes-file release_notes.md
           fi
       - name: Remove signing files
         if: always()
-        run: rm -f key.jks keystore.properties
+        run: rm -f key.jks keystore.properties release_notes.md
