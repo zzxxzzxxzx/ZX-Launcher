@@ -155,6 +155,8 @@
 
     <string name="apps_in_folder_label">Hide folder apps</string>
     <string name="apps_in_folder_description">Apps assigned to folders are excluded from app lists</string>
+    <string name="hide_single_app_folders_label">Hide single-app folders</string>
+    <string name="hide_single_app_folders_description">Folders containing only one app are not shown in the app drawer</string>
 
     <string name="folders_filter_duplicates">Only show unique apps</string>
     <string name="folder_manage_apps">Manage apps</string>
@@ -930,6 +932,11 @@
 
     <string name="max_folder_columns">Maximum folder columns</string>
     <string name="max_folder_rows">Maximum folder rows</string>
+
+    <string name="folder_animation_speed_label">Folder animation speed</string>
+    <string name="folder_animation_speed_slow">Slow</string>
+    <string name="folder_animation_speed_default">Default</string>
+    <string name="folder_animation_speed_fast">Fast</string>
 
     <!-- Quickstep settings -->
     <string name="quickswitch_ignored_warning">These settings will be ignored because ZX Launcher isn\'t set as the Recents screen provider</string>
