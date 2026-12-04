@@ -79,18 +79,23 @@ jobs:
           if-no-files-found: error
 
       - name: Publish GitHub Release
-        if: startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          tag="${GITHUB_REF_NAME}"
           apk="build/outputs/apk/lawnWithQuickstepGithub/release/ZXLauncher.16.apk"
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            tag="${GITHUB_REF_NAME}"
+            prerelease=""
+          else
+            # Branch pushes publish a pre-release named after the run number.
+            tag="build-${GITHUB_RUN_NUMBER}"
+            prerelease="--prerelease"
+          fi
           if gh release view "$tag" >/dev/null 2>&1; then
             gh release upload "$tag" "$apk" --clobber
           else
-            gh release create "$tag" "$apk" --title "ZX Launcher $tag" --generate-notes
+            gh release create "$tag" "$apk" --target "$GITHUB_SHA" --title "ZX Launcher $tag" --generate-notes $prerelease
           fi
-
       - name: Remove signing files
         if: always()
         run: rm -f key.jks keystore.properties
