@@ -32,8 +32,8 @@
     <color name="system_neutral1_500">#ff757575</color>
     <color name="system_neutral1_600">#ff5e5e5e</color>
     <color name="system_neutral1_700">#ff464646</color>
-    <color name="system_neutral1_800">#ff303030</color>
-    <color name="system_neutral1_900">#ff1b1b1b</color>
+    <color name="system_neutral1_800">#ff151c2c</color>
+    <color name="system_neutral1_900">#ff0b0f19</color>
     <color name="system_neutral1_1000">#ff000000</color>
 
     <color name="system_neutral2_0">#ffffffff</color>
@@ -47,18 +47,18 @@
     <color name="system_neutral2_600">#ff5e5e5e</color>
     <color name="system_neutral2_700">#ff464646</color>
     <color name="system_neutral2_800">#ff303030</color>
-    <color name="system_neutral2_900">#ff1b1b1b</color>
+    <color name="system_neutral2_900">#ff111827</color>
     <color name="system_neutral2_1000">#ff000000</color>
 
     <color name="system_accent1_0">#ffffffff</color>
     <color name="system_accent1_10">#fffdfcff</color>
     <color name="system_accent1_50">#ffecf3fe</color>
     <color name="system_accent1_100">#ffd3e3fd</color>
-    <color name="system_accent1_200">#ffa8c7fa</color>
-    <color name="system_accent1_300">#ff7cacf8</color>
-    <color name="system_accent1_400">#ff4c8df6</color>
-    <color name="system_accent1_500">#ff1b6ef3</color>
-    <color name="system_accent1_600">#ff0b57d0</color>
+    <color name="system_accent1_200">#ff80d8ff</color>
+    <color name="system_accent1_300">#ff40c4ff</color>
+    <color name="system_accent1_400">#ff00b0ff</color>
+    <color name="system_accent1_500">#ff1e90ff</color>
+    <color name="system_accent1_600">#ff1565c0</color>
     <color name="system_accent1_700">#ff0842a0</color>
     <color name="system_accent1_800">#ff062e6f</color>
     <color name="system_accent1_900">#ff041e49</color>
