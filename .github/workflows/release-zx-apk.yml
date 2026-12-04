@@ -94,8 +94,10 @@ jobs:
           else
             # Every branch push gets its own pre-release; nothing is deleted.
             short="${GITHUB_SHA::7}"
+            ver="$(grep -m1 'final def versionDisplayName = ' build.gradle | sed -E 's/.*"([^"]+)".*/\1/')"
+            ver="${ver:-16.0.0}"
             tag="build-${GITHUB_RUN_NUMBER}-${short}"
-            title="ZX Launcher build ${GITHUB_RUN_NUMBER} (${GITHUB_REF_NAME} @ ${short})"
+            title="ZX Launcher v${ver} /pre release (#${GITHUB_RUN_NUMBER})"
             subject="$(git log -1 --pretty=%s)"
             {
               echo "**Build:** #${GITHUB_RUN_NUMBER}"
