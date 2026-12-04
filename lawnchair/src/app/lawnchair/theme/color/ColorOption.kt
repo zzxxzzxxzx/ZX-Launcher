@@ -73,7 +73,7 @@ sealed class ColorOption {
     }
 
     companion object {
-        val LawnchairBlue = CustomColor(0xFF007FFF)
+        val LawnchairBlue = CustomColor(0xFF1E90FF)
 
         fun fromString(stringValue: String) = when (stringValue) {
             "system_accent" -> SystemAccent
