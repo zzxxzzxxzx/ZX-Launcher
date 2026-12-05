@@ -326,7 +326,6 @@ public abstract class ArrowPopup<T extends Context & ActivityContext>
      */
     public void show() {
         setupForDisplay();
-        assignMarginsAndBackgrounds(this);
         if (shouldAddArrow()) {
             addArrow();
         }
@@ -337,6 +336,7 @@ public abstract class ArrowPopup<T extends Context & ActivityContext>
         setVisibility(View.INVISIBLE);
         mIsOpen = true;
         getPopupContainer().addView(this);
+        assignMarginsAndBackgrounds(this);
         orientAboutObject();
     }
 
@@ -512,15 +512,26 @@ public abstract class ArrowPopup<T extends Context & ActivityContext>
 
         FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) getLayoutParams();
         FrameLayout.LayoutParams arrowLp = (FrameLayout.LayoutParams) mArrow.getLayoutParams();
-        if (mIsAboveIcon) {
+        int maxAllowedTop = Math.max(insets.top,
+                dragLayer.getHeight() - insets.bottom - getMeasuredHeight());
+        if (!shouldAddArrow()) {
+            lp.gravity = Gravity.TOP;
+            int desiredTop = y + insets.top;
+            lp.topMargin = Math.max(insets.top, Math.min(desiredTop, maxAllowedTop));
+            lp.bottomMargin = 0;
+        } else if (mIsAboveIcon) {
             arrowLp.gravity = lp.gravity = Gravity.BOTTOM;
-            lp.bottomMargin =
+            int rawBottomMargin =
                     getPopupContainer().getHeight() - y - getMeasuredHeight() - insets.top;
+            int maxAllowedBottom = Math.max(insets.bottom,
+                    dragLayer.getHeight() - insets.top - getMeasuredHeight());
+            lp.bottomMargin = Math.max(insets.bottom, Math.min(rawBottomMargin, maxAllowedBottom));
             arrowLp.bottomMargin =
                     lp.bottomMargin - arrowLp.height - mArrowOffsetVertical - insets.bottom;
         } else {
             arrowLp.gravity = lp.gravity = Gravity.TOP;
-            lp.topMargin = y + insets.top;
+            int desiredTop = y + insets.top;
+            lp.topMargin = Math.max(insets.top, Math.min(desiredTop, maxAllowedTop));
             arrowLp.topMargin = lp.topMargin - insets.top - arrowLp.height - mArrowOffsetVertical;
         }
     }
