@@ -67,9 +67,12 @@ class SearchContainerView @JvmOverloads constructor(
     private val selectedTabId = MutableStateFlow(TAB_ALL_ID)
     private var tabObserverJob: Job? = null
     private var mainRecyclerView: AllAppsRecyclerView? = null
-    private var baseRvPaddingTop: Int? = null
-    private var baseRvPaddingBottom: Int? = null
+    private var lastTopInset: Int = 0
     private var lastBottomInset: Int = 0
+    private var measuredTabBarHeight: Int = 0
+    private var latestTabState: TabBarState? = null
+    private var extraTopPaddingPx: Int = 0
+    private var extraBottomPaddingPx: Int = 0
     private var pendingFilterRunnable: Runnable? = null
 
     override fun createSearchUiDelegate() = LawnchairSearchUiDelegate(this)
@@ -77,6 +80,13 @@ class SearchContainerView @JvmOverloads constructor(
     override fun onFinishInflate() {
         super.onFinishInflate()
         mainRecyclerView = findViewById(R.id.apps_list_view)
+        mSearchContainer?.addOnLayoutChangeListener { _, _, _, _, bottom, _, _, _, oldBottom ->
+            if (bottom != oldBottom) {
+                latestTabState?.let { state ->
+                    post { applyTabBarLayout(state) }
+                }
+            }
+        }
         setupCustomTabBar()
     }
 
@@ -94,6 +104,7 @@ class SearchContainerView @JvmOverloads constructor(
         }.catch { throwable ->
             Log.e(TAG, "Error observing app drawer tabs state", throwable)
         }.onEach { state ->
+            latestTabState = state
             applyTabBarLayout(state)
             applyTabFilter(state)
         }.launchIn(lifecycleOwner.lifecycleScope)
@@ -106,6 +117,10 @@ class SearchContainerView @JvmOverloads constructor(
         tabObserverJob = null
         super.onDetachedFromWindow()
     }
+
+    override fun getExtraTopPadding(): Int = extraTopPaddingPx
+
+    override fun getExtraBottomPadding(): Int = extraBottomPaddingPx
 
     override fun reset(animate: Boolean) {
         super.reset(animate)
@@ -136,6 +151,15 @@ class SearchContainerView @JvmOverloads constructor(
                     }
                 }
             }
+            addOnLayoutChangeListener { v, _, _, _, _, _, _, _, _ ->
+                val newHeight = v.height
+                if (newHeight > 0 && newHeight != measuredTabBarHeight) {
+                    measuredTabBarHeight = newHeight
+                    latestTabState?.let { state ->
+                        post { applyTabBarLayout(state) }
+                    }
+                }
+            }
         }
         tabBarView = composeView
         val initialLp = RelativeLayout.LayoutParams(
@@ -147,9 +171,17 @@ class SearchContainerView @JvmOverloads constructor(
         addView(composeView, initialLp)
 
         ViewCompat.setOnApplyWindowInsetsListener(this) { _, insets ->
-            lastBottomInset = insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom
+            val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            val topChanged = lastTopInset != systemBars.top
+            val bottomChanged = lastBottomInset != systemBars.bottom
+            lastTopInset = systemBars.top
+            lastBottomInset = systemBars.bottom
+            if (topChanged || bottomChanged) {
+                latestTabState?.let { applyTabBarLayout(it) }
+            }
             insets
         }
+        ViewCompat.requestApplyInsets(this)
     }
 
     private fun applyTabBarLayout(state: TabBarState) {
@@ -160,7 +192,7 @@ class SearchContainerView @JvmOverloads constructor(
             bar.visibility = targetVisibility
         }
         if (!visible) {
-            setMainRecyclerPadding(topExtra = 0, bottomExtra = 0)
+            setExtraRecyclerPadding(topExtra = 0, bottomExtra = 0)
             return
         }
 
@@ -168,20 +200,40 @@ class SearchContainerView @JvmOverloads constructor(
             RelativeLayout.LayoutParams.MATCH_PARENT,
             RelativeLayout.LayoutParams.WRAP_CONTENT,
         )
-        val tabBarHeightPx = (52 * resources.displayMetrics.density).toInt()
+        val fallbackHeightPx = (52 * resources.displayMetrics.density).toInt()
+        val tabBarHeightPx = measuredTabBarHeight.takeIf { it > 0 }
+            ?: bar.height.takeIf { it > 0 }
+            ?: fallbackHeightPx
+        val bottomGapPx = (8 * resources.displayMetrics.density).toInt()
         val isBottom = state.position == DrawerTabPosition.BOTTOM
         val targetTopMargin: Int
         val targetBottomMargin: Int
         if (isBottom) {
+            val effectiveBottomInset = maxOf(lastBottomInset, bottomInset, navBarScrimHeight)
+            val floatingSearchOffset = if (isSearchBarFloating()) mSearchContainer?.height ?: 0 else 0
             targetTopMargin = 0
-            targetBottomMargin = lastBottomInset + (8 * resources.displayMetrics.density).toInt()
-            setMainRecyclerPadding(topExtra = 0, bottomExtra = tabBarHeightPx)
+            targetBottomMargin = effectiveBottomInset + floatingSearchOffset + bottomGapPx
+            setExtraRecyclerPadding(topExtra = 0, bottomExtra = tabBarHeightPx + bottomGapPx)
         } else {
-            val searchBottom = mSearchContainer?.bottom?.takeIf { it > 0 }
-                ?: resources.getDimensionPixelSize(R.dimen.search_box_container_height)
-            targetTopMargin = searchBottom
+            val searchAtTop = !isSearchBarHidden() &&
+                !isSearchBarFloating() &&
+                mSearchContainer != null &&
+                mSearchContainer.visibility == View.VISIBLE &&
+                mSearchContainer.parent === this
+            val searchBottomFromPaddedTop = if (searchAtTop) {
+                val bottom = mSearchContainer.bottom
+                if (bottom > 0) {
+                    (bottom - paddingTop).coerceAtLeast(0)
+                } else {
+                    resources.getDimensionPixelSize(R.dimen.search_box_container_height)
+                }
+            } else {
+                val effectiveTopInset = maxOf(lastTopInset, topInset)
+                if (paddingTop < effectiveTopInset) effectiveTopInset - paddingTop else 0
+            }
+            targetTopMargin = searchBottomFromPaddedTop
             targetBottomMargin = 0
-            setMainRecyclerPadding(topExtra = tabBarHeightPx, bottomExtra = 0)
+            setExtraRecyclerPadding(topExtra = tabBarHeightPx, bottomExtra = 0)
         }
 
         val currentRules = lp.rules
@@ -207,10 +259,19 @@ class SearchContainerView @JvmOverloads constructor(
     }
 
     private fun updateTabBarVisibility() {
+        val state = latestTabState
+        if (state != null) {
+            applyTabBarLayout(state)
+            return
+        }
         val bar = tabBarView ?: return
         val enabled = runCatching { prefs2.appDrawerTabsEnabled.firstCached() }.getOrDefault(false)
         val hasTabs = runCatching { prefs2.appDrawerTabs.firstCached().isNotEmpty() }.getOrDefault(false)
-        bar.visibility = if (enabled && hasTabs && !isSearching) View.VISIBLE else View.GONE
+        val visible = enabled && hasTabs && !isSearching
+        bar.visibility = if (visible) View.VISIBLE else View.GONE
+        if (!visible) {
+            setExtraRecyclerPadding(topExtra = 0, bottomExtra = 0)
+        }
     }
 
     private fun resolveMainRecyclerView(): AllAppsRecyclerView? {
@@ -223,14 +284,11 @@ class SearchContainerView @JvmOverloads constructor(
         }
     }
 
-    private fun setMainRecyclerPadding(topExtra: Int, bottomExtra: Int) {
-        val rv = resolveMainRecyclerView() ?: return
-        val baseTop = baseRvPaddingTop ?: rv.paddingTop.also { baseRvPaddingTop = it }
-        val baseBottom = baseRvPaddingBottom ?: rv.paddingBottom.also { baseRvPaddingBottom = it }
-        val targetTop = baseTop + topExtra
-        val targetBottom = baseBottom + bottomExtra
-        if (rv.paddingTop != targetTop || rv.paddingBottom != targetBottom) {
-            rv.setPadding(rv.paddingLeft, targetTop, rv.paddingRight, targetBottom)
+    private fun setExtraRecyclerPadding(topExtra: Int, bottomExtra: Int) {
+        if (extraTopPaddingPx != topExtra || extraBottomPaddingPx != bottomExtra) {
+            extraTopPaddingPx = topExtra
+            extraBottomPaddingPx = bottomExtra
+            reapplyAdapterPaddings()
         }
     }
 

@@ -25,4 +25,66 @@
     <string name="backup_summary_unknown">ไม่ทราบ</string>
     <string name="create_backup_description">ส่งออกเลย์เอาต์ Dock วิดเจ็ต การตั้งค่า และธีมเป็นไฟล์ .zxbackup</string>
     <string name="restore_backup_description">นำเข้าไฟล์ .zxbackup และตรวจสอบเนื้อหาก่อนกู้คืน</string>
+
+    <!-- ZX Minimal Glance Widget -->
+    <string name="zx_minimal_glance_name">ZX Minimal Glance</string>
+    <string name="zx_minimal_glance_description">วิดเจ็ตนาฬิกา วันที่ และแบตเตอรี่สไตล์มินิมอลโทนสี Deep Navy</string>
+    <string name="zx_minimal_glance_battery_desc">ระดับแบตเตอรี่</string>
+    <string name="zx_minimal_glance_config_title">ปรับแต่ง ZX Minimal Glance</string>
+    <string name="zx_minimal_glance_config_opacity">ความทึบแสงพื้นหลัง</string>
+    <string name="zx_minimal_glance_config_show_battery">แสดงเปอร์เซ็นต์แบตเตอรี่</string>
+    <string name="zx_minimal_glance_config_show_battery_desc">แสดงเปอร์เซ็นต์แบตเตอรี่และสถานะการชาร์จของอุปกรณ์</string>
+    <string name="zx_minimal_glance_config_save">บันทึกวิดเจ็ต</string>
+
+    <!-- App Lock -->
+    <string name="app_lock_label">ล็อกแอป (App Lock)</string>
+    <string name="app_lock_description">ต้องยืนยันตัวตนก่อนเปิดแอปที่เลือกไว้</string>
+    <string name="app_lock_prompt_title">จำเป็นต้องยืนยันตัวตน</string>
+    <string name="app_lock_prompt_subtitle">ปลดล็อกเพื่อเปิด %1$s</string>
+    <string name="app_lock_prompt_subtitle_generic">ยืนยันตัวตนของคุณเพื่อดำเนินการต่อ</string>
+    <string name="app_lock_settings_prompt_subtitle">ยืนยันตัวตนของคุณเพื่อจัดการการล็อกแอป</string>
+    <string name="app_lock_prompt_negative">ยกเลิก</string>
+    <string name="app_lock_retry">ลองปลดล็อกอีกครั้ง</string>
+    <string name="app_lock_locked_apps_label">แอปที่ล็อกไว้</string>
+    <string name="app_lock_timeout_label">ระยะเวลาล็อกซ้ำ</string>
+    <string name="app_lock_timeout_immediately">ทันที</string>
+    <string name="app_lock_timeout_1_min">1 นาที</string>
+    <string name="app_lock_timeout_5_min">5 นาที</string>
+    <string name="app_lock_timeout_15_min">15 นาที</string>
+    <string name="app_lock_timeout_screen_off">จนกว่าหน้าจอจะดับ</string>
+    <string name="app_lock_hide_from_search_label">ซ่อนจากผลการค้นหา</string>
+    <string name="app_lock_hide_from_search_description">ไม่แสดงแอปที่ล็อกไว้ในการค้นหาของ Launcher</string>
+    <string name="app_lock_hide_notifications_label">ซ่อนจุดแจ้งเตือนและตัวอย่างข้อความ</string>
+    <string name="app_lock_hide_notifications_description">ปิดการแสดงจุดแจ้งเตือนและป๊อปอัปสำหรับแอปที่ล็อกไว้</string>
+    <string name="app_lock_search_apps">ค้นหาแอป</string>
+    <string name="app_lock_select_all">เลือกทั้งหมด</string>
+    <string name="app_lock_deselect_all">ยกเลิกการเลือกทั้งหมด</string>
+    <string name="app_lock_no_security_warning">ยังไม่ได้ตั้งค่าการล็อกหน้าจอหรือไบโอเมตริกซ์บนอุปกรณ์นี้</string>
+    <string name="app_lock_auth_failed">การยืนยันตัวตนล้มเหลว</string>
+
+    <!-- App Drawer Custom Tabs & Fast Scroller -->
+    <string name="app_drawer_tabs_label">หมวดหมู่แอป (App Drawer Tabs)</string>
+    <string name="app_drawer_tabs_description">จัดระเบียบแอปเป็นแท็บหมวดหมู่แบบกำหนดเอง</string>
+    <string name="app_drawer_tabs_enable_label">เปิดใช้งานแท็บกำหนดเอง</string>
+    <string name="app_drawer_tabs_enable_description">แสดงแถบแท็บหมวดหมู่ในหน้ารายการแอป</string>
+    <string name="app_drawer_tabs_position_label">ตำแหน่งแถบแท็บ</string>
+    <string name="app_drawer_tabs_position_top">ด้านบน</string>
+    <string name="app_drawer_tabs_position_bottom">ด้านล่าง</string>
+    <string name="app_drawer_tabs_all">ทั้งหมด</string>
+    <string name="app_drawer_tabs_add">เพิ่มแท็บ</string>
+    <string name="app_drawer_tabs_rename">เปลี่ยนชื่อแท็บ</string>
+    <string name="app_drawer_tabs_delete">ลบแท็บ</string>
+    <string name="app_drawer_tabs_name_hint">ชื่อหมวดหมู่ (เช่น งาน, เกม)</string>
+    <string name="app_drawer_tabs_empty">ยังไม่มีแท็บกำหนดเอง แตะ \"เพิ่มแท็บ\" เพื่อสร้างใหม่</string>
+    <string name="app_drawer_tabs_select_apps">เลือกแอปสำหรับ %1$s</string>
+    <string name="app_drawer_fast_scroller_sky_blue_label">แถบเลื่อนด่วนสี Sky Blue</string>
+    <string name="app_drawer_fast_scroller_sky_blue_description">ใช้สีเน้น Sky Blue ของ ZX Launcher สำหรับแถบเลื่อนด่วนในรายการแอป</string>
+
+    <!-- Crash Catcher -->
+    <string name="crash_screen_title">ZX Launcher หยุดทำงาน</string>
+    <string name="crash_screen_subtitle">เกิดข้อผิดพลาดที่ไม่คาดคิด โปรดคัดลอกบันทึกข้อผิดพลาดด้านล่างเพื่อรายงานปัญหานี้</string>
+    <string name="crash_log_unavailable">ไม่มีบันทึกข้อผิดพลาด</string>
+    <string name="crash_action_copy">คัดลอกบันทึกข้อผิดพลาด</string>
+    <string name="crash_action_restart">รีสตาร์ท</string>
+    <string name="crash_log_copied">คัดลอกบันทึกข้อผิดพลาดไปยังคลิปบอร์ดแล้ว</string>
 </resources>

@@ -1828,6 +1828,30 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
         return mSearchTransitionController;
     }
 
+    protected int getTopInset() {
+        return mInsets.top;
+    }
+
+    protected int getBottomInset() {
+        return mInsets.bottom;
+    }
+
+    protected boolean isSearchBarHidden() {
+        return isAppDrawerSearchBarHidden();
+    }
+
+    protected int getExtraTopPadding() {
+        return 0;
+    }
+
+    protected int getExtraBottomPadding() {
+        return 0;
+    }
+
+    protected void reapplyAdapterPaddings() {
+        mAH.forEach(AdapterHolder::applyPadding);
+    }
+
     /** Holds a {@link BaseAllAppsAdapter} and related fields. */
     public class AdapterHolder {
         public static final int MAIN = 0;
@@ -1897,8 +1921,14 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
                 if (isSearchBarFloating()) {
                     bottomOffset += mSearchContainer.getHeight();
                 }
-                mRecyclerView.setPadding(mPadding.left, mPadding.top, mPadding.right,
-                        mPadding.bottom + bottomOffset);
+                int extraTop = isSearch() ? 0 : getExtraTopPadding();
+                int extraBottom = isSearch() ? 0 : getExtraBottomPadding();
+                mRecyclerView.setClipToPadding(false);
+                mRecyclerView.setPadding(
+                        mPadding.left,
+                        mPadding.top + extraTop,
+                        mPadding.right,
+                        mPadding.bottom + bottomOffset + extraBottom);
             }
         }
 
