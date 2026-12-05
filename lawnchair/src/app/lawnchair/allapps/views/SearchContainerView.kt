@@ -66,6 +66,7 @@ class SearchContainerView @JvmOverloads constructor(
     private var tabBarView: ComposeView? = null
     private val selectedTabId = MutableStateFlow(TAB_ALL_ID)
     private var tabObserverJob: Job? = null
+    private var showScrollbarJob: Job? = null
     private var mainRecyclerView: AllAppsRecyclerView? = null
     private var lastTopInset: Int = 0
     private var lastBottomInset: Int = 0
@@ -108,6 +109,16 @@ class SearchContainerView @JvmOverloads constructor(
             applyTabBarLayout(state)
             applyTabFilter(state)
         }.launchIn(lifecycleOwner.lifecycleScope)
+
+        showScrollbarJob?.cancel()
+        showScrollbarJob = prefs2.showScrollbar.get()
+            .catch { throwable ->
+                Log.e(TAG, "Error observing showScrollbar preference", throwable)
+            }
+            .onEach { show ->
+                setShowFastScroller(show)
+            }
+            .launchIn(lifecycleOwner.lifecycleScope)
     }
 
     override fun onDetachedFromWindow() {
@@ -115,6 +126,8 @@ class SearchContainerView @JvmOverloads constructor(
         pendingFilterRunnable = null
         tabObserverJob?.cancel()
         tabObserverJob = null
+        showScrollbarJob?.cancel()
+        showScrollbarJob = null
         super.onDetachedFromWindow()
     }
 
@@ -166,9 +179,14 @@ class SearchContainerView @JvmOverloads constructor(
             RelativeLayout.LayoutParams.MATCH_PARENT,
             RelativeLayout.LayoutParams.WRAP_CONTENT,
         ).apply {
-            addRule(RelativeLayout.ALIGN_PARENT_TOP)
+            if (!isSearchBarHidden() && !isSearchBarFloating() && mSearchContainer != null) {
+                addRule(RelativeLayout.BELOW, R.id.search_container_all_apps)
+            } else {
+                addRule(RelativeLayout.ALIGN_PARENT_TOP)
+            }
         }
         addView(composeView, initialLp)
+        mSearchContainer?.bringToFront()
 
         ViewCompat.setOnApplyWindowInsetsListener(this) { _, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
@@ -186,7 +204,7 @@ class SearchContainerView @JvmOverloads constructor(
 
     private fun applyTabBarLayout(state: TabBarState) {
         val bar = tabBarView ?: return
-        val visible = state.enabled && state.tabs.isNotEmpty() && !isSearching
+        val visible = state.enabled && state.tabs.isNotEmpty()
         val targetVisibility = if (visible) View.VISIBLE else View.GONE
         if (bar.visibility != targetVisibility) {
             bar.visibility = targetVisibility
@@ -206,6 +224,12 @@ class SearchContainerView @JvmOverloads constructor(
             ?: fallbackHeightPx
         val bottomGapPx = (8 * resources.displayMetrics.density).toInt()
         val isBottom = state.position == DrawerTabPosition.BOTTOM
+        val searchAtTop = !isBottom &&
+            !isSearchBarHidden() &&
+            !isSearchBarFloating() &&
+            mSearchContainer != null &&
+            mSearchContainer.visibility == View.VISIBLE &&
+            mSearchContainer.parent === this
         val targetTopMargin: Int
         val targetBottomMargin: Int
         if (isBottom) {
@@ -214,24 +238,13 @@ class SearchContainerView @JvmOverloads constructor(
             targetTopMargin = 0
             targetBottomMargin = effectiveBottomInset + floatingSearchOffset + bottomGapPx
             setExtraRecyclerPadding(topExtra = 0, bottomExtra = tabBarHeightPx + bottomGapPx)
+        } else if (searchAtTop) {
+            targetTopMargin = 0
+            targetBottomMargin = 0
+            setExtraRecyclerPadding(topExtra = tabBarHeightPx, bottomExtra = 0)
         } else {
-            val searchAtTop = !isSearchBarHidden() &&
-                !isSearchBarFloating() &&
-                mSearchContainer != null &&
-                mSearchContainer.visibility == View.VISIBLE &&
-                mSearchContainer.parent === this
-            val searchBottomFromPaddedTop = if (searchAtTop) {
-                val bottom = mSearchContainer.bottom
-                if (bottom > 0) {
-                    (bottom - paddingTop).coerceAtLeast(0)
-                } else {
-                    resources.getDimensionPixelSize(R.dimen.search_box_container_height)
-                }
-            } else {
-                val effectiveTopInset = maxOf(lastTopInset, topInset)
-                if (paddingTop < effectiveTopInset) effectiveTopInset - paddingTop else 0
-            }
-            targetTopMargin = searchBottomFromPaddedTop
+            val effectiveTopInset = maxOf(lastTopInset, topInset)
+            targetTopMargin = if (paddingTop < effectiveTopInset) effectiveTopInset - paddingTop else 0
             targetBottomMargin = 0
             setExtraRecyclerPadding(topExtra = tabBarHeightPx, bottomExtra = 0)
         }
@@ -239,22 +252,33 @@ class SearchContainerView @JvmOverloads constructor(
         val currentRules = lp.rules
         val hasBottomRule = currentRules[RelativeLayout.ALIGN_PARENT_BOTTOM] != 0
         val hasTopRule = currentRules[RelativeLayout.ALIGN_PARENT_TOP] != 0
+        val hasBelowSearchRule = currentRules[RelativeLayout.BELOW] == R.id.search_container_all_apps
         val needsUpdate = lp.topMargin != targetTopMargin ||
             lp.bottomMargin != targetBottomMargin ||
-            (isBottom && (!hasBottomRule || hasTopRule)) ||
-            (!isBottom && (!hasTopRule || hasBottomRule))
+            (isBottom && (!hasBottomRule || hasTopRule || hasBelowSearchRule)) ||
+            (searchAtTop && (!hasBelowSearchRule || hasTopRule || hasBottomRule)) ||
+            (!isBottom && !searchAtTop && (!hasTopRule || hasBottomRule || hasBelowSearchRule))
 
         if (needsUpdate) {
             if (isBottom) {
                 lp.removeRule(RelativeLayout.ALIGN_PARENT_TOP)
+                lp.removeRule(RelativeLayout.BELOW)
                 lp.addRule(RelativeLayout.ALIGN_PARENT_BOTTOM)
+            } else if (searchAtTop) {
+                lp.removeRule(RelativeLayout.ALIGN_PARENT_TOP)
+                lp.removeRule(RelativeLayout.ALIGN_PARENT_BOTTOM)
+                lp.addRule(RelativeLayout.BELOW, R.id.search_container_all_apps)
             } else {
                 lp.removeRule(RelativeLayout.ALIGN_PARENT_BOTTOM)
+                lp.removeRule(RelativeLayout.BELOW)
                 lp.addRule(RelativeLayout.ALIGN_PARENT_TOP)
             }
             lp.topMargin = targetTopMargin
             lp.bottomMargin = targetBottomMargin
             bar.layoutParams = lp
+        }
+        if (searchAtTop) {
+            mSearchContainer?.bringToFront()
         }
     }
 
@@ -267,7 +291,7 @@ class SearchContainerView @JvmOverloads constructor(
         val bar = tabBarView ?: return
         val enabled = runCatching { prefs2.appDrawerTabsEnabled.firstCached() }.getOrDefault(false)
         val hasTabs = runCatching { prefs2.appDrawerTabs.firstCached().isNotEmpty() }.getOrDefault(false)
-        val visible = enabled && hasTabs && !isSearching
+        val visible = enabled && hasTabs
         bar.visibility = if (visible) View.VISIBLE else View.GONE
         if (!visible) {
             setExtraRecyclerPadding(topExtra = 0, bottomExtra = 0)
@@ -369,18 +393,18 @@ private fun DrawerTabBarContent(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 6.dp),
+            .padding(horizontal = 16.dp, vertical = 4.dp),
     ) {
         Surface(
-            color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.92f),
-            shape = RoundedCornerShape(24.dp),
-            tonalElevation = 2.dp,
+            color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.85f),
+            shape = RoundedCornerShape(28.dp),
+            tonalElevation = 1.dp,
             modifier = Modifier.fillMaxWidth(),
         ) {
             Row(
                 modifier = Modifier
                     .horizontalScroll(scrollState)
-                    .padding(horizontal = 6.dp, vertical = 5.dp),
+                    .padding(horizontal = 6.dp, vertical = 4.dp),
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -420,10 +444,10 @@ private fun DrawerTabChip(
 
     Box(
         modifier = Modifier
-            .clip(RoundedCornerShape(18.dp))
+            .clip(RoundedCornerShape(50))
             .background(containerColor)
             .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 7.dp),
+            .padding(horizontal = 16.dp, vertical = 8.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(

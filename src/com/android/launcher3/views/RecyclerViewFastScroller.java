@@ -275,6 +275,9 @@ public class RecyclerViewFastScroller extends View {
      * it is already showing).
      */
     public boolean handleTouchEvent(MotionEvent ev, Point offset) {
+        if (getVisibility() != VISIBLE || !isEnabled()) {
+            return false;
+        }
         int x = (int) ev.getX() - offset.x;
         int y = (int) ev.getY() - offset.y;
 

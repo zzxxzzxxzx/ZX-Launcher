@@ -356,6 +356,9 @@ public class PopupContainerWithArrow<T extends Context & ActivityContext>
         mContainerWidth = Math.max(mContainerWidth,
                 collapsibleSystemShortcuts.size() * getResources()
                         .getDimensionPixelSize(R.dimen.system_shortcut_header_icon_touch_size));
+        if (mSystemShortcutContainer != null && mSystemShortcutContainer.getLayoutParams() != null) {
+            mSystemShortcutContainer.getLayoutParams().width = mContainerWidth;
+        }
         List<SystemShortcut> nonCollapsibleSystemShortcuts = systemShortcuts.stream()
                 .filter(shortcut -> !shortcut.mIsCollapsible).toList();
         if (!nonCollapsibleSystemShortcuts.isEmpty()) {
@@ -383,6 +386,9 @@ public class PopupContainerWithArrow<T extends Context & ActivityContext>
         mContainerWidth = Math.max(mContainerWidth,
                 nonWidgetSystemShortcuts.size() * getResources()
                         .getDimensionPixelSize(R.dimen.system_shortcut_header_icon_touch_size));
+        if (mSystemShortcutContainer != null && mSystemShortcutContainer.getLayoutParams() != null) {
+            mSystemShortcutContainer.getLayoutParams().width = mContainerWidth;
+        }
         // Add widget shortcut to separate container
         Optional<SystemShortcut.Widgets> widgetShortcutOpt = getWidgetShortcut(systemShortcuts);
         if (widgetShortcutOpt.isPresent()) {
@@ -491,10 +497,19 @@ public class PopupContainerWithArrow<T extends Context & ActivityContext>
      */
     private void addDeepShortcuts(int deepShortcutCount, float currentHeight) {
         mDeepShortcutContainer = inflateAndAdd(R.layout.deep_shortcut_container, this);
+        Rect insets = getPopupContainer().getInsets();
+        int containerHeight = getPopupContainer().getHeight();
+        int maxAvailableHeight = containerHeight > 0
+                ? containerHeight - insets.top - insets.bottom
+                : mActivityContext.getDeviceProfile().getDeviceProperties().getAvailableHeightPx()
+                        - insets.top - insets.bottom;
+        int verticalChrome = mArrowHeight + mArrowOffsetVertical + getExtraVerticalOffset()
+                + mChildContainerMargin;
+        int maxContentHeight = Math.max(0, maxAvailableHeight - verticalChrome);
         for (int i = deepShortcutCount; i > 0; i--) {
             currentHeight += mShortcutHeight;
             // when there is limited vertical screen space, limit total popup rows to fit
-            if (currentHeight >= mActivityContext.getDeviceProfile().getDeviceProperties().getAvailableHeightPx()) break;
+            if (currentHeight >= maxContentHeight) break;
             DeepShortcutView v = inflateAndAdd(R.layout.deep_shortcut,
                     mDeepShortcutContainer);
             v.getLayoutParams().width = mContainerWidth;

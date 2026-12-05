@@ -319,6 +319,7 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
         mFastScroller = findViewById(R.id.fast_scroller);
         mFastScroller.setPopupView(findViewById(R.id.fast_scroller_popup));
         mFastScroller.setVisibility(showFastScroller ? VISIBLE : INVISIBLE);
+        mFastScroller.setEnabled(showFastScroller);
         mFastScrollLetterLayout = findViewById(R.id.scroll_letter_layout);
         setClipChildren(false);
 
@@ -480,7 +481,7 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
             return;
         }
         mSearchExitInProgress = !goingToSearch;
-        mFastScroller.setVisibility(goingToSearch ? INVISIBLE : VISIBLE);
+        mFastScroller.setVisibility((goingToSearch || !showFastScroller) ? INVISIBLE : VISIBLE);
         if (goingToSearch) {
             // Fade out the button to pause work apps.
             mWorkManager.onActivePageChanged(SEARCH);
@@ -488,6 +489,7 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
             // If exiting search, revert predictive back scale on all apps
             mAllAppsTransitionController.animateAllAppsToNoScale();
             mFastScroller.setVisibility(showFastScroller ? VISIBLE : INVISIBLE);
+            mFastScroller.setEnabled(showFastScroller);
         }
         mSearchTransitionController.animateToState(goingToSearch, durationMs,
                 /* onEndRunnable = */ () -> {
@@ -1852,6 +1854,14 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
         mAH.forEach(AdapterHolder::applyPadding);
     }
 
+    public void setShowFastScroller(boolean show) {
+        showFastScroller = show;
+        if (mFastScroller != null) {
+            mFastScroller.setVisibility((isSearching() || !showFastScroller) ? INVISIBLE : VISIBLE);
+            mFastScroller.setEnabled(showFastScroller);
+        }
+    }
+
     /** Holds a {@link BaseAllAppsAdapter} and related fields. */
     public class AdapterHolder {
         public static final int MAIN = 0;
@@ -1921,8 +1931,8 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
                 if (isSearchBarFloating()) {
                     bottomOffset += mSearchContainer.getHeight();
                 }
-                int extraTop = isSearch() ? 0 : getExtraTopPadding();
-                int extraBottom = isSearch() ? 0 : getExtraBottomPadding();
+                int extraTop = getExtraTopPadding();
+                int extraBottom = getExtraBottomPadding();
                 mRecyclerView.setClipToPadding(false);
                 mRecyclerView.setPadding(
                         mPadding.left,

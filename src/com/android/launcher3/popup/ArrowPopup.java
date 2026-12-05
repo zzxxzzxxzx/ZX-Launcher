@@ -453,9 +453,8 @@ public abstract class ArrowPopup<T extends Context & ActivityContext>
             // We've already tried both ways and couldn't make it fit. onLayout() will set the
             // gravity to CENTER_HORIZONTAL, but continue below to update y.
         } else {
-            boolean canBeLeftAligned = x + width + insets.left
-                    < dragLayer.getWidth() - insets.right;
-            boolean canBeRightAligned = x > insets.left;
+            boolean canBeLeftAligned = x + width <= dragLayer.getWidth() - insets.right;
+            boolean canBeRightAligned = x >= insets.left;
             boolean alignmentStillValid = mIsLeftAligned && canBeLeftAligned
                     || !mIsLeftAligned && canBeRightAligned;
             if (!alignmentStillValid) {
@@ -540,11 +539,23 @@ public abstract class ArrowPopup<T extends Context & ActivityContext>
         }
 
         if (Gravity.isHorizontal(mGravity)) {
-            setX(dragLayer.getWidth() / 2 - getMeasuredWidth() / 2);
+            int usableLeft = insets.left;
+            int usableRight = dragLayer.getWidth() - insets.right;
+            setX(usableLeft + Math.max(0, (usableRight - usableLeft - getMeasuredWidth()) / 2));
             mArrow.setVisibility(INVISIBLE);
         }
         if (Gravity.isVertical(mGravity)) {
-            setY(dragLayer.getHeight() / 2 - getMeasuredHeight() / 2);
+            int usableTop = insets.top;
+            int usableBottom = dragLayer.getHeight() - insets.bottom;
+            setY(usableTop + Math.max(0, (usableBottom - usableTop - getMeasuredHeight()) / 2));
+        }
+        int maxX = Math.max(insets.left, dragLayer.getWidth() - insets.right - getMeasuredWidth());
+        int maxY = Math.max(insets.top, dragLayer.getHeight() - insets.bottom - getMeasuredHeight());
+        if (getX() < insets.left || getX() > maxX) {
+            setX(Math.max(insets.left, Math.min(getX(), maxX)));
+        }
+        if (getY() < insets.top || getY() > maxY) {
+            setY(Math.max(insets.top, Math.min(getY(), maxY)));
         }
     }
 
