@@ -75,23 +75,40 @@ class LawnchairAlphabeticalAppsList<T>(
         }
     }
 
+    fun getTabPackageFilter(): Set<String>? = tabPackages
+
     fun setTabPackageFilter(packages: Set<String>?) {
-        if (tabPackages == packages) return
-        tabPackages = packages
-        updateItemFilter(baseItemFilter)
+        val safePackages = packages?.toSet()
+        if (tabPackages == safePackages) return
+        tabPackages = safePackages
+        try {
+            updateItemFilter(baseItemFilter)
+        } catch (t: Throwable) {
+            Log.e(TAG, "Failed to apply tab package filter", t)
+        }
     }
 
     override fun updateItemFilter(itemFilter: Predicate<ItemInfo>?) {
         baseItemFilter = itemFilter
         mItemFilter = Predicate { info ->
-            require(info is AppInfo) { "`info` must be an instance of `AppInfo`." }
-            val componentKey = info.toComponentKey().toString()
-            val pkg = info.componentName?.packageName
-            (itemFilter?.test(info) != false) &&
-                !hiddenApps.contains(componentKey) &&
-                (tabPackages == null || (pkg != null && tabPackages!!.contains(pkg)))
+            if (info !is AppInfo) return@Predicate false
+            try {
+                val componentKey = info.toComponentKey().toString()
+                val pkg = info.componentName?.packageName
+                val currentTabPackages = tabPackages
+                (itemFilter?.test(info) != false) &&
+                    !hiddenApps.contains(componentKey) &&
+                    (currentTabPackages == null || (pkg != null && currentTabPackages.contains(pkg)))
+            } catch (t: Throwable) {
+                Log.w(TAG, "Failed to evaluate item filter for ${info.title}", t)
+                false
+            }
         }
-        onAppsUpdated()
+        try {
+            onAppsUpdated()
+        } catch (t: Throwable) {
+            Log.e(TAG, "Failed to update apps list after filter change", t)
+        }
     }
 
     override fun addAppsWithSections(appList: List<AppInfo?>?, startPosition: Int): Int {

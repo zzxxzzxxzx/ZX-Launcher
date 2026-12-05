@@ -2,6 +2,7 @@ package app.lawnchair.allapps.views
 
 import android.content.Context
 import android.util.AttributeSet
+import android.util.Log
 import android.view.Gravity
 import android.view.View
 import android.widget.FrameLayout
@@ -37,6 +38,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.findViewTreeLifecycleOwner
 import androidx.lifecycle.lifecycleScope
+import androidx.recyclerview.widget.GridLayoutManager
 import app.lawnchair.allapps.LawnchairAlphabeticalAppsList
 import app.lawnchair.allapps.tabs.DrawerTab
 import app.lawnchair.allapps.tabs.DrawerTabPosition
@@ -48,7 +50,9 @@ import app.lawnchair.ui.theme.LawnchairTheme
 import com.android.launcher3.R
 import com.android.launcher3.allapps.AllAppsRecyclerView
 import com.android.launcher3.allapps.LauncherAllAppsContainerView
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
@@ -62,6 +66,7 @@ class SearchContainerView @JvmOverloads constructor(
     private val prefs2 = PreferenceManager2.getInstance(context)
     private var tabBarView: ComposeView? = null
     private val selectedTabId = MutableStateFlow(TAB_ALL_ID)
+    private var tabObserverJob: Job? = null
     private var mainRecyclerView: AllAppsRecyclerView? = null
     private var baseRvPaddingTop: Int? = null
     private var baseRvPaddingBottom: Int? = null
@@ -78,17 +83,26 @@ class SearchContainerView @JvmOverloads constructor(
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
         val lifecycleOwner = findViewTreeLifecycleOwner() ?: return
-        combine(
+        tabObserverJob?.cancel()
+        tabObserverJob = combine(
             prefs2.appDrawerTabsEnabled.get(),
             prefs2.appDrawerTabs.get(),
             prefs2.appDrawerTabPosition.get(),
             selectedTabId,
         ) { enabled, tabs, position, currentId ->
             TabBarState(enabled, tabs, position, currentId)
+        }.catch { throwable ->
+            Log.e(TAG, "Error observing app drawer tabs state", throwable)
         }.onEach { state ->
             applyTabBarLayout(state)
             applyTabFilter(state)
         }.launchIn(lifecycleOwner.lifecycleScope)
+    }
+
+    override fun onDetachedFromWindow() {
+        tabObserverJob?.cancel()
+        tabObserverJob = null
+        super.onDetachedFromWindow()
     }
 
     override fun reset(animate: Boolean) {
@@ -169,35 +183,66 @@ class SearchContainerView @JvmOverloads constructor(
 
     private fun updateTabBarVisibility() {
         val bar = tabBarView ?: return
-        val enabled = prefs2.appDrawerTabsEnabled.firstCached()
-        val hasTabs = prefs2.appDrawerTabs.firstCached().isNotEmpty()
+        val enabled = runCatching { prefs2.appDrawerTabsEnabled.firstCached() }.getOrDefault(false)
+        val hasTabs = runCatching { prefs2.appDrawerTabs.firstCached().isNotEmpty() }.getOrDefault(false)
         bar.visibility = if (enabled && hasTabs && !isSearching) View.VISIBLE else View.GONE
     }
 
-    private fun setMainRecyclerPadding(topExtra: Int, bottomExtra: Int) {
-        val rv = mainRecyclerView ?: findViewById<AllAppsRecyclerView>(R.id.apps_list_view)?.also {
+    private fun resolveMainRecyclerView(): AllAppsRecyclerView? {
+        val cached = mainRecyclerView
+        if (cached != null && cached.isAttachedToWindow) {
+            return cached
+        }
+        return findViewById<AllAppsRecyclerView>(R.id.apps_list_view)?.also {
             mainRecyclerView = it
-        } ?: return
+        }
+    }
+
+    private fun setMainRecyclerPadding(topExtra: Int, bottomExtra: Int) {
+        val rv = resolveMainRecyclerView() ?: return
         val baseTop = baseRvPaddingTop ?: rv.paddingTop.also { baseRvPaddingTop = it }
         val baseBottom = baseRvPaddingBottom ?: rv.paddingBottom.also { baseRvPaddingBottom = it }
-        rv.setPadding(rv.paddingLeft, baseTop + topExtra, rv.paddingRight, baseBottom + bottomExtra)
+        val targetTop = baseTop + topExtra
+        val targetBottom = baseBottom + bottomExtra
+        if (rv.paddingTop != targetTop || rv.paddingBottom != targetBottom) {
+            rv.setPadding(rv.paddingLeft, targetTop, rv.paddingRight, targetBottom)
+        }
     }
 
     private fun applyTabFilter(state: TabBarState) {
-        val rv = mainRecyclerView ?: findViewById<AllAppsRecyclerView>(R.id.apps_list_view)?.also {
-            mainRecyclerView = it
-        } ?: return
-        val appsList = rv.apps as? LawnchairAlphabeticalAppsList<*> ?: return
-        if (!state.enabled || state.tabs.isEmpty() || state.selectedId == TAB_ALL_ID) {
-            appsList.setTabPackageFilter(null)
-            return
-        }
-        val tab = state.tabs.firstOrNull { it.id == state.selectedId }
-        if (tab == null) {
-            selectedTabId.value = TAB_ALL_ID
-            appsList.setTabPackageFilter(null)
+        val rv = resolveMainRecyclerView() ?: return
+        val targetPackages: Set<String>? = if (!state.enabled || state.tabs.isEmpty() || state.selectedId == TAB_ALL_ID) {
+            null
         } else {
-            appsList.setTabPackageFilter(tab.packageNames)
+            val tab = state.tabs.firstOrNull { it.id == state.selectedId }
+            if (tab == null) {
+                selectedTabId.value = TAB_ALL_ID
+                null
+            } else {
+                tab.packageNames.toSet()
+            }
+        }
+
+        val applyAction = Runnable {
+            try {
+                val activeRv = resolveMainRecyclerView() ?: return@Runnable
+                if (!activeRv.isAttachedToWindow) return@Runnable
+                val appsList = activeRv.apps as? LawnchairAlphabeticalAppsList<*> ?: return@Runnable
+                if (appsList.getTabPackageFilter() == targetPackages) return@Runnable
+
+                activeRv.stopScroll()
+                (activeRv.layoutManager as? GridLayoutManager)?.spanSizeLookup?.invalidateSpanIndexCache()
+                appsList.setTabPackageFilter(targetPackages)
+                activeRv.scrollToTop()
+            } catch (t: Throwable) {
+                Log.e(TAG, "Failed to apply app drawer tab filter", t)
+            }
+        }
+
+        if (rv.isComputingLayout) {
+            rv.post(applyAction)
+        } else {
+            applyAction.run()
         }
     }
 
@@ -209,6 +254,7 @@ class SearchContainerView @JvmOverloads constructor(
     )
 
     companion object {
+        private const val TAG = "SearchContainerView"
         const val TAB_ALL_ID = "__all__"
     }
 }
