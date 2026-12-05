@@ -3,7 +3,8 @@ name: Release ZX Launcher APK
 on:
   push:
     branches:
-      - 16-dev
+      - Version-16
+      - rebrand/zx-launcher
     tags:
       - 'v*'
   workflow_dispatch:
@@ -24,6 +25,7 @@ jobs:
       KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
       KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
       KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+      ZX_BUILD_NUMBER: ${{ github.run_number }}
     steps:
       - name: Verify signing secrets
         run: |
@@ -78,18 +80,37 @@ jobs:
           if-no-files-found: error
 
       - name: Publish GitHub Release
-        if: startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          tag="${GITHUB_REF_NAME}"
           apk="build/outputs/apk/lawnWithQuickstepGithub/release/ZXLauncher.16.apk"
-          if gh release view "$tag" >/dev/null 2>&1; then
-            gh release upload "$tag" "$apk" --clobber
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            tag="${GITHUB_REF_NAME}"
+            if gh release view "$tag" >/dev/null 2>&1; then
+              gh release upload "$tag" "$apk" --clobber
+            else
+              gh release create "$tag" "$apk" --title "ZX Launcher $tag" --generate-notes
+            fi
           else
-            gh release create "$tag" "$apk" --title "ZX Launcher $tag" --generate-notes
+            # Every branch push gets its own pre-release; nothing is deleted.
+            short="${GITHUB_SHA::7}"
+            ver="$(grep -m1 'final def versionDisplayName = ' build.gradle | sed -E 's/.*"([^"]+)".*/\1/')"
+            ver="${ver:-16.0.0}"
+            tag="build-${GITHUB_RUN_NUMBER}-${short}"
+            title="ZX Launcher v${ver} /pre release (#${GITHUB_RUN_NUMBER})"
+            subject="$(git log -1 --pretty=%s)"
+            {
+              echo "**Build:** #${GITHUB_RUN_NUMBER}"
+              echo "**Branch:** ${GITHUB_REF_NAME}"
+              echo "**Commit:** ${GITHUB_SHA}"
+              echo "**Built at:** $(date -u '+%Y-%m-%d %H:%M UTC')"
+              echo "**Latest change:** ${subject}"
+              echo ""
+              echo "Higher build numbers are newer and install over older ones."
+            } > release_notes.md
+            gh release create "$tag" "$apk" --target "$GITHUB_SHA" --prerelease \
+              --title "$title" --notes-file release_notes.md
           fi
-
       - name: Remove signing files
         if: always()
-        run: rm -f key.jks keystore.properties
+        run: rm -f key.jks keystore.properties release_notes.md

@@ -79,6 +79,8 @@ import com.android.systemui.shared.system.InteractionJankMonitorWrapper;
 import com.android.wm.shell.shared.desktopmode.DesktopModeStatus;
 import com.android.wm.shell.shared.split.SplitScreenConstants.PersistentSnapPosition;
 
+import app.lawnchair.applock.AppLockManager;
+
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
@@ -263,6 +265,30 @@ public class AppPairsController {
      *                 to be called
      */
     public void launchAppPair(AppPairIcon appPairIcon, int cuj,
+            @Nullable Consumer<Boolean> callback) {
+        WorkspaceItemInfo app1 = appPairIcon.getInfo().getFirstApp();
+        WorkspaceItemInfo app2 = appPairIcon.getInfo().getSecondApp();
+        Context context = mContext != null ? mContext.asContext() : null;
+        if (context != null) {
+            String pkg1 = AppLockManager.extractPackageName(app1.intent, app1);
+            String pkg2 = AppLockManager.extractPackageName(app2.intent, app2);
+            boolean lock1 = AppLockManager.needsAuthentication(context, pkg1);
+            boolean lock2 = AppLockManager.needsAuthentication(context, pkg2);
+            if (lock1 || lock2) {
+                Runnable launch = () -> launchAppPairInternal(appPairIcon, cuj, callback);
+                if (lock1 && lock2 && !Objects.equals(pkg1, pkg2)) {
+                    AppLockManager.launchWithAppLock(context, pkg1,
+                            () -> AppLockManager.launchWithAppLock(context, pkg2, launch));
+                } else {
+                    AppLockManager.launchWithAppLock(context, lock1 ? pkg1 : pkg2, launch);
+                }
+                return;
+            }
+        }
+        launchAppPairInternal(appPairIcon, cuj, callback);
+    }
+
+    private void launchAppPairInternal(AppPairIcon appPairIcon, int cuj,
             @Nullable Consumer<Boolean> callback) {
         WorkspaceItemInfo app1 = appPairIcon.getInfo().getFirstApp();
         WorkspaceItemInfo app2 = appPairIcon.getInfo().getSecondApp();

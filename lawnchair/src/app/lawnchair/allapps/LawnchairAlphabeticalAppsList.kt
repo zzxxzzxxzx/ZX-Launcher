@@ -38,6 +38,8 @@ class LawnchairAlphabeticalAppsList<T>(
     where T : Context, T : ActivityContext {
 
     private var hiddenApps: Set<String> = setOf()
+    private var tabPackages: Set<String>? = null
+    private var baseItemFilter: Predicate<ItemInfo>? = null
     private val prefs2 = PreferenceManager2.getInstance(context)
     private val prefs = PreferenceManager.getInstance(context)
 
@@ -73,13 +75,40 @@ class LawnchairAlphabeticalAppsList<T>(
         }
     }
 
-    override fun updateItemFilter(itemFilter: Predicate<ItemInfo>?) {
-        mItemFilter = Predicate { info ->
-            require(info is AppInfo) { "`info` must be an instance of `AppInfo`." }
-            val componentKey = info.toComponentKey().toString()
-            (itemFilter?.test(info) != false) && !hiddenApps.contains(componentKey)
+    fun getTabPackageFilter(): Set<String>? = tabPackages
+
+    fun setTabPackageFilter(packages: Set<String>?) {
+        val safePackages = packages?.toSet()
+        if (tabPackages == safePackages) return
+        tabPackages = safePackages
+        try {
+            updateItemFilter(baseItemFilter)
+        } catch (t: Throwable) {
+            Log.e(TAG, "Failed to apply tab package filter", t)
         }
-        onAppsUpdated()
+    }
+
+    override fun updateItemFilter(itemFilter: Predicate<ItemInfo>?) {
+        baseItemFilter = itemFilter
+        mItemFilter = Predicate { info ->
+            if (info !is AppInfo) return@Predicate false
+            try {
+                val componentKey = info.toComponentKey().toString()
+                val pkg = info.componentName?.packageName
+                val currentTabPackages = tabPackages
+                (itemFilter?.test(info) != false) &&
+                    !hiddenApps.contains(componentKey) &&
+                    (currentTabPackages == null || (pkg != null && currentTabPackages.contains(pkg)))
+            } catch (t: Throwable) {
+                Log.w(TAG, "Failed to evaluate item filter for ${info.title}", t)
+                false
+            }
+        }
+        try {
+            onAppsUpdated()
+        } catch (t: Throwable) {
+            Log.e(TAG, "Failed to update apps list after filter change", t)
+        }
     }
 
     override fun addAppsWithSections(appList: List<AppInfo?>?, startPosition: Int): Int {
@@ -88,8 +117,10 @@ class LawnchairAlphabeticalAppsList<T>(
         filteredList.clear()
         var position = startPosition
 
-        // Show app drawer folders only on main profile, to prevent state complexity
-        if (isWorkOrPrivateSpace(appList)) return super.addAppsWithSections(appList, position)
+        // Show app drawer folders only on main profile and "All" tab, to prevent state complexity
+        if (tabPackages != null || isWorkOrPrivateSpace(appList)) {
+            return super.addAppsWithSections(appList, position)
+        }
 
         if (!drawerListDefault) {
             val validApps = appList.mapNotNull { it }

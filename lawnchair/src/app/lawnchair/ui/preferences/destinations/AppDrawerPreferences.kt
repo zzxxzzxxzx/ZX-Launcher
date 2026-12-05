@@ -51,6 +51,8 @@ import app.lawnchair.ui.preferences.components.layout.ExpandAndShrink
 import app.lawnchair.ui.preferences.components.layout.PreferenceGroup
 import app.lawnchair.ui.preferences.components.layout.PreferenceLayout
 import app.lawnchair.ui.preferences.navigation.AppDrawerHiddenApps
+import app.lawnchair.ui.preferences.navigation.AppDrawerTabs
+import app.lawnchair.ui.preferences.navigation.AppLock
 import app.lawnchair.ui.preferences.navigation.Predictions
 import com.android.launcher3.InvariantDeviceProfile
 import com.android.launcher3.R
@@ -82,11 +84,26 @@ fun AppDrawerPreferences(
             }
         }
         val hiddenApps = prefs2.hiddenApps.getAdapter().state.value
+        val drawerTabs = prefs2.appDrawerTabs.getAdapter().state.value
         PreferenceGroup(heading = stringResource(id = R.string.general_label)) {
+            NavigationActionPreference(
+                label = stringResource(id = R.string.app_drawer_tabs_label),
+                destination = AppDrawerTabs,
+                subtitle = if (drawerTabs.isEmpty()) {
+                    stringResource(id = R.string.app_drawer_tabs_description)
+                } else {
+                    "${drawerTabs.size}"
+                },
+            )
             NavigationActionPreference(
                 label = stringResource(id = R.string.hidden_apps_label),
                 destination = AppDrawerHiddenApps,
                 subtitle = resources.getQuantityString(R.plurals.apps_count, hiddenApps.size, hiddenApps.size),
+            )
+            NavigationActionPreference(
+                label = stringResource(id = R.string.app_lock_label),
+                destination = AppLock,
+                subtitle = stringResource(id = R.string.app_lock_description),
             )
             SearchBarPreference(SearchRoute.DRAWER_SEARCH, showLabel = false)
             NavigationActionPreference(
@@ -100,7 +117,7 @@ fun AppDrawerPreferences(
             SliderPreference(
                 label = stringResource(id = R.string.background_opacity),
                 adapter = prefs.drawerOpacity.getAdapter(),
-                step = 0.1f,
+                step = 0.05f,
                 valueRange = 0F..1F,
                 showAsPercentage = true,
             )

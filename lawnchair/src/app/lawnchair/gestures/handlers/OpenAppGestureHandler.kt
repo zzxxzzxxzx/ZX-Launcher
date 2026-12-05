@@ -6,6 +6,7 @@ import android.content.pm.LauncherApps
 import android.os.UserHandle
 import androidx.core.content.getSystemService
 import app.lawnchair.LawnchairLauncher
+import app.lawnchair.applock.AppLockManager
 import app.lawnchair.util.ComponentKeySerializer
 import app.lawnchair.util.IntentSerializer
 import app.lawnchair.util.UserHandlerSerializer
@@ -22,12 +23,14 @@ class OpenAppGestureHandler(
         when (target) {
             is OpenAppTarget.App -> {
                 val key = target.key
-                launcher.getSystemService<LauncherApps>()?.startMainActivity(
-                    key.componentName,
-                    key.user,
-                    null,
-                    null,
-                )
+                AppLockManager.launchWithAppLock(launcher, key.componentName.packageName) {
+                    launcher.getSystemService<LauncherApps>()?.startMainActivity(
+                        key.componentName,
+                        key.user,
+                        null,
+                        null,
+                    )
+                }
             }
 
             is OpenAppTarget.Shortcut -> Unit

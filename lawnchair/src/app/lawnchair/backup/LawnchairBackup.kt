@@ -27,6 +27,7 @@ import java.io.FileOutputStream
 import java.io.InputStream
 import java.text.SimpleDateFormat
 import java.util.Date
+import java.util.Locale
 import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
@@ -120,8 +121,14 @@ class LawnchairBackup(
         const val INCLUDE_LAYOUT_AND_SETTINGS = 1 shl 0
         const val INCLUDE_WALLPAPER = 1 shl 1
 
-        const val MIME_TYPE = "application/zip"
-        val EXTRA_MIME_TYPES = arrayOf(MIME_TYPE, "application/x-zip", "application/octet-stream")
+        const val FILE_EXTENSION = "zxbackup"
+        const val MIME_TYPE = "application/octet-stream"
+        val EXTRA_MIME_TYPES = arrayOf(MIME_TYPE, "application/zip", "application/x-zip", "application/x-zip-compressed")
+
+        fun isBackupFileName(name: String?): Boolean {
+            val lower = name?.lowercase(Locale.ROOT) ?: return false
+            return lower.endsWith(".$FILE_EXTENSION") || lower.endsWith(".lawnchairbackup")
+        }
 
         val contentOptions = listOf(
             INCLUDE_LAYOUT_AND_SETTINGS to R.string.backup_content_layout_and_settings,
@@ -129,8 +136,8 @@ class LawnchairBackup(
         )
 
         fun generateBackupFileName(): String {
-            val fileName = "Lawnchair_Backup ${SimpleDateFormat.getDateTimeInstance().format(Date())}"
-            return "$fileName.lawnchairbackup"
+            val date = SimpleDateFormat("yyyyMMdd", Locale.US).format(Date())
+            return "ZXLauncher_Backup_$date.$FILE_EXTENSION"
         }
 
         fun getFiles(context: Context, forRestore: Boolean): Map<String, File> {
@@ -151,6 +158,7 @@ class LawnchairBackup(
             val wallpaperSupportsDarkText = (colorHints and WallpaperColorsCompat.HINT_SUPPORTS_DARK_TEXT) != 0
             val info = BackupInfo.newBuilder()
                 .setLawnchairVersion(BuildConfig.VERSION_CODE)
+                .setVersionName(BuildConfig.VERSION_NAME)
                 .setBackupVersion(BACKUP_VERSION)
                 .setCreatedAt(createdAt)
                 .setContents(contents)

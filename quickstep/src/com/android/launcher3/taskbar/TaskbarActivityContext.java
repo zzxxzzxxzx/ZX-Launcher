@@ -98,6 +98,8 @@ import com.android.launcher3.BubbleTextView.RunningAppState;
 import com.android.launcher3.DeviceProfile;
 import com.android.launcher3.Flags;
 import com.android.launcher3.LauncherPrefs;
+
+import app.lawnchair.applock.AppLockManager;
 import com.android.launcher3.LauncherSettings.Favorites;
 import com.android.launcher3.R;
 import com.android.launcher3.Utilities;
@@ -1824,6 +1826,16 @@ public class TaskbarActivityContext extends BaseTaskbarContext {
      * {@link ActivityManagerWrapper#startActivityFromRecents(int, ActivityOptions)}
      */
     private void startItemInfoActivity(ItemInfo info, @Nullable Task taskInRecents) {
+        String pkg = AppLockManager.extractPackageName(info.getIntent(), info);
+        if (AppLockManager.needsAuthentication(this, pkg)) {
+            AppLockManager.launchWithAppLock(this, pkg,
+                    () -> startItemInfoActivityInternal(info, taskInRecents));
+            return;
+        }
+        startItemInfoActivityInternal(info, taskInRecents);
+    }
+
+    private void startItemInfoActivityInternal(ItemInfo info, @Nullable Task taskInRecents) {
         Intent intent = new Intent(info.getIntent())
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         try {

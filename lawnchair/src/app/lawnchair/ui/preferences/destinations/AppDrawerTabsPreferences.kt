@@ -1,0 +1,360 @@
+package app.lawnchair.ui.preferences.destinations
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import app.lawnchair.allapps.tabs.DrawerTab
+import app.lawnchair.allapps.tabs.DrawerTabPosition
+import app.lawnchair.preferences.getAdapter
+import app.lawnchair.preferences2.preferenceManager2
+import app.lawnchair.ui.preferences.LocalIsExpandedScreen
+import app.lawnchair.ui.preferences.LocalNavController
+import app.lawnchair.ui.preferences.components.AppItem
+import app.lawnchair.ui.preferences.components.controls.ClickablePreference
+import app.lawnchair.ui.preferences.components.controls.ListPreference
+import app.lawnchair.ui.preferences.components.controls.ListPreferenceEntry
+import app.lawnchair.ui.preferences.components.controls.SwitchPreference
+import app.lawnchair.ui.preferences.components.layout.PreferenceGroup
+import app.lawnchair.ui.preferences.components.layout.PreferenceLayout
+import app.lawnchair.ui.preferences.components.layout.PreferenceLazyColumn
+import app.lawnchair.ui.preferences.components.layout.PreferenceScaffold
+import app.lawnchair.ui.preferences.components.layout.preferenceGroupItems
+import app.lawnchair.ui.preferences.navigation.AppDrawerTabApps
+import app.lawnchair.util.appsState
+import com.android.launcher3.R
+import java.util.UUID
+
+@Composable
+fun AppDrawerTabsPreferences(
+    modifier: Modifier = Modifier,
+) {
+    val prefs2 = preferenceManager2()
+    val navController = LocalNavController.current
+    val context = LocalContext.current
+    val resources = context.resources
+
+    val enabledAdapter = prefs2.appDrawerTabsEnabled.getAdapter()
+    val tabsAdapter = prefs2.appDrawerTabs.getAdapter()
+    val positionAdapter = prefs2.appDrawerTabPosition.getAdapter()
+
+    var showAddDialog by remember { mutableStateOf(false) }
+    var renamingTab by remember { mutableStateOf<DrawerTab?>(null) }
+
+    val positionEntries = remember(context) {
+        listOf(
+            ListPreferenceEntry(DrawerTabPosition.TOP) {
+                stringResource(R.string.app_drawer_tabs_position_top)
+            },
+            ListPreferenceEntry(DrawerTabPosition.BOTTOM) {
+                stringResource(R.string.app_drawer_tabs_position_bottom)
+            },
+        )
+    }
+
+    PreferenceLayout(
+        label = stringResource(R.string.app_drawer_tabs_label),
+        backArrowVisible = !LocalIsExpandedScreen.current,
+        modifier = modifier,
+    ) {
+        PreferenceGroup {
+            SwitchPreference(
+                label = stringResource(R.string.app_drawer_tabs_enable_label),
+                description = stringResource(R.string.app_drawer_tabs_enable_description),
+                adapter = enabledAdapter,
+            )
+            ListPreference(
+                adapter = positionAdapter,
+                entries = positionEntries,
+                label = stringResource(R.string.app_drawer_tabs_position_label),
+            )
+        }
+
+        PreferenceGroup(heading = stringResource(R.string.app_drawer_tabs_label)) {
+            ClickablePreference(
+                label = stringResource(R.string.app_drawer_tabs_all),
+                subtitle = stringResource(R.string.app_drawer_tabs_description),
+                onClick = {},
+            )
+
+            val tabs = tabsAdapter.state.value
+            if (tabs.isEmpty()) {
+                Text(
+                    text = stringResource(R.string.app_drawer_tabs_empty),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                )
+            } else {
+                tabs.forEach { tab ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(end = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        ClickablePreference(
+                            label = tab.title,
+                            subtitle = resources.getQuantityString(
+                                R.plurals.apps_count,
+                                tab.packageNames.size,
+                                tab.packageNames.size,
+                            ),
+                            modifier = Modifier.weight(1f),
+                            onClick = {
+                                navController.navigate(AppDrawerTabApps(tab.id))
+                            },
+                        )
+                        IconButton(onClick = { renamingTab = tab }) {
+                            Icon(
+                                imageVector = Icons.Rounded.Edit,
+                                contentDescription = stringResource(R.string.app_drawer_tabs_rename),
+                            )
+                        }
+                        IconButton(
+                            onClick = {
+                                tabsAdapter.onChange(tabs.filterNot { it.id == tab.id })
+                            },
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Delete,
+                                contentDescription = stringResource(R.string.app_drawer_tabs_delete),
+                            )
+                        }
+                    }
+                }
+            }
+
+            Button(
+                onClick = { showAddDialog = true },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                shape = RoundedCornerShape(12.dp),
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Add,
+                    contentDescription = null,
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(text = stringResource(R.string.app_drawer_tabs_add))
+            }
+        }
+    }
+
+    if (showAddDialog) {
+        TabNameDialog(
+            title = stringResource(R.string.app_drawer_tabs_add),
+            initialName = "",
+            onDismiss = { showAddDialog = false },
+            onConfirm = { name ->
+                val newTab = DrawerTab(
+                    id = UUID.randomUUID().toString(),
+                    title = name.trim(),
+                )
+                tabsAdapter.onChange(tabsAdapter.state.value + newTab)
+                if (!enabledAdapter.state.value) {
+                    enabledAdapter.onChange(true)
+                }
+                showAddDialog = false
+            },
+        )
+    }
+
+    renamingTab?.let { target ->
+        TabNameDialog(
+            title = stringResource(R.string.app_drawer_tabs_rename),
+            initialName = target.title,
+            onDismiss = { renamingTab = null },
+            onConfirm = { newName ->
+                val updated = tabsAdapter.state.value.map {
+                    if (it.id == target.id) it.copy(title = newName.trim()) else it
+                }
+                tabsAdapter.onChange(updated)
+                renamingTab = null
+            },
+        )
+    }
+}
+
+@Composable
+private fun TabNameDialog(
+    title: String,
+    initialName: String,
+    onDismiss: () -> Unit,
+    onConfirm: (String) -> Unit,
+) {
+    var text by remember(initialName) { mutableStateOf(initialName) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(text = title) },
+        text = {
+            OutlinedTextField(
+                value = text,
+                onValueChange = { text = it },
+                singleLine = true,
+                placeholder = { Text(stringResource(R.string.app_drawer_tabs_name_hint)) },
+                modifier = Modifier.fillMaxWidth(),
+            )
+        },
+        confirmButton = {
+            TextButton(
+                onClick = { onConfirm(text) },
+                enabled = text.isNotBlank(),
+            ) {
+                Text(text = stringResource(android.R.string.ok))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(text = stringResource(android.R.string.cancel))
+            }
+        },
+    )
+}
+
+@Composable
+fun SelectAppsForDrawerTab(
+    tabId: String,
+    modifier: Modifier = Modifier,
+) {
+    val prefs2 = preferenceManager2()
+    val tabsAdapter = prefs2.appDrawerTabs.getAdapter()
+    val tabs = tabsAdapter.state.value
+    val tab = tabs.firstOrNull { it.id == tabId }
+
+    val apps by appsState()
+    var searchQuery by remember { mutableStateOf("") }
+
+    val selectedPackages = tab?.packageNames ?: emptySet()
+    val filteredApps = remember(apps, searchQuery) {
+        if (searchQuery.isBlank()) {
+            apps
+        } else {
+            apps.filter { it.label.contains(searchQuery, ignoreCase = true) }
+        }
+    }
+
+    val togglePackage: (String) -> Unit = { pkg ->
+        if (tab != null) {
+            val updatedSet = if (pkg in selectedPackages) {
+                selectedPackages - pkg
+            } else {
+                selectedPackages + pkg
+            }
+            val updatedTabs = tabs.map {
+                if (it.id == tabId) it.copy(packageNames = updatedSet) else it
+            }
+            tabsAdapter.onChange(updatedTabs)
+        }
+    }
+
+    PreferenceScaffold(
+        label = tab?.let { stringResource(R.string.app_drawer_tabs_select_apps, it.title) }
+            ?: stringResource(R.string.app_drawer_tabs_label),
+        backArrowVisible = !LocalIsExpandedScreen.current,
+        isExpandedScreen = LocalIsExpandedScreen.current,
+        modifier = modifier,
+    ) { paddingValues ->
+        PreferenceLazyColumn(contentPadding = paddingValues) {
+            item {
+                Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+                    OutlinedTextField(
+                        value = searchQuery,
+                        onValueChange = { searchQuery = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        shape = RoundedCornerShape(14.dp),
+                        leadingIcon = {
+                            Icon(
+                                imageVector = Icons.Rounded.Search,
+                                contentDescription = null,
+                            )
+                        },
+                        placeholder = {
+                            Text(stringResource(R.string.app_lock_search_apps))
+                        },
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.End,
+                    ) {
+                        TextButton(
+                            onClick = {
+                                if (tab != null) {
+                                    val allPkgs = filteredApps.map { it.key.componentName.packageName }.toSet()
+                                    val updatedTabs = tabs.map {
+                                        if (it.id == tabId) it.copy(packageNames = selectedPackages + allPkgs) else it
+                                    }
+                                    tabsAdapter.onChange(updatedTabs)
+                                }
+                            },
+                        ) {
+                            Text(stringResource(R.string.app_lock_select_all))
+                        }
+                        TextButton(
+                            onClick = {
+                                if (tab != null) {
+                                    val filteredPkgs = filteredApps.map { it.key.componentName.packageName }.toSet()
+                                    val updatedTabs = tabs.map {
+                                        if (it.id == tabId) it.copy(packageNames = selectedPackages - filteredPkgs) else it
+                                    }
+                                    tabsAdapter.onChange(updatedTabs)
+                                }
+                            },
+                        ) {
+                            Text(stringResource(R.string.app_lock_deselect_all))
+                        }
+                    }
+                }
+            }
+
+            preferenceGroupItems(
+                items = filteredApps,
+                isFirstChild = true,
+            ) { _, app ->
+                val pkg = app.key.componentName.packageName
+                val checked = pkg in selectedPackages
+                AppItem(
+                    app = app,
+                    onClick = { togglePackage(pkg) },
+                ) {
+                    Checkbox(
+                        checked = checked,
+                        onCheckedChange = null,
+                    )
+                }
+            }
+        }
+    }
+}

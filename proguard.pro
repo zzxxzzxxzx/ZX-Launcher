@@ -40,3 +40,35 @@
 # This shouldn't concern us much
 -dontwarn androidx.window.extensions.**
 -dontwarn androidx.window.sidecar.**
+
+# ZX Minimal Glance AppWidget
+-keep class app.lawnchair.widget.zxglance.ZxMinimalGlanceProvider { *; }
+-keep class app.lawnchair.widget.zxglance.ZxMinimalGlanceConfigureActivity { *; }
+
+# App Lock & Biometric
+-keep class androidx.biometric.** { *; }
+-keep class app.lawnchair.applock.** { *; }
+
+# App Drawer Custom Tabs & Kotlinx Serialization
+-keep class app.lawnchair.allapps.tabs.** { *; }
+-keepclassmembers class app.lawnchair.allapps.tabs.** { *; }
+-keep class app.lawnchair.allapps.tabs.*$$serializer { *; }
+-keep class app.lawnchair.allapps.tabs.*$Companion { *; }
+-keep class app.lawnchair.allapps.views.** { *; }
+-keep class app.lawnchair.allapps.LawnchairAlphabeticalAppsList { *; }
+-keepattributes *Annotation*, InnerClasses
+-keepclassmembers class * {
+    @kotlinx.serialization.Serializable <fields>;
+}
+-if @kotlinx.serialization.Serializable class **
+-keepclassmembers class <1> {
+    static <1>$Companion Companion;
+}
+-if @kotlinx.serialization.Serializable class **
+-keepclassmembers class <1>$Companion {
+    kotlinx.serialization.KSerializer serializer(...);
+}
+
+# In-App Crash Catcher
+-keep class app.lawnchair.ui.crash.CrashActivity { *; }
+-keep class app.lawnchair.util.CrashHandler { *; }

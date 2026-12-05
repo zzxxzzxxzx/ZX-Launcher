@@ -169,12 +169,25 @@ data object AppDrawerHiddenApps : PreferenceRoute, PreferenceDeepLink {
 }
 
 @Serializable
+data object AppLock : PreferenceRoute, PreferenceDeepLink {
+    override val deepLink = "$URI/app-lock"
+}
+
+@Serializable
 data object AppDrawerFolder : PreferenceRoute, PreferenceDeepLink {
     override val deepLink = "$URI/app-drawer-folder"
 }
 
 @Serializable
 data class AppDrawerAppListToFolder(val id: Int) : PreferenceRoute
+
+@Serializable
+data object AppDrawerTabs : PreferenceRoute, PreferenceDeepLink {
+    override val deepLink = "$URI/app-drawer-tabs"
+}
+
+@Serializable
+data class AppDrawerTabApps(val tabId: String) : PreferenceRoute
 
 // Search section routes
 @Serializable

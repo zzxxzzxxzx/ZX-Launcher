@@ -45,6 +45,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Predicate;
 
+import app.lawnchair.applock.AppLockManager;
+
 /**
  * Provides data for the popup menu that appears after long-clicking on apps.
  */
@@ -175,6 +177,10 @@ public class PopupDataProvider implements NotificationListener.NotificationsChan
 
     public @Nullable DotInfo getDotInfoForItem(@NonNull ItemInfo info) {
         if (!ShortcutUtil.supportsShortcuts(info)) {
+            return null;
+        }
+        String pkg = AppLockManager.extractPackageName(info.getIntent(), info);
+        if (AppLockManager.shouldHideNotifications(mContext.asContext(), pkg)) {
             return null;
         }
         DotInfo dotInfo = mPackageUserToDotInfos.get(PackageUserKey.fromItemInfo(info));

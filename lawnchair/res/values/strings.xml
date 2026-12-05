@@ -645,8 +645,8 @@
     <string name="nova_shortcut_label">Shortcuts</string>
     <string name="nova_icon_pack_label">Icon pack</string>
 
-    <string name="create_backup_description">Export settings and launcher layout</string>
-    <string name="restore_backup_description">Import a previously created backup</string>
+    <string name="create_backup_description">Export layout, dock, widgets, settings and theme to a .zxbackup file</string>
+    <string name="restore_backup_description">Import a .zxbackup file and review its contents first</string>
     <string name="restore_nova_backup_description">Import layout from a Nova Launcher backup</string>
 
     <!--
@@ -1108,4 +1108,70 @@
     <string name="lawnchair_action_failed">Failed to trigger action</string>
 
     <string name="please_wait">Please wait…</string>
+    <string name="backup_summary_title">Backup details</string>
+    <string name="backup_summary_version">App version: %1$s</string>
+    <string name="backup_summary_date">Backup date: %1$s</string>
+    <string name="backup_summary_items">Includes: %1$s</string>
+    <string name="backup_summary_warning">Restoring will overwrite your current layout and settings, then restart the launcher.</string>
+    <string name="backup_summary_unknown">Unknown</string>
+
+    <!-- ZX Minimal Glance Widget -->
+    <string name="zx_minimal_glance_name">ZX Minimal Glance</string>
+    <string name="zx_minimal_glance_description">Minimal Deep Navy clock, date, and battery glance widget</string>
+    <string name="zx_minimal_glance_battery_desc">Battery level</string>
+    <string name="zx_minimal_glance_config_title">Customize ZX Minimal Glance</string>
+    <string name="zx_minimal_glance_config_opacity">Background Opacity</string>
+    <string name="zx_minimal_glance_config_show_battery">Show Battery Percentage</string>
+    <string name="zx_minimal_glance_config_show_battery_desc">Display device battery percentage and charging status</string>
+    <string name="zx_minimal_glance_config_save">Save Widget</string>
+
+    <!-- App Lock -->
+    <string name="app_lock_label">App Lock</string>
+    <string name="app_lock_description">Require authentication before opening selected apps</string>
+    <string name="app_lock_prompt_title">Authentication required</string>
+    <string name="app_lock_prompt_subtitle">Unlock to open %1$s</string>
+    <string name="app_lock_prompt_subtitle_generic">Verify your identity to continue</string>
+    <string name="app_lock_settings_prompt_subtitle">Verify your identity to manage App Lock</string>
+    <string name="app_lock_prompt_negative">Cancel</string>
+    <string name="app_lock_retry">Retry unlock</string>
+    <string name="app_lock_locked_apps_label">Locked apps</string>
+    <string name="app_lock_timeout_label">Re-lock timeout</string>
+    <string name="app_lock_timeout_immediately">Immediately</string>
+    <string name="app_lock_timeout_1_min">1 minute</string>
+    <string name="app_lock_timeout_5_min">5 minutes</string>
+    <string name="app_lock_timeout_15_min">15 minutes</string>
+    <string name="app_lock_timeout_screen_off">Until screen off</string>
+    <string name="app_lock_hide_from_search_label">Hide from search results</string>
+    <string name="app_lock_hide_from_search_description">Exclude locked apps from launcher search</string>
+    <string name="app_lock_hide_notifications_label">Hide notification dots &amp; previews</string>
+    <string name="app_lock_hide_notifications_description">Suppress notification badges and popups for locked apps</string>
+    <string name="app_lock_search_apps">Search apps</string>
+    <string name="app_lock_select_all">Select all</string>
+    <string name="app_lock_deselect_all">Deselect all</string>
+    <string name="app_lock_no_security_warning">No screen lock or biometric is set up on this device</string>
+    <string name="app_lock_auth_failed">Authentication failed</string>
+
+    <!-- App Drawer Custom Tabs & Fast Scroller -->
+    <string name="app_drawer_tabs_label">App Drawer Tabs</string>
+    <string name="app_drawer_tabs_description">Organize apps into custom category tabs</string>
+    <string name="app_drawer_tabs_enable_label">Enable custom tabs</string>
+    <string name="app_drawer_tabs_enable_description">Show category tab bar in App Drawer</string>
+    <string name="app_drawer_tabs_position_label">Tab bar position</string>
+    <string name="app_drawer_tabs_position_top">Top</string>
+    <string name="app_drawer_tabs_position_bottom">Bottom</string>
+    <string name="app_drawer_tabs_all">All</string>
+    <string name="app_drawer_tabs_add">Add tab</string>
+    <string name="app_drawer_tabs_rename">Rename tab</string>
+    <string name="app_drawer_tabs_delete">Delete tab</string>
+    <string name="app_drawer_tabs_name_hint">Category name (e.g., Work, Games)</string>
+    <string name="app_drawer_tabs_empty">No custom tabs yet. Tap \"Add tab\" to create one.</string>
+    <string name="app_drawer_tabs_select_apps">Select apps for %1$s</string>
+    <string name="app_drawer_fast_scroller_sky_blue_label">Sky Blue Fast Scroller</string>
+    <string name="app_drawer_fast_scroller_sky_blue_description">Use ZX Launcher Sky Blue accent for the App Drawer fast scroller</string>
+    <string name="crash_screen_title">ZX Launcher Crashed</string>
+    <string name="crash_screen_subtitle">An unexpected error occurred. Copy the error log below to report this issue.</string>
+    <string name="crash_log_unavailable">No crash log available.</string>
+    <string name="crash_action_copy">Copy Error Log</string>
+    <string name="crash_action_restart">Restart</string>
+    <string name="crash_log_copied">Error log copied to clipboard</string>
 </resources>

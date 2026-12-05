@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="zx_glance_surface">#1A1C1E</color>
+    <color name="zx_glance_on_surface">#E2E2E6</color>
+    <color name="zx_glance_on_surface_variant">#C4C6D0</color>
+    <color name="zx_glance_accent">#8AB4F8</color>
+    <color name="zx_glance_outline">#33E2E2E6</color>
+</resources>
