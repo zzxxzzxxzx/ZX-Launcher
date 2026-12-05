@@ -35,9 +35,9 @@ class TaskbarAppsSearchContainerLayout(context: Context, attrs: AttributeSet?) :
                     val hiddenAppsInSearch = prefs.hiddenAppsInSearch.firstCached()
                     val maxResults = prefs.maxAppSearchResultCount.firstCached()
                     val results = if (prefs.enableFuzzySearch.firstCached()) {
-                        SearchUtils.fuzzySearch(apps.data, query, maxResults, hiddenApps, hiddenAppsInSearch)
+                        SearchUtils.fuzzySearch(apps.data, query, maxResults, hiddenApps, hiddenAppsInSearch, context)
                     } else {
-                        SearchUtils.normalSearch(apps.data, query, maxResults, hiddenApps, hiddenAppsInSearch)
+                        SearchUtils.normalSearch(apps.data, query, maxResults, hiddenApps, hiddenAppsInSearch, context)
                     }
                     val items = ArrayList(results.map { AdapterItem.asApp(it) })
                     if (items.isEmpty()) {

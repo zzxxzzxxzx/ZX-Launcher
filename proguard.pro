@@ -40,3 +40,11 @@
 # This shouldn't concern us much
 -dontwarn androidx.window.extensions.**
 -dontwarn androidx.window.sidecar.**
+
+# ZX Minimal Glance AppWidget
+-keep class app.lawnchair.widget.zxglance.ZxMinimalGlanceProvider { *; }
+-keep class app.lawnchair.widget.zxglance.ZxMinimalGlanceConfigureActivity { *; }
+
+# App Lock & Biometric
+-keep class androidx.biometric.** { *; }
+-keep class app.lawnchair.applock.** { *; }

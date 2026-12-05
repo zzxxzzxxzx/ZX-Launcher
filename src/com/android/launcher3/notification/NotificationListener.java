@@ -50,6 +50,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 import app.lawnchair.NotificationManager;
+import app.lawnchair.applock.AppLockManager;
 
 /**
  * A {@link NotificationListenerService} that sends updates to its
@@ -329,6 +330,9 @@ public class NotificationListener extends NotificationListenerService {
      */
     @WorkerThread
     private boolean notificationIsValidForUI(StatusBarNotification sbn) {
+        if (AppLockManager.shouldHideNotifications(this, sbn.getPackageName())) {
+            return false;
+        }
         Notification notification = sbn.getNotification();
         updateGroupKeyIfNecessary(sbn);
 

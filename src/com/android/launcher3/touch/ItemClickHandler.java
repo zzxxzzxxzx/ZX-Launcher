@@ -44,6 +44,8 @@ import android.view.View;
 import android.view.View.OnClickListener;
 import android.widget.Toast;
 
+import app.lawnchair.applock.AppLockManager;
+
 import com.android.launcher3.BubbleTextView;
 import com.android.launcher3.BuildConfig;
 import com.android.launcher3.Flags;
@@ -435,9 +437,13 @@ public class ItemClickHandler {
                 intent.setPackage(null);
             }
             if ((si.options & WorkspaceItemInfo.FLAG_START_FOR_RESULT) != 0) {
-                launcher.startActivityForResult(item.getIntent(), 0);
-                InstanceId instanceId = new InstanceIdSequence().newInstanceId();
-                launcher.logAppLaunch(launcher.getStatsLogManager(), item, instanceId);
+                Runnable launchForResult = () -> {
+                    launcher.startActivityForResult(item.getIntent(), 0);
+                    InstanceId instanceId = new InstanceIdSequence().newInstanceId();
+                    launcher.logAppLaunch(launcher.getStatsLogManager(), item, instanceId);
+                };
+                String pkg = AppLockManager.extractPackageName(item.getIntent(), item);
+                AppLockManager.launchWithAppLock(launcher, pkg, launchForResult);
                 return;
             }
         }

@@ -138,6 +138,8 @@ import android.util.FloatProperty;
 import android.util.Log;
 import android.util.Pair;
 import android.util.SparseArray;
+
+import app.lawnchair.applock.AppLockManager;
 import android.view.InflateException;
 import android.view.KeyEvent;
 import android.view.KeyboardShortcutGroup;
@@ -2162,6 +2164,18 @@ public class Launcher extends StatefulActivity<LauncherState>
                 mOnDeferredActivityLaunchCallback = null;
             }
             return result;
+        }
+
+        String pkg = AppLockManager.extractPackageName(intent, item);
+        if (AppLockManager.needsAuthentication(this, pkg)) {
+            AppLockManager.launchWithAppLock(this, pkg, () -> {
+                RunnableList actualResult = super.startActivitySafely(v, intent, item);
+                if (actualResult != null && v instanceof BubbleTextView btv) {
+                    btv.setStayPressed(true);
+                    actualResult.add(btv::clearPressedIconState);
+                }
+            });
+            return null;
         }
 
         RunnableList result = super.startActivitySafely(v, intent, item);

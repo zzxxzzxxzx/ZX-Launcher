@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:configure="app.lawnchair.widget.zxglance.ZxMinimalGlanceConfigureActivity"
+    android:description="@string/zx_minimal_glance_description"
+    android:initialLayout="@layout/zx_minimal_glance_widget"
+    android:minHeight="96dp"
+    android:minResizeHeight="72dp"
+    android:minResizeWidth="180dp"
+    android:minWidth="220dp"
+    android:previewLayout="@layout/zx_minimal_glance_preview"
+    android:resizeMode="horizontal|vertical"
+    android:targetCellHeight="2"
+    android:targetCellWidth="4"
+    android:updatePeriodMillis="0"
+    android:widgetCategory="home_screen"
+    android:widgetFeatures="reconfigurable|configuration_optional" />

@@ -38,6 +38,8 @@ class LawnchairAlphabeticalAppsList<T>(
     where T : Context, T : ActivityContext {
 
     private var hiddenApps: Set<String> = setOf()
+    private var tabPackages: Set<String>? = null
+    private var baseItemFilter: Predicate<ItemInfo>? = null
     private val prefs2 = PreferenceManager2.getInstance(context)
     private val prefs = PreferenceManager.getInstance(context)
 
@@ -73,11 +75,21 @@ class LawnchairAlphabeticalAppsList<T>(
         }
     }
 
+    fun setTabPackageFilter(packages: Set<String>?) {
+        if (tabPackages == packages) return
+        tabPackages = packages
+        updateItemFilter(baseItemFilter)
+    }
+
     override fun updateItemFilter(itemFilter: Predicate<ItemInfo>?) {
+        baseItemFilter = itemFilter
         mItemFilter = Predicate { info ->
             require(info is AppInfo) { "`info` must be an instance of `AppInfo`." }
             val componentKey = info.toComponentKey().toString()
-            (itemFilter?.test(info) != false) && !hiddenApps.contains(componentKey)
+            val pkg = info.componentName?.packageName
+            (itemFilter?.test(info) != false) &&
+                !hiddenApps.contains(componentKey) &&
+                (tabPackages == null || (pkg != null && tabPackages!!.contains(pkg)))
         }
         onAppsUpdated()
     }
@@ -88,8 +100,10 @@ class LawnchairAlphabeticalAppsList<T>(
         filteredList.clear()
         var position = startPosition
 
-        // Show app drawer folders only on main profile, to prevent state complexity
-        if (isWorkOrPrivateSpace(appList)) return super.addAppsWithSections(appList, position)
+        // Show app drawer folders only on main profile and "All" tab, to prevent state complexity
+        if (tabPackages != null || isWorkOrPrivateSpace(appList)) {
+            return super.addAppsWithSections(appList, position)
+        }
 
         if (!drawerListDefault) {
             val validApps = appList.mapNotNull { it }

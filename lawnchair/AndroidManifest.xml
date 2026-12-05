@@ -144,6 +144,12 @@
             android:name="app.lawnchair.smartspace.SmartspacePreferencesShortcut"
             android:theme="@style/Theme.Transparent" />
 
+        <activity
+            android:name="app.lawnchair.applock.AppLockAuthActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:theme="@style/Theme.Transparent" />
+
         <receiver
             android:name="app.lawnchair.gestures.handlers.SleepMethodDeviceAdmin$SleepDeviceAdmin"
             android:description="@string/dt2s_admin_hint"
@@ -214,6 +220,32 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/smartspace_appwidget_info" />
         </receiver>
+
+        <receiver
+            android:name="app.lawnchair.widget.zxglance.ZxMinimalGlanceProvider"
+            android:exported="true"
+            android:label="@string/zx_minimal_glance_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.ACTION_POWER_CONNECTED" />
+                <action android:name="android.intent.action.ACTION_POWER_DISCONNECTED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/zx_minimal_glance_info" />
+        </receiver>
+
+        <activity
+            android:name="app.lawnchair.widget.zxglance.ZxMinimalGlanceConfigureActivity"
+            android:exported="true"
+            android:label="@string/zx_minimal_glance_config_title"
+            android:theme="@style/Theme.Lawnchair"
+            android:enableOnBackInvokedCallback="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
 
         <meta-data
             android:name="xyz.paphonb.quickstepswitcher.minSdk"

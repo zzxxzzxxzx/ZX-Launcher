@@ -428,6 +428,7 @@ dependencies {
 
     implementation libs.androidx.recyclerview
     implementation libs.androidx.preference.ktx
+    implementation libs.androidx.biometric
 
     implementation libs.javax.inject
     implementation libs.kotlinx.coroutines.android

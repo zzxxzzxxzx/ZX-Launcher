@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/zx_glance_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="4dp">
+
+    <!-- Dynamic-alpha Deep Navy background -->
+    <ImageView
+        android:id="@+id/zx_glance_background"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@null"
+        android:scaleType="fitXY"
+        android:src="@drawable/zx_glance_bg_navy" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center_vertical"
+        android:orientation="vertical"
+        android:paddingHorizontal="20dp"
+        android:paddingVertical="14dp">
+
+        <!-- Top row: Date (clickable -> Calendar) & Battery status -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextClock
+                android:id="@+id/zx_glance_date"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:format12Hour="EEE, d MMM"
+                android:format24Hour="EEE, d MMM"
+                android:letterSpacing="0.04"
+                android:maxLines="1"
+                android:textColor="@color/zx_glance_on_surface_variant"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                tools:text="Sat, 5 Dec" />
+
+            <LinearLayout
+                android:id="@+id/zx_glance_battery_container"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="8dp">
+
+                <ImageView
+                    android:id="@+id/zx_glance_battery_icon"
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:contentDescription="@string/zx_minimal_glance_battery_desc"
+                    android:src="@drawable/ic_zx_battery" />
+
+                <TextView
+                    android:id="@+id/zx_glance_battery_text"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="4dp"
+                    android:fontFamily="sans-serif-medium"
+                    android:textColor="@color/zx_glance_accent"
+                    android:textSize="13sp"
+                    tools:text="86%" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Minimal Blue Accent Divider -->
+        <ImageView
+            android:layout_width="32dp"
+            android:layout_height="2dp"
+            android:layout_marginTop="6dp"
+            android:layout_marginBottom="4dp"
+            android:contentDescription="@null"
+            android:scaleType="fitXY"
+            android:src="@drawable/zx_glance_accent_bar" />
+
+        <!-- Bottom row: Digital Clock (clickable -> Clock/Alarm) -->
+        <TextClock
+            android:id="@+id/zx_glance_clock"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:fontFamily="sans-serif-light"
+            android:format12Hour="hh:mm"
+            android:format24Hour="HH:mm"
+            android:letterSpacing="-0.02"
+            android:maxLines="1"
+            android:textColor="@color/zx_glance_on_surface"
+            android:textSize="42sp"
+            tools:text="11:40" />
+
+    </LinearLayout>
+</FrameLayout>

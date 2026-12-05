@@ -25,9 +25,12 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import app.lawnchair.allapps.tabs.DrawerTab
+import app.lawnchair.allapps.tabs.DrawerTabPosition
 import app.lawnchair.animation.FolderAnimationSpeed
 import app.lawnchair.data.Converters
 import app.lawnchair.font.FontCache
@@ -343,6 +346,26 @@ class PreferenceManager2 @Inject constructor(
     val hiddenApps = preference(
         key = stringSetPreferencesKey(name = "hidden_apps"),
         defaultValue = setOf(),
+    )
+
+    val lockedApps = preference(
+        key = stringSetPreferencesKey(name = "locked_apps"),
+        defaultValue = emptySet(),
+    )
+
+    val appLockTimeoutMs = preference(
+        key = longPreferencesKey(name = "app_lock_timeout_ms"),
+        defaultValue = 0L,
+    )
+
+    val appLockHideFromSearch = preference(
+        key = booleanPreferencesKey(name = "app_lock_hide_from_search"),
+        defaultValue = false,
+    )
+
+    val appLockHideNotifications = preference(
+        key = booleanPreferencesKey(name = "app_lock_hide_notifications"),
+        defaultValue = false,
     )
 
     val roundedWidgets = preference(
@@ -894,6 +917,23 @@ class PreferenceManager2 @Inject constructor(
         } else {
             false
         },
+    )
+
+    val appDrawerTabsEnabled = preference(
+        key = booleanPreferencesKey("app_drawer_tabs_enabled"),
+        defaultValue = false,
+    )
+
+    val appDrawerTabs = serializablePreference<List<DrawerTab>>(
+        key = stringPreferencesKey("app_drawer_custom_tabs"),
+        defaultValue = emptyList(),
+    )
+
+    val appDrawerTabPosition = preference(
+        key = stringPreferencesKey("app_drawer_tab_position"),
+        defaultValue = DrawerTabPosition.TOP,
+        parse = DrawerTabPosition::fromId,
+        save = DrawerTabPosition::id,
     )
 
     private inline fun <reified T> serializablePreference(

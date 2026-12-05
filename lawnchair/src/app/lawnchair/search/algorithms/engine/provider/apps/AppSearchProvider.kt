@@ -25,28 +25,28 @@ object AppSearchProvider {
         val queryNormalized = stripDiacritics(query).lowercase(Locale.getDefault())
 
         val appResults = if (enableFuzzySearch) {
-            fuzzySearch(allApps.data, queryNormalized, maxAppResults, hiddenApps, hiddenAppsInSearch)
+            fuzzySearch(allApps.data, queryNormalized, maxAppResults, hiddenApps, hiddenAppsInSearch, context)
         } else {
-            normalSearch(allApps.data, queryNormalized, maxAppResults, hiddenApps, hiddenAppsInSearch)
+            normalSearch(allApps.data, queryNormalized, maxAppResults, hiddenApps, hiddenAppsInSearch, context)
         }
 
         return appResults.map { SearchResult.App(data = it) }
     }
 
-    private fun normalSearch(apps: List<AppInfo>, query: String, maxResultsCount: Int, hiddenApps: Set<String>, hiddenAppsInSearch: String): List<AppInfo> {
+    private fun normalSearch(apps: List<AppInfo>, query: String, maxResultsCount: Int, hiddenApps: Set<String>, hiddenAppsInSearch: String, context: Context): List<AppInfo> {
         // Do an intersection of the words in the query and each title, and filter out all the
         // apps that don't match all of the words in the query.
         val matcher = StringMatcherUtility.StringMatcher.getInstance()
         return apps.asSequence()
             .filter { StringMatcherUtility.matches(query, stripDiacritics(it.title.toString()), matcher) }
-            .filterHiddenApps(query, hiddenApps, hiddenAppsInSearch)
+            .filterHiddenApps(query, hiddenApps, hiddenAppsInSearch, context)
             .take(maxResultsCount)
             .toList()
     }
 
-    private fun fuzzySearch(apps: List<AppInfo>, query: String, maxResultsCount: Int, hiddenApps: Set<String>, hiddenAppsInSearch: String): List<AppInfo> {
+    private fun fuzzySearch(apps: List<AppInfo>, query: String, maxResultsCount: Int, hiddenApps: Set<String>, hiddenAppsInSearch: String, context: Context): List<AppInfo> {
         val filteredApps = apps.asSequence()
-            .filterHiddenApps(query, hiddenApps, hiddenAppsInSearch)
+            .filterHiddenApps(query, hiddenApps, hiddenAppsInSearch, context)
             .toList()
 
         return filteredApps
