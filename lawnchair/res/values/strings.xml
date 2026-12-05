@@ -1168,4 +1168,10 @@
     <string name="app_drawer_tabs_select_apps">Select apps for %1$s</string>
     <string name="app_drawer_fast_scroller_sky_blue_label">Sky Blue Fast Scroller</string>
     <string name="app_drawer_fast_scroller_sky_blue_description">Use ZX Launcher Sky Blue accent for the App Drawer fast scroller</string>
+    <string name="crash_screen_title">ZX Launcher Crashed</string>
+    <string name="crash_screen_subtitle">An unexpected error occurred. Copy the error log below to report this issue.</string>
+    <string name="crash_log_unavailable">No crash log available.</string>
+    <string name="crash_action_copy">Copy Error Log</string>
+    <string name="crash_action_restart">Restart</string>
+    <string name="crash_log_copied">Error log copied to clipboard</string>
 </resources>

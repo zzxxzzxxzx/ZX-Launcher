@@ -3,9 +3,8 @@ package app.lawnchair.allapps.views
 import android.content.Context
 import android.util.AttributeSet
 import android.util.Log
-import android.view.Gravity
 import android.view.View
-import android.widget.FrameLayout
+import android.widget.RelativeLayout
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -71,6 +70,7 @@ class SearchContainerView @JvmOverloads constructor(
     private var baseRvPaddingTop: Int? = null
     private var baseRvPaddingBottom: Int? = null
     private var lastBottomInset: Int = 0
+    private var pendingFilterRunnable: Runnable? = null
 
     override fun createSearchUiDelegate() = LawnchairSearchUiDelegate(this)
 
@@ -100,6 +100,8 @@ class SearchContainerView @JvmOverloads constructor(
     }
 
     override fun onDetachedFromWindow() {
+        pendingFilterRunnable?.let { mainRecyclerView?.removeCallbacks(it) }
+        pendingFilterRunnable = null
         tabObserverJob?.cancel()
         tabObserverJob = null
         super.onDetachedFromWindow()
@@ -117,7 +119,7 @@ class SearchContainerView @JvmOverloads constructor(
 
     private fun setupCustomTabBar() {
         val composeView = ComposeView(context).apply {
-            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindow)
             setContent {
                 LawnchairTheme {
                     val enabled by prefs2.appDrawerTabsEnabled.asState()
@@ -136,14 +138,13 @@ class SearchContainerView @JvmOverloads constructor(
             }
         }
         tabBarView = composeView
-        addView(
-            composeView,
-            FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT,
-                FrameLayout.LayoutParams.WRAP_CONTENT,
-                Gravity.TOP,
-            ),
-        )
+        val initialLp = RelativeLayout.LayoutParams(
+            RelativeLayout.LayoutParams.MATCH_PARENT,
+            RelativeLayout.LayoutParams.WRAP_CONTENT,
+        ).apply {
+            addRule(RelativeLayout.ALIGN_PARENT_TOP)
+        }
+        addView(composeView, initialLp)
 
         ViewCompat.setOnApplyWindowInsetsListener(this) { _, insets ->
             lastBottomInset = insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom
@@ -154,31 +155,55 @@ class SearchContainerView @JvmOverloads constructor(
     private fun applyTabBarLayout(state: TabBarState) {
         val bar = tabBarView ?: return
         val visible = state.enabled && state.tabs.isNotEmpty() && !isSearching
-        bar.visibility = if (visible) View.VISIBLE else View.GONE
+        val targetVisibility = if (visible) View.VISIBLE else View.GONE
+        if (bar.visibility != targetVisibility) {
+            bar.visibility = targetVisibility
+        }
         if (!visible) {
             setMainRecyclerPadding(topExtra = 0, bottomExtra = 0)
             return
         }
 
-        val lp = (bar.layoutParams as? FrameLayout.LayoutParams) ?: FrameLayout.LayoutParams(
-            FrameLayout.LayoutParams.MATCH_PARENT,
-            FrameLayout.LayoutParams.WRAP_CONTENT,
+        val lp = (bar.layoutParams as? RelativeLayout.LayoutParams) ?: RelativeLayout.LayoutParams(
+            RelativeLayout.LayoutParams.MATCH_PARENT,
+            RelativeLayout.LayoutParams.WRAP_CONTENT,
         )
         val tabBarHeightPx = (52 * resources.displayMetrics.density).toInt()
-        if (state.position == DrawerTabPosition.BOTTOM) {
-            lp.gravity = Gravity.BOTTOM
-            lp.topMargin = 0
-            lp.bottomMargin = lastBottomInset + (8 * resources.displayMetrics.density).toInt()
+        val isBottom = state.position == DrawerTabPosition.BOTTOM
+        val targetTopMargin: Int
+        val targetBottomMargin: Int
+        if (isBottom) {
+            targetTopMargin = 0
+            targetBottomMargin = lastBottomInset + (8 * resources.displayMetrics.density).toInt()
             setMainRecyclerPadding(topExtra = 0, bottomExtra = tabBarHeightPx)
         } else {
-            lp.gravity = Gravity.TOP
             val searchBottom = mSearchContainer?.bottom?.takeIf { it > 0 }
                 ?: resources.getDimensionPixelSize(R.dimen.search_box_container_height)
-            lp.topMargin = searchBottom
-            lp.bottomMargin = 0
+            targetTopMargin = searchBottom
+            targetBottomMargin = 0
             setMainRecyclerPadding(topExtra = tabBarHeightPx, bottomExtra = 0)
         }
-        bar.layoutParams = lp
+
+        val currentRules = lp.rules
+        val hasBottomRule = currentRules[RelativeLayout.ALIGN_PARENT_BOTTOM] != 0
+        val hasTopRule = currentRules[RelativeLayout.ALIGN_PARENT_TOP] != 0
+        val needsUpdate = lp.topMargin != targetTopMargin ||
+            lp.bottomMargin != targetBottomMargin ||
+            (isBottom && (!hasBottomRule || hasTopRule)) ||
+            (!isBottom && (!hasTopRule || hasBottomRule))
+
+        if (needsUpdate) {
+            if (isBottom) {
+                lp.removeRule(RelativeLayout.ALIGN_PARENT_TOP)
+                lp.addRule(RelativeLayout.ALIGN_PARENT_BOTTOM)
+            } else {
+                lp.removeRule(RelativeLayout.ALIGN_PARENT_BOTTOM)
+                lp.addRule(RelativeLayout.ALIGN_PARENT_TOP)
+            }
+            lp.topMargin = targetTopMargin
+            lp.bottomMargin = targetBottomMargin
+            bar.layoutParams = lp
+        }
     }
 
     private fun updateTabBarVisibility() {
@@ -223,27 +248,35 @@ class SearchContainerView @JvmOverloads constructor(
             }
         }
 
-        val applyAction = Runnable {
-            try {
-                val activeRv = resolveMainRecyclerView() ?: return@Runnable
-                if (!activeRv.isAttachedToWindow) return@Runnable
-                val appsList = activeRv.apps as? LawnchairAlphabeticalAppsList<*> ?: return@Runnable
-                if (appsList.getTabPackageFilter() == targetPackages) return@Runnable
+        pendingFilterRunnable?.let { rv.removeCallbacks(it) }
+        val applyAction = object : Runnable {
+            override fun run() {
+                if (pendingFilterRunnable === this) {
+                    pendingFilterRunnable = null
+                }
+                try {
+                    val activeRv = resolveMainRecyclerView() ?: return
+                    if (!activeRv.isAttachedToWindow) return
+                    if (activeRv.isComputingLayout) {
+                        pendingFilterRunnable = this
+                        activeRv.post(this)
+                        return
+                    }
+                    val appsList = activeRv.apps as? LawnchairAlphabeticalAppsList<*> ?: return
+                    if (appsList.getTabPackageFilter() == targetPackages) return
 
-                activeRv.stopScroll()
-                (activeRv.layoutManager as? GridLayoutManager)?.spanSizeLookup?.invalidateSpanIndexCache()
-                appsList.setTabPackageFilter(targetPackages)
-                activeRv.scrollToTop()
-            } catch (t: Throwable) {
-                Log.e(TAG, "Failed to apply app drawer tab filter", t)
+                    activeRv.stopScroll()
+                    (activeRv.layoutManager as? GridLayoutManager)?.spanSizeLookup?.invalidateSpanIndexCache()
+                    appsList.setTabPackageFilter(targetPackages)
+                    activeRv.scrollToPosition(0)
+                } catch (t: Throwable) {
+                    Log.e(TAG, "Failed to apply app drawer tab filter", t)
+                }
             }
         }
 
-        if (rv.isComputingLayout) {
-            rv.post(applyAction)
-        } else {
-            applyAction.run()
-        }
+        pendingFilterRunnable = applyAction
+        rv.post(applyAction)
     }
 
     private data class TabBarState(

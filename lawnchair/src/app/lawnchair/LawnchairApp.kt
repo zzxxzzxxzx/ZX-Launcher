@@ -47,6 +47,7 @@ import app.lawnchair.flowerpot.Flowerpot
 import app.lawnchair.preferences.PreferenceManager
 import app.lawnchair.ui.ModalBottomSheetContent
 import app.lawnchair.ui.preferences.destinations.openAppInfo
+import app.lawnchair.util.CrashHandler
 import app.lawnchair.util.DecorReattachGuard
 import app.lawnchair.util.restartLauncher
 import app.lawnchair.util.unsafeLazy
@@ -73,6 +74,7 @@ class LawnchairApp : LauncherApplication() {
 
     override fun onCreate() {
         super.onCreate()
+        CrashHandler.install(this)
         instance = this
         QuickStepContract.sRecentsDisabled = !recentsEnabled
         Flowerpot.Manager.getInstance(this)

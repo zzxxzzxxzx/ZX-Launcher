@@ -68,3 +68,7 @@
 -keepclassmembers class <1>$Companion {
     kotlinx.serialization.KSerializer serializer(...);
 }
+
+# In-App Crash Catcher
+-keep class app.lawnchair.ui.crash.CrashActivity { *; }
+-keep class app.lawnchair.util.CrashHandler { *; }
