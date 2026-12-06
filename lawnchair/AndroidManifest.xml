@@ -254,6 +254,141 @@
             </intent-filter>
         </activity>
 
+        <!-- ZX Native Widget Suite (8 Widgets) -->
+        <receiver
+            android:name="com.zzxxzzxxzx.zxlauncher.widgets.providers.ZxAnalogClockWidgetProvider"
+            android:exported="true"
+            android:label="@string/zx_widget_analog_clock_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/zx_widget_analog_clock_info" />
+        </receiver>
+
+        <receiver
+            android:name="com.zzxxzzxxzx.zxlauncher.widgets.providers.ZxVerticalClockWidgetProvider"
+            android:exported="true"
+            android:label="@string/zx_widget_vertical_clock_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/zx_widget_vertical_clock_info" />
+        </receiver>
+
+        <receiver
+            android:name="com.zzxxzzxxzx.zxlauncher.widgets.providers.ZxSearchPillWidgetProvider"
+            android:exported="true"
+            android:label="@string/zx_widget_search_pill_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/zx_widget_search_pill_info" />
+        </receiver>
+
+        <receiver
+            android:name="com.zzxxzzxxzx.zxlauncher.widgets.providers.ZxSystemMonitorWidgetProvider"
+            android:exported="true"
+            android:label="@string/zx_widget_system_monitor_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.ACTION_POWER_CONNECTED" />
+                <action android:name="android.intent.action.ACTION_POWER_DISCONNECTED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="com.zzxxzzxxzx.zxlauncher.widgets.ACTION_MANUAL_REFRESH" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/zx_widget_system_monitor_info" />
+        </receiver>
+
+        <receiver
+            android:name="com.zzxxzzxxzx.zxlauncher.widgets.providers.ZxQuickTogglesWidgetProvider"
+            android:exported="true"
+            android:label="@string/zx_widget_quick_toggles_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/zx_widget_quick_toggles_info" />
+        </receiver>
+
+        <receiver
+            android:name="com.zzxxzzxxzx.zxlauncher.widgets.providers.ZxCalendarCardWidgetProvider"
+            android:exported="true"
+            android:label="@string/zx_widget_calendar_card_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/zx_widget_calendar_card_info" />
+        </receiver>
+
+        <receiver
+            android:name="com.zzxxzzxxzx.zxlauncher.widgets.providers.ZxQuickNoteWidgetProvider"
+            android:exported="true"
+            android:label="@string/zx_widget_quick_note_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/zx_widget_quick_note_info" />
+        </receiver>
+
+        <receiver
+            android:name="com.zzxxzzxxzx.zxlauncher.widgets.providers.ZxBatteryGaugeWidgetProvider"
+            android:exported="true"
+            android:label="@string/zx_widget_battery_gauge_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.ACTION_POWER_CONNECTED" />
+                <action android:name="android.intent.action.ACTION_POWER_DISCONNECTED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="com.zzxxzzxxzx.zxlauncher.widgets.ACTION_MANUAL_REFRESH" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/zx_widget_battery_gauge_info" />
+        </receiver>
+
+        <activity
+            android:name="com.zzxxzzxxzx.zxlauncher.widgets.ui.ZxWidgetConfigureActivity"
+            android:exported="true"
+            android:label="@string/zx_widget_config_title"
+            android:theme="@style/Theme.Lawnchair"
+            android:enableOnBackInvokedCallback="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name="com.zzxxzzxxzx.zxlauncher.widgets.ui.ZxQuickNoteEditorActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:label="@string/zx_widget_quick_note_editor_title"
+            android:theme="@style/Theme.Transparent"
+            android:windowSoftInputMode="adjustResize" />
+
+        <service
+            android:name="com.zzxxzzxxzx.zxlauncher.widgets.core.ZxWidgetUpdateJobService"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+
         <meta-data
             android:name="xyz.paphonb.quickstepswitcher.minSdk"
             android:value="${quickstepMinSdk}" />

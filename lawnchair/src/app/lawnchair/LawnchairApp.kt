@@ -54,6 +54,7 @@ import app.lawnchair.util.unsafeLazy
 import app.lawnchair.views.ComposeBottomSheet
 import app.lawnchair.widget.zxglance.ZxMinimalGlanceProvider
 import com.android.launcher3.BuildConfig
+import com.zzxxzzxxzx.zxlauncher.widgets.core.WidgetUpdateScheduler
 import com.android.launcher3.InvariantDeviceProfile
 import com.android.launcher3.Launcher
 import com.android.launcher3.LauncherApplication
@@ -83,6 +84,7 @@ class LawnchairApp : LauncherApplication() {
         DecorReattachGuard.install(this)
         scheduleBaselineProfileInstall()
         ZxMinimalGlanceProvider.ensureBatteryMonitorRegistered(this)
+        WidgetUpdateScheduler.sync(this)
     }
 
     /**

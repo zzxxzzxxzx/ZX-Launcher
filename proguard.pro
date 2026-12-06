@@ -72,3 +72,9 @@
 # In-App Crash Catcher
 -keep class app.lawnchair.ui.crash.CrashActivity { *; }
 -keep class app.lawnchair.util.CrashHandler { *; }
+
+# ZX Native Widget Suite & JobScheduler Update Service
+-keep class com.zzxxzzxxzx.zxlauncher.widgets.** { *; }
+-keepclassmembers class com.zzxxzzxxzx.zxlauncher.widgets.** { *; }
+-keep class * extends android.app.job.JobService { *; }
+-keep class * extends android.appwidget.AppWidgetProvider { *; }

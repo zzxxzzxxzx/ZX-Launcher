@@ -61,6 +61,7 @@ import app.lawnchair.ui.preferences.destinations.icons.AdvancedIconPreferences
 import app.lawnchair.ui.preferences.destinations.icons.IconPackPreferences
 import app.lawnchair.ui.preferences.destinations.icons.ThemedIconsPreferences
 import com.android.launcher3.util.ComponentKey
+import com.zzxxzzxxzx.zxlauncher.widgets.ui.ZxWidgetsSettingsScreen
 import soup.compose.material.motion.animation.materialSharedAxisXIn
 import soup.compose.material.motion.animation.materialSharedAxisXOut
 import soup.compose.material.motion.animation.rememberSlideDistance
@@ -164,6 +165,10 @@ fun PreferenceNavigation(
             deepLinks = getDeepLink(Smartspace),
         ) { SmartspacePreferences(fromWidget = false) }
         composable<SmartspaceWidget> { SmartspacePreferences(fromWidget = true) }
+
+        composable<Widgets>(
+            deepLinks = getDeepLink(Widgets),
+        ) { ZxWidgetsSettingsScreen() }
 
         composable<AppDrawer>(
             deepLinks = getDeepLink(AppDrawer),

@@ -1174,4 +1174,81 @@
     <string name="crash_action_copy">Copy Error Log</string>
     <string name="crash_action_restart">Restart</string>
     <string name="crash_log_copied">Error log copied to clipboard</string>
+
+    <!-- ZX Native Widget Suite -->
+    <string name="zx_widgets_settings_title">Widgets</string>
+    <string name="zx_widgets_settings_description">Configure ZX Native Widget refresh frequency and updates</string>
+    <string name="zx_widgets_settings_actions_heading">Actions</string>
+    <string name="zx_widget_config_title">Customize ZX Widget</string>
+    <string name="zx_widget_config_preview_summary">Opacity %1$d%% · %2$s</string>
+
+    <!-- Widget Refresh Interval -->
+    <string name="zx_widget_refresh_interval_title">Widget Refresh Interval</string>
+    <string name="zx_widget_refresh_interval_global_desc">Default update schedule for all ZX Native Widgets. Individual widgets can override this setting.</string>
+    <string name="zx_widget_refresh_use_global">Use Default Setting</string>
+    <string name="zx_widget_refresh_smart">Smart / Screen-On Only</string>
+    <string name="zx_widget_refresh_smart_desc">Updates when screen turns on or battery changes without waking the device while asleep</string>
+    <string name="zx_widget_refresh_15m">Every 15 Minutes</string>
+    <string name="zx_widget_refresh_15m_desc">Periodic background update every 15 minutes</string>
+    <string name="zx_widget_refresh_30m">Every 30 Minutes</string>
+    <string name="zx_widget_refresh_30m_desc">Balanced periodic update every 30 minutes</string>
+    <string name="zx_widget_refresh_1h">Every 1 Hour</string>
+    <string name="zx_widget_refresh_1h_desc">Power-saving periodic update every hour</string>
+    <string name="zx_widget_refresh_manual">Manual Tap Only</string>
+    <string name="zx_widget_refresh_manual_desc">Updates only when you tap the refresh button on a widget</string>
+    <string name="zx_widget_refresh_all_now">Refresh All Widgets Now</string>
+    <string name="zx_widget_refresh_all_now_desc">Immediately update all active ZX Native Widgets on your home screen</string>
+    <string name="zx_widget_refreshed_toast">ZX widgets refreshed</string>
+    <string name="zx_widget_refresh_now">Refresh</string>
+
+    <!-- 1. ZX Analog Clock -->
+    <string name="zx_widget_analog_clock_name">ZX Analog Clock</string>
+    <string name="zx_widget_analog_clock_desc">Minimal Material 3 analog clock with Dynamic Color dial and hands</string>
+
+    <!-- 2. ZX Vertical Dual-Tone Clock -->
+    <string name="zx_widget_vertical_clock_name">ZX Vertical Clock</string>
+    <string name="zx_widget_vertical_clock_desc">Modern stacked dual-tone digital clock with date</string>
+
+    <!-- 3. ZX Search & Quick Pill -->
+    <string name="zx_widget_search_pill_name">ZX Search Pill</string>
+    <string name="zx_widget_search_pill_desc">Capsule search bar with quick voice search and camera shortcuts</string>
+    <string name="zx_widget_search_hint">Search…</string>
+    <string name="zx_widget_voice_search_desc">Voice search</string>
+    <string name="zx_widget_camera_shortcut_desc">Open camera</string>
+
+    <!-- 4. ZX System & Battery Monitor -->
+    <string name="zx_widget_system_monitor_name">ZX System Monitor</string>
+    <string name="zx_widget_system_monitor_desc">Clean dashboard showing battery level, free RAM, and available storage</string>
+    <string name="zx_widget_sysmon_battery">Battery</string>
+    <string name="zx_widget_sysmon_ram">Free RAM</string>
+    <string name="zx_widget_sysmon_storage">Storage</string>
+
+    <!-- 5. ZX Quick Toggles Bar -->
+    <string name="zx_widget_quick_toggles_name">ZX Quick Toggles</string>
+    <string name="zx_widget_quick_toggles_desc">Quick shortcuts for Wi-Fi, Bluetooth, Sound, and ZX Launcher Settings</string>
+    <string name="zx_widget_toggle_wifi">Wi-Fi</string>
+    <string name="zx_widget_toggle_bluetooth">Bluetooth</string>
+    <string name="zx_widget_toggle_sound">Sound</string>
+    <string name="zx_widget_toggle_launcher_settings">ZX Settings</string>
+
+    <!-- 6. ZX Calendar & Date Card -->
+    <string name="zx_widget_calendar_card_name">ZX Calendar Card</string>
+    <string name="zx_widget_calendar_card_desc">Clean date card with weekday, day number, month, and year</string>
+
+    <!-- 7. ZX Quick Note / Sticky Pad -->
+    <string name="zx_widget_quick_note_name">ZX Quick Note</string>
+    <string name="zx_widget_quick_note_desc">Sticky note pad on your home screen—tap to edit anytime</string>
+    <string name="zx_widget_quick_note_header">Quick Note</string>
+    <string name="zx_widget_quick_note_placeholder">Tap to write a note or reminder…</string>
+    <string name="zx_widget_quick_note_preview_sample">• Review UI design\n• Buy coffee beans\n• Call Alex at 5 PM</string>
+    <string name="zx_widget_quick_note_edit">Edit note</string>
+    <string name="zx_widget_quick_note_editor_title">Edit Quick Note</string>
+    <string name="zx_widget_quick_note_clear">Clear</string>
+    <string name="zx_widget_quick_note_save">Save</string>
+
+    <!-- 8. ZX Battery Circle Gauge -->
+    <string name="zx_widget_battery_gauge_name">ZX Battery Gauge</string>
+    <string name="zx_widget_battery_gauge_desc">Compact battery percentage widget with rounded progress indicator</string>
+    <string name="zx_widget_battery_charging">Charging</string>
+    <string name="zx_widget_battery_ready">Ready</string>
 </resources>

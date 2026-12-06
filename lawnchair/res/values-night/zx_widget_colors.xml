@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="zx_widget_surface">@color/zx_glance_surface</color>
+    <color name="zx_widget_on_surface">@color/zx_glance_on_surface</color>
+    <color name="zx_widget_on_surface_variant">@color/zx_glance_on_surface_variant</color>
+    <color name="zx_widget_accent">@color/zx_glance_accent</color>
+    <color name="zx_widget_accent_secondary">#B0BEC5</color>
+    <color name="zx_widget_on_accent">#0B1F3A</color>
+    <color name="zx_widget_outline">@color/zx_glance_outline</color>
+    <color name="zx_widget_chip_surface">#26FFFFFF</color>
+    <color name="zx_widget_progress_track">#338AB4F8</color>
+</resources>
