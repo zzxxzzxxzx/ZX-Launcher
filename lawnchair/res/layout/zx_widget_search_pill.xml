@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/zx_widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="4dp">
+
+    <ImageView
+        android:id="@+id/zx_widget_bg"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@null"
+        android:scaleType="fitXY"
+        android:src="@drawable/zx_widget_pill_bg" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="16dp"
+        android:paddingEnd="10dp">
+
+        <LinearLayout
+            android:id="@+id/zx_search_bar_target"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:contentDescription="@string/zx_widget_search_hint"
+                android:src="@drawable/ic_zx_search" />
+
+            <TextView
+                android:id="@+id/zx_search_hint"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="@string/zx_widget_search_hint"
+                android:textColor="@color/zx_widget_on_surface_variant"
+                android:textSize="15sp" />
+        </LinearLayout>
+
+        <ImageView
+            android:id="@+id/zx_search_voice_btn"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:contentDescription="@string/zx_widget_voice_search_desc"
+            android:padding="8dp"
+            android:src="@drawable/ic_zx_mic" />
+
+        <ImageView
+            android:id="@+id/zx_search_camera_btn"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:layout_marginStart="2dp"
+            android:contentDescription="@string/zx_widget_camera_shortcut_desc"
+            android:padding="8dp"
+            android:src="@drawable/ic_zx_camera" />
+    </LinearLayout>
+</FrameLayout>

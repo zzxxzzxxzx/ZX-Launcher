@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/zx_widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="4dp">
+
+    <ImageView
+        android:id="@+id/zx_widget_bg"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@null"
+        android:scaleType="fitXY"
+        android:src="@drawable/zx_widget_card_bg" />
+
+    <FrameLayout
+        android:id="@+id/zx_analog_click_target"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:padding="12dp">
+
+        <AnalogClock
+            android:id="@+id/zx_analog_clock"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_gravity="center"
+            android:dial="@drawable/zx_analog_dial"
+            android:hand_hour="@drawable/zx_analog_hour_hand"
+            android:hand_minute="@drawable/zx_analog_minute_hand" />
+    </FrameLayout>
+</FrameLayout>

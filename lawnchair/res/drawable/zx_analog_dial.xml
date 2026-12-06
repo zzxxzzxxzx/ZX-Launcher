@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="160dp"
+    android:height="160dp"
+    android:viewportWidth="160"
+    android:viewportHeight="160">
+
+    <!-- Subtle inner dial ring -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:pathData="M80,8 A72,72 0 1,1 79.99,8 Z"
+        android:strokeWidth="1.5"
+        android:strokeColor="@color/zx_widget_outline" />
+
+    <!-- Cardinal hour ticks: 12, 3, 6, 9 -->
+    <path
+        android:pathData="M80,15 L80,25"
+        android:strokeWidth="3"
+        android:strokeColor="@color/zx_widget_accent"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M145,80 L135,80"
+        android:strokeWidth="3"
+        android:strokeColor="@color/zx_widget_accent"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M80,145 L80,135"
+        android:strokeWidth="3"
+        android:strokeColor="@color/zx_widget_accent"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M15,80 L25,80"
+        android:strokeWidth="3"
+        android:strokeColor="@color/zx_widget_accent"
+        android:strokeLineCap="round" />
+
+    <!-- Intermediate hour ticks: 1, 2, 4, 5, 7, 8, 10, 11 -->
+    <path
+        android:pathData="M112.5,23.7 L109.5,28.9 M136.3,47.5 L131.1,50.5 M136.3,112.5 L131.1,109.5 M112.5,136.3 L109.5,131.1 M47.5,136.3 L50.5,131.1 M23.7,112.5 L28.9,109.5 M23.7,47.5 L28.9,50.5 M47.5,23.7 L50.5,28.9"
+        android:strokeWidth="2"
+        android:strokeColor="@color/zx_widget_on_surface_variant"
+        android:strokeLineCap="round" />
+</vector>

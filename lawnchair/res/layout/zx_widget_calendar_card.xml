@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/zx_widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="4dp">
+
+    <ImageView
+        android:id="@+id/zx_widget_bg"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@null"
+        android:scaleType="fitXY"
+        android:src="@drawable/zx_widget_card_bg" />
+
+    <LinearLayout
+        android:id="@+id/zx_calendar_card_target"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center_vertical"
+        android:orientation="vertical"
+        android:paddingHorizontal="18dp"
+        android:paddingVertical="14dp">
+
+        <TextClock
+            android:id="@+id/zx_calendar_weekday"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:format12Hour="EEEE"
+            android:format24Hour="EEEE"
+            android:letterSpacing="0.04"
+            android:maxLines="1"
+            android:textColor="@color/zx_widget_accent"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            tools:text="Sunday" />
+
+        <TextClock
+            android:id="@+id/zx_calendar_day"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:format12Hour="d"
+            android:format24Hour="d"
+            android:includeFontPadding="false"
+            android:letterSpacing="-0.03"
+            android:maxLines="1"
+            android:textColor="@color/zx_widget_on_surface"
+            android:textSize="52sp"
+            android:textStyle="bold"
+            tools:text="6" />
+
+        <TextClock
+            android:id="@+id/zx_calendar_month_year"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:ellipsize="end"
+            android:format12Hour="MMMM yyyy"
+            android:format24Hour="MMMM yyyy"
+            android:maxLines="1"
+            android:textColor="@color/zx_widget_on_surface_variant"
+            android:textSize="13sp"
+            tools:text="December 2026" />
+    </LinearLayout>
+</FrameLayout>

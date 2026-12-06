@@ -87,4 +87,81 @@
     <string name="crash_action_copy">คัดลอกบันทึกข้อผิดพลาด</string>
     <string name="crash_action_restart">รีสตาร์ท</string>
     <string name="crash_log_copied">คัดลอกบันทึกข้อผิดพลาดไปยังคลิปบอร์ดแล้ว</string>
+
+    <!-- ZX Native Widget Suite -->
+    <string name="zx_widgets_settings_title">วิดเจ็ต</string>
+    <string name="zx_widgets_settings_description">ตั้งค่าความถี่การอัปเดตและจัดการชุดวิดเจ็ต ZX Native</string>
+    <string name="zx_widgets_settings_actions_heading">การดำเนินการ</string>
+    <string name="zx_widget_config_title">ปรับแต่งวิดเจ็ต ZX</string>
+    <string name="zx_widget_config_preview_summary">ความทึบแสง %1$d%% · %2$s</string>
+
+    <!-- Widget Refresh Interval -->
+    <string name="zx_widget_refresh_interval_title">ความถี่การอัปเดตวิดเจ็ต</string>
+    <string name="zx_widget_refresh_interval_global_desc">กำหนดรอบการอัปเดตเริ่มต้นสำหรับชุดวิดเจ็ต ZX ทั้งหมด (สามารถปรับแยกเฉพาะตัวได้ในหน้าตั้งค่าวิดเจ็ต)</string>
+    <string name="zx_widget_refresh_use_global">ใช้ค่าเริ่มต้นกลาง</string>
+    <string name="zx_widget_refresh_smart">อัจฉริยะ / เปิดหน้าจออัปเดต</string>
+    <string name="zx_widget_refresh_smart_desc">อัปเดตเมื่อเปิดหน้าจอหรือสถานะแบตเตอรี่เปลี่ยน โดยไม่ปลุกเครื่องขณะปิดจอ</string>
+    <string name="zx_widget_refresh_15m">ทุก 15 นาที</string>
+    <string name="zx_widget_refresh_15m_desc">อัปเดตข้อมูลอัตโนมัติในเบื้องหลังทุก 15 นาที</string>
+    <string name="zx_widget_refresh_30m">ทุก 30 นาที</string>
+    <string name="zx_widget_refresh_30m_desc">อัปเดตข้อมูลอย่างสมดุลทุก 30 นาที</string>
+    <string name="zx_widget_refresh_1h">ทุก 1 ชั่วโมง</string>
+    <string name="zx_widget_refresh_1h_desc">ประหยัดพลังงาน อัปเดตข้อมูลทุก 1 ชั่วโมง</string>
+    <string name="zx_widget_refresh_manual">อัปเดตเองเท่านั้น</string>
+    <string name="zx_widget_refresh_manual_desc">อัปเดตเฉพาะเมื่อผู้ใช้กดปุ่มรีเฟรชบนวิดเจ็ต</string>
+    <string name="zx_widget_refresh_all_now">รีเฟรชวิดเจ็ตทั้งหมดทันที</string>
+    <string name="zx_widget_refresh_all_now_desc">สั่งอัปเดตข้อมูลวิดเจ็ต ZX ทั้งหมดบนหน้าจอหลักทันที</string>
+    <string name="zx_widget_refreshed_toast">รีเฟรชวิดเจ็ต ZX เรียบร้อยแล้ว</string>
+    <string name="zx_widget_refresh_now">รีเฟรช</string>
+
+    <!-- 1. ZX Analog Clock -->
+    <string name="zx_widget_analog_clock_name">นาฬิกาเข็ม ZX</string>
+    <string name="zx_widget_analog_clock_desc">นาฬิกาแบบเข็มดีไซน์มินิมอล ปรับสีตามธีม Dynamic Color อัตโนมัติ</string>
+
+    <!-- 2. ZX Vertical Dual-Tone Clock -->
+    <string name="zx_widget_vertical_clock_name">นาฬิกาแนวตั้ง ZX</string>
+    <string name="zx_widget_vertical_clock_desc">นาฬิกาดิจิทัลตัวเลขใหญ่เรียงแนวตั้งแบบทูโทน พร้อมแสดงวันที่</string>
+
+    <!-- 3. ZX Search & Quick Pill -->
+    <string name="zx_widget_search_pill_name">แถบค้นหา ZX</string>
+    <string name="zx_widget_search_pill_desc">แถบค้นหาทรงแคปซูล พร้อมทางลัดค้นหาด้วยเสียงและเปิดกล้อง</string>
+    <string name="zx_widget_search_hint">ค้นหา…</string>
+    <string name="zx_widget_voice_search_desc">ค้นหาด้วยเสียง</string>
+    <string name="zx_widget_camera_shortcut_desc">เปิดกล้อง</string>
+
+    <!-- 4. ZX System & Battery Monitor -->
+    <string name="zx_widget_system_monitor_name">สถานะระบบและแบตเตอรี่ ZX</string>
+    <string name="zx_widget_system_monitor_desc">แดชบอร์ดแสดงเปอร์เซ็นต์แบตเตอรี่ RAM คงเหลือ และพื้นที่จัดเก็บข้อมูล</string>
+    <string name="zx_widget_sysmon_battery">แบตเตอรี่</string>
+    <string name="zx_widget_sysmon_ram">RAM เหลือ</string>
+    <string name="zx_widget_sysmon_storage">พื้นที่เหลือ</string>
+
+    <!-- 5. ZX Quick Toggles Bar -->
+    <string name="zx_widget_quick_toggles_name">แถบทางลัดด่วน ZX</string>
+    <string name="zx_widget_quick_toggles_desc">ทางลัดเปิดการตั้งค่า Wi-Fi, Bluetooth, เสียง และตั้งค่า ZX Launcher</string>
+    <string name="zx_widget_toggle_wifi">Wi-Fi</string>
+    <string name="zx_widget_toggle_bluetooth">บลูทูธ</string>
+    <string name="zx_widget_toggle_sound">เสียง</string>
+    <string name="zx_widget_toggle_launcher_settings">ตั้งค่า ZX</string>
+
+    <!-- 6. ZX Calendar & Date Card -->
+    <string name="zx_widget_calendar_card_name">การ์ดปฏิทิน ZX</string>
+    <string name="zx_widget_calendar_card_desc">การ์ดแสดงวันในสัปดาห์ วันที่ตัวเลขขนาดใหญ่ เดือน และปี</string>
+
+    <!-- 7. ZX Quick Note / Sticky Pad -->
+    <string name="zx_widget_quick_note_name">โน้ตด่วน ZX</string>
+    <string name="zx_widget_quick_note_desc">กระดาษโน้ตบนหน้าจอหลัก แตะเพื่อพิมพ์แก้ไขข้อความได้ทันที</string>
+    <string name="zx_widget_quick_note_header">โน้ตด่วน</string>
+    <string name="zx_widget_quick_note_placeholder">แตะเพื่อจดโน้ตหรือรายการเตือนความจำ…</string>
+    <string name="zx_widget_quick_note_preview_sample">• ตรวจงานออกแบบ UI\n• ซื้อเมล็ดกาแฟ\n• โทรหาเพื่อนตอน 17:00 น.</string>
+    <string name="zx_widget_quick_note_edit">แก้ไขโน้ต</string>
+    <string name="zx_widget_quick_note_editor_title">แก้ไขโน้ตด่วน</string>
+    <string name="zx_widget_quick_note_clear">ล้างข้อความ</string>
+    <string name="zx_widget_quick_note_save">บันทึก</string>
+
+    <!-- 8. ZX Battery Circle Gauge -->
+    <string name="zx_widget_battery_gauge_name">เกจแบตเตอรี่ ZX</string>
+    <string name="zx_widget_battery_gauge_desc">วิดเจ็ตขนาดกะทัดรัดแสดงเปอร์เซ็นต์แบตเตอรี่ พร้อมแถบสถานะพลังงาน</string>
+    <string name="zx_widget_battery_charging">กำลังชาร์จ</string>
+    <string name="zx_widget_battery_ready">พร้อมใช้</string>
 </resources>
