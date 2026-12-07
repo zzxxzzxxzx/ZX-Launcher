@@ -206,7 +206,7 @@ private fun UsageInsightsPermissionCard(
                     tint = MaterialTheme.colorScheme.onErrorContainer,
                 )
                 Text(
-                    text = stringResource(R.string.zx_wellbeing_permission_missing),
+                    text = stringResource(R.string.zx_wellbeing_permission_missing_title),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onErrorContainer,
