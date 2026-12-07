@@ -1,7 +1,39 @@
 # ZX Launcher Project Rules
 
-## Release & Version Updates
+## 1. Architecture & Critical Boundaries (Do Not Touch)
+- **Package Isolation:** Implement all ZX Launcher custom features inside isolated sub-packages under `com.zzxxzzxxzx.zxlauncher.*` (e.g., `.widgets`, `.updater`, `.effects`, `.backup`, `.tools`) within `lawnchair/` and `compose/`.
+- **Do Not Modify AOSP Base Code:** Never alter core AOSP Launcher3 files in `src/`, `quickstep/`, `src_no_quickstep/`, `Android.bp`, or the `com.android.launcher3.*` packages.
+- **Do Not Modify Database Schemas:** Never alter Room `AppDatabase` schemas (`schemas/app.lawnchair.data.AppDatabase`) or perform destructive migrations. Use Jetpack `DataStore` or `SharedPreferences` for storing custom feature configurations.
+- **Keep Upstream Credits Intact:** Never delete `LICENSE.txt` or open-source attributions for Lawnchair and AOSP.
 
+## 2. Build System & Dependencies (`build.gradle`)
+- **Strict Freeze on Build Configurations:** **NEVER** modify `build.gradle`, `gradle/libs.versions.toml`, or plugin versions (especially KSP, Kotlin, and AGP).
+- **Zero New External Dependencies:** Use only existing project libraries (`Jetpack Compose`, `WorkManager`, `DataStore`) and standard Android SDK APIs (`RemoteViews`, `HttpURLConnection`, `DownloadManager`, `FileProvider`, `SensorManager`, `UsageStatsManager`).
+
+## 3. R8 / ProGuard Release Safety
+- **Mandatory `@Keep` & ProGuard Rules:** All release builds run with R8/ProGuard enabled. Whenever creating or modifying:
+  - JSON/DataStore serialization data models
+  - `AppWidgetProvider` classes
+  - `WorkManager` `Worker` / `CoroutineWorker` classes
+  - `BroadcastReceiver` or custom `Activity` classes
+  You **MUST** annotate them with `@androidx.annotation.Keep` and add corresponding `-keep` rules in both `proguard.pro` and `proguard.flags`.
+
+## 4. UI/UX, Dynamic Theme & WindowInsets
+- **100% System Theme Adherence:** Never hardcode colors or custom font families. Always bind UI colors to `MaterialTheme.colorScheme` (Compose) and `@android:color/system_accent1_*` / `@android:color/system_neutral1_*` (XML/RemoteViews) so features automatically adapt to Material You Dynamic Color and Day/Night themes.
+- **Reuse Existing Systems:** For AppWidgets, hook into the existing background transparency/opacity system rather than duplicating settings.
+- **WindowInsets & Edge-to-Edge:**
+  - Any overlay or bar added to the App Drawer must dynamically account for its height plus `WindowInsets` (Status/Navigation bars) in `paddingTop`/`paddingBottom` with `clipToPadding = false` to prevent overlapping app icons.
+  - Full-screen visual effects (such as Edge Glow) must render true edge-to-edge behind system bars and conform to physical screen corner radii (`WindowInsets.getRoundedCorner()`).
+
+## 5. Localization Protocol (English & Thai)
+- **Dual-Language Updates Required:** Every user-facing string (menus, summaries, widget names/descriptions, notifications, dialogs) added to `res/values/strings.xml` **MUST** have a natural, accurate Thai translation added simultaneously to `res/values-th/strings.xml`.
+- **XML & Format Safety:** Properly escape apostrophes/quotes (`\'`, `\"`, `&amp;`) and verify that all format specifiers (`%1$s`, `%d`, `%s`) match identically between `values` and `values-th`.
+
+## 6. Agent Execution & Verification Workflow
+- **Plan First, Code After Approval:** Before modifying or creating files, inspect the relevant existing files and present a concise file-change plan for user confirmation.
+- **Skip Heavy Local Release Builds:** Do not run full release APK builds locally. Verify Kotlin/XML syntax and ProGuard rules cleanly so the user can push changes to trigger GitHub Actions CI/CD builds.
+
+## 7. Release & Version Updates
 Whenever creating a new version or preparing a release:
 
 1. **Keep `CHANGELOG.md` up to date**:
