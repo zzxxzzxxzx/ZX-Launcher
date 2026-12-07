@@ -2,7 +2,7 @@
 
 All notable changes to **ZX Launcher** are listed here.
 
-## [16.1.2] - 2026-12-08
+## [16.2.0] - 2026-12-08
 ### Added
 - **App Usage Insights & Weekly Report**: 7-day screen time bar chart (`Canvas` themed with `MaterialTheme.colorScheme`), top 5 most-used apps of the week, and daily screen unlock/wakeup counts powered by `UsageStatsManager`.
 - **Auto-Backup Scheduler**: Automatic daily or weekly `.zxbackup` snapshots saved to `Downloads` (`ZXLauncher_AutoBackup_YYYYMMDD.zxbackup`) with automatic retention of the 3 latest auto-backups, last backup status, and a one-tap **Back Up Now** button in Backup & Restore Settings.
@@ -10,11 +10,17 @@ All notable changes to **ZX Launcher** are listed here.
   - New **Circle to Search** action with automatic fallback to Google Lens / Google Search, available in Home button tap, Launcher Gestures, and Shake to Action.
   - Registered `VoiceInteractionService`, `VoiceInteractionSessionService`, and Assist Activity so ZX Launcher can be selected as Android's Default Digital Assistant for long-press Home from any screen.
   - Dedicated **Circle to Search** settings page under Gestures with live Default Assistant status, shortcut to system Voice Input/Assistant settings, and quick test trigger.
+- **Layout Profiles**: Save and switch between multiple home screen layout profiles.
+- **Now Playing Media Pill & Notification Vault**: Floating Now Playing pill and searchable notification history vault via `ZXNotificationService`.
+- **Hidden Space & Decoy Mode**: Biometric and Master/Decoy PIN protected hidden app space accessible via secret search code or Edge Sidebar shortcut.
+- **Edge Sidebar & Quick Launch Pad**: Customizable edge handle with quick-launch app pad.
+- **Smart Folders & Home Auto-Grouper**: Automatic home screen app grouping and smart folder support.
 
 ### Improved
 - Removed the upstream Lawnchair 16 promotional announcement banner from the top of the main Settings dashboard for a cleaner UI.
-- Added full English and Thai translations (`res/values-th/strings.xml`) and R8/ProGuard keep rules for all new Phase 4 services and models.
+- Added complete English and Thai translations (`res/values-th/strings.xml`) and R8/ProGuard keep rules for all new services, widgets, and serialization models.
 
+## [16.1.2] - 2026-12-07
 ### Fixed
 - Synchronized build version metadata in `build.gradle` so in-app version display and GitHub Releases match properly.
 
