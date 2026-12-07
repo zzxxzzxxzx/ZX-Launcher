@@ -83,12 +83,46 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           apk="build/outputs/apk/lawnWithQuickstepGithub/release/ZXLauncher.16.apk"
+
+          extract_changelog() {
+            local target="$1"
+            [ -f CHANGELOG.md ] || return 0
+            local section
+            section="$(awk -v ver="$target" '
+              /^## \[/ {
+                if (found) exit
+                if (index($0, "## [" ver "]") == 1) { found=1; next }
+              }
+              found { print }
+            ' CHANGELOG.md | sed -e '/./,$!d')"
+            if [ -z "$section" ]; then
+              section="$(awk '
+                /^## \[/ { if (found) exit; found=1; next }
+                found { print }
+              ' CHANGELOG.md | sed -e '/./,$!d')"
+            fi
+            printf '%s\n' "$section"
+          }
+
           if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
             tag="${GITHUB_REF_NAME}"
+            ver="${tag#v}"
+            changelog="$(extract_changelog "$ver")"
+            {
+              echo "## What's New in ${tag}"
+              echo ""
+              if [ -n "$changelog" ]; then
+                printf '%s\n' "$changelog"
+              else
+                echo "Release ${tag} of ZX Launcher."
+              fi
+            } > release_notes.md
+
             if gh release view "$tag" >/dev/null 2>&1; then
               gh release upload "$tag" "$apk" --clobber
+              gh release edit "$tag" --notes-file release_notes.md
             else
-              gh release create "$tag" "$apk" --title "ZX Launcher $tag" --generate-notes
+              gh release create "$tag" "$apk" --title "ZX Launcher $tag" --notes-file release_notes.md
             fi
           else
             # Every branch push gets its own pre-release; nothing is deleted.
@@ -98,14 +132,18 @@ jobs:
             tag="build-${GITHUB_RUN_NUMBER}-${short}"
             title="ZX Launcher v${ver} /pre release (#${GITHUB_RUN_NUMBER})"
             subject="$(git log -1 --pretty=%s)"
+            changelog="$(extract_changelog "$ver")"
             {
-              echo "**Build:** #${GITHUB_RUN_NUMBER}"
-              echo "**Branch:** ${GITHUB_REF_NAME}"
-              echo "**Commit:** ${GITHUB_SHA}"
+              if [ -n "$changelog" ]; then
+                echo "## What's New in v${ver}"
+                echo ""
+                printf '%s\n' "$changelog"
+                echo ""
+                echo "---"
+              fi
+              echo "**Build:** #${GITHUB_RUN_NUMBER} | **Branch:** ${GITHUB_REF_NAME} | **Commit:** \`${short}\`"
               echo "**Built at:** $(date -u '+%Y-%m-%d %H:%M UTC')"
               echo "**Latest change:** ${subject}"
-              echo ""
-              echo "Higher build numbers are newer and install over older ones."
             } > release_notes.md
             gh release create "$tag" "$apk" --target "$GITHUB_SHA" --prerelease \
               --title "$title" --notes-file release_notes.md
