@@ -15,6 +15,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
+import androidx.compose.material.icons.rounded.KeyboardArrowUp
+import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.AlertDialog
@@ -111,13 +114,37 @@ fun AppDrawerTabsPreferences(
         }
 
         PreferenceGroup(heading = stringResource(R.string.app_drawer_tabs_label)) {
-            ClickablePreference(
-                label = stringResource(R.string.app_drawer_tabs_all),
-                subtitle = stringResource(R.string.app_drawer_tabs_description),
-                onClick = {},
-            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(end = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                ClickablePreference(
+                    label = stringResource(R.string.app_drawer_tabs_all),
+                    subtitle = stringResource(R.string.app_drawer_tabs_all_pinned_desc),
+                    modifier = Modifier.weight(1f),
+                    onClick = {},
+                )
+                Icon(
+                    imageVector = Icons.Rounded.Lock,
+                    contentDescription = stringResource(R.string.app_drawer_tabs_all_pinned_desc),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                    modifier = Modifier.size(20.dp),
+                )
+            }
 
             val tabs = tabsAdapter.state.value
+            val moveTab: (Int, Int) -> Unit = { fromIndex, toIndex ->
+                val current = tabsAdapter.state.value
+                if (fromIndex in current.indices && toIndex in current.indices && fromIndex != toIndex) {
+                    val reordered = current.toMutableList()
+                    val moved = reordered.removeAt(fromIndex)
+                    reordered.add(toIndex, moved)
+                    tabsAdapter.onChange(reordered)
+                }
+            }
+
             if (tabs.isEmpty()) {
                 Text(
                     text = stringResource(R.string.app_drawer_tabs_empty),
@@ -126,7 +153,7 @@ fun AppDrawerTabsPreferences(
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
                 )
             } else {
-                tabs.forEach { tab ->
+                tabs.forEachIndexed { index, tab ->
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -145,20 +172,48 @@ fun AppDrawerTabsPreferences(
                                 navController.navigate(AppDrawerTabApps(tab.id))
                             },
                         )
-                        IconButton(onClick = { renamingTab = tab }) {
+                        IconButton(
+                            onClick = { moveTab(index, index - 1) },
+                            enabled = index > 0,
+                            modifier = Modifier.size(36.dp),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.KeyboardArrowUp,
+                                contentDescription = stringResource(R.string.app_drawer_tabs_move_up),
+                                modifier = Modifier.size(20.dp),
+                            )
+                        }
+                        IconButton(
+                            onClick = { moveTab(index, index + 1) },
+                            enabled = index < tabs.lastIndex,
+                            modifier = Modifier.size(36.dp),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.KeyboardArrowDown,
+                                contentDescription = stringResource(R.string.app_drawer_tabs_move_down),
+                                modifier = Modifier.size(20.dp),
+                            )
+                        }
+                        IconButton(
+                            onClick = { renamingTab = tab },
+                            modifier = Modifier.size(36.dp),
+                        ) {
                             Icon(
                                 imageVector = Icons.Rounded.Edit,
                                 contentDescription = stringResource(R.string.app_drawer_tabs_rename),
+                                modifier = Modifier.size(20.dp),
                             )
                         }
                         IconButton(
                             onClick = {
                                 tabsAdapter.onChange(tabs.filterNot { it.id == tab.id })
                             },
+                            modifier = Modifier.size(36.dp),
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.Delete,
                                 contentDescription = stringResource(R.string.app_drawer_tabs_delete),
+                                modifier = Modifier.size(20.dp),
                             )
                         }
                     }

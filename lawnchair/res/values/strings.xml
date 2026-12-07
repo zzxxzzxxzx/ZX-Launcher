@@ -1414,6 +1414,34 @@
     <string name="zx_edge_glow_speed_label">Animation speed</string>
     <string name="zx_edge_glow_duration_label">Glow duration</string>
     <string name="zx_edge_glow_duration_value">%1$.1f s</string>
+    <string name="zx_edge_glow_style_label">Glow style</string>
+    <string name="zx_edge_glow_style_ambient_bloom">Ambient Bloom</string>
+    <string name="zx_edge_glow_style_aurora_sweep">Aurora Sweep</string>
+    <string name="zx_edge_glow_style_dual_comet">Dual Comet Trail</string>
+    <string name="zx_edge_glow_style_horizon_glow">Top &amp; Bottom Horizon Glow</string>
+    <string name="zx_edge_glow_style_ripple_pulse">Ripple Pulse</string>
+    <string name="zx_edge_glow_color_mode_label">Color mode</string>
+    <string name="zx_edge_glow_color_mode_system">System Dynamic</string>
+    <string name="zx_edge_glow_color_mode_preset">Color Presets</string>
+    <string name="zx_edge_glow_color_mode_custom_solid">Custom Solid</string>
+    <string name="zx_edge_glow_color_mode_custom_gradient">Custom Gradient</string>
+    <string name="zx_edge_glow_preset_cyber_blue">Cyber Blue</string>
+    <string name="zx_edge_glow_preset_neon_aurora">Neon Aurora</string>
+    <string name="zx_edge_glow_preset_sunset_gold">Sunset Gold</string>
+    <string name="zx_edge_glow_preset_emerald_mist">Emerald Mist</string>
+    <string name="zx_edge_glow_preset_sakura_glow">Sakura Glow</string>
+    <string name="zx_edge_glow_preset_rgb_rainbow">RGB Rainbow</string>
+    <string name="zx_edge_glow_gradient_stop">Color %1$d</string>
+    <string name="zx_edge_glow_gradient_add_stop">Add gradient color</string>
+    <string name="zx_edge_glow_gradient_remove_stop">Remove gradient color</string>
+    <string name="zx_edge_glow_color_hue">Hue</string>
+    <string name="zx_edge_glow_color_saturation">Saturation</string>
+    <string name="zx_edge_glow_color_brightness">Brightness</string>
+    <string name="zx_edge_glow_color_hex_label">Hex color</string>
+
+    <string name="app_drawer_tabs_all_pinned_desc">Pinned at the first position</string>
+    <string name="app_drawer_tabs_move_up">Move tab up</string>
+    <string name="app_drawer_tabs_move_down">Move tab down</string>
 
     <string name="zx_shake_section">Shake to Action</string>
     <string name="zx_shake_enable_title">Enable Shake to Action</string>
