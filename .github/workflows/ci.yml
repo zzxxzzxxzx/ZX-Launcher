@@ -1,18 +1,6 @@
 name: CI
 
 on:
-  pull_request:
-    branches:
-      - Version-16
-    paths-ignore:
-      - '.idea/**'
-      - '.gitattributes'
-      - '.github/**.json'
-      - '.gitignore'
-      - '.gitmodules'
-      - '**.md'
-      - 'LICENSE'
-      - 'NOTICE'
   workflow_dispatch:
 
 concurrency:
