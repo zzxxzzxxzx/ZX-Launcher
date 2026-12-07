@@ -13,6 +13,7 @@ import app.lawnchair.ui.preferences.components.controls.ClickablePreference
 import app.lawnchair.ui.preferences.components.controls.ListPreference
 import app.lawnchair.ui.preferences.components.layout.PreferenceGroup
 import app.lawnchair.ui.preferences.components.layout.PreferenceLayout
+import app.lawnchair.ui.preferences.navigation.CircleToSearchSettings
 import app.lawnchair.ui.preferences.navigation.ZxEffects
 import com.android.launcher3.R
 
@@ -64,6 +65,13 @@ fun GesturePreferences(
             )
         }
         val navController = LocalNavController.current
+        PreferenceGroup(heading = stringResource(id = R.string.zx_cts_section)) {
+            ClickablePreference(
+                label = stringResource(id = R.string.zx_cts_title),
+                subtitle = stringResource(id = R.string.zx_cts_description),
+                onClick = { navController.navigate(CircleToSearchSettings) },
+            )
+        }
         PreferenceGroup(heading = stringResource(id = R.string.zx_effects_section)) {
             ClickablePreference(
                 label = stringResource(id = R.string.zx_effects_title),

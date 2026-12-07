@@ -1,0 +1,156 @@
+package com.zzxxzzxxzx.zxlauncher.sidebar
+
+import android.annotation.SuppressLint
+import android.content.Context
+import android.content.res.Configuration
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.RectF
+import android.os.Build
+import android.util.TypedValue
+import android.view.HapticFeedbackConstants
+import android.view.MotionEvent
+import android.view.View
+import androidx.annotation.Keep
+import androidx.core.content.ContextCompat
+import kotlin.math.abs
+
+/**
+ * Subtle translucent Edge Handle attached to the left or right edge of the Home Screen.
+ * Swiping inward from the edge (or tapping the handle) triggers the Quick Launch Pad.
+ */
+@Keep
+class EdgeSidebarHandleView(
+    context: Context,
+    private val onTriggerOpen: () -> Unit,
+) : View(context) {
+
+    private var side: EdgeSidebarSide = EdgeSidebarSide.RIGHT
+    private var handleOpacity: Float = 0.55f
+
+    private var downX = 0f
+    private var downY = 0f
+    private var triggered = false
+
+    private val pillPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeWidth = dp(1f)
+    }
+    private val pillRect = RectF()
+    private val swipeThresholdPx = dp(24f)
+    private val tapSlopPx = dp(12f)
+
+    init {
+        isClickable = true
+        isFocusable = false
+        applySystemColors()
+    }
+
+    fun configure(side: EdgeSidebarSide, opacity: Float) {
+        this.side = side
+        this.handleOpacity = opacity.coerceIn(
+            EdgeSidebarConfig.MIN_OPACITY,
+            EdgeSidebarConfig.MAX_OPACITY,
+        )
+        applySystemColors()
+        invalidate()
+    }
+
+    private fun applySystemColors() {
+        val isNight = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+            Configuration.UI_MODE_NIGHT_YES
+
+        val fillColor: Int
+        val strokeColor: Int
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            if (isNight) {
+                fillColor = ContextCompat.getColor(context, android.R.color.system_accent1_200)
+                strokeColor = ContextCompat.getColor(context, android.R.color.system_neutral1_100)
+            } else {
+                fillColor = ContextCompat.getColor(context, android.R.color.system_accent1_600)
+                strokeColor = ContextCompat.getColor(context, android.R.color.system_neutral1_800)
+            }
+        } else {
+            val tv = TypedValue()
+            fillColor = if (context.theme.resolveAttribute(android.R.attr.colorAccent, tv, true)) {
+                if (tv.resourceId != 0) ContextCompat.getColor(context, tv.resourceId) else tv.data
+            } else {
+                ContextCompat.getColor(context, android.R.color.white)
+            }
+            strokeColor = fillColor
+        }
+
+        pillPaint.color = fillColor
+        pillPaint.alpha = (handleOpacity * 255).toInt().coerceIn(40, 255)
+        strokePaint.color = strokeColor
+        strokePaint.alpha = (handleOpacity * 160).toInt().coerceIn(25, 180)
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        super.onDraw(canvas)
+        val barWidth = dp(5f)
+        val barHeight = height * 0.62f
+        val top = (height - barHeight) / 2f
+        val left = if (side == EdgeSidebarSide.LEFT) dp(3f) else width - barWidth - dp(3f)
+        pillRect.set(left, top, left + barWidth, top + barHeight)
+        val radius = barWidth / 2f
+        canvas.drawRoundRect(pillRect, radius, radius, pillPaint)
+        canvas.drawRoundRect(pillRect, radius, radius, strokePaint)
+    }
+
+    @SuppressLint("ClickableViewAccessibility")
+    override fun onTouchEvent(event: MotionEvent): Boolean {
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                downX = event.x
+                downY = event.y
+                triggered = false
+                parent?.requestDisallowInterceptTouchEvent(true)
+                return true
+            }
+            MotionEvent.ACTION_MOVE -> {
+                if (!triggered) {
+                    val dx = event.x - downX
+                    val dy = abs(event.y - downY)
+                    val swipedInward = if (side == EdgeSidebarSide.LEFT) {
+                        dx >= swipeThresholdPx
+                    } else {
+                        dx <= -swipeThresholdPx
+                    }
+                    if (swipedInward && abs(dx) > dy) {
+                        triggered = true
+                        performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                        onTriggerOpen()
+                    }
+                }
+                return true
+            }
+            MotionEvent.ACTION_UP -> {
+                parent?.requestDisallowInterceptTouchEvent(false)
+                if (!triggered) {
+                    val dx = abs(event.x - downX)
+                    val dy = abs(event.y - downY)
+                    if (dx <= tapSlopPx && dy <= tapSlopPx) {
+                        performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY)
+                        onTriggerOpen()
+                    }
+                }
+                return true
+            }
+            MotionEvent.ACTION_CANCEL -> {
+                parent?.requestDisallowInterceptTouchEvent(false)
+                return true
+            }
+        }
+        return super.onTouchEvent(event)
+    }
+
+    private fun dp(value: Float): Float =
+        TypedValue.applyDimension(
+            TypedValue.COMPLEX_UNIT_DIP,
+            value,
+            resources.displayMetrics,
+        )
+}

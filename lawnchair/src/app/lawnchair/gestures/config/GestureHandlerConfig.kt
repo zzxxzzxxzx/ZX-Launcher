@@ -14,6 +14,7 @@ import app.lawnchair.gestures.handlers.OpenAppGestureHandler
 import app.lawnchair.gestures.handlers.OpenAppSearchGestureHandler
 import app.lawnchair.gestures.handlers.OpenAppTarget
 import app.lawnchair.gestures.handlers.OpenAssistantHandler
+import app.lawnchair.gestures.handlers.OpenCircleToSearchGestureHandler
 import app.lawnchair.gestures.handlers.OpenNotificationsHandler
 import app.lawnchair.gestures.handlers.OpenQuickSettingsHandler
 import app.lawnchair.gestures.handlers.OpenRamBoosterGestureHandler
@@ -145,6 +146,15 @@ sealed class GestureHandlerConfig {
     data object OpenRamBooster :
         Simple(R.string.gesture_handler_open_ram_booster, ::OpenRamBoosterGestureHandler) {
         override val iconRes = R.drawable.ic_quickstep
+
+        override fun isExternallyInvokable() = true
+    }
+
+    @Serializable
+    @SerialName("circleToSearch")
+    data object CircleToSearch :
+        Simple(R.string.gesture_handler_circle_to_search, ::OpenCircleToSearchGestureHandler) {
+        override val iconRes = R.drawable.ic_search
 
         override fun isExternallyInvokable() = true
     }

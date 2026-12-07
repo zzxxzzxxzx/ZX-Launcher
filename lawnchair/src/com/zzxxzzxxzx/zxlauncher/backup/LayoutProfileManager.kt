@@ -1,0 +1,182 @@
+package com.zzxxzzxxzx.zxlauncher.backup
+
+import android.content.Context
+import android.graphics.Bitmap
+import android.net.Uri
+import androidx.annotation.Keep
+import app.lawnchair.backup.LawnchairBackup
+import com.android.launcher3.LauncherAppState
+import java.io.File
+import java.util.UUID
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
+
+@Keep
+object LayoutProfileManager {
+
+    private const val PROFILES_DIR_NAME = "zx_layout_profiles"
+    private const val REGISTRY_FILE_NAME = "profiles_registry.json"
+
+    private const val PROFILE_BACKUP_CONTENTS =
+        LawnchairBackup.INCLUDE_LAYOUT_AND_SETTINGS or
+            LawnchairBackup.INCLUDE_DRAWER_TABS or
+            LawnchairBackup.INCLUDE_APP_LOCK
+
+    private val json = Json {
+        ignoreUnknownKeys = true
+        encodeDefaults = true
+        prettyPrint = true
+    }
+
+    private fun profilesDir(context: Context): File {
+        return File(context.applicationContext.filesDir, PROFILES_DIR_NAME).apply {
+            if (!exists()) mkdirs()
+        }
+    }
+
+    private fun registryFile(context: Context): File {
+        return File(profilesDir(context), REGISTRY_FILE_NAME)
+    }
+
+    private fun profileFile(context: Context, fileName: String): File {
+        return File(profilesDir(context), fileName)
+    }
+
+    suspend fun loadRegistry(context: Context): LayoutProfileRegistry =
+        withContext(Dispatchers.IO) {
+            val file = registryFile(context)
+            if (!file.exists()) {
+                return@withContext LayoutProfileRegistry()
+            }
+            val parsed = runCatching {
+                json.decodeFromString<LayoutProfileRegistry>(file.readText(Charsets.UTF_8))
+            }.getOrDefault(LayoutProfileRegistry())
+
+            val validProfiles = parsed.profiles
+                .filter { profileFile(context, it.fileName).exists() }
+                .sortedByDescending { it.updatedAtMillis }
+
+            val activeId = parsed.activeProfileId?.takeIf { id ->
+                validProfiles.any { it.id == id }
+            }
+
+            LayoutProfileRegistry(
+                activeProfileId = activeId,
+                profiles = validProfiles,
+            )
+        }
+
+    private suspend fun saveRegistry(context: Context, registry: LayoutProfileRegistry) =
+        withContext(Dispatchers.IO) {
+            val file = registryFile(context)
+            file.parentFile?.mkdirs()
+            file.writeText(json.encodeToString(registry), Charsets.UTF_8)
+        }
+
+    suspend fun saveCurrentLayoutAsProfile(
+        context: Context,
+        rawName: String,
+    ): LayoutProfile = withContext(Dispatchers.IO) {
+        val trimmedName = rawName.trim()
+        require(trimmedName.isNotEmpty()) { "Profile name must not be blank" }
+
+        val id = UUID.randomUUID().toString()
+        val fileName = "profile_$id.${LawnchairBackup.FILE_EXTENSION}"
+        val targetFile = profileFile(context, fileName)
+        targetFile.parentFile?.mkdirs()
+
+        val placeholderBitmap = Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888)
+        try {
+            LawnchairBackup.create(
+                context = context,
+                contents = PROFILE_BACKUP_CONTENTS,
+                screenshotBitmap = placeholderBitmap,
+                fileUri = Uri.fromFile(targetFile),
+            )
+        } finally {
+            placeholderBitmap.recycle()
+        }
+
+        val now = System.currentTimeMillis()
+        val idp = LauncherAppState.getIDP(context)
+        val profile = LayoutProfile(
+            id = id,
+            name = trimmedName,
+            createdAtMillis = now,
+            updatedAtMillis = now,
+            gridColumns = idp.numColumns,
+            gridRows = idp.numRows,
+            fileName = fileName,
+        )
+
+        val current = loadRegistry(context)
+        val updated = current.copy(
+            activeProfileId = profile.id,
+            profiles = listOf(profile) + current.profiles,
+        )
+        saveRegistry(context, updated)
+        profile
+    }
+
+    suspend fun switchProfile(
+        context: Context,
+        profileId: String,
+    ): Boolean = withContext(Dispatchers.IO) {
+        val registry = loadRegistry(context)
+        val profile = registry.profiles.firstOrNull { it.id == profileId } ?: return@withContext false
+        val targetFile = profileFile(context, profile.fileName)
+        if (!targetFile.exists()) return@withContext false
+
+        val backup = LawnchairBackup(context, Uri.fromFile(targetFile))
+        backup.readInfoAndPreview()
+        backup.restore(PROFILE_BACKUP_CONTENTS)
+
+        saveRegistry(context, registry.copy(activeProfileId = profile.id))
+        true
+    }
+
+    suspend fun renameProfile(
+        context: Context,
+        profileId: String,
+        newRawName: String,
+    ): LayoutProfileRegistry = withContext(Dispatchers.IO) {
+        val trimmedName = newRawName.trim()
+        val current = loadRegistry(context)
+        if (trimmedName.isEmpty()) return@withContext current
+
+        val updatedProfiles = current.profiles.map { profile ->
+            if (profile.id == profileId) {
+                profile.copy(
+                    name = trimmedName,
+                    updatedAtMillis = System.currentTimeMillis(),
+                )
+            } else {
+                profile
+            }
+        }
+        val updated = current.copy(profiles = updatedProfiles)
+        saveRegistry(context, updated)
+        updated
+    }
+
+    suspend fun deleteProfile(
+        context: Context,
+        profileId: String,
+    ): LayoutProfileRegistry = withContext(Dispatchers.IO) {
+        val current = loadRegistry(context)
+        val target = current.profiles.firstOrNull { it.id == profileId }
+        if (target != null) {
+            profileFile(context, target.fileName).delete()
+        }
+        val remaining = current.profiles.filterNot { it.id == profileId }
+        val newActiveId = if (current.activeProfileId == profileId) null else current.activeProfileId
+        val updated = current.copy(
+            activeProfileId = newActiveId,
+            profiles = remaining,
+        )
+        saveRegistry(context, updated)
+        updated
+    }
+}

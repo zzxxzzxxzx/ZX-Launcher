@@ -61,9 +61,16 @@ import app.lawnchair.ui.preferences.destinations.icons.AdvancedIconPreferences
 import app.lawnchair.ui.preferences.destinations.icons.IconPackPreferences
 import app.lawnchair.ui.preferences.destinations.icons.ThemedIconsPreferences
 import com.android.launcher3.util.ComponentKey
+import com.zzxxzzxxzx.zxlauncher.assistant.CircleToSearchSettingsScreen
+import com.zzxxzzxxzx.zxlauncher.backup.LayoutProfilesScreen
 import com.zzxxzzxxzx.zxlauncher.effects.ZxEffectsPreferences
+import com.zzxxzzxxzx.zxlauncher.media_notify.MediaNotifySettingsScreen
+import com.zzxxzzxxzx.zxlauncher.media_notify.NotificationVaultScreen
+import com.zzxxzzxxzx.zxlauncher.privacy.HiddenSpaceSettingsScreen
+import com.zzxxzzxxzx.zxlauncher.sidebar.EdgeSidebarSettingsScreen
 import com.zzxxzzxxzx.zxlauncher.tools.ZxToolsPreferences
 import com.zzxxzzxxzx.zxlauncher.tools.wellbeing.AppWellbeingPreferences
+import com.zzxxzzxxzx.zxlauncher.tools.wellbeing.WeeklyUsageReportScreen
 import com.zzxxzzxxzx.zxlauncher.widgets.ui.ZxWidgetsSettingsScreen
 import soup.compose.material.motion.animation.materialSharedAxisXIn
 import soup.compose.material.motion.animation.materialSharedAxisXOut
@@ -181,6 +188,14 @@ fun PreferenceNavigation(
             deepLinks = getDeepLink(AppWellbeing),
         ) { AppWellbeingPreferences() }
 
+        composable<WeeklyUsageReport>(
+            deepLinks = getDeepLink(WeeklyUsageReport),
+        ) { WeeklyUsageReportScreen() }
+
+        composable<CircleToSearchSettings>(
+            deepLinks = getDeepLink(CircleToSearchSettings),
+        ) { CircleToSearchSettingsScreen() }
+
         composable<ZxEffects>(
             deepLinks = getDeepLink(ZxEffects),
         ) { ZxEffectsPreferences() }
@@ -281,6 +296,26 @@ fun PreferenceNavigation(
         composable<CreateBackup>(
             deepLinks = getDeepLink(CreateBackup),
         ) { CreateBackupScreen(viewModel()) }
+
+        composable<LayoutProfiles>(
+            deepLinks = getDeepLink(LayoutProfiles),
+        ) { LayoutProfilesScreen() }
+
+        composable<MediaNotifySettings>(
+            deepLinks = getDeepLink(MediaNotifySettings),
+        ) { MediaNotifySettingsScreen() }
+
+        composable<NotificationVault>(
+            deepLinks = getDeepLink(NotificationVault),
+        ) { NotificationVaultScreen() }
+
+        composable<EdgeSidebarSettings>(
+            deepLinks = getDeepLink(EdgeSidebarSettings),
+        ) { EdgeSidebarSettingsScreen() }
+
+        composable<HiddenSpaceSettings>(
+            deepLinks = getDeepLink(HiddenSpaceSettings),
+        ) { HiddenSpaceSettingsScreen() }
 
         restoreBackupGraph()
         restoreNovaBackupGraph()

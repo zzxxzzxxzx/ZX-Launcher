@@ -71,6 +71,8 @@ import com.android.launcher3.allapps.search.AllAppsSearchBarController
 import com.android.launcher3.search.SearchCallback
 import com.android.launcher3.util.Themes
 import com.android.systemui.shared.system.BlurUtils
+import com.zzxxzzxxzx.zxlauncher.privacy.HiddenSpaceActivity
+import com.zzxxzzxxzx.zxlauncher.privacy.HiddenSpaceStorage
 import java.util.Locale
 import kotlin.math.max
 import kotlinx.coroutines.launch
@@ -326,6 +328,11 @@ class AllAppsSearchInput(context: Context, attrs: AttributeSet?) :
                     val enableDebugMenu = prefs.enableDebugMenu
                     enableDebugMenu.set(!enableDebugMenu.get())
                     launcher.stateManager.goToState(LauncherState.NORMAL)
+                }
+                if (HiddenSpaceStorage.matchesSecretCode(context, input.text?.toString())) {
+                    resetSearch()
+                    HiddenSpaceActivity.launch(context)
+                    return@addTextChangedListener
                 }
 
                 val isEmpty = it.isNullOrEmpty()
