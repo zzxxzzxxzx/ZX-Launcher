@@ -2,6 +2,10 @@
 
 All notable changes to **ZX Launcher** are listed here.
 
+## [16.1.2] - 2026-12-07
+### Fixed
+- Synchronized build version metadata in `build.gradle` so in-app version display and GitHub Releases match properly.
+
 ## [16.1.1] - 2026-12-07
 ### Added
 - **ZX Edge Glow 2.0 (5 Styles & Custom Colors)**:
