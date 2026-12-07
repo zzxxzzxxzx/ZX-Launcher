@@ -11,6 +11,7 @@ enum class ShakeActionType {
     OPEN_CAMERA,
     LOCK_SCREEN,
     GO_TO_FIRST_HOME,
+    CIRCLE_TO_SEARCH,
 }
 
 @Keep

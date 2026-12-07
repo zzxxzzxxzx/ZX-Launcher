@@ -9,6 +9,7 @@ import com.android.launcher3.model.data.AppInfo
 import com.android.launcher3.popup.PopupPopulator
 import com.android.launcher3.search.StringMatcherUtility
 import com.android.launcher3.shortcuts.ShortcutRequest
+import com.zzxxzzxxzx.zxlauncher.privacy.HiddenSpaceStorage
 import java.util.Locale
 import me.xdrop.fuzzywuzzy.FuzzySearch
 import me.xdrop.fuzzywuzzy.algorithms.WeightedRatio
@@ -88,7 +89,11 @@ fun Sequence<AppInfo>.filterHiddenApps(
         }
     }
     return if (context != null) {
-        afterHidden.filter { !AppLockManager.shouldHideFromSearch(context, it.componentName?.packageName) }
+        afterHidden.filter {
+            val pkg = it.componentName?.packageName
+            !AppLockManager.shouldHideFromSearch(context, pkg) &&
+                !HiddenSpaceStorage.isHiddenPackage(context, pkg)
+        }
     } else {
         afterHidden
     }

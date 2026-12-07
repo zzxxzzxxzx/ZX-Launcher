@@ -8,8 +8,10 @@ import android.widget.Button
 import android.widget.TextView
 import app.lawnchair.font.FontManager
 import com.android.launcher3.BubbleTextView
+import com.android.launcher3.folder.FolderIcon
 import com.android.launcher3.util.SafeCloseable
 import com.android.launcher3.views.DoubleShadowBubbleTextView
+import com.zzxxzzxxzx.zxlauncher.smartfolder.ZxSmartFolderIcon
 
 class LawnchairLayoutFactory(context: Context) :
     LayoutInflater.Factory2,
@@ -21,6 +23,7 @@ class LawnchairLayoutFactory(context: Context) :
         "TextView" to ::TextView,
         BubbleTextView::class.java.name to ::BubbleTextView,
         DoubleShadowBubbleTextView::class.java.name to ::DoubleShadowBubbleTextView,
+        FolderIcon::class.java.name to ::ZxSmartFolderIcon,
     )
 
     override fun onCreateView(

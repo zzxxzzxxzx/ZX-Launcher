@@ -108,8 +108,38 @@ data object AppWellbeing : PreferenceRoute, PreferenceDeepLink {
 }
 
 @Serializable
+data object WeeklyUsageReport : PreferenceRoute, PreferenceDeepLink {
+    override val deepLink = "$URI/weekly-usage-report"
+}
+
+@Serializable
+data object CircleToSearchSettings : PreferenceRoute, PreferenceDeepLink {
+    override val deepLink = "$URI/circle-to-search"
+}
+
+@Serializable
 data object ZxEffects : PreferenceRoute, PreferenceDeepLink {
     override val deepLink = "$URI/zx-effects"
+}
+
+@Serializable
+data object MediaNotifySettings : PreferenceRoute, PreferenceDeepLink {
+    override val deepLink = "$URI/media-notify"
+}
+
+@Serializable
+data object NotificationVault : PreferenceRoute, PreferenceDeepLink {
+    override val deepLink = "$URI/notification-vault"
+}
+
+@Serializable
+data object EdgeSidebarSettings : PreferenceRoute, PreferenceDeepLink {
+    override val deepLink = "$URI/edge-sidebar"
+}
+
+@Serializable
+data object HiddenSpaceSettings : PreferenceRoute, PreferenceDeepLink {
+    override val deepLink = "$URI/hidden-space"
 }
 
 @Serializable
@@ -250,6 +280,11 @@ data class ColorSelection(val prefKey: String) : PreferenceRoute
 @Serializable
 data object CreateBackup : PreferenceRoute, PreferenceDeepLink {
     override val deepLink = "$URI/create-backup"
+}
+
+@Serializable
+data object LayoutProfiles : PreferenceRoute, PreferenceDeepLink {
+    override val deepLink = "$URI/layout-profiles"
 }
 
 @Serializable

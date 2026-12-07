@@ -309,6 +309,7 @@ fun ZxEffectsPreferences(
                             ShakeActionType.OPEN_CAMERA to R.string.zx_shake_action_camera,
                             ShakeActionType.LOCK_SCREEN to R.string.zx_shake_action_lock_screen,
                             ShakeActionType.GO_TO_FIRST_HOME to R.string.zx_shake_action_first_home,
+                            ShakeActionType.CIRCLE_TO_SEARCH to R.string.zx_shake_action_circle_to_search,
                         )
                         options.forEach { (type, labelRes) ->
                             FilterChip(

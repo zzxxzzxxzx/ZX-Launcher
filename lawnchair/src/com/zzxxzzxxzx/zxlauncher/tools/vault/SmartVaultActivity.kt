@@ -20,6 +20,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
@@ -29,6 +31,7 @@ import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.DeleteSweep
 import androidx.compose.material.icons.rounded.Link
 import androidx.compose.material.icons.rounded.NoteAlt
+import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.PushPin
 import androidx.compose.material.icons.rounded.Share
@@ -66,6 +69,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.lawnchair.ui.theme.LawnchairTheme
 import com.android.launcher3.R
+import com.zzxxzzxxzx.zxlauncher.media_notify.NotificationVaultContent
+import com.zzxxzzxxzx.zxlauncher.media_notify.NowPlayingPillCompose
 
 class SmartVaultActivity : ComponentActivity() {
 
@@ -160,7 +165,13 @@ private fun SmartVaultBottomSheet(
                 }
             }
 
-            Spacer(modifier = Modifier.height(8.dp))
+            NowPlayingPillCompose(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 6.dp),
+            )
+
+            Spacer(modifier = Modifier.height(6.dp))
 
             PrimaryTabRow(
                 selectedTabIndex = selectedTab,
@@ -178,12 +189,18 @@ private fun SmartVaultBottomSheet(
                     text = { Text(stringResource(R.string.zx_vault_tab_notes)) },
                     icon = { Icon(Icons.Rounded.NoteAlt, contentDescription = null) },
                 )
+                Tab(
+                    selected = selectedTab == 2,
+                    onClick = { selectedTab = 2 },
+                    text = { Text(stringResource(R.string.zx_vault_tab_notifications)) },
+                    icon = { Icon(Icons.Rounded.Notifications, contentDescription = null) },
+                )
             }
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            if (selectedTab == 0) {
-                ClipboardHistoryTab(
+            when (selectedTab) {
+                0 -> ClipboardHistoryTab(
                     entries = vaultData.clipboardHistory,
                     onCaptureClipboard = {
                         val added = SmartVaultRepository.captureCurrentClipboard(context)
@@ -199,8 +216,7 @@ private fun SmartVaultBottomSheet(
                     onTogglePin = { SmartVaultRepository.togglePinClipboard(context, it.id) },
                     onDelete = { SmartVaultRepository.deleteClipboardEntry(context, it.id) },
                 )
-            } else {
-                QuickNotesTab(
+                1 -> QuickNotesTab(
                     notes = vaultData.quickNotes,
                     onAddNote = { content, isTodo ->
                         SmartVaultRepository.addQuickNote(context, content, isTodo)
@@ -210,6 +226,15 @@ private fun SmartVaultBottomSheet(
                     onShare = { SmartVaultRepository.shareText(context, it.content) },
                     onDelete = { SmartVaultRepository.deleteQuickNote(context, it.id) },
                 )
+                else -> Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(max = 420.dp)
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = 16.dp),
+                ) {
+                    NotificationVaultContent(modifier = Modifier.fillMaxWidth())
+                }
             }
         }
     }

@@ -48,12 +48,14 @@ import app.lawnchair.ui.preferences.components.layout.ExpandAndShrink
 import app.lawnchair.ui.preferences.components.layout.PreferenceGroup
 import app.lawnchair.ui.preferences.components.layout.PreferenceLayout
 import app.lawnchair.ui.preferences.navigation.HomeScreenGrid
+import app.lawnchair.ui.preferences.navigation.LayoutProfiles
 import app.lawnchair.util.collectAsStateBlocking
 import com.android.launcher3.LauncherAppState
 import com.android.launcher3.LauncherSettings
 import com.android.launcher3.R
 import com.android.launcher3.Utilities
 import com.android.launcher3.celllayout.CellPosMapper
+import com.zzxxzzxxzx.zxlauncher.smartfolder.HomeAutoGrouper
 import com.zzxxzzxxzx.zxlauncher.workspace.HomeAutoPacker
 import kotlinx.coroutines.launch
 
@@ -150,6 +152,26 @@ fun HomeScreenPreferences(
                 },
             )
             ClickablePreference(
+                label = stringResource(id = R.string.zx_smart_folder_auto_group_label),
+                subtitle = stringResource(id = R.string.zx_smart_folder_auto_group_desc),
+                confirmationText = stringResource(id = R.string.zx_smart_folder_auto_group_confirm),
+                onClick = {
+                    scope.launch {
+                        val result = HomeAutoGrouper.autoGroupHomeScreenApps(context)
+                        val msg = if (result.createdFolderCount > 0) {
+                            context.getString(
+                                R.string.zx_smart_folder_auto_group_success,
+                                result.groupedAppCount,
+                                result.createdFolderCount,
+                            )
+                        } else {
+                            context.getString(R.string.zx_smart_folder_auto_group_empty)
+                        }
+                        Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+                    }
+                },
+            )
+            ClickablePreference(
                 label = stringResource(id = R.string.remove_all_views_from_home_screen),
                 confirmationText = stringResource(id = R.string.remove_all_views_from_home_screen_desc),
                 onClick = {
@@ -199,6 +221,11 @@ fun HomeScreenPreferences(
         val columns by prefs.workspaceColumns.getAdapter()
         val rows by prefs.workspaceRows.getAdapter()
         PreferenceGroup(heading = stringResource(id = R.string.layout)) {
+            NavigationActionPreference(
+                label = stringResource(id = R.string.zx_layout_profiles_title),
+                destination = LayoutProfiles,
+                subtitle = stringResource(id = R.string.zx_layout_profiles_subtitle),
+            )
             NavigationActionPreference(
                 label = stringResource(id = R.string.home_screen_grid),
                 destination = HomeScreenGrid,

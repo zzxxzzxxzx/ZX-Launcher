@@ -98,3 +98,23 @@
 -keepclassmembers class com.zzxxzzxxzx.zxlauncher.effects.** { *; }
 -keep class com.zzxxzzxxzx.zxlauncher.effects.*$$serializer { *; }
 -keep class com.zzxxzzxxzx.zxlauncher.effects.*$Companion { *; }
+-keep class com.zzxxzzxxzx.zxlauncher.smartfolder.** { *; }
+-keepclassmembers class com.zzxxzzxxzx.zxlauncher.smartfolder.** { *; }
+-keep class com.zzxxzzxxzx.zxlauncher.smartfolder.*$$serializer { *; }
+-keep class com.zzxxzzxxzx.zxlauncher.smartfolder.*$Companion { *; }
+-keep class com.zzxxzzxxzx.zxlauncher.media_notify.** { *; }
+-keepclassmembers class com.zzxxzzxxzx.zxlauncher.media_notify.** { *; }
+-keep class com.zzxxzzxxzx.zxlauncher.media_notify.*$$serializer { *; }
+-keep class com.zzxxzzxxzx.zxlauncher.media_notify.*$Companion { *; }
+-keep class com.zzxxzzxxzx.zxlauncher.sidebar.** { *; }
+-keepclassmembers class com.zzxxzzxxzx.zxlauncher.sidebar.** { *; }
+-keep class com.zzxxzzxxzx.zxlauncher.sidebar.*$$serializer { *; }
+-keep class com.zzxxzzxxzx.zxlauncher.sidebar.*$Companion { *; }
+-keep class com.zzxxzzxxzx.zxlauncher.privacy.** { *; }
+-keepclassmembers class com.zzxxzzxxzx.zxlauncher.privacy.** { *; }
+-keep class com.zzxxzzxxzx.zxlauncher.privacy.*$$serializer { *; }
+-keep class com.zzxxzzxxzx.zxlauncher.privacy.*$Companion { *; }
+-keep class com.zzxxzzxxzx.zxlauncher.assistant.** { *; }
+-keepclassmembers class com.zzxxzzxxzx.zxlauncher.assistant.** { *; }
+-keep class * extends android.service.voice.VoiceInteractionService { *; }
+-keep class * extends android.service.voice.VoiceInteractionSessionService { *; }

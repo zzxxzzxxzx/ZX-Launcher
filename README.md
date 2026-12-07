@@ -40,8 +40,8 @@ Built-in, lightweight widgets with configurable transparency and JobScheduler up
 
 ### 3. Privacy & Digital Wellbeing / ความเป็นส่วนตัวและสุขภาพดิจิทัล
 - **Biometric App Lock:** Lock selected apps with fingerprint, face, or device PIN/pattern, with configurable re-lock timeout, search hiding, and notification suppression.
-- **App Usage Timer & Focus Mode:** Track daily screen time via `UsageStatsManager`, set per-app daily quotas (e.g., 30 min / 1 hr), and toggle **Focus Mode** to pause social & game apps behind Biometric App Lock.
-- **ล็อกแอปและจำกัดเวลาใช้งาน:** ตั้งโควต้ารายวันและเปิดโหมดโฟกัสเพื่อบล็อกแอปที่รบกวนสมาธิ พร้อมยืนยันตัวตนผ่านระบบล็อกแอปเมื่อใช้งานครบโควต้า
+- **App Usage Timer, Focus Mode & Weekly Usage Insights:** Track daily and 7-day screen time via `UsageStatsManager`, view an interactive weekly `Canvas` bar chart, top 5 most-used apps, and daily screen unlock counts, set per-app daily quotas, and toggle **Focus Mode** to pause distracting apps behind Biometric App Lock.
+- **ล็อกแอป จำกัดเวลาใช้งาน และสรุปรายสัปดาห์:** ดูกราฟเวลาใช้งานย้อนหลัง 7 วัน แอปยอดนิยม 5 อันดับ และจำนวนครั้งที่ปลดล็อกหน้าจอ พร้อมตั้งโควต้ารายวันและโหมดโฟกัส
 
 ### 4. Smart Organization & Workspace / จัดระเบียบหน้าจอและลิ้นชักแอปอัจฉริยะ
 - **App Drawer Custom Tabs, Reordering & Smart Auto-Categorize:** Organize apps into custom top/bottom tabs, reorder custom tabs freely while keeping **All** pinned first, or auto-categorize all installed apps in one tap using Android's `ApplicationInfo.category` (Games, Social, Video/Audio, Productivity, etc.).
@@ -54,10 +54,11 @@ Built-in, lightweight widgets with configurable transparency and JobScheduler up
 
 ### 6. Signature Effects & Motion / ลูกเล่นแสงและท่าทางประหยัดพลังงาน
 - **ZX Edge Glow & Charging Aura:** True edge-to-edge multi-layer ambient bloom matching physical 4-corner screen radii, with 5 glow styles (*Ambient Bloom*, *Aurora Sweep*, *Dual Comet Trail*, *Horizon Glow*, *Ripple Pulse*), 6 color presets, System Dynamic color, and Custom Solid / 2–3 Stop Gradient picker—active only on the launcher to save battery.
-- **Shake to Action:** Accelerometer shake detection active strictly while on the Home Screen (`onResume`/`onPause`) to trigger **Flashlight (`CameraManager.setTorchMode`)**, **Camera**, **Lock Screen**, or **Jump to First Home Page**, with adjustable sensitivity.
+- **Shake to Action:** Accelerometer shake detection active strictly while on the Home Screen (`onResume`/`onPause`) to trigger **Flashlight (`CameraManager.setTorchMode`)**, **Camera**, **Lock Screen**, **Jump to First Home Page**, or **Circle to Search**, with adjustable sensitivity.
+- **Circle to Search & Digital Assistant:** Trigger Circle to Search (with automatic fallback to Google Lens / Google Search) from Home button tap, Launcher Gestures, Shake to Action, or long-press Home from any screen when ZX Launcher is set as Android's Default Digital Assistant.
 
 ### 7. Backup, Reliability & Updates / ระบบสำรองข้อมูล ความเสถียร และการอัปเดต
-- **`.zxbackup` Backup & Restore:** Export and restore Home layout, Dock, Preferences, App Drawer Custom Tabs, and Biometric App Lock list with a pre-restore summary screen and direct file opening from external file managers.
+- **`.zxbackup` Backup, Restore & Auto-Backup Scheduler:** Export and restore Home layout, Dock, Preferences, App Drawer Custom Tabs, and Biometric App Lock list with a pre-restore summary screen, plus automatic daily or weekly backups to `Downloads` (`ZXLauncher_AutoBackup_YYYYMMDD.zxbackup`) that automatically retain the 3 latest snapshots.
 - **In-App GitHub Updater:** Check and download official releases directly from GitHub Releases inside Settings.
 - **Crash Catcher:** Built-in `CrashActivity` that captures stack traces for easy copying and one-tap launcher recovery.
 

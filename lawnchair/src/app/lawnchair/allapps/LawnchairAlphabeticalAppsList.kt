@@ -24,7 +24,9 @@ import com.android.launcher3.model.data.ItemInfo
 import com.android.launcher3.util.ComponentKey
 import com.android.launcher3.views.ActivityContext
 import com.patrykmichalik.opto.core.onEach
+import com.zzxxzzxxzx.zxlauncher.privacy.HiddenSpaceStorage
 import java.util.function.Predicate
+import kotlinx.coroutines.launch
 
 @Suppress("SYNTHETIC_PROPERTY_WITHOUT_JAVA_ORIGIN")
 class LawnchairAlphabeticalAppsList<T>(
@@ -57,6 +59,16 @@ class LawnchairAlphabeticalAppsList<T>(
             }
         } catch (t: Throwable) {
             Log.w(TAG, "Failed to initialize hidden apps", t)
+        }
+        try {
+            HiddenSpaceStorage.ensureLoaded(context)
+            context.lifecycleScope.launch {
+                HiddenSpaceStorage.state.collect {
+                    onAppsUpdated()
+                }
+            }
+        } catch (t: Throwable) {
+            Log.w(TAG, "Failed to observe hidden space state", t)
         }
         observeFolders()
     }
@@ -98,6 +110,7 @@ class LawnchairAlphabeticalAppsList<T>(
                 val currentTabPackages = tabPackages
                 (itemFilter?.test(info) != false) &&
                     !hiddenApps.contains(componentKey) &&
+                    !HiddenSpaceStorage.isHiddenPackage(context, pkg) &&
                     (currentTabPackages == null || (pkg != null && currentTabPackages.contains(pkg)))
             } catch (t: Throwable) {
                 Log.w(TAG, "Failed to evaluate item filter for ${info.title}", t)

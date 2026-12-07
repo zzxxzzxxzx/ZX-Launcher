@@ -11,7 +11,9 @@ import app.lawnchair.ui.preferences.components.controls.ClickablePreference
 import app.lawnchair.ui.preferences.components.layout.PreferenceGroup
 import app.lawnchair.ui.preferences.components.layout.PreferenceLayout
 import app.lawnchair.ui.preferences.navigation.CreateBackup
+import app.lawnchair.ui.preferences.navigation.LayoutProfiles
 import com.android.launcher3.R
+import com.zzxxzzxxzx.zxlauncher.backup.AutoBackupPreferenceSection
 
 @Composable
 fun BackupAndRestorePreference(
@@ -24,6 +26,13 @@ fun BackupAndRestorePreference(
     ) {
         PreferenceGroup {
             NavigationActionPreference(
+                label = stringResource(R.string.zx_layout_profiles_title),
+                subtitle = stringResource(R.string.zx_layout_profiles_subtitle),
+                destination = LayoutProfiles,
+            )
+        }
+        PreferenceGroup {
+            NavigationActionPreference(
                 label = stringResource(R.string.create_backup),
                 subtitle = stringResource(R.string.create_backup_description),
                 destination = CreateBackup,
@@ -34,6 +43,7 @@ fun BackupAndRestorePreference(
                 onClick = restoreBackupOpener(),
             )
         }
+        AutoBackupPreferenceSection()
         PreferenceGroup {
             ClickablePreference(
                 label = stringResource(R.string.restore_nova_backup),
