@@ -160,6 +160,18 @@ fun CreateBackupScreen(
             )
             FlagSwitchPreference(
                 flags = contents,
+                setFlags = viewModel::setBackupContents,
+                mask = LawnchairBackup.INCLUDE_DRAWER_TABS,
+                label = stringResource(id = R.string.backup_content_drawer_tabs),
+            )
+            FlagSwitchPreference(
+                flags = contents,
+                setFlags = viewModel::setBackupContents,
+                mask = LawnchairBackup.INCLUDE_APP_LOCK,
+                label = stringResource(id = R.string.backup_content_app_lock),
+            )
+            FlagSwitchPreference(
+                flags = contents,
                 setFlags = {
                     if (it.hasFlag(LawnchairBackup.INCLUDE_WALLPAPER) && !hasWallpaperPermission) {
                         showPermissionDialog = true

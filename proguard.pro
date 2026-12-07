@@ -82,3 +82,17 @@
 # ZX Launcher In-App GitHub Updater
 -keep class com.zzxxzzxxzx.zxlauncher.updater.** { *; }
 -keepclassmembers class com.zzxxzzxxzx.zxlauncher.updater.** { *; }
+
+# ZX Launcher Phase 1: Backup, Auto-Categorize Tabs, Home Auto-Pack
+-keep class com.zzxxzzxxzx.zxlauncher.backup.** { *; }
+-keepclassmembers class com.zzxxzzxxzx.zxlauncher.backup.** { *; }
+-keep class com.zzxxzzxxzx.zxlauncher.backup.*$$serializer { *; }
+-keep class com.zzxxzzxxzx.zxlauncher.backup.*$Companion { *; }
+-keep class com.zzxxzzxxzx.zxlauncher.tabs.** { *; }
+-keepclassmembers class com.zzxxzzxxzx.zxlauncher.tabs.** { *; }
+-keep class com.zzxxzzxxzx.zxlauncher.workspace.** { *; }
+-keepclassmembers class com.zzxxzzxxzx.zxlauncher.workspace.** { *; }
+-keep class com.zzxxzzxxzx.zxlauncher.tools.** { *; }
+-keepclassmembers class com.zzxxzzxxzx.zxlauncher.tools.** { *; }
+-keep class com.zzxxzzxxzx.zxlauncher.effects.** { *; }
+-keepclassmembers class com.zzxxzzxxzx.zxlauncher.effects.** { *; }

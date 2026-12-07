@@ -9,6 +9,8 @@ import androidx.core.content.ContextCompat
 import app.lawnchair.preferences2.PreferenceManager2
 import app.lawnchair.preferences2.firstCached
 import com.android.launcher3.model.data.ItemInfo
+import com.zzxxzzxxzx.zxlauncher.tools.wellbeing.AppUsageGuardActivity
+import com.zzxxzzxxzx.zxlauncher.tools.wellbeing.AppWellbeingStorage
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicLong
@@ -60,12 +62,17 @@ object AppLockManager {
     fun needsAuthentication(context: Context, packageName: String?): Boolean {
         ensureScreenOffReceiver(context)
         if (packageName.isNullOrEmpty() || !isAppLocked(context, packageName)) return false
+        return !isTemporarilyUnlocked(context, packageName)
+    }
+
+    private fun isTemporarilyUnlocked(context: Context, packageName: String): Boolean {
+        ensureScreenOffReceiver(context)
         val prefs2 = PreferenceManager2.getInstance(context)
         val timeoutMs = prefs2.appLockTimeoutMs.firstCached(prefs2)
-        if (timeoutMs == TIMEOUT_IMMEDIATELY) return true
-        val lastUnlocked = unlockedTimestamps[packageName] ?: return true
-        if (timeoutMs == TIMEOUT_SCREEN_OFF) return false
-        return SystemClock.elapsedRealtime() - lastUnlocked >= timeoutMs
+        if (timeoutMs == TIMEOUT_IMMEDIATELY) return false
+        val lastUnlocked = unlockedTimestamps[packageName] ?: return false
+        if (timeoutMs == TIMEOUT_SCREEN_OFF) return true
+        return SystemClock.elapsedRealtime() - lastUnlocked < timeoutMs
     }
 
     @JvmStatic
@@ -109,7 +116,18 @@ object AppLockManager {
 
     @JvmStatic
     fun launchWithAppLock(context: Context, packageName: String?, onUnlocked: Runnable) {
-        if (packageName.isNullOrEmpty() || !needsAuthentication(context, packageName)) {
+        if (packageName.isNullOrEmpty()) {
+            onUnlocked.run()
+            return
+        }
+        val wellbeingResult = AppWellbeingStorage.evaluateAppBlock(context, packageName)
+        if (wellbeingResult.isBlocked && !isTemporarilyUnlocked(context, packageName)) {
+            val requestId = nextRequestId.incrementAndGet()
+            pendingLaunches[requestId] = PendingLaunch(packageName, onUnlocked)
+            AppUsageGuardActivity.start(context, packageName, requestId, wellbeingResult)
+            return
+        }
+        if (!needsAuthentication(context, packageName)) {
             onUnlocked.run()
             return
         }

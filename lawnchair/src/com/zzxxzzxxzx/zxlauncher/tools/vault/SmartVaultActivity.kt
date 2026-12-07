@@ -1,0 +1,506 @@
+package com.zzxxzzxxzx.zxlauncher.tools.vault
+
+import android.app.Activity
+import android.content.Context
+import android.content.Intent
+import android.os.Bundle
+import android.widget.Toast
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.rounded.ContentPaste
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.DeleteSweep
+import androidx.compose.material.icons.rounded.Link
+import androidx.compose.material.icons.rounded.NoteAlt
+import androidx.compose.material.icons.rounded.OpenInNew
+import androidx.compose.material.icons.rounded.PushPin
+import androidx.compose.material.icons.rounded.Share
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.PrimaryTabRow
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Tab
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import app.lawnchair.ui.theme.LawnchairTheme
+import com.android.launcher3.R
+
+class SmartVaultActivity : ComponentActivity() {
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        SmartVaultRepository.ensureLoaded(this)
+
+        setContent {
+            LawnchairTheme {
+                SmartVaultBottomSheet(onDismiss = { finish() })
+            }
+        }
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) {
+            SmartVaultRepository.captureCurrentClipboard(this)
+        }
+    }
+
+    companion object {
+        @JvmStatic
+        fun launch(context: Context) {
+            val intent = Intent(context, SmartVaultActivity::class.java).apply {
+                if (context !is Activity) {
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+            }
+            context.startActivity(intent)
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SmartVaultBottomSheet(
+    onDismiss: () -> Unit,
+) {
+    val context = LocalContext.current
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val vaultData by SmartVaultRepository.data.collectAsState()
+    var selectedTab by rememberSaveable { mutableIntStateOf(0) }
+
+    LaunchedEffect(Unit) {
+        SmartVaultRepository.ensureLoaded(context)
+    }
+
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = sheetState,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 16.dp),
+        ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Column {
+                    Text(
+                        text = stringResource(R.string.zx_vault_title),
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Text(
+                        text = stringResource(R.string.zx_vault_subtitle),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                if (selectedTab == 0 && vaultData.clipboardHistory.any { !it.isPinned }) {
+                    TextButton(
+                        onClick = { SmartVaultRepository.clearUnpinnedClipboard(context) },
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.DeleteSweep,
+                            contentDescription = null,
+                            modifier = Modifier
+                                .padding(end = 4.dp)
+                                .size(18.dp),
+                        )
+                        Text(stringResource(R.string.zx_vault_clear_unpinned))
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            PrimaryTabRow(
+                selectedTabIndex = selectedTab,
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            ) {
+                Tab(
+                    selected = selectedTab == 0,
+                    onClick = { selectedTab = 0 },
+                    text = { Text(stringResource(R.string.zx_vault_tab_clipboard)) },
+                    icon = { Icon(Icons.Rounded.ContentPaste, contentDescription = null) },
+                )
+                Tab(
+                    selected = selectedTab == 1,
+                    onClick = { selectedTab = 1 },
+                    text = { Text(stringResource(R.string.zx_vault_tab_notes)) },
+                    icon = { Icon(Icons.Rounded.NoteAlt, contentDescription = null) },
+                )
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            if (selectedTab == 0) {
+                ClipboardHistoryTab(
+                    entries = vaultData.clipboardHistory,
+                    onCaptureClipboard = {
+                        val added = SmartVaultRepository.captureCurrentClipboard(context)
+                        Toast.makeText(
+                            context,
+                            if (added) R.string.zx_vault_clipboard_captured else R.string.zx_vault_clipboard_unchanged,
+                            Toast.LENGTH_SHORT,
+                        ).show()
+                    },
+                    onCopy = { SmartVaultRepository.copyToClipboard(context, it.text) },
+                    onShare = { SmartVaultRepository.shareText(context, it.text) },
+                    onOpenUrl = { SmartVaultRepository.openUrl(context, it.text) },
+                    onTogglePin = { SmartVaultRepository.togglePinClipboard(context, it.id) },
+                    onDelete = { SmartVaultRepository.deleteClipboardEntry(context, it.id) },
+                )
+            } else {
+                QuickNotesTab(
+                    notes = vaultData.quickNotes,
+                    onAddNote = { content, isTodo ->
+                        SmartVaultRepository.addQuickNote(context, content, isTodo)
+                    },
+                    onToggleDone = { SmartVaultRepository.toggleNoteDone(context, it.id) },
+                    onCopy = { SmartVaultRepository.copyToClipboard(context, it.content) },
+                    onShare = { SmartVaultRepository.shareText(context, it.content) },
+                    onDelete = { SmartVaultRepository.deleteQuickNote(context, it.id) },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun ClipboardHistoryTab(
+    entries: List<ClipboardEntry>,
+    onCaptureClipboard: () -> Unit,
+    onCopy: (ClipboardEntry) -> Unit,
+    onShare: (ClipboardEntry) -> Unit,
+    onOpenUrl: (ClipboardEntry) -> Unit,
+    onTogglePin: (ClipboardEntry) -> Unit,
+    onDelete: (ClipboardEntry) -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        FilledTonalButton(
+            onClick = onCaptureClipboard,
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(14.dp),
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.ContentPaste,
+                contentDescription = null,
+                modifier = Modifier
+                    .padding(end = 8.dp)
+                    .size(18.dp),
+            )
+            Text(stringResource(R.string.zx_vault_paste_now))
+        }
+
+        if (entries.isEmpty()) {
+            EmptyVaultMessage(text = stringResource(R.string.zx_vault_clipboard_empty))
+        } else {
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = 360.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                contentPadding = PaddingValues(bottom = 8.dp),
+            ) {
+                items(entries, key = { it.id }) { entry ->
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = if (entry.isPinned) {
+                            MaterialTheme.colorScheme.secondaryContainer
+                        } else {
+                            MaterialTheme.colorScheme.surfaceContainerHigh
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 14.dp, vertical = 10.dp),
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            ) {
+                                if (entry.isUrl) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Link,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.size(16.dp),
+                                    )
+                                }
+                                Text(
+                                    text = entry.text,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = if (entry.isPinned) {
+                                        MaterialTheme.colorScheme.onSecondaryContainer
+                                    } else {
+                                        MaterialTheme.colorScheme.onSurface
+                                    },
+                                    maxLines = 3,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f),
+                                )
+                            }
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.End,
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                if (entry.isUrl) {
+                                    IconButton(onClick = { onOpenUrl(entry) }) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.OpenInNew,
+                                            contentDescription = stringResource(R.string.zx_vault_open_link),
+                                            modifier = Modifier.size(18.dp),
+                                        )
+                                    }
+                                }
+                                IconButton(onClick = { onTogglePin(entry) }) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.PushPin,
+                                        contentDescription = stringResource(R.string.zx_vault_pin),
+                                        tint = if (entry.isPinned) {
+                                            MaterialTheme.colorScheme.primary
+                                        } else {
+                                            MaterialTheme.colorScheme.onSurfaceVariant
+                                        },
+                                        modifier = Modifier.size(18.dp),
+                                    )
+                                }
+                                IconButton(onClick = { onCopy(entry) }) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.ContentCopy,
+                                        contentDescription = stringResource(R.string.zx_vault_copy),
+                                        modifier = Modifier.size(18.dp),
+                                    )
+                                }
+                                IconButton(onClick = { onShare(entry) }) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Share,
+                                        contentDescription = stringResource(R.string.zx_vault_share),
+                                        modifier = Modifier.size(18.dp),
+                                    )
+                                }
+                                IconButton(onClick = { onDelete(entry) }) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Delete,
+                                        contentDescription = stringResource(R.string.zx_vault_delete),
+                                        modifier = Modifier.size(18.dp),
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun QuickNotesTab(
+    notes: List<QuickNoteEntry>,
+    onAddNote: (content: String, isTodo: Boolean) -> Unit,
+    onToggleDone: (QuickNoteEntry) -> Unit,
+    onCopy: (QuickNoteEntry) -> Unit,
+    onShare: (QuickNoteEntry) -> Unit,
+    onDelete: (QuickNoteEntry) -> Unit,
+) {
+    var draftText by rememberSaveable { mutableStateOf("") }
+    var isTodoMode by rememberSaveable { mutableStateOf(true) }
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            OutlinedTextField(
+                value = draftText,
+                onValueChange = { draftText = it },
+                modifier = Modifier.weight(1f),
+                placeholder = { Text(stringResource(R.string.zx_vault_note_input_hint)) },
+                maxLines = 2,
+                shape = RoundedCornerShape(14.dp),
+            )
+            FilledTonalButton(
+                onClick = {
+                    if (draftText.isNotBlank()) {
+                        onAddNote(draftText, isTodoMode)
+                        draftText = ""
+                    }
+                },
+                enabled = draftText.isNotBlank(),
+                shape = RoundedCornerShape(14.dp),
+            ) {
+                Icon(Icons.Rounded.Add, contentDescription = stringResource(R.string.zx_vault_add_note))
+            }
+        }
+
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            FilterChip(
+                selected = isTodoMode,
+                onClick = { isTodoMode = true },
+                label = { Text(stringResource(R.string.zx_vault_type_todo)) },
+            )
+            FilterChip(
+                selected = !isTodoMode,
+                onClick = { isTodoMode = false },
+                label = { Text(stringResource(R.string.zx_vault_type_note)) },
+            )
+        }
+
+        if (notes.isEmpty()) {
+            EmptyVaultMessage(text = stringResource(R.string.zx_vault_notes_empty))
+        } else {
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = 320.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                contentPadding = PaddingValues(bottom = 8.dp),
+            ) {
+                items(notes, key = { it.id }) { note ->
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 10.dp, vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            if (note.isTodo) {
+                                Checkbox(
+                                    checked = note.isDone,
+                                    onCheckedChange = { onToggleDone(note) },
+                                )
+                            } else {
+                                Spacer(modifier = Modifier.width(8.dp))
+                            }
+                            Text(
+                                text = note.content,
+                                style = MaterialTheme.typography.bodyMedium,
+                                textDecoration = if (note.isTodo && note.isDone) {
+                                    TextDecoration.LineThrough
+                                } else {
+                                    TextDecoration.None
+                                },
+                                color = if (note.isTodo && note.isDone) {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                } else {
+                                    MaterialTheme.colorScheme.onSurface
+                                },
+                                modifier = Modifier.weight(1f),
+                            )
+                            IconButton(onClick = { onCopy(note) }) {
+                                Icon(
+                                    imageVector = Icons.Rounded.ContentCopy,
+                                    contentDescription = stringResource(R.string.zx_vault_copy),
+                                    modifier = Modifier.size(18.dp),
+                                )
+                            }
+                            IconButton(onClick = { onShare(note) }) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Share,
+                                    contentDescription = stringResource(R.string.zx_vault_share),
+                                    modifier = Modifier.size(18.dp),
+                                )
+                            }
+                            IconButton(onClick = { onDelete(note) }) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Delete,
+                                    contentDescription = stringResource(R.string.zx_vault_delete),
+                                    modifier = Modifier.size(18.dp),
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun EmptyVaultMessage(text: String) {
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 12.dp),
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(20.dp),
+        )
+    }
+}

@@ -2005,6 +2005,7 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
         boolean lockHomeScreen = PreferenceCacheExtensionsKt.firstCached(mPreferenceManager2.getLockHomeScreen());
         if (lockHomeScreen) {
             child.setVisibility(View.VISIBLE);
+            showHomeScreenLockedToast();
 
             if (dragOptions.preDragCondition != null) {
                 if (Flags.msdlFeedback()) {
@@ -2051,6 +2052,16 @@ public class Workspace<T extends View & PageIndicator> extends PagedView<T>
                     dragOptions);
         }
         return dv;
+    }
+
+    private long mLastLockedToastTimeMs = 0L;
+
+    public void showHomeScreenLockedToast() {
+        long now = android.os.SystemClock.elapsedRealtime();
+        if (now - mLastLockedToastTimeMs >= 2000L) {
+            mLastLockedToastTimeMs = now;
+            Toast.makeText(mLauncher, R.string.home_screen_locked_toast, Toast.LENGTH_SHORT).show();
+        }
     }
 
     private boolean transitionStateShouldAllowDrop() {

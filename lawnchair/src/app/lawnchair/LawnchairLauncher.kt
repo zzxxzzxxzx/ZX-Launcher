@@ -88,6 +88,8 @@ import com.android.systemui.plugins.shared.LauncherOverlayManager
 import com.android.systemui.shared.system.QuickStepContract
 import com.kieronquinn.app.smartspacer.sdk.client.SmartspacerClient
 import com.patrykmichalik.opto.core.onEach
+import com.zzxxzzxxzx.zxlauncher.effects.EdgeGlowController
+import com.zzxxzzxxzx.zxlauncher.effects.ShakeActionController
 import dev.kdrag0n.monet.theme.ColorScheme
 import java.util.stream.Stream
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -156,6 +158,8 @@ class LawnchairLauncher : QuickstepLauncher() {
     private var hasBackGesture = false
 
     val gestureController by unsafeLazy { GestureController(this) }
+    private val edgeGlowController by unsafeLazy { EdgeGlowController(this) }
+    private val shakeActionController by unsafeLazy { ShakeActionController(this) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         layoutInflater.factory2 = LawnchairLayoutFactory(this)
@@ -473,6 +477,8 @@ class LawnchairLauncher : QuickstepLauncher() {
         super.onResume()
         restartIfPending()
         refreshPredictionContainersFromModel()
+        edgeGlowController.onResume()
+        shakeActionController.onResume()
 
         dragLayer.viewTreeObserver.addOnDrawListener(
             object : ViewTreeObserver.OnDrawListener {
@@ -499,7 +505,15 @@ class LawnchairLauncher : QuickstepLauncher() {
         refreshPredictionContainersFromModel()
     }
 
+    override fun onPause() {
+        edgeGlowController.onPause()
+        shakeActionController.onPause()
+        super.onPause()
+    }
+
     override fun onDestroy() {
+        edgeGlowController.onDestroy()
+        shakeActionController.onDestroy()
         super.onDestroy()
         // Only actually closes if required, safe to call if not enabled
         SmartspacerClient.close()

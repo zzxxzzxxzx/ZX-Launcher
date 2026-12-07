@@ -1,0 +1,177 @@
+package com.zzxxzzxxzx.zxlauncher.tools.vault
+
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.content.Intent
+import android.content.SharedPreferences
+import android.net.Uri
+import android.widget.Toast
+import app.lawnchair.util.kotlinxJson
+import com.android.launcher3.R
+import java.util.UUID
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+
+object SmartVaultRepository {
+
+    private const val PREFS_NAME = "zx_smart_vault"
+    private const val KEY_DATA_JSON = "vault_data_json"
+    private const val MAX_CLIPBOARD_ITEMS = 50
+
+    @Volatile
+    private var initialized = false
+
+    private val _data = MutableStateFlow(SmartVaultData())
+    val data: StateFlow<SmartVaultData> = _data.asStateFlow()
+
+    private fun prefs(context: Context): SharedPreferences =
+        context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+
+    @Synchronized
+    fun ensureLoaded(context: Context): SmartVaultData {
+        if (!initialized) {
+            val raw = prefs(context).getString(KEY_DATA_JSON, null)
+            val parsed = if (raw.isNullOrBlank()) {
+                SmartVaultData()
+            } else {
+                try {
+                    kotlinxJson.decodeFromString<SmartVaultData>(raw)
+                } catch (_: Exception) {
+                    SmartVaultData()
+                }
+            }
+            _data.value = parsed
+            initialized = true
+        }
+        return _data.value
+    }
+
+    @Synchronized
+    private fun update(context: Context, transform: (SmartVaultData) -> SmartVaultData) {
+        val current = ensureLoaded(context)
+        val next = transform(current)
+        _data.value = next
+        val encoded = kotlinxJson.encodeToString(next)
+        prefs(context).edit().putString(KEY_DATA_JSON, encoded).apply()
+    }
+
+    /** Captures the current system clipboard text (if non-blank and new) into history. */
+    fun captureCurrentClipboard(context: Context): Boolean {
+        val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+            ?: return false
+        val primaryClip = cm.primaryClip ?: return false
+        if (primaryClip.itemCount <= 0) return false
+        val text = primaryClip.getItemAt(0)?.coerceToText(context)?.toString()?.trim()
+            ?.takeIf { it.isNotEmpty() } ?: return false
+        return addClipboardText(context, text)
+    }
+
+    fun addClipboardText(context: Context, text: String): Boolean {
+        val trimmed = text.trim()
+        if (trimmed.isEmpty()) return false
+        var added = false
+        update(context) { current ->
+            val existing = current.clipboardHistory.firstOrNull { it.text == trimmed }
+            val now = System.currentTimeMillis()
+            val updated = if (existing != null) {
+                val moved = existing.copy(createdAtMillis = now)
+                listOf(moved) + current.clipboardHistory.filterNot { it.id == existing.id }
+            } else {
+                added = true
+                val entry = ClipboardEntry(
+                    id = UUID.randomUUID().toString(),
+                    text = trimmed,
+                    createdAtMillis = now,
+                    isPinned = false,
+                )
+                listOf(entry) + current.clipboardHistory
+            }
+            val pinned = updated.filter { it.isPinned }
+            val unpinned = updated.filterNot { it.isPinned }.take(MAX_CLIPBOARD_ITEMS)
+            current.copy(clipboardHistory = pinned + unpinned)
+        }
+        return added
+    }
+
+    fun togglePinClipboard(context: Context, id: String) {
+        update(context) { current ->
+            val toggled = current.clipboardHistory.map {
+                if (it.id == id) it.copy(isPinned = !it.isPinned) else it
+            }
+            val sorted = toggled.sortedWith(
+                compareByDescending<ClipboardEntry> { it.isPinned }
+                    .thenByDescending { it.createdAtMillis },
+            )
+            current.copy(clipboardHistory = sorted)
+        }
+    }
+
+    fun deleteClipboardEntry(context: Context, id: String) {
+        update(context) { current ->
+            current.copy(clipboardHistory = current.clipboardHistory.filterNot { it.id == id })
+        }
+    }
+
+    fun clearUnpinnedClipboard(context: Context) {
+        update(context) { current ->
+            current.copy(clipboardHistory = current.clipboardHistory.filter { it.isPinned })
+        }
+    }
+
+    fun addQuickNote(context: Context, content: String, isTodo: Boolean) {
+        val trimmed = content.trim()
+        if (trimmed.isEmpty()) return
+        val entry = QuickNoteEntry(
+            id = UUID.randomUUID().toString(),
+            content = trimmed,
+            isTodo = isTodo,
+            isDone = false,
+            createdAtMillis = System.currentTimeMillis(),
+        )
+        update(context) { current ->
+            current.copy(quickNotes = listOf(entry) + current.quickNotes)
+        }
+    }
+
+    fun toggleNoteDone(context: Context, id: String) {
+        update(context) { current ->
+            current.copy(
+                quickNotes = current.quickNotes.map {
+                    if (it.id == id) it.copy(isDone = !it.isDone) else it
+                },
+            )
+        }
+    }
+
+    fun deleteQuickNote(context: Context, id: String) {
+        update(context) { current ->
+            current.copy(quickNotes = current.quickNotes.filterNot { it.id == id })
+        }
+    }
+
+    fun copyToClipboard(context: Context, text: String) {
+        val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return
+        cm.setPrimaryClip(ClipData.newPlainText("ZX Smart Vault", text))
+        Toast.makeText(context, R.string.zx_vault_copied_toast, Toast.LENGTH_SHORT).show()
+    }
+
+    fun shareText(context: Context, text: String) {
+        val sendIntent = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_TEXT, text)
+        }
+        val chooser = Intent.createChooser(sendIntent, context.getString(R.string.zx_vault_share_chooser)).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        runCatching { context.startActivity(chooser) }
+    }
+
+    fun openUrl(context: Context, url: String) {
+        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        runCatching { context.startActivity(intent) }
+    }
+}

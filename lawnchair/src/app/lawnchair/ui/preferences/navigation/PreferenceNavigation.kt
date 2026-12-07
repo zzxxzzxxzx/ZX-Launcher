@@ -61,6 +61,9 @@ import app.lawnchair.ui.preferences.destinations.icons.AdvancedIconPreferences
 import app.lawnchair.ui.preferences.destinations.icons.IconPackPreferences
 import app.lawnchair.ui.preferences.destinations.icons.ThemedIconsPreferences
 import com.android.launcher3.util.ComponentKey
+import com.zzxxzzxxzx.zxlauncher.effects.ZxEffectsPreferences
+import com.zzxxzzxxzx.zxlauncher.tools.ZxToolsPreferences
+import com.zzxxzzxxzx.zxlauncher.tools.wellbeing.AppWellbeingPreferences
 import com.zzxxzzxxzx.zxlauncher.widgets.ui.ZxWidgetsSettingsScreen
 import soup.compose.material.motion.animation.materialSharedAxisXIn
 import soup.compose.material.motion.animation.materialSharedAxisXOut
@@ -169,6 +172,18 @@ fun PreferenceNavigation(
         composable<Widgets>(
             deepLinks = getDeepLink(Widgets),
         ) { ZxWidgetsSettingsScreen() }
+
+        composable<ZxTools>(
+            deepLinks = getDeepLink(ZxTools),
+        ) { ZxToolsPreferences() }
+
+        composable<AppWellbeing>(
+            deepLinks = getDeepLink(AppWellbeing),
+        ) { AppWellbeingPreferences() }
+
+        composable<ZxEffects>(
+            deepLinks = getDeepLink(ZxEffects),
+        ) { ZxEffectsPreferences() }
 
         composable<AppDrawer>(
             deepLinks = getDeepLink(AppDrawer),

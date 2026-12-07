@@ -25,7 +25,6 @@ import androidx.activity.enableEdgeToEdge
 import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
 import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
 import androidx.core.content.edit
-import app.lawnchair.backup.LawnchairBackup
 import app.lawnchair.smartspace.provider.OnboardingProvider
 import app.lawnchair.ui.preferences.navigation.PreferenceRoute
 import app.lawnchair.ui.preferences.navigation.RestoreBackup
@@ -33,6 +32,7 @@ import app.lawnchair.ui.theme.EdgeToEdge
 import app.lawnchair.ui.theme.LawnchairTheme
 import com.android.launcher3.LauncherPrefs
 import com.google.accompanist.adaptive.calculateDisplayFeatures
+import com.zzxxzzxxzx.zxlauncher.backup.ZxBackupManager
 import java.util.Base64
 import kotlinx.serialization.json.Json
 
@@ -72,8 +72,7 @@ class PreferenceActivity : ComponentActivity() {
     private fun backupRouteFromIntent(): PreferenceRoute? {
         val uri = intent.data ?: return null
         if (intent.action != Intent.ACTION_VIEW || uri.scheme == "zxlauncher") return null
-        val name = uri.lastPathSegment?.substringAfterLast('/')
-        if (!LawnchairBackup.isBackupFileName(name)) return null
+        if (!ZxBackupManager.isBackupUri(this, uri)) return null
         return RestoreBackup(Base64.getEncoder().encodeToString(uri.toString().toByteArray()))
     }
 

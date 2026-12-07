@@ -7,10 +7,13 @@ import app.lawnchair.gestures.handlers.SleepMode
 import app.lawnchair.preferences.getAdapter
 import app.lawnchair.preferences2.preferenceManager2
 import app.lawnchair.ui.preferences.LocalIsExpandedScreen
+import app.lawnchair.ui.preferences.LocalNavController
 import app.lawnchair.ui.preferences.components.GestureHandlerPreference
+import app.lawnchair.ui.preferences.components.controls.ClickablePreference
 import app.lawnchair.ui.preferences.components.controls.ListPreference
 import app.lawnchair.ui.preferences.components.layout.PreferenceGroup
 import app.lawnchair.ui.preferences.components.layout.PreferenceLayout
+import app.lawnchair.ui.preferences.navigation.ZxEffects
 import com.android.launcher3.R
 
 @Composable
@@ -58,6 +61,14 @@ fun GesturePreferences(
                 adapter = prefs.sleepMode.getAdapter(),
                 entries = SleepMode.entries(),
                 label = stringResource(id = R.string.sleep_mode_label),
+            )
+        }
+        val navController = LocalNavController.current
+        PreferenceGroup(heading = stringResource(id = R.string.zx_effects_section)) {
+            ClickablePreference(
+                label = stringResource(id = R.string.zx_effects_title),
+                subtitle = stringResource(id = R.string.zx_effects_description),
+                onClick = { navController.navigate(ZxEffects) },
             )
         }
     }

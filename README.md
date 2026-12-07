@@ -1,29 +1,103 @@
-# ZX Launcher
+<p align="center">
+  <img src="ic_launcher_home-playstore.png" alt="ZX Launcher Logo" width="128" height="128" />
+</p>
 
-A clean, customizable Android launcher built on **AOSP Launcher3** and **Lawnchair 16** (`16-dev`), featuring a minimalist **ZX** visual identity and a Sky Blue / Deep Navy theme.
+<h1 align="center">ZX Launcher</h1>
 
-## Features
+<p align="center">
+  <strong>A modern, minimalist, and feature-rich Android launcher built on Lawnchair 16 (<code>16-dev</code>) &amp; AOSP Launcher3.</strong><br />
+  <em>ลอนเชอร์ Android สไตล์มินิมอลที่ครบเครื่องทั้งความสวยงาม ประสิทธิภาพ และสุขภาพดิจิทัล พัฒนาต่อยอดจาก Lawnchair 16</em>
+</p>
 
-- **Minimalist ZX Identity:** Custom adaptive & monochrome (Android 13+ Themed Icons) vector icon and blue-accented UI.
-- **Material You & Blue Theme:** Full support for Android 12+ Dynamic Color, with Sky Blue (`#1E90FF`) and Deep Navy (`#0B0F19`) as the default palette.
-- **Quickstep Integration:** Smooth recents, gesture navigation, and taskbar support.
-- **Deep Customization:** Customizable home screen grid, dock, app drawer, folders, icon packs, and gestures.
-- **Isolated Package:** Uses `com.zzxxzzxxzx.zxlauncher` and `zxlauncher://settings` deep links so it can be installed alongside Lawnchair.
+<p align="center">
+  <img src="https://img.shields.io/badge/Version-v16.1.0%20Stable-1E90FF?style=for-the-badge" alt="Version v16.1.0 Stable" />
+  <img src="https://img.shields.io/badge/Android-8.0%2B%20(API%2026%2B)-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android 8.0+" />
+  <img src="https://img.shields.io/badge/Base-Lawnchair%2016--dev-0B0F19?style=for-the-badge" alt="Lawnchair 16-dev" />
+  <img src="https://img.shields.io/badge/License-Apache%202.0-blue?style=for-the-badge" alt="Apache 2.0" />
+</p>
 
-## Installation
+---
 
-1. Download the latest APK (`ZXLauncher.16.apk`) from the [Releases](https://github.com/zzxxzzxxzx/ZX-Launcher/releases) page.
-2. Install the APK on your Android device (Android 8.0 / API 26 or higher).
-3. Set **ZX Launcher** as your default Home app in system settings.
+## Highlights & Features / จุดเด่นและฟีเจอร์หลัก
 
-## Building from Source
+### 1. Minimalist Visual Identity & Dynamic Theme / เอกลักษณ์มินิมอลและธีมสีระบบ
+- **Adaptive & Monochrome Icon:** Clean **ZX** vector icon with Android 13+ Themed Icons support.
+- **Material You (`MaterialTheme.colorScheme`):** Seamlessly adapts to your wallpaper's Dynamic Color on Android 12+, with **Sky Blue (`#1E90FF`)** and **Deep Navy (`#0B0F19`)** as the signature default palette.
+- **Isolated Package (`com.zzxxzzxxzx.zxlauncher`):** Uses `zxlauncher://settings` deep links so it can be installed safely alongside Lawnchair.
+- **รองรับภาษาไทยเต็มรูปแบบ:** แปลเมนูการตั้งค่าและเครื่องมือทั้งหมดเป็นภาษาไทย (`res/values-th/strings.xml`).
+
+### 2. Native Widget Suite (9 Widgets) / ชุดวิดเจ็ตในตัว 9 รูปแบบ
+Built-in, lightweight widgets with configurable transparency and JobScheduler updates:
+1. **Minimal Glance Widget** — นาฬิกา วันที่ และสถานะแบตเตอรี่สไตล์มินิมอล
+2. **Vertical Clock** — นาฬิกาแนวตั้งขนาดใหญ่คมชัด
+3. **Analog Clock** — นาฬิกาเข็มสไตล์โมเดิร์น
+4. **Battery Gauge** — เกจวัดระดับแบตเตอรี่แบบเห็นชัดทันที
+5. **Calendar Card** — การ์ดปฏิทินและวันที่ประจำวัน
+6. **Quick Note** — วิดเจ็ตจดโน้ตด่วนบนหน้าจอหลัก
+7. **Quick Toggles** — ปุ่มลัดสลับการตั้งค่าด่วน
+8. **Search Pill** — แถบค้นหาทรงแคปซูลมินิมอล
+9. **System Monitor** — แสดงสถานะทรัพยากรเครื่องบนหน้าโฮม
+
+### 3. Privacy & Digital Wellbeing / ความเป็นส่วนตัวและสุขภาพดิจิทัล
+- **Biometric App Lock:** Lock selected apps with fingerprint, face, or device PIN/pattern, with configurable re-lock timeout, search hiding, and notification suppression.
+- **App Usage Timer & Focus Mode:** Track daily screen time via `UsageStatsManager`, set per-app daily quotas (e.g., 30 min / 1 hr), and toggle **Focus Mode** to pause social & game apps behind Biometric App Lock.
+- **ล็อกแอปและจำกัดเวลาใช้งาน:** ตั้งโควต้ารายวันและเปิดโหมดโฟกัสเพื่อบล็อกแอปที่รบกวนสมาธิ พร้อมยืนยันตัวตนผ่านระบบล็อกแอปเมื่อใช้งานครบโควต้า
+
+### 4. Smart Organization & Workspace / จัดระเบียบหน้าจอและลิ้นชักแอปอัจฉริยะ
+- **App Drawer Custom Tabs & Smart Auto-Categorize:** Organize apps into custom top/bottom tabs or auto-categorize all installed apps in one tap using Android's `ApplicationInfo.category` (Games, Social, Video/Audio, Productivity, etc.).
+- **Desktop Layout Lock & Auto-Pack Icons:** Prevent accidental icon dragging or widget removal with toast feedback, and auto-pack Home Screen icons to remove empty gaps.
+- **จัดหมวดหมู่แอปอัตโนมัติ & ล็อกผังหน้าจอ:** แยกแท็บแอปอัตโนมัติในคลิกเดียว พร้อมสวิตช์ล็อกผังหน้าโฮมและปุ่มจัดเรียงไอคอนชิดขอบ
+
+### 5. Productivity & Performance Tools / เครื่องมือเพิ่มประสิทธิภาพและการทำงานด่วน
+- **ZX RAM & Cache Quick Booster:** Compact pop-up dashboard showing real-time RAM usage, free internal storage, and battery temperature (`ActivityManager.MemoryInfo` & `BatteryManager`) with one-tap background process cleanup.
+- **Smart App Vault (Clipboard History & Quick Note Drawer):** Floating Material 3 bottom sheet for recent clipboard items, pinned links, and quick notes/to-dos—accessible anytime from Home Screen Gestures or Launcher Shortcuts.
+
+### 6. Signature Effects & Motion / ลูกเล่นแสงและท่าทางประหยัดพลังงาน
+- **ZX Edge Glow & Charging Aura:** Smooth neon gradient glow following your system theme (`primary` / `tertiary`) around the screen edges for 3–5 seconds when plugging in a charger or unlocking into Home—active only on the launcher to save battery.
+- **Shake to Action:** Accelerometer shake detection active strictly while on the Home Screen (`onResume`/`onPause`) to trigger **Flashlight (`CameraManager.setTorchMode`)**, **Camera**, **Lock Screen**, or **Jump to First Home Page**, with adjustable sensitivity.
+
+### 7. Backup, Reliability & Updates / ระบบสำรองข้อมูล ความเสถียร และการอัปเดต
+- **`.zxbackup` Backup & Restore:** Export and restore Home layout, Dock, Preferences, App Drawer Custom Tabs, and Biometric App Lock list with a pre-restore summary screen and direct file opening from external file managers.
+- **In-App GitHub Updater:** Check and download official releases directly from GitHub Releases inside Settings.
+- **Crash Catcher:** Built-in `CrashActivity` that captures stack traces for easy copying and one-tap launcher recovery.
+
+---
+
+## Installation & Permissions / การติดตั้งและการขอสิทธิ์
+
+### Installation / ขั้นตอนการติดตั้ง
+1. Download the latest **`ZXLauncher.16.apk`** from the [GitHub Releases](https://github.com/zzxxzzxxzx/ZX-Launcher/releases) page.
+2. Install the APK on your device (**Android 8.0 / API 26 or higher**).
+3. Open **Settings → Apps → Default apps → Home app** and select **ZX Launcher**.
+4. *(Optional)* Grant the permissions below for specific advanced features.
+
+### Permissions Overview / ตารางสิทธิ์ที่ใช้งานและเหตุผล
+
+| Permission / Feature | Purpose (EN) | วัตถุประสงค์ (TH) | Required? |
+| :--- | :--- | :--- | :--- |
+| **Usage Access (`PACKAGE_USAGE_STATS`)** | Measure daily app usage for **App Usage Timer & Focus Mode** | นับเวลาใช้งานแอปรายวันสำหรับฟีเจอร์จำกัดเวลาและโหมดโฟกัส | Optional / เฉพาะเมื่อใช้งาน |
+| **Install Unknown Apps (`REQUEST_INSTALL_PACKAGES`)** | Install updates downloaded via **In-App GitHub Updater** | ติดตั้งอัปเดตแอปจาก GitHub Releases ภายในแอป | Optional / เฉพาะเมื่อใช้งาน |
+| **Background Processes (`KILL_BACKGROUND_PROCESSES`)** | Clear background app processes in **RAM & Cache Quick Booster** | เคลียร์แอปเบื้องหลังเมื่อกด Boost RAM | Automatic / อัตโนมัติ |
+| **Flashlight (`FLASHLIGHT`)** | Toggle camera torch via **Shake to Action** | เปิด/ปิดไฟฉายเมื่อเขย่าเครื่องบนหน้าโฮม | Automatic / อัตโนมัติ |
+| **Biometrics / Device Credential** | Authenticate **Biometric App Lock** & Wellbeing unlock | ยืนยันตัวตนด้วยลายนิ้วมือ/ใบหน้า/รหัสเครื่องเพื่อปลดล็อกแอป | Optional / เฉพาะเมื่อใช้งาน |
+| **Accessibility / Device Admin** | Lock screen via gestures or **Shake to Action** | สั่งล็อกหน้าจอผ่านท่าทางหรือการเขย่าเครื่อง | Optional / เฉพาะเมื่อใช้งาน |
+
+---
+
+## Building from Source / การคอมไพล์จากซอร์สโค้ด
 
 ```bash
-git submodule update --init --recursive
+git clone --recursive https://github.com/zzxxzzxxzx/ZX-Launcher.git
+cd ZX-Launcher
 ./gradlew assembleLawnWithQuickstepGithubRelease
 ```
 
-## Credits & License
+The signed/unsigned release APK is generated as `ZXLauncher.16.apk` under `build/outputs/apk/lawnWithQuickstepGithub/release/`.
 
-- Built upon **[Lawnchair 16](https://github.com/LawnchairLauncher/lawnchair)** and **AOSP Launcher3**.
-- Licensed under the Apache License, Version 2.0. See [LICENSE.txt](LICENSE.txt) for details.
+---
+
+## Credits & License / เครดิตและสัญญาอนุญาต
+
+- Developed upon **[Lawnchair 16 (`16-dev`)](https://github.com/LawnchairLauncher/lawnchair)** and **AOSP Launcher3**.
+- Maintained by **[zzxxzzxxzx](https://github.com/zzxxzzxxzx/ZX-Launcher)**.
+- Licensed under the **Apache License, Version 2.0**. See [LICENSE.txt](LICENSE.txt) for full license terms.

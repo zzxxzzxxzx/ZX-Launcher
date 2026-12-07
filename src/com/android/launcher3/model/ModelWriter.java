@@ -159,6 +159,21 @@ public class ModelWriter {
     }
     
     /**
+     * Returns a snapshot of all items currently placed on the home screen desktop.
+     */
+    public ArrayList<ItemInfo> getDesktopItemsSnapshot() {
+        final ArrayList<ItemInfo> desktopItems = new ArrayList<>();
+        synchronized (mBgDataModel) {
+            for (ItemInfo item : mBgDataModel.itemsIdMap) {
+                if (item.container == Favorites.CONTAINER_DESKTOP) {
+                    desktopItems.add(item);
+                }
+            }
+        }
+        return desktopItems;
+    }
+
+    /**
      * Clears all views from the home screen.
      */
     public boolean clearAllHomeScreenViewsByType(int type) {

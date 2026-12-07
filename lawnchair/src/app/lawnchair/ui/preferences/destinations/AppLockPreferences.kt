@@ -59,9 +59,11 @@ import app.lawnchair.ui.preferences.LocalIsExpandedScreen
 import app.lawnchair.ui.preferences.LocalNavController
 import app.lawnchair.ui.preferences.components.AppItem
 import app.lawnchair.ui.preferences.components.AppItemPlaceholder
+import app.lawnchair.ui.preferences.components.controls.ClickablePreference
 import app.lawnchair.ui.preferences.components.controls.ListPreference
 import app.lawnchair.ui.preferences.components.controls.ListPreferenceEntry
 import app.lawnchair.ui.preferences.components.controls.SwitchPreference
+import app.lawnchair.ui.preferences.navigation.AppWellbeing
 import app.lawnchair.ui.preferences.components.layout.PreferenceGroup
 import app.lawnchair.ui.preferences.components.layout.PreferenceLazyColumn
 import app.lawnchair.ui.preferences.components.layout.PreferenceScaffold
@@ -275,6 +277,12 @@ private fun AppLockContent(
                         adapter = hideNotificationsAdapter,
                         label = stringResource(id = R.string.app_lock_hide_notifications_label),
                         description = stringResource(id = R.string.app_lock_hide_notifications_description),
+                    )
+                    val navController = LocalNavController.current
+                    ClickablePreference(
+                        label = stringResource(id = R.string.zx_wellbeing_title),
+                        subtitle = stringResource(id = R.string.zx_wellbeing_description),
+                        onClick = { navController.navigate(AppWellbeing) },
                     )
                 }
             }

@@ -39,7 +39,10 @@ class CreateBackupViewModel(
 
     val backupContents = savedStateHandle.getStateFlow(
         "contents",
-        LawnchairBackup.INCLUDE_LAYOUT_AND_SETTINGS or LawnchairBackup.INCLUDE_WALLPAPER,
+        LawnchairBackup.INCLUDE_LAYOUT_AND_SETTINGS or
+            LawnchairBackup.INCLUDE_DRAWER_TABS or
+            LawnchairBackup.INCLUDE_APP_LOCK or
+            LawnchairBackup.INCLUDE_WALLPAPER,
     )
 
     init {

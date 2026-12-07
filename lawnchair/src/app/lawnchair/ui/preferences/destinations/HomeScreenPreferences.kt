@@ -54,6 +54,7 @@ import com.android.launcher3.LauncherSettings
 import com.android.launcher3.R
 import com.android.launcher3.Utilities
 import com.android.launcher3.celllayout.CellPosMapper
+import com.zzxxzzxxzx.zxlauncher.workspace.HomeAutoPacker
 import kotlinx.coroutines.launch
 
 object HomeScreenRoutes {
@@ -134,6 +135,20 @@ fun HomeScreenPreferences(
             }
         }
         PreferenceGroup(heading = stringResource(id = R.string.home_screen_actions)) {
+            ClickablePreference(
+                label = stringResource(id = R.string.home_screen_auto_pack_icons),
+                subtitle = stringResource(id = R.string.home_screen_auto_pack_icons_description),
+                confirmationText = stringResource(id = R.string.home_screen_auto_pack_icons_confirm),
+                onClick = {
+                    val result = HomeAutoPacker.autoPackHomeScreen(context)
+                    val msg = if (result.movedCount > 0) {
+                        context.getString(R.string.home_screen_auto_pack_icons_success, result.movedCount)
+                    } else {
+                        context.getString(R.string.home_screen_auto_pack_icons_already_packed)
+                    }
+                    Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+                },
+            )
             ClickablePreference(
                 label = stringResource(id = R.string.remove_all_views_from_home_screen),
                 confirmationText = stringResource(id = R.string.remove_all_views_from_home_screen_desc),
