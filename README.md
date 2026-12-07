@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Version-v16.1.0%20Stable-1E90FF?style=for-the-badge" alt="Version v16.1.0 Stable" />
+  <img src="https://img.shields.io/badge/Version-v16.1.1%20Stable-1E90FF?style=for-the-badge" alt="Version v16.1.1 Stable" />
   <img src="https://img.shields.io/badge/Android-8.0%2B%20(API%2026%2B)-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android 8.0+" />
   <img src="https://img.shields.io/badge/Base-Lawnchair%2016--dev-0B0F19?style=for-the-badge" alt="Lawnchair 16-dev" />
   <img src="https://img.shields.io/badge/License-Apache%202.0-blue?style=for-the-badge" alt="Apache 2.0" />
@@ -44,7 +44,7 @@ Built-in, lightweight widgets with configurable transparency and JobScheduler up
 - **ล็อกแอปและจำกัดเวลาใช้งาน:** ตั้งโควต้ารายวันและเปิดโหมดโฟกัสเพื่อบล็อกแอปที่รบกวนสมาธิ พร้อมยืนยันตัวตนผ่านระบบล็อกแอปเมื่อใช้งานครบโควต้า
 
 ### 4. Smart Organization & Workspace / จัดระเบียบหน้าจอและลิ้นชักแอปอัจฉริยะ
-- **App Drawer Custom Tabs & Smart Auto-Categorize:** Organize apps into custom top/bottom tabs or auto-categorize all installed apps in one tap using Android's `ApplicationInfo.category` (Games, Social, Video/Audio, Productivity, etc.).
+- **App Drawer Custom Tabs, Reordering & Smart Auto-Categorize:** Organize apps into custom top/bottom tabs, reorder custom tabs freely while keeping **All** pinned first, or auto-categorize all installed apps in one tap using Android's `ApplicationInfo.category` (Games, Social, Video/Audio, Productivity, etc.).
 - **Desktop Layout Lock & Auto-Pack Icons:** Prevent accidental icon dragging or widget removal with toast feedback, and auto-pack Home Screen icons to remove empty gaps.
 - **จัดหมวดหมู่แอปอัตโนมัติ & ล็อกผังหน้าจอ:** แยกแท็บแอปอัตโนมัติในคลิกเดียว พร้อมสวิตช์ล็อกผังหน้าโฮมและปุ่มจัดเรียงไอคอนชิดขอบ
 
@@ -53,7 +53,7 @@ Built-in, lightweight widgets with configurable transparency and JobScheduler up
 - **Smart App Vault (Clipboard History & Quick Note Drawer):** Floating Material 3 bottom sheet for recent clipboard items, pinned links, and quick notes/to-dos—accessible anytime from Home Screen Gestures or Launcher Shortcuts.
 
 ### 6. Signature Effects & Motion / ลูกเล่นแสงและท่าทางประหยัดพลังงาน
-- **ZX Edge Glow & Charging Aura:** Smooth neon gradient glow following your system theme (`primary` / `tertiary`) around the screen edges for 3–5 seconds when plugging in a charger or unlocking into Home—active only on the launcher to save battery.
+- **ZX Edge Glow & Charging Aura:** True edge-to-edge multi-layer ambient bloom matching physical 4-corner screen radii, with 5 glow styles (*Ambient Bloom*, *Aurora Sweep*, *Dual Comet Trail*, *Horizon Glow*, *Ripple Pulse*), 6 color presets, System Dynamic color, and Custom Solid / 2–3 Stop Gradient picker—active only on the launcher to save battery.
 - **Shake to Action:** Accelerometer shake detection active strictly while on the Home Screen (`onResume`/`onPause`) to trigger **Flashlight (`CameraManager.setTorchMode`)**, **Camera**, **Lock Screen**, or **Jump to First Home Page**, with adjustable sensitivity.
 
 ### 7. Backup, Reliability & Updates / ระบบสำรองข้อมูล ความเสถียร และการอัปเดต

@@ -2,6 +2,19 @@
 
 All notable changes to **ZX Launcher** are listed here.
 
+## [16.1.1] - 2026-12-07
+### Added
+- **ZX Edge Glow 2.0 (5 Styles & Custom Colors)**:
+  - True edge-to-edge rendering beneath the Status Bar and Navigation Bar with 4-corner hardware rounded corner matching on Android 12+.
+  - Multi-layer Ambient Bloom with soft `BlurMaskFilter`, `BlendMode.SCREEN`/`PLUS` blending, and smooth ease-in-out fade transitions.
+  - 5 glow styles: **Ambient Bloom**, **Aurora Sweep**, **Dual Comet Trail**, **Top & Bottom Horizon Glow**, and **Ripple Pulse**.
+  - 6 built-in color presets (*Cyber Blue*, *Neon Aurora*, *Sunset Gold*, *Emerald Mist*, *Sakura Glow*, *RGB Rainbow*) plus **Custom Solid** and **Custom 2–3 Stop Gradient** color editors with live preview.
+- **App Drawer Custom Tab Reordering**: Move custom category tabs up or down in Settings with real-time syncing to the App Drawer tab bar while keeping the **"All"** tab pinned at the top.
+
+### Improved
+- Added complete English and Thai translations for all new Edge Glow styles, presets, color controls, and tab reordering actions.
+- Hardened R8/ProGuard keep rules for `com.zzxxzzxxzx.zxlauncher.effects.*` serialization models.
+
 ## [16.1.0] - 2026-12-07
 ### Added
 - **Full Backup & Restore**: `.zxbackup` now saves and restores App Drawer Custom Tabs and Biometric App Lock lists, with a preview summary before restoring.
