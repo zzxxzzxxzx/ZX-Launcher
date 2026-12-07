@@ -5,9 +5,9 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.view.ViewGroup
-import android.widget.FrameLayout
 import androidx.core.content.ContextCompat
 import app.lawnchair.LawnchairLauncher
+import com.android.launcher3.InsettableFrameLayout
 
 /**
  * Manages ZX Edge Glow & Charging Aura strictly while LawnchairLauncher is resumed.
@@ -86,10 +86,12 @@ class EdgeGlowController(
         if (overlayView != null) return
         val dragLayer = launcher.dragLayer ?: return
         val view = EdgeGlowOverlayView(launcher)
-        val lp = FrameLayout.LayoutParams(
+        val lp = InsettableFrameLayout.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
             ViewGroup.LayoutParams.MATCH_PARENT,
-        )
+        ).apply {
+            ignoreInsets = true
+        }
         dragLayer.addView(view, lp)
         overlayView = view
     }

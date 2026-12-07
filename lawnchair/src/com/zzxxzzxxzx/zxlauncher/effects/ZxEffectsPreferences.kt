@@ -1,5 +1,13 @@
 package com.zzxxzzxxzx.zxlauncher.effects
 
+import android.graphics.BlurMaskFilter
+import android.graphics.Color as AndroidColor
+import android.graphics.Matrix
+import android.graphics.Paint as AndroidPaint
+import android.graphics.Path as AndroidPath
+import android.graphics.PathMeasure
+import android.graphics.RectF
+import android.graphics.SweepGradient
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -7,6 +15,9 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,11 +29,19 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -30,14 +49,21 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -46,7 +72,10 @@ import app.lawnchair.ui.preferences.LocalIsExpandedScreen
 import app.lawnchair.ui.preferences.components.layout.PreferenceGroup
 import app.lawnchair.ui.preferences.components.layout.PreferenceLayout
 import com.android.launcher3.R
+import kotlin.math.PI
+import kotlin.math.max
 import kotlin.math.roundToInt
+import kotlin.math.sin
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -104,6 +133,107 @@ fun ZxEffectsPreferences(
                         ZxEffectsStorage.updateEdgeGlow(context) { it.copy(triggerOnUnlock = checked) }
                     },
                 )
+
+                // Glow Style selector (5 styles)
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 10.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Text(
+                        text = stringResource(R.string.zx_edge_glow_style_label),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        val styleOptions = listOf(
+                            EdgeGlowStyle.AMBIENT_BLOOM to R.string.zx_edge_glow_style_ambient_bloom,
+                            EdgeGlowStyle.AURORA_SWEEP to R.string.zx_edge_glow_style_aurora_sweep,
+                            EdgeGlowStyle.DUAL_COMET_TRAIL to R.string.zx_edge_glow_style_dual_comet,
+                            EdgeGlowStyle.HORIZON_GLOW to R.string.zx_edge_glow_style_horizon_glow,
+                            EdgeGlowStyle.RIPPLE_PULSE to R.string.zx_edge_glow_style_ripple_pulse,
+                        )
+                        styleOptions.forEach { (style, labelRes) ->
+                            FilterChip(
+                                selected = edgeGlow.style == style,
+                                onClick = {
+                                    ZxEffectsStorage.updateEdgeGlow(context) { it.copy(style = style) }
+                                },
+                                label = { Text(stringResource(labelRes)) },
+                            )
+                        }
+                    }
+                }
+
+                // Color Mode selector
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 10.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Text(
+                        text = stringResource(R.string.zx_edge_glow_color_mode_label),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        val colorModeOptions = listOf(
+                            EdgeGlowColorMode.SYSTEM_DYNAMIC to R.string.zx_edge_glow_color_mode_system,
+                            EdgeGlowColorMode.PRESET to R.string.zx_edge_glow_color_mode_preset,
+                            EdgeGlowColorMode.CUSTOM_SOLID to R.string.zx_edge_glow_color_mode_custom_solid,
+                            EdgeGlowColorMode.CUSTOM_GRADIENT to R.string.zx_edge_glow_color_mode_custom_gradient,
+                        )
+                        colorModeOptions.forEach { (mode, labelRes) ->
+                            FilterChip(
+                                selected = edgeGlow.colorMode == mode,
+                                onClick = {
+                                    ZxEffectsStorage.updateEdgeGlow(context) { it.copy(colorMode = mode) }
+                                },
+                                label = { Text(stringResource(labelRes)) },
+                            )
+                        }
+                    }
+
+                    when (edgeGlow.colorMode) {
+                        EdgeGlowColorMode.PRESET -> {
+                            PresetColorSelector(
+                                selected = edgeGlow.colorPreset,
+                                onSelect = { preset ->
+                                    ZxEffectsStorage.updateEdgeGlow(context) { it.copy(colorPreset = preset) }
+                                },
+                            )
+                        }
+                        EdgeGlowColorMode.CUSTOM_SOLID -> {
+                            ColorEditorPanel(
+                                colorInt = edgeGlow.customSolidColor,
+                                onColorChanged = { newColor ->
+                                    ZxEffectsStorage.updateEdgeGlow(context) {
+                                        it.copy(customSolidColor = newColor)
+                                    }
+                                },
+                            )
+                        }
+                        EdgeGlowColorMode.CUSTOM_GRADIENT -> {
+                            CustomGradientEditor(
+                                colors = edgeGlow.customGradientColors,
+                                onColorsChanged = { updated ->
+                                    ZxEffectsStorage.updateEdgeGlow(context) {
+                                        it.copy(customGradientColors = updated)
+                                    }
+                                },
+                            )
+                        }
+                        EdgeGlowColorMode.SYSTEM_DYNAMIC -> Unit
+                    }
+                }
 
                 EffectSliderRow(
                     title = stringResource(R.string.zx_edge_glow_thickness_label),
@@ -206,6 +336,308 @@ fun ZxEffectsPreferences(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun PresetColorSelector(
+    selected: EdgeGlowColorPreset,
+    onSelect: (EdgeGlowColorPreset) -> Unit,
+) {
+    val presets = listOf(
+        EdgeGlowColorPreset.CYBER_BLUE to R.string.zx_edge_glow_preset_cyber_blue,
+        EdgeGlowColorPreset.NEON_AURORA to R.string.zx_edge_glow_preset_neon_aurora,
+        EdgeGlowColorPreset.SUNSET_GOLD to R.string.zx_edge_glow_preset_sunset_gold,
+        EdgeGlowColorPreset.EMERALD_MIST to R.string.zx_edge_glow_preset_emerald_mist,
+        EdgeGlowColorPreset.SAKURA_GLOW to R.string.zx_edge_glow_preset_sakura_glow,
+        EdgeGlowColorPreset.RGB_RAINBOW to R.string.zx_edge_glow_preset_rgb_rainbow,
+    )
+
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        presets.forEach { (preset, labelRes) ->
+            FilterChip(
+                selected = selected == preset,
+                onClick = { onSelect(preset) },
+                leadingIcon = {
+                    Box(
+                        modifier = Modifier
+                            .size(16.dp)
+                            .clip(CircleShape)
+                            .background(
+                                Brush.linearGradient(
+                                    colors = preset.colors.map { Color(it) },
+                                ),
+                            ),
+                    )
+                },
+                label = { Text(stringResource(labelRes)) },
+            )
+        }
+    }
+}
+
+@Composable
+private fun CustomGradientEditor(
+    colors: List<Int>,
+    onColorsChanged: (List<Int>) -> Unit,
+) {
+    val safeColors = remember(colors) {
+        when {
+            colors.size >= 2 -> colors.take(3)
+            colors.size == 1 -> listOf(colors[0], 0xFFD500F9.toInt())
+            else -> listOf(0xFF00E5FF.toInt(), 0xFFD500F9.toInt())
+        }
+    }
+    var selectedStopIndex by remember { mutableIntStateOf(0) }
+    val activeIndex = selectedStopIndex.coerceIn(0, safeColors.lastIndex)
+
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        // Gradient preview bar
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(22.dp)
+                .clip(RoundedCornerShape(11.dp))
+                .background(Brush.horizontalGradient(safeColors.map { Color(it) }))
+                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(11.dp)),
+        )
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            safeColors.forEachIndexed { index, colorInt ->
+                FilterChip(
+                    selected = activeIndex == index,
+                    onClick = { selectedStopIndex = index },
+                    leadingIcon = {
+                        Box(
+                            modifier = Modifier
+                                .size(14.dp)
+                                .clip(CircleShape)
+                                .background(Color(colorInt))
+                                .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape),
+                        )
+                    },
+                    label = {
+                        Text(stringResource(R.string.zx_edge_glow_gradient_stop, index + 1))
+                    },
+                )
+            }
+
+            Spacer(modifier = Modifier.weight(1f))
+
+            if (safeColors.size < 3) {
+                OutlinedButton(
+                    onClick = {
+                        val next = safeColors + 0xFFFFD740.toInt()
+                        onColorsChanged(next)
+                        selectedStopIndex = next.lastIndex
+                    },
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Add,
+                        contentDescription = stringResource(R.string.zx_edge_glow_gradient_add_stop),
+                        modifier = Modifier.size(16.dp),
+                    )
+                }
+            } else {
+                OutlinedButton(
+                    onClick = {
+                        val next = safeColors.dropLast(1)
+                        onColorsChanged(next)
+                        selectedStopIndex = activeIndex.coerceAtMost(next.lastIndex)
+                    },
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Remove,
+                        contentDescription = stringResource(R.string.zx_edge_glow_gradient_remove_stop),
+                        modifier = Modifier.size(16.dp),
+                    )
+                }
+            }
+        }
+
+        ColorEditorPanel(
+            colorInt = safeColors[activeIndex],
+            onColorChanged = { updatedColor ->
+                val updatedList = safeColors.toMutableList().apply {
+                    set(activeIndex, updatedColor)
+                }
+                onColorsChanged(updatedList)
+            },
+        )
+    }
+}
+
+@Composable
+private fun ColorEditorPanel(
+    colorInt: Int,
+    onColorChanged: (Int) -> Unit,
+) {
+    val hsv = remember(colorInt) {
+        FloatArray(3).also { AndroidColor.colorToHSV(colorInt, it) }
+    }
+    var hexInput by remember(colorInt) {
+        mutableStateOf(String.format("#%06X", colorInt and 0xFFFFFF))
+    }
+
+    val quickSwatches = remember {
+        listOf(
+            0xFF00E5FF.toInt(),
+            0xFF2979FF.toInt(),
+            0xFF00E676.toInt(),
+            0xFFFFD740.toInt(),
+            0xFFFF5252.toInt(),
+            0xFFFF80AB.toInt(),
+            0xFFD500F9.toInt(),
+            0xFFFFFFFF.toInt(),
+        )
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainerLow)
+            .padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        // Quick swatch dots
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            quickSwatches.forEach { swatch ->
+                val isSelected = (swatch and 0xFFFFFF) == (colorInt and 0xFFFFFF)
+                Box(
+                    modifier = Modifier
+                        .size(26.dp)
+                        .clip(CircleShape)
+                        .background(Color(swatch))
+                        .border(
+                            width = if (isSelected) 2.5.dp else 1.dp,
+                            color = if (isSelected) {
+                                MaterialTheme.colorScheme.onSurface
+                            } else {
+                                MaterialTheme.colorScheme.outlineVariant
+                            },
+                            shape = CircleShape,
+                        )
+                        .clickable { onColorChanged(swatch) },
+                )
+            }
+        }
+
+        // Hue slider
+        ColorChannelSlider(
+            label = stringResource(R.string.zx_edge_glow_color_hue),
+            value = hsv[0],
+            valueRange = 0f..360f,
+            valueText = "${hsv[0].roundToInt()}°",
+            onValueChange = { newHue ->
+                val next = floatArrayOf(newHue, hsv[1].coerceAtLeast(0.15f), hsv[2].coerceAtLeast(0.2f))
+                onColorChanged(AndroidColor.HSVToColor(next))
+            },
+        )
+
+        // Saturation slider
+        ColorChannelSlider(
+            label = stringResource(R.string.zx_edge_glow_color_saturation),
+            value = hsv[1],
+            valueRange = 0f..1f,
+            valueText = "${(hsv[1] * 100).roundToInt()}%",
+            onValueChange = { newSat ->
+                val next = floatArrayOf(hsv[0], newSat, hsv[2])
+                onColorChanged(AndroidColor.HSVToColor(next))
+            },
+        )
+
+        // Brightness slider
+        ColorChannelSlider(
+            label = stringResource(R.string.zx_edge_glow_color_brightness),
+            value = hsv[2],
+            valueRange = 0.2f..1f,
+            valueText = "${(hsv[2] * 100).roundToInt()}%",
+            onValueChange = { newVal ->
+                val next = floatArrayOf(hsv[0], hsv[1], newVal)
+                onColorChanged(AndroidColor.HSVToColor(next))
+            },
+        )
+
+        // Hex input + swatch preview
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(36.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(Color(colorInt))
+                    .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(10.dp)),
+            )
+            OutlinedTextField(
+                value = hexInput,
+                onValueChange = { raw ->
+                    val cleaned = raw.uppercase().take(7)
+                    hexInput = cleaned
+                    parseHexColorOrNull(cleaned)?.let { parsed ->
+                        onColorChanged(parsed)
+                    }
+                },
+                singleLine = true,
+                label = { Text(stringResource(R.string.zx_edge_glow_color_hex_label)) },
+                placeholder = { Text("#00E5FF") },
+                modifier = Modifier.weight(1f),
+            )
+        }
+    }
+}
+
+@Composable
+private fun ColorChannelSlider(
+    label: String,
+    value: Float,
+    valueRange: ClosedFloatingPointRange<Float>,
+    valueText: String,
+    onValueChange: (Float) -> Unit,
+) {
+    Column {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                text = valueText,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.primary,
+            )
+        }
+        Slider(
+            value = value.coerceIn(valueRange.start, valueRange.endInclusive),
+            onValueChange = onValueChange,
+            valueRange = valueRange,
+        )
+    }
+}
+
+private fun parseHexColorOrNull(input: String): Int? {
+    val trimmed = input.trim().removePrefix("#")
+    if (trimmed.length != 6) return null
+    val rgb = trimmed.toLongOrNull(16) ?: return null
+    return (0xFF000000L or rgb).toInt()
+}
+
 @Composable
 private fun EdgeGlowPreviewCard(
     config: EdgeGlowConfig,
@@ -213,50 +645,212 @@ private fun EdgeGlowPreviewCard(
 ) {
     val primary = MaterialTheme.colorScheme.primary
     val tertiary = MaterialTheme.colorScheme.tertiary
-    val durationMillis = (2600f / config.speedMultiplier.coerceIn(0.5f, 2.5f)).roundToInt()
+    val paletteInts = remember(config, primary, tertiary) {
+        when (config.colorMode) {
+            EdgeGlowColorMode.SYSTEM_DYNAMIC -> intArrayOf(primary.toArgb(), tertiary.toArgb(), primary.toArgb())
+            EdgeGlowColorMode.PRESET -> config.colorPreset.colors.toIntArray()
+            EdgeGlowColorMode.CUSTOM_SOLID -> intArrayOf(config.customSolidColor)
+            EdgeGlowColorMode.CUSTOM_GRADIENT -> {
+                val list = config.customGradientColors
+                if (list.size >= 2) list.take(3).toIntArray() else intArrayOf(0xFF00E5FF.toInt(), 0xFFD500F9.toInt())
+            }
+        }
+    }
+    val paletteColors = remember(paletteInts) { paletteInts.map { Color(it) } }
+    val durationMillis = (2800f / config.speedMultiplier.coerceIn(0.5f, 2.5f)).roundToInt()
 
     val infiniteTransition = rememberInfiniteTransition(label = "edge_glow_preview")
-    val angle by infiniteTransition.animateFloat(
+    val animProgress by infiniteTransition.animateFloat(
         initialValue = 0f,
-        targetValue = 360f,
+        targetValue = 1f,
         animationSpec = infiniteRepeatable(
             animation = tween(durationMillis = durationMillis, easing = LinearEasing),
             repeatMode = RepeatMode.Restart,
         ),
-        label = "edge_glow_preview_angle",
+        label = "edge_glow_preview_progress",
     )
 
     Card(
-        modifier = modifier.height(104.dp),
+        modifier = modifier.height(120.dp),
         shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
         ),
     ) {
         Box(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier
+                .fillMaxSize()
+                .clip(RoundedCornerShape(24.dp)),
             contentAlignment = Alignment.Center,
         ) {
             if (config.enabled) {
                 Canvas(modifier = Modifier.fillMaxSize()) {
                     val strokePx = config.strokeWidthDp.coerceIn(2f, 12f).dp.toPx()
-                    val inset = strokePx / 2f
-                    val sweep = Brush.sweepGradient(
-                        0.0f to primary,
-                        0.25f to tertiary,
-                        0.50f to primary.copy(alpha = 0.15f),
-                        0.75f to primary,
-                        1.0f to primary,
-                        center = Offset(size.width / 2f, size.height / 2f),
-                    )
-                    rotate(degrees = angle) {
-                        drawRoundRect(
-                            brush = sweep,
-                            topLeft = Offset(inset, inset),
-                            size = Size(size.width - strokePx, size.height - strokePx),
-                            cornerRadius = CornerRadius(24.dp.toPx(), 24.dp.toPx()),
-                            style = Stroke(width = strokePx),
-                        )
+                    val cornerPx = 24.dp.toPx()
+
+                    when (config.style) {
+                        EdgeGlowStyle.HORIZON_GLOW -> {
+                            val breath = 0.72f + 0.28f * (0.5f + 0.5f * sin(animProgress * 2.0 * PI).toFloat())
+                            val bandH = (strokePx * 5.2f).coerceIn(24.dp.toPx(), size.height * 0.48f)
+                            val c0 = paletteColors.first()
+                            val c1 = paletteColors.last()
+                            drawRect(
+                                brush = Brush.verticalGradient(
+                                    colors = listOf(
+                                        c0.copy(alpha = 0.72f * breath),
+                                        c1.copy(alpha = 0.28f * breath),
+                                        Color.Transparent,
+                                    ),
+                                    startY = 0f,
+                                    endY = bandH,
+                                ),
+                                topLeft = Offset.Zero,
+                                size = Size(size.width, bandH),
+                                blendMode = BlendMode.Screen,
+                            )
+                            drawRect(
+                                brush = Brush.verticalGradient(
+                                    colors = listOf(
+                                        Color.Transparent,
+                                        c0.copy(alpha = 0.28f * breath),
+                                        c1.copy(alpha = 0.72f * breath),
+                                    ),
+                                    startY = size.height - bandH,
+                                    endY = size.height,
+                                ),
+                                topLeft = Offset(0f, size.height - bandH),
+                                size = Size(size.width, bandH),
+                                blendMode = BlendMode.Screen,
+                            )
+                        }
+                        EdgeGlowStyle.RIPPLE_PULSE -> {
+                            val eased = 1f - (1f - animProgress) * (1f - animProgress)
+                            val pulseAlpha = sin(animProgress * PI).toFloat().coerceIn(0f, 1f)
+                            val maxR = max(size.width, size.height) * 0.65f
+                            val radius = (maxR * (0.2f + 0.8f * eased)).coerceAtLeast(12f)
+                            val c0 = paletteColors.first()
+                            val c1 = paletteColors[paletteColors.size / 2]
+                            val c2 = paletteColors.last()
+                            val radial = Brush.radialGradient(
+                                0f to Color.Transparent,
+                                0.50f to c0.copy(alpha = 0.22f * pulseAlpha),
+                                0.76f to c1.copy(alpha = 0.75f * pulseAlpha),
+                                0.92f to c2.copy(alpha = 0.55f * pulseAlpha),
+                                1f to Color.Transparent,
+                                center = Offset(size.width / 2f, size.height / 2f),
+                                radius = radius,
+                            )
+                            drawRect(brush = radial, blendMode = BlendMode.Screen)
+                        }
+                        EdgeGlowStyle.AMBIENT_BLOOM,
+                        EdgeGlowStyle.AURORA_SWEEP,
+                        EdgeGlowStyle.DUAL_COMET_TRAIL,
+                        -> {
+                            drawIntoCanvas { canvas ->
+                                val native = canvas.nativeCanvas
+                                val sweepColors = if (paletteInts.size == 1) {
+                                    val base = paletteInts[0]
+                                    val soft = AndroidColor.argb(
+                                        90,
+                                        AndroidColor.red(base),
+                                        AndroidColor.green(base),
+                                        AndroidColor.blue(base),
+                                    )
+                                    intArrayOf(base, soft, base, soft, base)
+                                } else {
+                                    IntArray(paletteInts.size + 1) { idx ->
+                                        paletteInts[idx % paletteInts.size]
+                                    }
+                                }
+                                val shader = SweepGradient(
+                                    size.width / 2f,
+                                    size.height / 2f,
+                                    sweepColors,
+                                    null,
+                                )
+                                val matrix = Matrix()
+                                val angle = when (config.style) {
+                                    EdgeGlowStyle.AMBIENT_BLOOM -> animProgress * 180f
+                                    EdgeGlowStyle.AURORA_SWEEP -> animProgress * 360f
+                                    else -> animProgress * 120f
+                                }
+                                matrix.setRotate(angle, size.width / 2f, size.height / 2f)
+                                shader.setLocalMatrix(matrix)
+
+                                val outerPaint = AndroidPaint(AndroidPaint.ANTI_ALIAS_FLAG).apply {
+                                    style = AndroidPaint.Style.STROKE
+                                    strokeCap = AndroidPaint.Cap.ROUND
+                                    strokeWidth = strokePx * 3.4f
+                                    this.shader = shader
+                                    maskFilter = BlurMaskFilter(
+                                        (strokePx * 2.8f).coerceAtLeast(8f),
+                                        BlurMaskFilter.Blur.NORMAL,
+                                    )
+                                }
+                                val innerPaint = AndroidPaint(AndroidPaint.ANTI_ALIAS_FLAG).apply {
+                                    style = AndroidPaint.Style.STROKE
+                                    strokeCap = AndroidPaint.Cap.ROUND
+                                    strokeWidth = strokePx * 1.2f
+                                    this.shader = shader
+                                    maskFilter = BlurMaskFilter(
+                                        (strokePx * 0.9f).coerceAtLeast(3f),
+                                        BlurMaskFilter.Blur.NORMAL,
+                                    )
+                                }
+
+                                val rect = RectF(0f, 0f, size.width, size.height)
+                                if (config.style == EdgeGlowStyle.DUAL_COMET_TRAIL) {
+                                    val path = AndroidPath().apply {
+                                        moveTo(size.width / 2f, 0f)
+                                        lineTo(size.width - cornerPx, 0f)
+                                        arcTo(RectF(size.width - 2f * cornerPx, 0f, size.width, 2f * cornerPx), -90f, 90f, false)
+                                        lineTo(size.width, size.height - cornerPx)
+                                        arcTo(RectF(size.width - 2f * cornerPx, size.height - 2f * cornerPx, size.width, size.height), 0f, 90f, false)
+                                        lineTo(cornerPx, size.height)
+                                        arcTo(RectF(0f, size.height - 2f * cornerPx, 2f * cornerPx, size.height), 90f, 90f, false)
+                                        lineTo(0f, cornerPx)
+                                        arcTo(RectF(0f, 0f, 2f * cornerPx, 2f * cornerPx), 180f, 90f, false)
+                                        lineTo(size.width / 2f, 0f)
+                                        close()
+                                    }
+                                    val pm = PathMeasure(path, true)
+                                    val total = pm.length
+                                    val half = total * 0.5f
+                                    val head = animProgress * half
+                                    val tail = total * 0.25f
+                                    val seg = AndroidPath()
+                                    outerPaint.alpha = 165
+                                    innerPaint.alpha = 230
+
+                                    val rStart = (head - tail).coerceIn(0f, half)
+                                    val rEnd = head.coerceIn(0f, half)
+                                    if (rEnd > rStart + 0.5f) {
+                                        seg.reset()
+                                        pm.getSegment(rStart, rEnd, seg, true)
+                                        native.drawPath(seg, outerPaint)
+                                        native.drawPath(seg, innerPaint)
+                                    }
+                                    val lStart = (total - head).coerceIn(half, total)
+                                    val lEnd = (total - head + tail).coerceIn(half, total)
+                                    if (lEnd > lStart + 0.5f) {
+                                        seg.reset()
+                                        pm.getSegment(lStart, lEnd, seg, true)
+                                        native.drawPath(seg, outerPaint)
+                                        native.drawPath(seg, innerPaint)
+                                    }
+                                } else {
+                                    val breath = if (config.style == EdgeGlowStyle.AMBIENT_BLOOM) {
+                                        0.68f + 0.32f * (0.5f + 0.5f * sin(animProgress * 2.0 * PI).toFloat())
+                                    } else {
+                                        1f
+                                    }
+                                    outerPaint.alpha = (155f * breath).toInt().coerceIn(0, 255)
+                                    innerPaint.alpha = (210f * breath).toInt().coerceIn(0, 255)
+                                    native.drawRoundRect(rect, cornerPx, cornerPx, outerPaint)
+                                    native.drawRoundRect(rect, cornerPx, cornerPx, innerPaint)
+                                }
+                            }
+                        }
                     }
                 }
             }

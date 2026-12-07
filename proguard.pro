@@ -96,3 +96,5 @@
 -keepclassmembers class com.zzxxzzxxzx.zxlauncher.tools.** { *; }
 -keep class com.zzxxzzxxzx.zxlauncher.effects.** { *; }
 -keepclassmembers class com.zzxxzzxxzx.zxlauncher.effects.** { *; }
+-keep class com.zzxxzzxxzx.zxlauncher.effects.*$$serializer { *; }
+-keep class com.zzxxzzxxzx.zxlauncher.effects.*$Companion { *; }

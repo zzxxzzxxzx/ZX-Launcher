@@ -330,6 +330,34 @@
     <string name="zx_edge_glow_speed_label">ความเร็วแอนิเมชัน</string>
     <string name="zx_edge_glow_duration_label">ระยะเวลาแสดงแสง</string>
     <string name="zx_edge_glow_duration_value">%1$.1f วินาที</string>
+    <string name="zx_edge_glow_style_label">รูปแบบเอฟเฟกต์ (Glow Style)</string>
+    <string name="zx_edge_glow_style_ambient_bloom">แสงฟุ้งนุ่มรอบจอ</string>
+    <string name="zx_edge_glow_style_aurora_sweep">คลื่นแสงหมุนวน</string>
+    <string name="zx_edge_glow_style_dual_comet">เส้นดาวตกวิ่งคู่</string>
+    <string name="zx_edge_glow_style_horizon_glow">แสงขอบบน-ล่าง</string>
+    <string name="zx_edge_glow_style_ripple_pulse">แสงกะพริบตามจังหวะ</string>
+    <string name="zx_edge_glow_color_mode_label">โหมดสีแสงขอบจอ</string>
+    <string name="zx_edge_glow_color_mode_system">ตามธีมระบบ</string>
+    <string name="zx_edge_glow_color_mode_preset">พรีเซ็ตสีสำเร็จรูป</string>
+    <string name="zx_edge_glow_color_mode_custom_solid">กำหนดสีเดี่ยว</string>
+    <string name="zx_edge_glow_color_mode_custom_gradient">กำหนดสีไล่เฉด</string>
+    <string name="zx_edge_glow_preset_cyber_blue">Cyber Blue</string>
+    <string name="zx_edge_glow_preset_neon_aurora">Neon Aurora</string>
+    <string name="zx_edge_glow_preset_sunset_gold">Sunset Gold</string>
+    <string name="zx_edge_glow_preset_emerald_mist">Emerald Mist</string>
+    <string name="zx_edge_glow_preset_sakura_glow">Sakura Glow</string>
+    <string name="zx_edge_glow_preset_rgb_rainbow">RGB Rainbow</string>
+    <string name="zx_edge_glow_gradient_stop">สีที่ %1$d</string>
+    <string name="zx_edge_glow_gradient_add_stop">เพิ่มจุดสีไล่เฉด</string>
+    <string name="zx_edge_glow_gradient_remove_stop">ลบจุดสีไล่เฉด</string>
+    <string name="zx_edge_glow_color_hue">โทนสี (Hue)</string>
+    <string name="zx_edge_glow_color_saturation">ความสดของสี (Saturation)</string>
+    <string name="zx_edge_glow_color_brightness">ความสว่าง (Brightness)</string>
+    <string name="zx_edge_glow_color_hex_label">รหัสสี Hex</string>
+
+    <string name="app_drawer_tabs_all_pinned_desc">ปักหมุดไว้ตำแหน่งแรกสุดเสมอ</string>
+    <string name="app_drawer_tabs_move_up">เลื่อนแท็บขึ้น</string>
+    <string name="app_drawer_tabs_move_down">เลื่อนแท็บลง</string>
 
     <string name="zx_shake_section">เขย่าเครื่องเพื่อสั่งงานด่วน (Shake to Action)</string>
     <string name="zx_shake_enable_title">เปิดใช้งานเขย่าเพื่อสั่งงาน</string>
