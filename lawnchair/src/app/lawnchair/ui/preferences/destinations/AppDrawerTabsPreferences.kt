@@ -1,5 +1,6 @@
 package app.lawnchair.ui.preferences.destinations
 
+import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -7,6 +8,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -14,9 +16,12 @@ import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -27,6 +32,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -52,7 +58,9 @@ import app.lawnchair.ui.preferences.components.layout.preferenceGroupItems
 import app.lawnchair.ui.preferences.navigation.AppDrawerTabApps
 import app.lawnchair.util.appsState
 import com.android.launcher3.R
+import com.zzxxzzxxzx.zxlauncher.tabs.AppDrawerAutoCategorizer
 import java.util.UUID
+import kotlinx.coroutines.launch
 
 @Composable
 fun AppDrawerTabsPreferences(
@@ -62,12 +70,15 @@ fun AppDrawerTabsPreferences(
     val navController = LocalNavController.current
     val context = LocalContext.current
     val resources = context.resources
+    val scope = rememberCoroutineScope()
 
     val enabledAdapter = prefs2.appDrawerTabsEnabled.getAdapter()
     val tabsAdapter = prefs2.appDrawerTabs.getAdapter()
     val positionAdapter = prefs2.appDrawerTabPosition.getAdapter()
 
     var showAddDialog by remember { mutableStateOf(false) }
+    var showAutoCategorizeDialog by remember { mutableStateOf(false) }
+    var isAutoCategorizing by remember { mutableStateOf(false) }
     var renamingTab by remember { mutableStateOf<DrawerTab?>(null) }
 
     val positionEntries = remember(context) {
@@ -168,7 +179,73 @@ fun AppDrawerTabsPreferences(
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(text = stringResource(R.string.app_drawer_tabs_add))
             }
+
+            FilledTonalButton(
+                onClick = { showAutoCategorizeDialog = true },
+                enabled = !isAutoCategorizing,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
+                shape = RoundedCornerShape(12.dp),
+            ) {
+                if (isAutoCategorizing) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(18.dp),
+                        strokeWidth = 2.dp,
+                    )
+                } else {
+                    Icon(
+                        imageVector = Icons.Rounded.Star,
+                        contentDescription = null,
+                    )
+                }
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(text = stringResource(R.string.app_drawer_tabs_auto_categorize))
+            }
         }
+    }
+
+    if (showAutoCategorizeDialog) {
+        AlertDialog(
+            onDismissRequest = { showAutoCategorizeDialog = false },
+            title = { Text(text = stringResource(R.string.app_drawer_tabs_auto_categorize_confirm_title)) },
+            text = { Text(text = stringResource(R.string.app_drawer_tabs_auto_categorize_confirm_message)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showAutoCategorizeDialog = false
+                        isAutoCategorizing = true
+                        scope.launch {
+                            try {
+                                val result = AppDrawerAutoCategorizer.categorizeInstalledApps(context)
+                                tabsAdapter.onChange(result.tabs)
+                                if (result.tabs.isNotEmpty() && !enabledAdapter.state.value) {
+                                    enabledAdapter.onChange(true)
+                                }
+                                Toast.makeText(
+                                    context,
+                                    context.getString(
+                                        R.string.app_drawer_tabs_auto_categorize_success,
+                                        result.tabs.size,
+                                        result.categorizedAppCount,
+                                    ),
+                                    Toast.LENGTH_SHORT,
+                                ).show()
+                            } finally {
+                                isAutoCategorizing = false
+                            }
+                        }
+                    },
+                ) {
+                    Text(text = stringResource(android.R.string.ok))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showAutoCategorizeDialog = false }) {
+                    Text(text = stringResource(android.R.string.cancel))
+                }
+            },
+        )
     }
 
     if (showAddDialog) {

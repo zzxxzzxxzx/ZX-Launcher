@@ -1,0 +1,222 @@
+package com.zzxxzzxxzx.zxlauncher.updater
+
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.os.Environment
+import android.provider.Settings
+import androidx.core.content.FileProvider
+import java.io.File
+import java.io.FileOutputStream
+import java.net.ConnectException
+import java.net.HttpURLConnection
+import java.net.SocketTimeoutException
+import java.net.URL
+import java.net.UnknownHostException
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.withContext
+
+object ApkDownloadInstaller {
+
+    private const val USER_AGENT = "ZX-Launcher"
+    private const val CONNECT_TIMEOUT_MS = 20_000
+    private const val READ_TIMEOUT_MS = 30_000
+    private const val MAX_REDIRECTS = 5
+    private const val BUFFER_SIZE = 16 * 1024
+    private const val APK_PREFIX = "ZX-Launcher-"
+
+    suspend fun downloadApk(
+        context: Context,
+        release: ReleaseInfo,
+        onProgress: (progress: Float, downloadedBytes: Long, totalBytes: Long) -> Unit,
+    ): DownloadState = withContext(Dispatchers.IO) {
+        val downloadsDir = context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS)
+            ?: return@withContext DownloadState.Error(
+                error = UpdateError.DOWNLOAD_FAILED,
+                detail = "Downloads directory unavailable",
+            )
+
+        if (!downloadsDir.exists()) {
+            downloadsDir.mkdirs()
+        }
+
+        // Clean up any stale APK or temporary files before starting a fresh download.
+        cleanOldApks(downloadsDir)
+
+        val safeTag = release.displayVersion
+            .replace(Regex("""[^a-zA-Z0-9._-]"""), "_")
+            .ifBlank { "update" }
+        val finalFile = File(downloadsDir, "$APK_PREFIX$safeTag.apk")
+        val tempFile = File(downloadsDir, "$APK_PREFIX$safeTag.apk.tmp")
+
+        var connection: HttpURLConnection? = null
+        try {
+            connection = openConnectionFollowingRedirects(release.downloadUrl)
+            val responseCode = connection.responseCode
+            if (responseCode !in 200..299) {
+                return@withContext DownloadState.Error(
+                    error = UpdateError.HTTP_ERROR,
+                    detail = "HTTP $responseCode",
+                )
+            }
+
+            val contentLength = connection.contentLengthLong.takeIf { it > 0L }
+                ?: release.apkSizeBytes
+
+            var downloadedBytes = 0L
+            var lastReportedPercent = -1
+            var lastReportTime = 0L
+
+            connection.inputStream.use { input ->
+                FileOutputStream(tempFile).use { output ->
+                    val buffer = ByteArray(BUFFER_SIZE)
+                    while (true) {
+                        currentCoroutineContext().ensureActive()
+                        val bytesRead = input.read(buffer)
+                        if (bytesRead == -1) break
+                        output.write(buffer, 0, bytesRead)
+                        downloadedBytes += bytesRead
+
+                        val progress = if (contentLength > 0L) {
+                            (downloadedBytes.toFloat() / contentLength.toFloat()).coerceIn(0f, 1f)
+                        } else {
+                            0f
+                        }
+                        val percent = (progress * 100).toInt()
+                        val now = System.currentTimeMillis()
+                        if (percent != lastReportedPercent || now - lastReportTime >= 150L) {
+                            lastReportedPercent = percent
+                            lastReportTime = now
+                            onProgress(progress, downloadedBytes, contentLength)
+                        }
+                    }
+                    output.flush()
+                }
+            }
+
+            if (finalFile.exists()) {
+                finalFile.delete()
+            }
+            if (!tempFile.renameTo(finalFile)) {
+                tempFile.copyTo(finalFile, overwrite = true)
+                tempFile.delete()
+            }
+
+            onProgress(1f, downloadedBytes, contentLength.coerceAtLeast(downloadedBytes))
+            DownloadState.Downloaded(file = finalFile, release = release)
+        } catch (e: CancellationException) {
+            tempFile.delete()
+            throw e
+        } catch (_: UnknownHostException) {
+            tempFile.delete()
+            DownloadState.Error(UpdateError.NO_INTERNET)
+        } catch (_: ConnectException) {
+            tempFile.delete()
+            DownloadState.Error(UpdateError.NO_INTERNET)
+        } catch (_: SocketTimeoutException) {
+            tempFile.delete()
+            DownloadState.Error(UpdateError.NO_INTERNET)
+        } catch (e: Exception) {
+            tempFile.delete()
+            DownloadState.Error(
+                error = UpdateError.DOWNLOAD_FAILED,
+                detail = e.localizedMessage,
+            )
+        } finally {
+            connection?.disconnect()
+        }
+    }
+
+    fun canRequestPackageInstalls(context: Context): Boolean {
+        return runCatching {
+            context.packageManager.canRequestPackageInstalls()
+        }.getOrDefault(false)
+    }
+
+    fun openInstallPermissionSettings(context: Context) {
+        val intent = Intent(
+            Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+            Uri.parse("package:${context.packageName}"),
+        ).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        runCatching { context.startActivity(intent) }
+    }
+
+    /**
+     * Launches the Android package installer for [apkFile].
+     * Returns `true` if the installer was launched, or `false` if unknown-sources permission
+     * is missing (in which case the system permission screen is opened).
+     */
+    fun installApk(context: Context, apkFile: File): Boolean {
+        if (!apkFile.exists()) return false
+
+        if (!canRequestPackageInstalls(context)) {
+            openInstallPermissionSettings(context)
+            return false
+        }
+
+        val authority = "${context.packageName}.fileprovider"
+        val apkUri = FileProvider.getUriForFile(context, authority, apkFile)
+
+        val installIntent = Intent(Intent.ACTION_VIEW).apply {
+            setDataAndType(apkUri, "application/vnd.android.package-archive")
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        context.startActivity(installIntent)
+        return true
+    }
+
+    private fun cleanOldApks(downloadsDir: File) {
+        downloadsDir.listFiles()?.forEach { file ->
+            if (file.isFile && (file.name.endsWith(".apk", ignoreCase = true) || file.name.endsWith(".apk.tmp", ignoreCase = true))) {
+                runCatching { file.delete() }
+            }
+        }
+    }
+
+    private fun openConnectionFollowingRedirects(startUrl: String): HttpURLConnection {
+        var currentUrl = startUrl
+        var redirects = 0
+        while (redirects <= MAX_REDIRECTS) {
+            val conn = (URL(currentUrl).openConnection() as HttpURLConnection).apply {
+                requestMethod = "GET"
+                instanceFollowRedirects = true
+                connectTimeout = CONNECT_TIMEOUT_MS
+                readTimeout = READ_TIMEOUT_MS
+                setRequestProperty("User-Agent", USER_AGENT)
+                setRequestProperty("Accept", "application/octet-stream")
+            }
+            val code = conn.responseCode
+            if (code in 300..399) {
+                val location = conn.getHeaderField("Location")
+                conn.disconnect()
+                if (location.isNullOrBlank()) {
+                    throw IllegalStateException("Redirect without Location header")
+                }
+                currentUrl = URL(URL(currentUrl), location).toString()
+                redirects++
+            } else {
+                return conn
+            }
+        }
+        throw IllegalStateException("Too many redirects")
+    }
+
+    fun formatFileSize(bytes: Long): String {
+        if (bytes <= 0L) return ""
+        val kb = 1024.0
+        val mb = kb * 1024.0
+        val gb = mb * 1024.0
+        return when {
+            bytes >= gb -> String.format("%.2f GB", bytes / gb)
+            bytes >= mb -> String.format("%.1f MB", bytes / mb)
+            bytes >= kb -> String.format("%.0f KB", bytes / kb)
+            else -> "$bytes B"
+        }
+    }
+}

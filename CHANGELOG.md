@@ -2,6 +2,32 @@
 
 All notable changes to **ZX Launcher** (`com.zzxxzzxxzx.zxlauncher`) are documented in this file.
 
+## [16.1.0] - 2026-12-07 (Stable Release)
+### Added
+- **Enhanced `.zxbackup` Backup & Restore (`com.zzxxzzxxzx.zxlauncher.backup`)**:
+  - Extended `.zxbackup` export/import to include **App Drawer Custom Tabs** and **Biometric App Lock** lists alongside Home Screen layout, Dock, and Preferences.
+  - Added pre-restore summary metadata (grid size, custom tabs count, locked apps count) and improved external file manager `content://` URI detection.
+- **Smart Auto-Categorize for App Drawer Custom Tabs (`com.zzxxzzxxzx.zxlauncher.tabs`)**:
+  - One-tap **Auto-Categorize Apps** button in Custom Tabs settings that classifies installed apps using Android's `ApplicationInfo.category` (Games, Social, Video/Audio, Productivity, etc.) with confirmation dialog.
+- **Home Layout Lock & Auto-Pack Icons (`com.zzxxzzxxzx.zxlauncher.workspace`)**:
+  - Added throttled Toast feedback when attempting to drag icons or folders while **Lock Home Layout** is enabled.
+  - Added **Auto-Pack Icons** action in Home Screen settings to shift icons together and remove empty gaps while preserving widgets and Smartspace.
+- **App Usage Timer & Focus Mode (`com.zzxxzzxxzx.zxlauncher.tools.wellbeing`)**:
+  - Daily per-app usage tracking via `UsageStatsManager` (with guided `PACKAGE_USAGE_STATS` permission setup) and per-app daily limits.
+  - **Focus Mode** with automatic Social & Games selection; blocked apps display a guard dialog integrated with **Biometric App Lock** for temporary unlock.
+- **ZX RAM & Cache Quick Booster (`com.zzxxzzxxzx.zxlauncher.tools.booster`)**:
+  - Compact real-time dashboard displaying RAM usage (`ActivityManager.MemoryInfo`), internal storage (`StatFs`), and battery temperature/level (`BatteryManager`), plus one-tap background process cleanup showing freed RAM.
+- **Smart App Vault (`com.zzxxzzxxzx.zxlauncher.tools.vault`)**:
+  - Floating Material 3 Modal Bottom Sheet with **Clipboard History & Links** (auto-capture, pin, copy, open URL, share) and **Quick Notes & To-Do** tabs, triggerable via Home Screen Gestures or Launcher Shortcuts.
+- **ZX Edge Glow & Charging Aura (`com.zzxxzzxxzx.zxlauncher.effects`)**:
+  - Battery-safe smooth neon edge glow following system theme colors (`primary` / `tertiary`) for 3–5 seconds when plugging in a charger or unlocking into Home, with thickness, speed, duration, and live preview settings.
+- **Shake to Action (`com.zzxxzzxxzx.zxlauncher.effects`)**:
+  - Home-only (`onResume`/`onPause`) accelerometer shake detector with configurable sensitivity and quick actions (**Toggle Flashlight**, **Open Camera**, **Lock Screen**, **Jump to First Home Page**).
+
+### Improved
+- Updated `README.md` with comprehensive Bilingual (English / Thai) documentation, feature showcase, permissions table, and ZX logo.
+- Completed Thai translations (`res/values-th/strings.xml`) for all Phase 1–3 features and synced R8/ProGuard `-keep` rules across `proguard.pro` and `proguard.flags`.
+
 ## [16.0.6] - 2026-12-05
 ### Fixed
 - Fixed App Drawer custom tab bar overlapping the top row (Top mode) and bottom row (Bottom mode) of app icons by dynamically measuring the tab bar height, tracking `WindowInsetsCompat` (status bar & navigation bar), and integrating extra padding directly into `ActivityAllAppsContainerView.AdapterHolder.applyPadding()` with `clipToPadding = false`.

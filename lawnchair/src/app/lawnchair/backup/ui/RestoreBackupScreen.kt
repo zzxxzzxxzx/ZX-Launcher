@@ -195,6 +195,20 @@ fun ColumnScope.RestoreBackupOptions(
         FlagSwitchPreference(
             flags = contents,
             setFlags = viewModel::setBackupContents,
+            mask = LawnchairBackup.INCLUDE_DRAWER_TABS,
+            label = stringResource(id = R.string.backup_content_drawer_tabs),
+            enabled = backupContents.hasFlag(LawnchairBackup.INCLUDE_DRAWER_TABS),
+        )
+        FlagSwitchPreference(
+            flags = contents,
+            setFlags = viewModel::setBackupContents,
+            mask = LawnchairBackup.INCLUDE_APP_LOCK,
+            label = stringResource(id = R.string.backup_content_app_lock),
+            enabled = backupContents.hasFlag(LawnchairBackup.INCLUDE_APP_LOCK),
+        )
+        FlagSwitchPreference(
+            flags = contents,
+            setFlags = viewModel::setBackupContents,
             mask = LawnchairBackup.INCLUDE_WALLPAPER,
             label = stringResource(id = R.string.backup_content_wallpaper),
             enabled = backupContents.hasFlag(LawnchairBackup.INCLUDE_WALLPAPER),
@@ -278,6 +292,26 @@ private fun BackupSummaryCard(backup: LawnchairBackup, modifier: Modifier = Modi
                 text = stringResource(id = R.string.backup_summary_items, items),
                 color = MaterialTheme.colorScheme.onPrimaryContainer,
             )
+            backup.zxMetadata?.let { meta ->
+                if (meta.gridColumns > 0 && meta.gridRows > 0) {
+                    Text(
+                        text = stringResource(id = R.string.backup_summary_grid, meta.gridColumns, meta.gridRows),
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    )
+                }
+                meta.drawerTabs?.let { tabs ->
+                    Text(
+                        text = stringResource(id = R.string.backup_summary_drawer_tabs, tabs.tabs.size),
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    )
+                }
+                meta.appLock?.let { lock ->
+                    Text(
+                        text = stringResource(id = R.string.backup_summary_app_lock, lock.lockedPackages.size),
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    )
+                }
+            }
             Text(
                 text = stringResource(id = R.string.backup_summary_warning),
                 style = MaterialTheme.typography.bodySmall,

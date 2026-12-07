@@ -1,0 +1,34 @@
+package com.zzxxzzxxzx.zxlauncher.tools.vault
+
+import androidx.annotation.Keep
+import kotlinx.serialization.Serializable
+
+@Keep
+@Serializable
+data class ClipboardEntry(
+    val id: String,
+    val text: String,
+    val createdAtMillis: Long,
+    val isPinned: Boolean = false,
+) {
+    val isUrl: Boolean
+        get() = text.startsWith("http://", ignoreCase = true) ||
+            text.startsWith("https://", ignoreCase = true)
+}
+
+@Keep
+@Serializable
+data class QuickNoteEntry(
+    val id: String,
+    val content: String,
+    val isTodo: Boolean = false,
+    val isDone: Boolean = false,
+    val createdAtMillis: Long,
+)
+
+@Keep
+@Serializable
+data class SmartVaultData(
+    val clipboardHistory: List<ClipboardEntry> = emptyList(),
+    val quickNotes: List<QuickNoteEntry> = emptyList(),
+)

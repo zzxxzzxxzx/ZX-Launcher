@@ -98,6 +98,21 @@ data object Widgets : PreferenceRootRoute, PreferenceDeepLink {
 }
 
 @Serializable
+data object ZxTools : PreferenceRootRoute, PreferenceDeepLink {
+    override val deepLink = "$URI/zx-tools"
+}
+
+@Serializable
+data object AppWellbeing : PreferenceRoute, PreferenceDeepLink {
+    override val deepLink = "$URI/app-wellbeing"
+}
+
+@Serializable
+data object ZxEffects : PreferenceRoute, PreferenceDeepLink {
+    override val deepLink = "$URI/zx-effects"
+}
+
+@Serializable
 data object About : PreferenceRootRoute, PreferenceDeepLink {
     override val deepLink = "$URI/about"
 }

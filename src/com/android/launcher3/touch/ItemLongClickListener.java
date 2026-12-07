@@ -29,6 +29,8 @@ import android.graphics.Rect;
 import android.view.View;
 import android.view.View.OnLongClickListener;
 
+import app.lawnchair.preferences2.PreferenceCacheExtensionsKt;
+import app.lawnchair.preferences2.PreferenceManager2;
 import com.android.launcher3.DragSource;
 import com.android.launcher3.DropTarget;
 import com.android.launcher3.Launcher;
@@ -88,6 +90,10 @@ public class ItemLongClickListener {
                 if (!folder.getIconsInReadingOrder().contains(v)) {
                     folder.close(true);
                 } else {
+                    if (isHomeScreenLocked(launcher)) {
+                        launcher.getWorkspace().showHomeScreenLockedToast();
+                        return;
+                    }
                     folder.startDrag(v, dragOptions);
                     return;
                 }
@@ -176,6 +182,11 @@ public class ItemLongClickListener {
 
         launcher.getWorkspace().beginDragShared(v, launcher.getAppsView(), new DragOptions());
         return false;
+    }
+
+    private static boolean isHomeScreenLocked(Launcher launcher) {
+        PreferenceManager2 prefs2 = PreferenceManager2.getInstance(launcher);
+        return PreferenceCacheExtensionsKt.firstCached(prefs2.getLockHomeScreen());
     }
 
     public static boolean canStartDrag(Launcher launcher) {

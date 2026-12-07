@@ -16,7 +16,9 @@ import app.lawnchair.gestures.handlers.OpenAppTarget
 import app.lawnchair.gestures.handlers.OpenAssistantHandler
 import app.lawnchair.gestures.handlers.OpenNotificationsHandler
 import app.lawnchair.gestures.handlers.OpenQuickSettingsHandler
+import app.lawnchair.gestures.handlers.OpenRamBoosterGestureHandler
 import app.lawnchair.gestures.handlers.OpenSearchGestureHandler
+import app.lawnchair.gestures.handlers.OpenSmartVaultGestureHandler
 import app.lawnchair.gestures.handlers.RecentsGestureHandler
 import app.lawnchair.gestures.handlers.SleepGestureHandler
 import app.lawnchair.theme.color.tokens.ColorTokens
@@ -127,6 +129,24 @@ sealed class GestureHandlerConfig {
     data object OpenAssistant :
         Simple(R.string.gesture_handler_open_assistant, ::OpenAssistantHandler) {
         override val iconRes = R.drawable.ic_mic_flat
+    }
+
+    @Serializable
+    @SerialName("openSmartVault")
+    data object OpenSmartVault :
+        Simple(R.string.gesture_handler_open_smart_vault, ::OpenSmartVaultGestureHandler) {
+        override val iconRes = R.drawable.ic_folder
+
+        override fun isExternallyInvokable() = true
+    }
+
+    @Serializable
+    @SerialName("openRamBooster")
+    data object OpenRamBooster :
+        Simple(R.string.gesture_handler_open_ram_booster, ::OpenRamBoosterGestureHandler) {
+        override val iconRes = R.drawable.ic_quickstep
+
+        override fun isExternallyInvokable() = true
     }
 
     @Serializable

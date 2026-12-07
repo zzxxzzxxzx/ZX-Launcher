@@ -1251,4 +1251,181 @@
     <string name="zx_widget_battery_gauge_desc">Compact battery percentage widget with rounded progress indicator</string>
     <string name="zx_widget_battery_charging">Charging</string>
     <string name="zx_widget_battery_ready">Ready</string>
+
+    <!-- ZX Launcher In-App GitHub Updater -->
+    <string name="zx_updater_section_title">App Updates</string>
+    <string name="zx_updater_check_title">Check for Updates</string>
+    <string name="zx_updater_check_desc">Check GitHub Releases for a newer version</string>
+    <string name="zx_updater_status_checking">Checking for updates…</string>
+    <string name="zx_updater_status_up_to_date">You\'re on the latest version (%1$s)</string>
+    <string name="zx_updater_status_available">New version available: %1$s (tap to view)</string>
+    <string name="zx_updater_include_prereleases_title">Include Pre-releases</string>
+    <string name="zx_updater_include_prereleases_desc">Receive beta and test releases from GitHub</string>
+    <string name="zx_updater_notifications_title">Update Notifications</string>
+    <string name="zx_updater_notifications_desc">Automatically check in the background and notify when a new version is available</string>
+    <string name="zx_updater_notification_channel_name">ZX Launcher Updates</string>
+    <string name="zx_updater_notification_channel_desc">Notifications when a new version of ZX Launcher is released</string>
+    <string name="zx_updater_notification_title">ZX Launcher %1$s is available</string>
+    <string name="zx_updater_notification_body">Tap to open About and download the latest update.</string>
+    <string name="zx_updater_notification_permission_denied">Notification permission is required to receive update alerts</string>
+    <string name="zx_updater_dialog_title">Update Available</string>
+    <string name="zx_updater_prerelease_badge">Pre-release</string>
+    <string name="zx_updater_version_comparison">Current: %1$s  →  New: %2$s</string>
+    <string name="zx_updater_file_size">File size: %1$s</string>
+    <string name="zx_updater_release_notes_label">What\'s new</string>
+    <string name="zx_updater_no_release_notes">No release notes provided for this version.</string>
+    <string name="zx_updater_downloading_label">Downloading update…</string>
+    <string name="zx_updater_download_complete">Download complete. Ready to install.</string>
+    <string name="zx_updater_install_permission_hint">Please allow installing unknown apps for ZX Launcher, then tap Install again.</string>
+    <string name="zx_updater_action_download">Download</string>
+    <string name="zx_updater_action_install">Install</string>
+    <string name="zx_updater_action_cancel">Cancel</string>
+    <string name="zx_updater_action_retry">Retry</string>
+    <string name="zx_updater_action_close">Close</string>
+    <string name="zx_updater_error_no_internet">No internet connection. Please try again later.</string>
+    <string name="zx_updater_error_rate_limit">GitHub API rate limit reached. Please try again later.</string>
+    <string name="zx_updater_error_no_apk">No APK file found in the latest release.</string>
+    <string name="zx_updater_error_download_failed">Failed to download the update file.</string>
+    <string name="zx_updater_error_generic">Unable to check for updates. Please try again.</string>
+
+    <!-- ZX Launcher Phase 1: Backup & Restore (.zxbackup) -->
+    <string name="backup_content_drawer_tabs">App Drawer Custom Tabs</string>
+    <string name="backup_content_app_lock">Biometric App Lock list</string>
+    <string name="backup_summary_grid">Home grid: %1$d × %2$d</string>
+    <string name="backup_summary_drawer_tabs">Custom tabs: %1$d</string>
+    <string name="backup_summary_app_lock">Locked apps: %1$d</string>
+
+    <!-- ZX Launcher Phase 1: Smart Auto-Categorize -->
+    <string name="app_drawer_tabs_auto_categorize">Auto-Categorize Apps</string>
+    <string name="app_drawer_tabs_auto_categorize_confirm_title">Auto-Categorize Apps?</string>
+    <string name="app_drawer_tabs_auto_categorize_confirm_message">This will group your installed apps using Android categories and replace your existing custom tabs.</string>
+    <string name="app_drawer_tabs_auto_categorize_success">Created %1$d tabs for %2$d apps</string>
+    <string name="auto_categorize_tab_games">Games</string>
+    <string name="auto_categorize_tab_social">Social</string>
+    <string name="auto_categorize_tab_media">Media</string>
+    <string name="auto_categorize_tab_productivity">Productivity</string>
+    <string name="auto_categorize_tab_photography">Photo &amp; Design</string>
+    <string name="auto_categorize_tab_maps">Maps &amp; Travel</string>
+    <string name="auto_categorize_tab_news">News &amp; Reading</string>
+    <string name="auto_categorize_tab_utilities">Utilities</string>
+    <string name="auto_categorize_tab_others">Others</string>
+
+    <!-- ZX Launcher Phase 1: Desktop Layout Lock & Auto-Pack Icons -->
+    <string name="home_screen_locked_toast">Home layout is locked. Disable Lock Home Layout in settings to move items.</string>
+    <string name="home_screen_auto_pack_icons">Auto-Pack Icons</string>
+    <string name="home_screen_auto_pack_icons_description">Shift home screen icons together to remove empty gaps</string>
+    <string name="home_screen_auto_pack_icons_confirm">Rearrange icons on each home screen page to remove empty gaps? Widgets will remain in place.</string>
+    <string name="home_screen_auto_pack_icons_success">Auto-packed %1$d icons on home screen</string>
+    <string name="home_screen_auto_pack_icons_already_packed">Home screen icons are already neatly packed</string>
+    <!-- ZX Tools & Digital Wellbeing (Phase 2) -->
+    <string name="zx_tools_label">ZX Tools &amp; Wellbeing</string>
+    <string name="zx_tools_description">Usage timer, focus mode, RAM booster, and smart vault</string>
+    <string name="zx_tools_wellbeing_section">Digital Wellbeing</string>
+    <string name="zx_tools_performance_section">Performance</string>
+    <string name="zx_tools_productivity_section">Productivity</string>
+    <string name="zx_tools_configure_gestures">Assign Home Screen Gestures</string>
+    <string name="zx_tools_configure_gestures_desc">Bind Smart App Vault or RAM Booster to a gesture</string>
+
+    <string name="gesture_handler_open_smart_vault">Open Smart App Vault</string>
+    <string name="gesture_handler_open_ram_booster">Open RAM &amp; Cache Booster</string>
+
+    <string name="zx_wellbeing_title">App Usage Timer &amp; Focus Mode</string>
+    <string name="zx_wellbeing_description">Set daily app limits and block distractions with Focus Mode</string>
+    <string name="zx_wellbeing_permission_granted_title">Usage Access Granted</string>
+    <string name="zx_wellbeing_permission_granted_desc">Daily screen time tracking is active</string>
+    <string name="zx_wellbeing_permission_missing_title">Usage Access Required</string>
+    <string name="zx_wellbeing_permission_missing_desc">Grant Usage Access to measure daily app time accurately</string>
+    <string name="zx_wellbeing_grant_permission">Grant</string>
+    <string name="zx_wellbeing_focus_mode_title">Focus Mode</string>
+    <string name="zx_wellbeing_focus_mode_summary">Temporarily block %1$d selected apps</string>
+    <string name="zx_wellbeing_focus_auto_select">Auto-select Social &amp; Games</string>
+    <string name="zx_wellbeing_focus_auto_select_empty">No social or game apps detected</string>
+    <string name="zx_wellbeing_focus_auto_select_done">Added %1$d social &amp; game apps to Focus Mode</string>
+    <string name="zx_wellbeing_search_apps_hint">Search apps…</string>
+    <string name="zx_wellbeing_apps_heading">Apps (Tap to set daily limit, check for Focus Mode)</string>
+    <string name="zx_wellbeing_limit_badge">%1$d / %2$d min</string>
+    <string name="zx_wellbeing_used_today_short">%1$d min today</string>
+    <string name="zx_wellbeing_in_focus_badge">Focus</string>
+    <string name="zx_wellbeing_select_limit_label">Daily usage limit</string>
+    <string name="zx_wellbeing_limit_none">No limit</string>
+    <string name="zx_wellbeing_limit_minutes">%1$d min</string>
+    <string name="zx_wellbeing_include_in_focus">Block during Focus Mode</string>
+    <string name="zx_wellbeing_guard_focus_title">Focus Mode is Active</string>
+    <string name="zx_wellbeing_guard_focus_message">%1$s is paused while Focus Mode is on. Authenticate to unlock temporarily.</string>
+    <string name="zx_wellbeing_guard_limit_title">Daily Limit Reached</string>
+    <string name="zx_wellbeing_guard_limit_message">You have used %1$s for %2$d of %3$d minutes today. Authenticate to unlock temporarily.</string>
+    <string name="zx_wellbeing_guard_unlock_button">Unlock with Biometrics</string>
+    <string name="zx_wellbeing_guard_close_button">Close</string>
+
+    <string name="zx_booster_title">ZX RAM &amp; Cache Quick Booster</string>
+    <string name="zx_booster_subtitle">Real-time memory, storage, and battery monitor</string>
+    <string name="zx_booster_description">Monitor RAM, storage, battery temperature, and clear background apps</string>
+    <string name="zx_booster_ram_label">RAM Usage</string>
+    <string name="zx_booster_ram_value">%1$s / %2$s</string>
+    <string name="zx_booster_ram_free">Available: %1$s</string>
+    <string name="zx_booster_storage_label">Internal Storage</string>
+    <string name="zx_booster_storage_value">%1$s free / %2$s</string>
+    <string name="zx_booster_battery_label">Battery</string>
+    <string name="zx_booster_battery_value">%1$s °C • %2$d%%</string>
+    <string name="zx_booster_action_button">Boost RAM</string>
+    <string name="zx_booster_boosting">Optimizing memory…</string>
+    <string name="zx_booster_result_freed">Freed %1$s of RAM (%2$d background apps cleared)</string>
+    <string name="zx_booster_result_optimized">Memory optimized (%1$d background apps cleared)</string>
+
+    <string name="zx_vault_title">Smart App Vault</string>
+    <string name="zx_vault_subtitle">Clipboard history, links, and quick notes</string>
+    <string name="zx_vault_description">Quick floating drawer for clipboard history, links, and to-do notes</string>
+    <string name="zx_vault_tab_clipboard">Clipboard</string>
+    <string name="zx_vault_tab_notes">Notes &amp; To-Do</string>
+    <string name="zx_vault_clear_unpinned">Clear</string>
+    <string name="zx_vault_paste_now">Capture Current Clipboard</string>
+    <string name="zx_vault_clipboard_captured">Saved clipboard item</string>
+    <string name="zx_vault_clipboard_unchanged">Clipboard is empty or already saved</string>
+    <string name="zx_vault_clipboard_empty">No clipboard items yet. Copy text or links and tap Capture Current Clipboard.</string>
+    <string name="zx_vault_open_link">Open link</string>
+    <string name="zx_vault_pin">Pin</string>
+    <string name="zx_vault_copy">Copy</string>
+    <string name="zx_vault_share">Share</string>
+    <string name="zx_vault_delete">Delete</string>
+    <string name="zx_vault_note_input_hint">Write a quick note or to-do…</string>
+    <string name="zx_vault_add_note">Add</string>
+    <string name="zx_vault_type_todo">To-Do</string>
+    <string name="zx_vault_type_note">Note</string>
+    <string name="zx_vault_notes_empty">No notes yet. Add a quick note or to-do item above.</string>
+    <string name="zx_vault_copied_toast">Copied to clipboard</string>
+    <string name="zx_vault_share_chooser">Share via</string>
+    <!-- ZX Effects: Edge Glow & Shake to Action (Phase 3) -->
+    <string name="zx_effects_section">Effects &amp; Motion</string>
+    <string name="zx_effects_title">Edge Glow &amp; Shake to Action</string>
+    <string name="zx_effects_description">Charging aura edge lighting and shake quick actions on Home</string>
+
+    <string name="zx_edge_glow_section">ZX Edge Glow &amp; Charging Aura</string>
+    <string name="zx_edge_glow_preview_title">Theme Edge Glow Preview</string>
+    <string name="zx_edge_glow_preview_active">Active on Home Screen only (battery-safe)</string>
+    <string name="zx_edge_glow_preview_off">Disabled</string>
+    <string name="zx_edge_glow_enable_title">Enable Edge Glow</string>
+    <string name="zx_edge_glow_enable_desc">Show a brief smooth neon glow around the screen edges</string>
+    <string name="zx_edge_glow_trigger_charging">Glow when charger connected</string>
+    <string name="zx_edge_glow_trigger_charging_desc">Animate charging aura when power cable is plugged in</string>
+    <string name="zx_edge_glow_trigger_unlock">Glow on unlock / return to Home</string>
+    <string name="zx_edge_glow_trigger_unlock_desc">Play a brief aura when unlocking into Home Screen</string>
+    <string name="zx_edge_glow_thickness_label">Line thickness</string>
+    <string name="zx_edge_glow_thickness_value">%1$d dp</string>
+    <string name="zx_edge_glow_speed_label">Animation speed</string>
+    <string name="zx_edge_glow_duration_label">Glow duration</string>
+    <string name="zx_edge_glow_duration_value">%1$.1f s</string>
+
+    <string name="zx_shake_section">Shake to Action</string>
+    <string name="zx_shake_enable_title">Enable Shake to Action</string>
+    <string name="zx_shake_enable_desc">Active only while Home Screen is open to save battery</string>
+    <string name="zx_shake_action_label">Action on shake</string>
+    <string name="zx_shake_action_flashlight">Toggle Flashlight</string>
+    <string name="zx_shake_action_camera">Open Camera</string>
+    <string name="zx_shake_action_lock_screen">Lock Screen</string>
+    <string name="zx_shake_action_first_home">Jump to First Home Page</string>
+    <string name="zx_shake_sensitivity_label">Shake sensitivity</string>
+    <string name="zx_shake_flashlight_on">Flashlight turned on</string>
+    <string name="zx_shake_flashlight_off">Flashlight turned off</string>
+    <string name="zx_shake_flashlight_unavailable">Flashlight is not available</string>
+    <string name="zx_shake_camera_unavailable">Camera app not found</string>
 </resources>

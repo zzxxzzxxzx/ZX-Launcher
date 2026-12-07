@@ -86,6 +86,7 @@ import app.lawnchair.ui.preferences.navigation.Quickstep
 import app.lawnchair.ui.preferences.navigation.Search
 import app.lawnchair.ui.preferences.navigation.Smartspace
 import app.lawnchair.ui.preferences.navigation.Widgets
+import app.lawnchair.ui.preferences.navigation.ZxTools
 import app.lawnchair.ui.util.addIf
 import app.lawnchair.util.isDefaultLauncher
 import app.lawnchair.util.restartLauncher
@@ -207,6 +208,14 @@ fun PreferencesDashboard(
                 iconResource = R.drawable.ic_gestures,
                 onNavigate = { onNavigate(Gestures) },
                 isSelected = currentRoute is Gestures,
+            )
+
+            PreferenceCategory(
+                label = stringResource(id = R.string.zx_tools_label),
+                description = stringResource(R.string.zx_tools_description),
+                iconResource = R.drawable.ic_general,
+                onNavigate = { onNavigate(ZxTools) },
+                isSelected = currentRoute is ZxTools,
             )
 
             ExpandAndShrink(

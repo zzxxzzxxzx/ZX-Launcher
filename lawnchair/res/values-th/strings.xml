@@ -164,4 +164,184 @@
     <string name="zx_widget_battery_gauge_desc">วิดเจ็ตขนาดกะทัดรัดแสดงเปอร์เซ็นต์แบตเตอรี่ พร้อมแถบสถานะพลังงาน</string>
     <string name="zx_widget_battery_charging">กำลังชาร์จ</string>
     <string name="zx_widget_battery_ready">พร้อมใช้</string>
+
+    <!-- ZX Launcher In-App GitHub Updater -->
+    <string name="zx_updater_section_title">อัปเดตแอป</string>
+    <string name="zx_updater_check_title">ตรวจสอบอัปเดต</string>
+    <string name="zx_updater_check_desc">ตรวจสอบเวอร์ชันล่าสุดจาก GitHub Releases</string>
+    <string name="zx_updater_status_checking">กำลังตรวจสอบอัปเดต…</string>
+    <string name="zx_updater_status_up_to_date">คุณกำลังใช้เวอร์ชันล่าสุดแล้ว (%1$s)</string>
+    <string name="zx_updater_status_available">พบเวอร์ชันใหม่: %1$s (แตะเพื่อดูรายละเอียด)</string>
+    <string name="zx_updater_include_prereleases_title">รับเวอร์ชันทดสอบ</string>
+    <string name="zx_updater_include_prereleases_desc">รวมเวอร์ชันทดสอบ (Pre-release / Beta) จาก GitHub</string>
+    <string name="zx_updater_notifications_title">แจ้งเตือนเมื่อมีเวอร์ชันใหม่</string>
+    <string name="zx_updater_notifications_desc">ตรวจสอบอัตโนมัติในพื้นหลังและแจ้งเตือนเมื่อมีอัปเดตใหม่</string>
+    <string name="zx_updater_notification_channel_name">อัปเดต ZX Launcher</string>
+    <string name="zx_updater_notification_channel_desc">การแจ้งเตือนเมื่อมี ZX Launcher เวอร์ชันใหม่</string>
+    <string name="zx_updater_notification_title">ZX Launcher เวอร์ชัน %1$s พร้อมให้อัปเดตแล้ว</string>
+    <string name="zx_updater_notification_body">แตะเพื่อเปิดหน้าเกี่ยวกับและดาวน์โหลดเวอร์ชันล่าสุด</string>
+    <string name="zx_updater_notification_permission_denied">จำเป็นต้องอนุญาตการแจ้งเตือนเพื่อรับการแจ้งอัปเดต</string>
+    <string name="zx_updater_dialog_title">พบเวอร์ชันใหม่</string>
+    <string name="zx_updater_prerelease_badge">เวอร์ชันทดสอบ</string>
+    <string name="zx_updater_version_comparison">ปัจจุบัน: %1$s  →  ใหม่: %2$s</string>
+    <string name="zx_updater_file_size">ขนาดไฟล์: %1$s</string>
+    <string name="zx_updater_release_notes_label">รายละเอียดการเปลี่ยนแปลง</string>
+    <string name="zx_updater_no_release_notes">ไม่มีรายละเอียดการเปลี่ยนแปลงสำหรับเวอร์ชันนี้</string>
+    <string name="zx_updater_downloading_label">กำลังดาวน์โหลดอัปเดต…</string>
+    <string name="zx_updater_download_complete">ดาวน์โหลดเสร็จสิ้น พร้อมติดตั้งแล้ว</string>
+    <string name="zx_updater_install_permission_hint">กรุณาอนุญาตการติดตั้งแอปที่ไม่รู้จักสำหรับ ZX Launcher แล้วกดติดตั้งอีกครั้ง</string>
+    <string name="zx_updater_action_download">ดาวน์โหลด</string>
+    <string name="zx_updater_action_install">ติดตั้งอัปเดต</string>
+    <string name="zx_updater_action_cancel">ยกเลิก</string>
+    <string name="zx_updater_action_retry">ลองใหม่</string>
+    <string name="zx_updater_action_close">ปิด</string>
+    <string name="zx_updater_error_no_internet">ไม่มีการเชื่อมต่ออินเทอร์เน็ต กรุณาลองใหม่อีกครั้ง</string>
+    <string name="zx_updater_error_rate_limit">เกินขีดจำกัดการเรียกใช้งาน GitHub API กรุณาลองใหม่ภายหลัง</string>
+    <string name="zx_updater_error_no_apk">ไม่พบไฟล์ APK ใน Release ล่าสุด</string>
+    <string name="zx_updater_error_download_failed">ดาวน์โหลดไฟล์อัปเดตไม่สำเร็จ</string>
+    <string name="zx_updater_error_generic">ไม่สามารถตรวจสอบอัปเดตได้ กรุณาลองใหม่อีกครั้ง</string>
+
+    <!-- ZX Launcher Phase 1: Backup & Restore (.zxbackup) -->
+    <string name="backup_content_drawer_tabs">แท็บหมวดหมู่แอป (Custom Tabs)</string>
+    <string name="backup_content_app_lock">รายชื่อแอปที่ล็อกด้วย Biometric</string>
+    <string name="backup_summary_grid">ตารางหน้าจอหลัก: %1$d × %2$d</string>
+    <string name="backup_summary_drawer_tabs">แท็บหมวดหมู่แอป: %1$d แท็บ</string>
+    <string name="backup_summary_app_lock">แอปที่ล็อกไว้: %1$d แอป</string>
+
+    <!-- ZX Launcher Phase 1: Smart Auto-Categorize -->
+    <string name="app_drawer_tabs_auto_categorize">จัดหมวดหมู่อัตโนมัติ (Auto-Categorize Apps)</string>
+    <string name="app_drawer_tabs_auto_categorize_confirm_title">จัดหมวดหมู่แอปอัตโนมัติ?</string>
+    <string name="app_drawer_tabs_auto_categorize_confirm_message">ระบบจะจัดกลุ่มแอปที่ติดตั้งทั้งหมดตามหมวดหมู่มาตรฐานของ Android และเขียนทับแท็บเดิมที่มีอยู่</string>
+    <string name="app_drawer_tabs_auto_categorize_success">สร้าง %1$d หมวดหมู่สำหรับ %2$d แอปเรียบร้อยแล้ว</string>
+    <string name="auto_categorize_tab_games">เกม</string>
+    <string name="auto_categorize_tab_social">โซเชียล</string>
+    <string name="auto_categorize_tab_media">วิดีโอและเพลง</string>
+    <string name="auto_categorize_tab_productivity">เครื่องมือและงาน</string>
+    <string name="auto_categorize_tab_photography">รูปภาพและการแต่งภาพ</string>
+    <string name="auto_categorize_tab_maps">แผนที่และการเดินทาง</string>
+    <string name="auto_categorize_tab_news">ข่าวและการอ่าน</string>
+    <string name="auto_categorize_tab_utilities">ยูทิลิตี้</string>
+    <string name="auto_categorize_tab_others">อื่นๆ</string>
+
+    <!-- ZX Launcher Phase 1: Desktop Layout Lock & Auto-Pack Icons -->
+    <string name="home_screen_lock">ล็อกผังหน้าจอหลัก (Lock Home Layout)</string>
+    <string name="home_screen_locked">ผังหน้าจอหลักถูกล็อกอยู่</string>
+    <string name="home_screen_lock_description">ป้องกันการเผลอลากย้ายไอคอนหรือลบวิดเจ็ตบนหน้าจอหลัก</string>
+    <string name="home_screen_locked_toast">ผังหน้าจอหลักถูกล็อกอยู่ กรุณาปลดล็อกในการตั้งค่าก่อนย้ายไอคอน</string>
+    <string name="home_screen_auto_pack_icons">จัดเรียงไอคอนชิดขอบอัตโนมัติ (Auto-Pack Icons)</string>
+    <string name="home_screen_auto_pack_icons_description">ขยับไอคอนบนหน้าจอหลักมาเรียงต่อกันเพื่อลดช่องว่างแหว่ง</string>
+    <string name="home_screen_auto_pack_icons_confirm">ต้องการจัดเรียงไอคอนบนหน้าจอหลักให้ชิดขอบโดยไม่ให้เกิดช่องว่างหรือไม่? (ตำแหน่งวิดเจ็ตจะยังคงเดิม)</string>
+    <string name="home_screen_auto_pack_icons_success">จัดเรียงไอคอนบนหน้าจอหลักแล้ว %1$d รายการ</string>
+    <string name="home_screen_auto_pack_icons_already_packed">ไอคอนบนหน้าจอหลักเรียงชิดกันเรียบร้อยอยู่แล้ว</string>
+    <!-- ZX Tools & Digital Wellbeing (Phase 2) -->
+    <string name="zx_tools_label">เครื่องมือและสุขภาพดิจิทัล</string>
+    <string name="zx_tools_description">จำกัดเวลาแอป โหมดโฟกัส เร่งความเร็ว RAM และ Smart App Vault</string>
+    <string name="zx_tools_wellbeing_section">สุขภาพดิจิทัล</string>
+    <string name="zx_tools_performance_section">ประสิทธิภาพเครื่อง</string>
+    <string name="zx_tools_productivity_section">การทำงานด่วน</string>
+    <string name="zx_tools_configure_gestures">ตั้งค่าท่าทางบนหน้าจอหลัก</string>
+    <string name="zx_tools_configure_gestures_desc">กำหนดท่าทางเพื่อเปิด Smart App Vault หรือ RAM Booster</string>
+
+    <string name="gesture_handler_open_smart_vault">เปิด Smart App Vault</string>
+    <string name="gesture_handler_open_ram_booster">เปิด RAM &amp; Cache Booster</string>
+
+    <string name="zx_wellbeing_title">จำกัดเวลาใช้งานและโหมดโฟกัส</string>
+    <string name="zx_wellbeing_description">ตั้งโควต้าเวลารายวันและบล็อกแอปที่รบกวนสมาธิด้วยโหมดโฟกัส</string>
+    <string name="zx_wellbeing_permission_granted_title">ได้รับสิทธิ์เข้าถึงการใช้งานแล้ว</string>
+    <string name="zx_wellbeing_permission_granted_desc">กำลังติดตามเวลาใช้งานแอปรายวัน</string>
+    <string name="zx_wellbeing_permission_missing_title">ต้องอนุญาตสิทธิ์เข้าถึงการใช้งาน</string>
+    <string name="zx_wellbeing_permission_missing_desc">กรุณาอนุญาตสิทธิ์ Usage Access เพื่อนับเวลาใช้งานรายวันของแต่ละแอป</string>
+    <string name="zx_wellbeing_grant_permission">อนุญาต</string>
+    <string name="zx_wellbeing_focus_mode_title">โหมดโฟกัส (Focus Mode)</string>
+    <string name="zx_wellbeing_focus_mode_summary">บล็อกแอปที่เลือกไว้ชั่วคราว %1$d แอป</string>
+    <string name="zx_wellbeing_focus_auto_select">เลือกแอปโซเชียลและเกมอัตโนมัติ</string>
+    <string name="zx_wellbeing_focus_auto_select_empty">ไม่พบแอปกลุ่มโซเชียลหรือเกม</string>
+    <string name="zx_wellbeing_focus_auto_select_done">เพิ่มแอปโซเชียลและเกม %1$d แอปลงในโหมดโฟกัสแล้ว</string>
+    <string name="zx_wellbeing_search_apps_hint">ค้นหาแอป…</string>
+    <string name="zx_wellbeing_apps_heading">รายการแอป (แตะเพื่อตั้งโควต้า, ติ๊กเพื่อเพิ่มเข้าโหมดโฟกัส)</string>
+    <string name="zx_wellbeing_limit_badge">%1$d / %2$d นาที</string>
+    <string name="zx_wellbeing_used_today_short">วันนี้ %1$d นาที</string>
+    <string name="zx_wellbeing_in_focus_badge">โฟกัส</string>
+    <string name="zx_wellbeing_select_limit_label">โควต้าเวลาใช้งานรายวัน</string>
+    <string name="zx_wellbeing_limit_none">ไม่จำกัด</string>
+    <string name="zx_wellbeing_limit_minutes">%1$d นาที</string>
+    <string name="zx_wellbeing_include_in_focus">บล็อกเมื่อเปิดโหมดโฟกัส</string>
+    <string name="zx_wellbeing_guard_focus_title">กำลังเปิดโหมดโฟกัสอยู่</string>
+    <string name="zx_wellbeing_guard_focus_message">%1$s ถูกระงับชั่วคราวในโหมดโฟกัส ยืนยันตัวตนเพื่อปลดล็อกใช้งานชั่วคราว</string>
+    <string name="zx_wellbeing_guard_limit_title">ใช้งานครบโควต้ารายวันแล้ว</string>
+    <string name="zx_wellbeing_guard_limit_message">คุณใช้งาน %1$s ไปแล้ว %2$d จาก %3$d นาทีในวันนี้ ยืนยันตัวตนเพื่อปลดล็อกใช้งานชั่วคราว</string>
+    <string name="zx_wellbeing_guard_unlock_button">ยืนยันตัวตนเพื่อปลดล็อก</string>
+    <string name="zx_wellbeing_guard_close_button">ปิด</string>
+
+    <string name="zx_booster_title">ZX RAM &amp; Cache Quick Booster</string>
+    <string name="zx_booster_subtitle">ดูสถานะ RAM พื้นที่เก็บข้อมูล และอุณหภูมิแบตเตอรี่แบบเรียลไทม์</string>
+    <string name="zx_booster_description">ตรวจสอบ RAM พื้นที่เก็บข้อมูล อุณหภูมิแบตเตอรี่ และเคลียร์แอปเบื้องหลัง</string>
+    <string name="zx_booster_ram_label">การใช้งาน RAM</string>
+    <string name="zx_booster_ram_value">%1$s / %2$s</string>
+    <string name="zx_booster_ram_free">ว่างอยู่: %1$s</string>
+    <string name="zx_booster_storage_label">พื้นที่เก็บข้อมูลภายใน</string>
+    <string name="zx_booster_storage_value">ว่าง %1$s / %2$s</string>
+    <string name="zx_booster_battery_label">แบตเตอรี่</string>
+    <string name="zx_booster_battery_value">%1$s °C • %2$d%%</string>
+    <string name="zx_booster_action_button">เร่งความเร็ว / เคลียร์หน่วยความจำเบื้องหลัง (Boost RAM)</string>
+    <string name="zx_booster_boosting">กำลังเคลียร์หน่วยความจำ…</string>
+    <string name="zx_booster_result_freed">คืนพื้นที่ RAM ได้ %1$s (เคลียร์แอปเบื้องหลัง %2$d รายการ)</string>
+    <string name="zx_booster_result_optimized">ปรับแต่งหน่วยความจำแล้ว (เคลียร์แอปเบื้องหลัง %1$d รายการ)</string>
+
+    <string name="zx_vault_title">Smart App Vault</string>
+    <string name="zx_vault_subtitle">ประวัติคลิปบอร์ด ลิงก์สำคัญ และโน้ตด่วน</string>
+    <string name="zx_vault_description">แผงลอยเก็บข้อความที่คัดลอก ลิงก์ และรายการ To-Do ไว้หยิบใช้ทันที</string>
+    <string name="zx_vault_tab_clipboard">คลิปบอร์ด</string>
+    <string name="zx_vault_tab_notes">โน้ตด่วน &amp; To-Do</string>
+    <string name="zx_vault_clear_unpinned">ล้างรายการ</string>
+    <string name="zx_vault_paste_now">บันทึกคลิปบอร์ดปัจจุบัน</string>
+    <string name="zx_vault_clipboard_captured">บันทึกรายการคลิปบอร์ดแล้ว</string>
+    <string name="zx_vault_clipboard_unchanged">คลิปบอร์ดว่างหรือบันทึกไว้อยู่แล้ว</string>
+    <string name="zx_vault_clipboard_empty">ยังไม่มีประวัติคลิปบอร์ด คัดลอกข้อความหรือลิงก์แล้วกดบันทึกคลิปบอร์ดปัจจุบัน</string>
+    <string name="zx_vault_open_link">เปิดลิงก์</string>
+    <string name="zx_vault_pin">ปักหมุด</string>
+    <string name="zx_vault_copy">คัดลอก</string>
+    <string name="zx_vault_share">แชร์</string>
+    <string name="zx_vault_delete">ลบ</string>
+    <string name="zx_vault_note_input_hint">พิมพ์โน้ตด่วนหรือรายการ To-Do…</string>
+    <string name="zx_vault_add_note">เพิ่ม</string>
+    <string name="zx_vault_type_todo">To-Do</string>
+    <string name="zx_vault_type_note">โน้ตด่วน</string>
+    <string name="zx_vault_notes_empty">ยังไม่มีโน้ตด่วน เพิ่มรายการใหม่ได้จากช่องด้านบน</string>
+    <string name="zx_vault_copied_toast">คัดลอกไปยังคลิปบอร์ดแล้ว</string>
+    <string name="zx_vault_share_chooser">แชร์ผ่าน</string>
+    <!-- ZX Effects: Edge Glow & Shake to Action (Phase 3) -->
+    <string name="zx_effects_section">เอฟเฟกต์แสงและการเคลื่อนไหว</string>
+    <string name="zx_effects_title">แสงขอบจอและเขย่าเพื่อสั่งงาน</string>
+    <string name="zx_effects_description">เส้นแสงออร่าชาร์จแบตและคำสั่งด่วนเมื่อเขย่าเครื่องบนหน้าโฮม</string>
+
+    <string name="zx_edge_glow_section">ZX Edge Glow &amp; ออร่าชาร์จแบต</string>
+    <string name="zx_edge_glow_preview_title">ตัวอย่างเส้นแสงขอบจอตามธีมระบบ</string>
+    <string name="zx_edge_glow_preview_active">ทำงานเฉพาะบนหน้าโฮม (ประหยัดแบตเตอรี่)</string>
+    <string name="zx_edge_glow_preview_off">ปิดใช้งานอยู่</string>
+    <string name="zx_edge_glow_enable_title">เปิดใช้งานแสงขอบจอ (Edge Glow)</string>
+    <string name="zx_edge_glow_enable_desc">แสดงเส้นแสงนีออนไล่เฉดรอบขอบหน้าจอชั่วคราวอย่างนุ่มนวล</string>
+    <string name="zx_edge_glow_trigger_charging">แสดงแสงเมื่อเสียบสายชาร์จ</string>
+    <string name="zx_edge_glow_trigger_charging_desc">เล่นแอนิเมชันออร่าชาร์จแบตเมื่อเสียบสายชาร์จขณะอยู่หน้าโฮม</string>
+    <string name="zx_edge_glow_trigger_unlock">แสดงแสงเมื่อปลดล็อกเข้าหน้าโฮม</string>
+    <string name="zx_edge_glow_trigger_unlock_desc">เล่นแสงขอบจอสั้นๆ เมื่อปลดล็อกหรือกลับมาหน้าหลัก</string>
+    <string name="zx_edge_glow_thickness_label">ความหนาเส้นแสง</string>
+    <string name="zx_edge_glow_thickness_value">%1$d dp</string>
+    <string name="zx_edge_glow_speed_label">ความเร็วแอนิเมชัน</string>
+    <string name="zx_edge_glow_duration_label">ระยะเวลาแสดงแสง</string>
+    <string name="zx_edge_glow_duration_value">%1$.1f วินาที</string>
+
+    <string name="zx_shake_section">เขย่าเครื่องเพื่อสั่งงานด่วน (Shake to Action)</string>
+    <string name="zx_shake_enable_title">เปิดใช้งานเขย่าเพื่อสั่งงาน</string>
+    <string name="zx_shake_enable_desc">ตรวจจับเฉพาะตอนเปิดหน้าโฮมอยู่เพื่อไม่ให้กินแบตเตอรี่</string>
+    <string name="zx_shake_action_label">คำสั่งเมื่อเขย่าเครื่อง</string>
+    <string name="zx_shake_action_flashlight">เปิด/ปิดไฟฉาย</string>
+    <string name="zx_shake_action_camera">เปิดกล้อง</string>
+    <string name="zx_shake_action_lock_screen">ล็อกหน้าจอ</string>
+    <string name="zx_shake_action_first_home">กลับหน้าโฮมแรกทันที</string>
+    <string name="zx_shake_sensitivity_label">ระดับความไวในการเขย่า</string>
+    <string name="zx_shake_flashlight_on">เปิดไฟฉายแล้ว</string>
+    <string name="zx_shake_flashlight_off">ปิดไฟฉายแล้ว</string>
+    <string name="zx_shake_flashlight_unavailable">ไม่สามารถใช้งานไฟฉายได้</string>
+    <string name="zx_shake_camera_unavailable">ไม่พบแอปกล้องถ่ายรูป</string>
 </resources>

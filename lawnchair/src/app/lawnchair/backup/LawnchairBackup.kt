@@ -21,6 +21,8 @@ import com.android.launcher3.model.DeviceGridState
 import com.android.launcher3.model.ModelDbController
 import com.android.launcher3.provider.RestoreDbTask
 import com.google.protobuf.Timestamp
+import com.zzxxzzxxzx.zxlauncher.backup.ZxBackupManager
+import com.zzxxzzxxzx.zxlauncher.backup.ZxBackupMetadata
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
@@ -42,26 +44,34 @@ class LawnchairBackup(
     lateinit var info: BackupInfo
     var screenshot: Bitmap? = null
     var wallpaper: Bitmap? = null
+    var zxMetadata: ZxBackupMetadata? = null
 
     suspend fun readInfoAndPreview() {
         var tmpScreenshot: Bitmap? = null
         var tmpWallpaper: Bitmap? = null
+        var tmpMetadata: ZxBackupMetadata? = null
         readZip(
             mapOf(
                 INFO_FILE_NAME to { info = BackupInfo.newBuilder().mergeFrom(it).build() },
                 SCREENSHOT_FILE_NAME to { tmpScreenshot = BitmapFactory.decodeStream(it) },
                 WALLPAPER_FILE_NAME to { tmpWallpaper = BitmapFactory.decodeStream(it) },
+                ZxBackupManager.METADATA_FILE_NAME to { tmpMetadata = ZxBackupManager.decodeMetadata(it) },
             ),
         )
         val size = max(info.previewWidth, info.previewHeight).coerceAtMost(4000)
         screenshot = tmpScreenshot?.scaleDownTo(size)
         wallpaper = tmpWallpaper?.scaleDownToDisplaySize(context)
+        zxMetadata = tmpMetadata
     }
 
     suspend fun restore(selectedContents: Int) {
         val handlers = mutableMapOf<String, suspend (InputStream) -> Unit>()
         val contents = selectedContents and info.contents
-        if (contents.hasFlag(INCLUDE_LAYOUT_AND_SETTINGS)) {
+        val restoreLayoutAndSettings = contents.hasFlag(INCLUDE_LAYOUT_AND_SETTINGS)
+        val restoreDrawerTabs = contents.hasFlag(INCLUDE_DRAWER_TABS)
+        val restoreAppLock = contents.hasFlag(INCLUDE_APP_LOCK)
+
+        if (restoreLayoutAndSettings) {
             handlers.putAll(
                 getFiles(context, forRestore = true).mapValues { entry ->
                     {
@@ -78,14 +88,29 @@ class LawnchairBackup(
                 wallpaperManager.setBitmap(BitmapFactory.decodeStream(it))
             }
         }
-        context.getDatabasePath(LAUNCHER_DB_FILE_NAME).parentFile?.deleteRecursively()
-        readZip(handlers)
-        // Written after the zip has been extracted: the backed up preferences file is one of
-        // the restored entries, so writing the grid state first would let it be overwritten.
-        DeviceGridState(info.gridState).writeToPrefs(context, true)
+        if (restoreLayoutAndSettings) {
+            context.getDatabasePath(LAUNCHER_DB_FILE_NAME).parentFile?.deleteRecursively()
+        }
+        if (handlers.isNotEmpty()) {
+            readZip(handlers)
+        }
+        if (restoreLayoutAndSettings) {
+            // Written after the zip has been extracted: the backed up preferences file is one of
+            // the restored entries, so writing the grid state first would let it be overwritten.
+            DeviceGridState(info.gridState).writeToPrefs(context, true)
 
-        val dbController = ModelDbController(context)
-        RestoreDbTask.performRestore(context, dbController)
+            val dbController = ModelDbController(context)
+            RestoreDbTask.performRestore(context, dbController)
+        } else if (restoreDrawerTabs || restoreAppLock) {
+            zxMetadata?.let { metadata ->
+                ZxBackupManager.restoreExtrasToPreferences(
+                    context = context,
+                    metadata = metadata,
+                    restoreDrawerTabs = restoreDrawerTabs,
+                    restoreAppLock = restoreAppLock,
+                )
+            }
+        }
     }
 
     private suspend fun readZip(handlers: Map<String, suspend (InputStream) -> Unit>) {
@@ -120,6 +145,8 @@ class LawnchairBackup(
 
         const val INCLUDE_LAYOUT_AND_SETTINGS = 1 shl 0
         const val INCLUDE_WALLPAPER = 1 shl 1
+        const val INCLUDE_DRAWER_TABS = 1 shl 2
+        const val INCLUDE_APP_LOCK = 1 shl 3
 
         const val FILE_EXTENSION = "zxbackup"
         const val MIME_TYPE = "application/octet-stream"
@@ -132,6 +159,8 @@ class LawnchairBackup(
 
         val contentOptions = listOf(
             INCLUDE_LAYOUT_AND_SETTINGS to R.string.backup_content_layout_and_settings,
+            INCLUDE_DRAWER_TABS to R.string.backup_content_drawer_tabs,
+            INCLUDE_APP_LOCK to R.string.backup_content_app_lock,
             INCLUDE_WALLPAPER to R.string.backup_content_wallpaper,
         )
 
@@ -168,12 +197,21 @@ class LawnchairBackup(
                 .setPreviewDarkText(wallpaperSupportsDarkText)
                 .build()
 
+            val zxMetadata = ZxBackupManager.captureMetadata(
+                context = context,
+                includeDrawerTabs = contents.hasFlag(INCLUDE_DRAWER_TABS) || contents.hasFlag(INCLUDE_LAYOUT_AND_SETTINGS),
+                includeAppLock = contents.hasFlag(INCLUDE_APP_LOCK) || contents.hasFlag(INCLUDE_LAYOUT_AND_SETTINGS),
+            )
+
             val pfd = context.contentResolver.openFileDescriptor(fileUri, "w")!!
             withContext(Dispatchers.IO) {
                 pfd.use {
                     ZipOutputStream(FileOutputStream(pfd.fileDescriptor).buffered()).use { out ->
                         out.putNextEntry(ZipEntry(INFO_FILE_NAME))
                         info.writeTo(out)
+
+                        out.putNextEntry(ZipEntry(ZxBackupManager.METADATA_FILE_NAME))
+                        out.write(ZxBackupManager.encodeMetadata(zxMetadata))
 
                         if (contents.hasFlag(INCLUDE_WALLPAPER)) {
                             val wallpaperManager = WallpaperManager.getInstance(context)
@@ -186,12 +224,12 @@ class LawnchairBackup(
                         if (contents.hasFlag(INCLUDE_LAYOUT_AND_SETTINGS)) {
                             out.putNextEntry(ZipEntry(SCREENSHOT_FILE_NAME))
                             screenshotBitmap.compress(Bitmap.CompressFormat.PNG, 85, out)
-                        }
 
-                        getFiles(context, forRestore = false).entries.forEach {
-                            if (!it.value.exists()) return@forEach
-                            out.putNextEntry(ZipEntry(it.key))
-                            it.value.inputStream().use { input -> input.copyTo(out) }
+                            getFiles(context, forRestore = false).entries.forEach {
+                                if (!it.value.exists()) return@forEach
+                                out.putNextEntry(ZipEntry(it.key))
+                                it.value.inputStream().use { input -> input.copyTo(out) }
+                            }
                         }
                     }
                 }
