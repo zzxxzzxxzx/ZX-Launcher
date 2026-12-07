@@ -1251,4 +1251,40 @@
     <string name="zx_widget_battery_gauge_desc">Compact battery percentage widget with rounded progress indicator</string>
     <string name="zx_widget_battery_charging">Charging</string>
     <string name="zx_widget_battery_ready">Ready</string>
+
+    <!-- ZX Launcher In-App GitHub Updater -->
+    <string name="zx_updater_section_title">App Updates</string>
+    <string name="zx_updater_check_title">Check for Updates</string>
+    <string name="zx_updater_check_desc">Check GitHub Releases for a newer version</string>
+    <string name="zx_updater_status_checking">Checking for updates…</string>
+    <string name="zx_updater_status_up_to_date">You\'re on the latest version (%1$s)</string>
+    <string name="zx_updater_status_available">New version available: %1$s (tap to view)</string>
+    <string name="zx_updater_include_prereleases_title">Include Pre-releases</string>
+    <string name="zx_updater_include_prereleases_desc">Receive beta and test releases from GitHub</string>
+    <string name="zx_updater_notifications_title">Update Notifications</string>
+    <string name="zx_updater_notifications_desc">Automatically check in the background and notify when a new version is available</string>
+    <string name="zx_updater_notification_channel_name">ZX Launcher Updates</string>
+    <string name="zx_updater_notification_channel_desc">Notifications when a new version of ZX Launcher is released</string>
+    <string name="zx_updater_notification_title">ZX Launcher %1$s is available</string>
+    <string name="zx_updater_notification_body">Tap to open About and download the latest update.</string>
+    <string name="zx_updater_notification_permission_denied">Notification permission is required to receive update alerts</string>
+    <string name="zx_updater_dialog_title">Update Available</string>
+    <string name="zx_updater_prerelease_badge">Pre-release</string>
+    <string name="zx_updater_version_comparison">Current: %1$s  →  New: %2$s</string>
+    <string name="zx_updater_file_size">File size: %1$s</string>
+    <string name="zx_updater_release_notes_label">What\'s new</string>
+    <string name="zx_updater_no_release_notes">No release notes provided for this version.</string>
+    <string name="zx_updater_downloading_label">Downloading update…</string>
+    <string name="zx_updater_download_complete">Download complete. Ready to install.</string>
+    <string name="zx_updater_install_permission_hint">Please allow installing unknown apps for ZX Launcher, then tap Install again.</string>
+    <string name="zx_updater_action_download">Download</string>
+    <string name="zx_updater_action_install">Install</string>
+    <string name="zx_updater_action_cancel">Cancel</string>
+    <string name="zx_updater_action_retry">Retry</string>
+    <string name="zx_updater_action_close">Close</string>
+    <string name="zx_updater_error_no_internet">No internet connection. Please try again later.</string>
+    <string name="zx_updater_error_rate_limit">GitHub API rate limit reached. Please try again later.</string>
+    <string name="zx_updater_error_no_apk">No APK file found in the latest release.</string>
+    <string name="zx_updater_error_download_failed">Failed to download the update file.</string>
+    <string name="zx_updater_error_generic">Unable to check for updates. Please try again.</string>
 </resources>

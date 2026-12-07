@@ -164,4 +164,40 @@
     <string name="zx_widget_battery_gauge_desc">วิดเจ็ตขนาดกะทัดรัดแสดงเปอร์เซ็นต์แบตเตอรี่ พร้อมแถบสถานะพลังงาน</string>
     <string name="zx_widget_battery_charging">กำลังชาร์จ</string>
     <string name="zx_widget_battery_ready">พร้อมใช้</string>
+
+    <!-- ZX Launcher In-App GitHub Updater -->
+    <string name="zx_updater_section_title">อัปเดตแอป</string>
+    <string name="zx_updater_check_title">ตรวจสอบอัปเดต</string>
+    <string name="zx_updater_check_desc">ตรวจสอบเวอร์ชันล่าสุดจาก GitHub Releases</string>
+    <string name="zx_updater_status_checking">กำลังตรวจสอบอัปเดต…</string>
+    <string name="zx_updater_status_up_to_date">คุณกำลังใช้เวอร์ชันล่าสุดแล้ว (%1$s)</string>
+    <string name="zx_updater_status_available">พบเวอร์ชันใหม่: %1$s (แตะเพื่อดูรายละเอียด)</string>
+    <string name="zx_updater_include_prereleases_title">รับเวอร์ชันทดสอบ</string>
+    <string name="zx_updater_include_prereleases_desc">รวมเวอร์ชันทดสอบ (Pre-release / Beta) จาก GitHub</string>
+    <string name="zx_updater_notifications_title">แจ้งเตือนเมื่อมีเวอร์ชันใหม่</string>
+    <string name="zx_updater_notifications_desc">ตรวจสอบอัตโนมัติในพื้นหลังและแจ้งเตือนเมื่อมีอัปเดตใหม่</string>
+    <string name="zx_updater_notification_channel_name">อัปเดต ZX Launcher</string>
+    <string name="zx_updater_notification_channel_desc">การแจ้งเตือนเมื่อมี ZX Launcher เวอร์ชันใหม่</string>
+    <string name="zx_updater_notification_title">ZX Launcher เวอร์ชัน %1$s พร้อมให้อัปเดตแล้ว</string>
+    <string name="zx_updater_notification_body">แตะเพื่อเปิดหน้าเกี่ยวกับและดาวน์โหลดเวอร์ชันล่าสุด</string>
+    <string name="zx_updater_notification_permission_denied">จำเป็นต้องอนุญาตการแจ้งเตือนเพื่อรับการแจ้งอัปเดต</string>
+    <string name="zx_updater_dialog_title">พบเวอร์ชันใหม่</string>
+    <string name="zx_updater_prerelease_badge">เวอร์ชันทดสอบ</string>
+    <string name="zx_updater_version_comparison">ปัจจุบัน: %1$s  →  ใหม่: %2$s</string>
+    <string name="zx_updater_file_size">ขนาดไฟล์: %1$s</string>
+    <string name="zx_updater_release_notes_label">รายละเอียดการเปลี่ยนแปลง</string>
+    <string name="zx_updater_no_release_notes">ไม่มีรายละเอียดการเปลี่ยนแปลงสำหรับเวอร์ชันนี้</string>
+    <string name="zx_updater_downloading_label">กำลังดาวน์โหลดอัปเดต…</string>
+    <string name="zx_updater_download_complete">ดาวน์โหลดเสร็จสิ้น พร้อมติดตั้งแล้ว</string>
+    <string name="zx_updater_install_permission_hint">กรุณาอนุญาตการติดตั้งแอปที่ไม่รู้จักสำหรับ ZX Launcher แล้วกดติดตั้งอีกครั้ง</string>
+    <string name="zx_updater_action_download">ดาวน์โหลด</string>
+    <string name="zx_updater_action_install">ติดตั้งอัปเดต</string>
+    <string name="zx_updater_action_cancel">ยกเลิก</string>
+    <string name="zx_updater_action_retry">ลองใหม่</string>
+    <string name="zx_updater_action_close">ปิด</string>
+    <string name="zx_updater_error_no_internet">ไม่มีการเชื่อมต่ออินเทอร์เน็ต กรุณาลองใหม่อีกครั้ง</string>
+    <string name="zx_updater_error_rate_limit">เกินขีดจำกัดการเรียกใช้งาน GitHub API กรุณาลองใหม่ภายหลัง</string>
+    <string name="zx_updater_error_no_apk">ไม่พบไฟล์ APK ใน Release ล่าสุด</string>
+    <string name="zx_updater_error_download_failed">ดาวน์โหลดไฟล์อัปเดตไม่สำเร็จ</string>
+    <string name="zx_updater_error_generic">ไม่สามารถตรวจสอบอัปเดตได้ กรุณาลองใหม่อีกครั้ง</string>
 </resources>

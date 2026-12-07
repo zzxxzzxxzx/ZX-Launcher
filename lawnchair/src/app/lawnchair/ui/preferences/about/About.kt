@@ -50,6 +50,7 @@ import app.lawnchair.ui.preferences.LocalIsExpandedScreen
 import app.lawnchair.ui.preferences.components.layout.PreferenceLayoutLazyColumn
 import com.android.launcher3.BuildConfig
 import com.android.launcher3.R
+import com.zzxxzzxxzx.zxlauncher.updater.ZxUpdaterSection
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -180,6 +181,12 @@ fun About(
                     )
                 }
             }
+        }
+        item {
+            Spacer(modifier = Modifier.requiredHeight(16.dp))
+        }
+        item {
+            ZxUpdaterSection()
         }
     }
 }

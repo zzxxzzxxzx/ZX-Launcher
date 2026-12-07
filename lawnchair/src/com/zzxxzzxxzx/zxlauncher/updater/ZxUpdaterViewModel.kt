@@ -1,0 +1,157 @@
+package com.zzxxzzxxzx.zxlauncher.updater
+
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import com.android.launcher3.BuildConfig
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+class ZxUpdaterViewModel(
+    application: Application,
+) : AndroidViewModel(application) {
+
+    private val appContext = application.applicationContext
+
+    private val _uiState = MutableStateFlow(
+        UpdaterUiState(
+            currentVersion = BuildConfig.VERSION_NAME,
+            includePreReleases = UpdatePreferences.getIncludePreReleases(appContext),
+            notificationsEnabled = UpdatePreferences.isNotificationsEnabled(appContext),
+            lastCheckedMillis = UpdatePreferences.getLastCheckedMillis(appContext),
+        ),
+    )
+    val uiState: StateFlow<UpdaterUiState> = _uiState.asStateFlow()
+
+    private var checkJob: Job? = null
+    private var downloadJob: Job? = null
+
+    fun checkForUpdates() {
+        if (_uiState.value.isChecking) return
+        checkJob?.cancel()
+        checkJob = viewModelScope.launch {
+            _uiState.update {
+                it.copy(
+                    isChecking = true,
+                    needsInstallPermission = false,
+                )
+            }
+
+            val includePre = _uiState.value.includePreReleases
+            val result = GitHubUpdateRepository.checkForUpdate(
+                includePreReleases = includePre,
+                currentVersion = BuildConfig.VERSION_NAME,
+            )
+            val checkedAt = System.currentTimeMillis()
+            UpdatePreferences.setLastCheckedMillis(appContext, checkedAt)
+
+            if (result is UpdateCheckResult.UpdateAvailable) {
+                UpdateNotificationHelper.cancelNotification(appContext)
+            }
+
+            _uiState.update { current ->
+                val resetDownload = current.downloadState !is DownloadState.Downloading
+                current.copy(
+                    isChecking = false,
+                    checkResult = result,
+                    lastCheckedMillis = checkedAt,
+                    showUpdateDialog = result is UpdateCheckResult.UpdateAvailable,
+                    downloadState = if (resetDownload) DownloadState.Idle else current.downloadState,
+                )
+            }
+        }
+    }
+
+    fun openUpdateDialog() {
+        if (_uiState.value.checkResult is UpdateCheckResult.UpdateAvailable) {
+            _uiState.update { it.copy(showUpdateDialog = true) }
+        }
+    }
+
+    fun dismissUpdateDialog() {
+        _uiState.update {
+            it.copy(
+                showUpdateDialog = false,
+                needsInstallPermission = false,
+            )
+        }
+    }
+
+    fun startDownload() {
+        val available = _uiState.value.checkResult as? UpdateCheckResult.UpdateAvailable ?: return
+        if (_uiState.value.downloadState is DownloadState.Downloading) return
+
+        downloadJob?.cancel()
+        downloadJob = viewModelScope.launch {
+            _uiState.update {
+                it.copy(
+                    downloadState = DownloadState.Downloading(
+                        progress = 0f,
+                        downloadedBytes = 0L,
+                        totalBytes = available.release.apkSizeBytes,
+                    ),
+                    needsInstallPermission = false,
+                )
+            }
+
+            val finalState = ApkDownloadInstaller.downloadApk(
+                context = appContext,
+                release = available.release,
+                onProgress = { progress, downloaded, total ->
+                    _uiState.update {
+                        it.copy(
+                            downloadState = DownloadState.Downloading(
+                                progress = progress,
+                                downloadedBytes = downloaded,
+                                totalBytes = total,
+                            ),
+                        )
+                    }
+                },
+            )
+
+            _uiState.update { it.copy(downloadState = finalState) }
+        }
+    }
+
+    fun cancelDownload() {
+        downloadJob?.cancel()
+        downloadJob = null
+        _uiState.update { it.copy(downloadState = DownloadState.Idle) }
+    }
+
+    fun installDownloadedApk() {
+        val downloaded = _uiState.value.downloadState as? DownloadState.Downloaded ?: return
+        val launched = runCatching {
+            ApkDownloadInstaller.installApk(appContext, downloaded.file)
+        }.getOrDefault(false)
+
+        _uiState.update { it.copy(needsInstallPermission = !launched) }
+    }
+
+    fun setIncludePreReleases(enabled: Boolean) {
+        UpdatePreferences.setIncludePreReleases(appContext, enabled)
+        _uiState.update { it.copy(includePreReleases = enabled) }
+    }
+
+    fun setNotificationsEnabled(enabled: Boolean) {
+        UpdatePreferences.setNotificationsEnabled(appContext, enabled)
+        if (enabled) {
+            UpdateCheckScheduler.schedule(appContext)
+        } else {
+            UpdateCheckScheduler.cancel(appContext)
+            UpdateNotificationHelper.cancelNotification(appContext)
+        }
+        _uiState.update { it.copy(notificationsEnabled = enabled) }
+    }
+
+    override fun onCleared() {
+        super.onCleared()
+        checkJob?.cancel()
+        downloadJob?.cancel()
+    }
+}

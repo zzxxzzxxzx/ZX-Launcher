@@ -78,3 +78,7 @@
 -keepclassmembers class com.zzxxzzxxzx.zxlauncher.widgets.** { *; }
 -keep class * extends android.app.job.JobService { *; }
 -keep class * extends android.appwidget.AppWidgetProvider { *; }
+
+# ZX Launcher In-App GitHub Updater
+-keep class com.zzxxzzxxzx.zxlauncher.updater.** { *; }
+-keepclassmembers class com.zzxxzzxxzx.zxlauncher.updater.** { *; }
