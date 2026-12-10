@@ -1,6 +1,20 @@
 package app.lawnchair.ui.preferences.components.search
 
 import android.content.Context
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Apps
+import androidx.compose.material.icons.rounded.Calculate
+import androidx.compose.material.icons.rounded.Contacts
+import androidx.compose.material.icons.rounded.Folder
+import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.Keyboard
+import androidx.compose.material.icons.rounded.Lightbulb
+import androidx.compose.material.icons.rounded.ManageSearch
+import androidx.compose.material.icons.rounded.Public
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.Shortcut
+import androidx.compose.material.icons.rounded.Style
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -44,6 +58,7 @@ fun DrawerSearchPreference(
     MainSwitchPreference(
         adapter = showDrawerSearchBar,
         label = stringResource(id = R.string.show_app_search_bar),
+        icon = Icons.Rounded.Search,
         modifier = modifier,
     ) {
         PreferenceGroup(heading = stringResource(R.string.general_label)) {
@@ -53,6 +68,7 @@ fun DrawerSearchPreference(
             SwitchPreference(
                 adapter = prefs2.autoShowKeyboardInDrawer.getAdapter(),
                 label = stringResource(id = R.string.pref_search_auto_show_keyboard),
+                icon = Icons.Rounded.Keyboard,
             )
             SearchProvider(
                 context = context,
@@ -61,6 +77,7 @@ fun DrawerSearchPreference(
                 label = stringResource(R.string.allapps_match_qsb_style_label),
                 description = stringResource(R.string.allapps_match_qsb_style_description),
                 adapter = prefs2.matchHotseatQsbStyle.getAdapter(),
+                icon = Icons.Rounded.Style,
             )
         }
 
@@ -76,6 +93,7 @@ fun DrawerSearchPreference(
                     onCheckedChange = if (canDisable) adapter::onChange else ({}),
                     enabled = canDisable,
                     label = stringResource(R.string.search_pref_result_apps_and_shortcuts_title),
+                    icon = Icons.Rounded.Apps,
                     onClick = {
                         navController.navigate(SearchProviderPreference(SearchProviderId.APPS))
                     },
@@ -103,18 +121,22 @@ private fun ASISearchSettings(prefs: PreferenceManager) {
     SwitchPreference(
         adapter = prefs.searchResultShortcuts.getAdapter(),
         label = stringResource(id = R.string.search_pref_result_shortcuts_title),
+        icon = Icons.Rounded.Shortcut,
     )
     SwitchPreference(
         adapter = prefs.searchResultPeople.getAdapter(),
         label = stringResource(id = R.string.search_pref_result_people_title),
+        icon = Icons.Rounded.Contacts,
     )
     SwitchPreference(
         adapter = prefs.searchResultPixelTips.getAdapter(),
         label = stringResource(id = R.string.search_pref_result_tips_title),
+        icon = Icons.Rounded.Lightbulb,
     )
     SwitchPreference(
         adapter = prefs.searchResultSettings.getAdapter(),
         label = stringResource(id = R.string.search_pref_result_settings_title),
+        icon = Icons.Rounded.Settings,
     )
 }
 
@@ -142,6 +164,7 @@ private fun SearchProvider(
         adapter = preferenceManager2().searchAlgorithm.getAdapter(),
         entries = searchAlgorithmEntries,
         label = stringResource(R.string.app_search_algorithm),
+        icon = Icons.Rounded.ManageSearch,
     )
 }
 
@@ -159,6 +182,7 @@ private fun LocalSearchSettings(
     TwoTargetSwitchPreference(
         adapter = prefs.searchResultStartPageSuggestion.getAdapter(),
         label = stringResource(id = R.string.search_pref_result_web_title),
+        icon = Icons.Rounded.Public,
         description = if (webSuggestionProvider == stringResource(CustomWebSearchProvider.label)) {
             webSuggestionProvider
         } else {
@@ -179,6 +203,7 @@ private fun LocalSearchSettings(
         switchEnabled = peopleEnabled,
         label = stringResource(id = R.string.search_pref_result_people_title),
         description = stringResource(id = R.string.search_pref_result_contacts_description),
+        icon = Icons.Rounded.Contacts,
         onClick = {
             navController.navigate(SearchProviderPreference(SearchProviderId.CONTACTS))
         },
@@ -191,6 +216,7 @@ private fun LocalSearchSettings(
         switchEnabled = filesEnabled,
         label = stringResource(R.string.search_pref_result_files_title),
         description = stringResource(R.string.search_pref_result_files_description),
+        icon = Icons.Rounded.Folder,
         onClick = {
             navController.navigate(SearchProviderPreference(SearchProviderId.FILES))
         },
@@ -198,6 +224,7 @@ private fun LocalSearchSettings(
     TwoTargetSwitchPreference(
         adapter = prefs.searchResultSettingsEntry.getAdapter(),
         label = stringResource(id = R.string.search_pref_result_settings_title),
+        icon = Icons.Rounded.Settings,
         onClick = {
             navController.navigate(SearchProviderPreference(SearchProviderId.SETTINGS))
         },
@@ -205,6 +232,7 @@ private fun LocalSearchSettings(
     TwoTargetSwitchPreference(
         adapter = prefs.searchResulRecentSuggestion.getAdapter(),
         label = stringResource(id = R.string.search_pref_result_history_title),
+        icon = Icons.Rounded.History,
         onClick = {
             navController.navigate(SearchProviderPreference(SearchProviderId.HISTORY))
         },
@@ -212,5 +240,6 @@ private fun LocalSearchSettings(
     SwitchPreference(
         adapter = prefs.searchResultCalculator.getAdapter(),
         label = stringResource(R.string.all_apps_search_result_calculator),
+        icon = Icons.Rounded.Calculate,
     )
 }

@@ -1,5 +1,7 @@
 package app.lawnchair.ui.preferences.components
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import app.lawnchair.preferences.getAdapter
@@ -26,5 +28,6 @@ fun HiddenAppsInSearchPreference() {
         adapter = preferenceManager2().hiddenAppsInSearch.getAdapter(),
         entries = hiddenAppsInSearchEntries.toList(),
         label = stringResource(R.string.show_hidden_apps_in_search_results),
+        icon = Icons.Rounded.VisibilityOff,
     )
 }

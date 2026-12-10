@@ -9,6 +9,11 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Process
 import android.provider.Settings
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.BarChart
+import androidx.compose.material.icons.rounded.Block
+import androidx.compose.material.icons.rounded.SettingsSuggest
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -62,6 +67,7 @@ fun PredictionsPreferences(
         MainSwitchPreference(
             adapter = enableGlobalPredictionAdapter,
             label = stringResource(R.string.global_predictions_label),
+            icon = Icons.Rounded.AutoAwesome,
         ) {
             AppPredictionsFeature(context, prefs2)
         }
@@ -112,6 +118,7 @@ private fun AppPredictionsFeature(
             label = stringResource(R.string.prediction_mode_label),
             description = if (canUseAppPrediction) null else stringResource(R.string.app_predictions_disable_reason_pre_q_description),
             enabled = canUseAppPrediction,
+            icon = Icons.Rounded.SettingsSuggest,
         )
         when (predictionModeAdapter.state.value) {
             SystemPredictor -> SystemSuggestionsPreference()
@@ -147,6 +154,7 @@ private fun LawnchairPredictionSettings(
         },
         label = stringResource(R.string.prediction_weighted_usage_stats_label),
         description = stringResource(R.string.prediction_weighted_usage_stats_description),
+        icon = Icons.Rounded.BarChart,
     )
     if (showPermissionDialog) {
         PermissionDialog(
@@ -174,6 +182,7 @@ private fun LawnchairPredictionSettings(
         label = stringResource(R.string.dismissed_prediction_apps_label),
         destination = DismissedPredictionApps,
         subtitle = dismissedPredictionAppsSubtitle,
+        icon = Icons.Rounded.Block,
     )
 }
 
@@ -221,6 +230,7 @@ fun SystemSuggestionsPreference() {
     if (suggestionSettingsAvailable) {
         ClickablePreference(
             label = stringResource(id = R.string.suggestion_pref_screen_title),
+            icon = Icons.Rounded.SettingsSuggest,
             onClick = {
                 context.startActivity(intent)
             },

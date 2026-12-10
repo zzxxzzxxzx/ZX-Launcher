@@ -1,6 +1,10 @@
 package app.lawnchair.ui.preferences.destinations
 
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Dock
+import androidx.compose.material.icons.rounded.Opacity
+import androidx.compose.material.icons.rounded.RoundedCorner
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -80,6 +84,7 @@ fun QuickstepPreferences(
             SwitchPreference(
                 adapter = prefs.recentsTranslucentBackground.getAdapter(),
                 label = stringResource(id = R.string.custom_translucent_background_alpha_label),
+                icon = Icons.Rounded.Opacity,
             )
             ExpandAndShrink(visible = recentsTranslucentBackground) {
                 SliderPreference(
@@ -88,6 +93,7 @@ fun QuickstepPreferences(
                     step = 0.05f,
                     valueRange = 0f..1f,
                     showAsPercentage = true,
+                    icon = Icons.Rounded.Opacity,
                 )
             }
         }
@@ -106,6 +112,7 @@ fun QuickstepPreferences(
             SwitchPreference(
                 adapter = prefs.overrideWindowCornerRadius.getAdapter(),
                 label = stringResource(id = R.string.override_window_corner_radius_label),
+                icon = Icons.Rounded.RoundedCorner,
             )
             ExpandAndShrink(visible = overrideWindowCornerRadius) {
                 SliderPreference(
@@ -113,6 +120,7 @@ fun QuickstepPreferences(
                     adapter = prefs.windowCornerRadius.getAdapter(),
                     step = 0,
                     valueRange = 70..150,
+                    icon = Icons.Rounded.RoundedCorner,
                 )
             }
         }
@@ -124,6 +132,7 @@ fun QuickstepPreferences(
                 SwitchPreference(
                     adapter = prefs2.enableTaskbarOnPhone.getAdapter(),
                     label = stringResource(id = R.string.enable_taskbar_experimental),
+                    icon = Icons.Rounded.Dock,
                 )
             }
         }

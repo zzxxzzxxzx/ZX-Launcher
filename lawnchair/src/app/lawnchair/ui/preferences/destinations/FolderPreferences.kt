@@ -16,6 +16,13 @@
 
 package app.lawnchair.ui.preferences.destinations
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Category
+import androidx.compose.material.icons.rounded.FormatSize
+import androidx.compose.material.icons.rounded.Label
+import androidx.compose.material.icons.rounded.Opacity
+import androidx.compose.material.icons.rounded.TableRows
+import androidx.compose.material.icons.rounded.ViewColumn
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -56,6 +63,7 @@ fun FolderPreferences(
                 label = stringResource(id = R.string.folder_shape_label),
                 destination = GeneralIconShape(ShapeRoute.FOLDER_SHAPE),
                 subtitle = folderIconShapeSubtitle,
+                icon = Icons.Rounded.Category,
                 endWidget = {
                     IconShapePreview(iconShape = folderIconShapeAdapter.state.value)
                 },
@@ -67,6 +75,7 @@ fun FolderPreferences(
                 step = 0.1F,
                 valueRange = 0F..1F,
                 showAsPercentage = true,
+                icon = Icons.Rounded.Opacity,
             )
             SliderPreference(
                 label = stringResource(id = R.string.folder_bg_opacity_label),
@@ -74,6 +83,7 @@ fun FolderPreferences(
                 step = 0.1F,
                 valueRange = 0F..1F,
                 showAsPercentage = true,
+                icon = Icons.Rounded.Opacity,
             )
         }
         PreferenceGroup(heading = stringResource(id = R.string.grid)) {
@@ -82,12 +92,14 @@ fun FolderPreferences(
                 adapter = prefs2.folderColumns.getAdapter(),
                 step = 1,
                 valueRange = 2..5,
+                icon = Icons.Rounded.ViewColumn,
             )
             SliderPreference(
                 label = stringResource(id = R.string.max_folder_rows),
                 adapter = prefs.folderRows.getAdapter(),
                 step = 1,
                 valueRange = 2..5,
+                icon = Icons.Rounded.TableRows,
             )
         }
 
@@ -96,6 +108,7 @@ fun FolderPreferences(
             SwitchPreference(
                 adapter = homeScreenLabelsAdapter,
                 label = stringResource(id = R.string.show_labels),
+                icon = Icons.Rounded.Label,
             )
             ExpandAndShrink(visible = homeScreenLabelsAdapter.state.value) {
                 SliderPreference(
@@ -104,6 +117,7 @@ fun FolderPreferences(
                     step = 0.1f,
                     valueRange = 0.5F..1.5F,
                     showAsPercentage = true,
+                    icon = Icons.Rounded.FormatSize,
                 )
             }
         }

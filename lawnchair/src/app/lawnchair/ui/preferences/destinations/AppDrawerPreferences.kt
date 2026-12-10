@@ -28,6 +28,25 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.FormatIndentIncrease
+import androidx.compose.material.icons.rounded.FormatSize
+import androidx.compose.material.icons.rounded.Height
+import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.Label
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.Opacity
+import androidx.compose.material.icons.rounded.Padding
+import androidx.compose.material.icons.rounded.PhotoSizeSelectLarge
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.SearchOff
+import androidx.compose.material.icons.rounded.ShortText
+import androidx.compose.material.icons.rounded.SwapVert
+import androidx.compose.material.icons.rounded.Tab
+import androidx.compose.material.icons.rounded.ViewColumn
+import androidx.compose.material.icons.rounded.VisibilityOff
+import androidx.compose.material.icons.rounded.WorkOutline
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -89,6 +108,7 @@ fun AppDrawerPreferences(
             NavigationActionPreference(
                 label = stringResource(id = R.string.app_drawer_tabs_label),
                 destination = AppDrawerTabs,
+                icon = Icons.Rounded.Tab,
                 subtitle = if (drawerTabs.isEmpty()) {
                     stringResource(id = R.string.app_drawer_tabs_description)
                 } else {
@@ -98,11 +118,13 @@ fun AppDrawerPreferences(
             NavigationActionPreference(
                 label = stringResource(id = R.string.hidden_apps_label),
                 destination = AppDrawerHiddenApps,
+                icon = Icons.Rounded.VisibilityOff,
                 subtitle = resources.getQuantityString(R.plurals.apps_count, hiddenApps.size, hiddenApps.size),
             )
             NavigationActionPreference(
                 label = stringResource(id = R.string.app_lock_label),
                 destination = AppLock,
+                icon = Icons.Rounded.Lock,
                 subtitle = stringResource(id = R.string.app_lock_description),
             )
             SearchBarPreference(SearchRoute.DRAWER_SEARCH, showLabel = false)
@@ -110,10 +132,12 @@ fun AppDrawerPreferences(
                 adapter = prefs2.hideAppDrawerSearchBar.getAdapter(),
                 label = stringResource(id = R.string.hide_drawer_search_bar_title),
                 description = stringResource(id = R.string.hide_drawer_search_bar_description),
+                icon = Icons.Rounded.SearchOff,
             )
             NavigationActionPreference(
                 label = stringResource(R.string.suggestion_pref_screen_title),
                 destination = Predictions,
+                icon = Icons.Rounded.AutoAwesome,
             )
             AppDrawerHapticFeedbackPreference()
         }
@@ -125,15 +149,18 @@ fun AppDrawerPreferences(
                 step = 0.05f,
                 valueRange = 0F..1F,
                 showAsPercentage = true,
+                icon = Icons.Rounded.Opacity,
             )
             ColorPreference(preference = prefs2.workProfileTabBackgroundColor)
             SwitchPreference(
                 label = stringResource(id = R.string.work_profile_tab_container_background_label),
                 adapter = prefs2.workProfileTabContainerBackground.getAdapter(),
+                icon = Icons.Rounded.WorkOutline,
             )
             SwitchPreference(
                 label = stringResource(id = R.string.pref_all_apps_search_bar_background),
                 adapter = prefs2.appDrawerSearchBarBackground.getAdapter(),
+                icon = Icons.Rounded.Search,
             )
         }
         PreferenceGroup(heading = stringResource(id = R.string.grid)) {
@@ -145,12 +172,14 @@ fun AppDrawerPreferences(
                     adapter = drawerColumnsAdapter,
                     step = 1,
                     valueRange = 3..10,
+                    icon = Icons.Rounded.ViewColumn,
                 )
                 SliderPreference(
                     label = stringResource(id = R.string.state_unfolded, stringResource(id = R.string.app_drawer_columns)),
                     adapter = drawerColumnsUnfoldedAdapter,
                     step = 1,
                     valueRange = 3..10,
+                    icon = Icons.Rounded.ViewColumn,
                 )
                 ExpandAndShrink(
                     visible = drawerColumnsAdapter.state.value > drawerColumnsUnfoldedAdapter.state.value,
@@ -165,6 +194,7 @@ fun AppDrawerPreferences(
                     adapter = drawerColumnsAdapter,
                     step = 1,
                     valueRange = 3..10,
+                    icon = Icons.Rounded.ViewColumn,
                 )
             }
             SliderPreference(
@@ -173,6 +203,7 @@ fun AppDrawerPreferences(
                 valueRange = 0.3F..1.5F,
                 step = 0.1F,
                 showAsPercentage = true,
+                icon = Icons.Rounded.Height,
             )
             SliderPreference(
                 adapter = prefs2.drawerLeftRightMarginFactor.getAdapter(),
@@ -180,6 +211,7 @@ fun AppDrawerPreferences(
                 valueRange = 0.0F..1.5F,
                 step = 0.05F,
                 showAsPercentage = true,
+                icon = Icons.Rounded.FormatIndentIncrease,
             )
             SliderPreference(
                 adapter = prefs2.drawerPaddingTopFactor.getAdapter(),
@@ -187,6 +219,7 @@ fun AppDrawerPreferences(
                 valueRange = 1.0F..2.0F,
                 step = 0.05F,
                 showAsPercentage = true,
+                icon = Icons.Rounded.Padding,
             )
         }
         val showDrawerLabels = prefs2.showIconLabelsInDrawer.getAdapter()
@@ -197,10 +230,12 @@ fun AppDrawerPreferences(
                 step = 0.1f,
                 valueRange = 0.5F..1.5F,
                 showAsPercentage = true,
+                icon = Icons.Rounded.PhotoSizeSelectLarge,
             )
             SwitchPreference(
                 adapter = showDrawerLabels,
                 label = stringResource(id = R.string.show_labels),
+                icon = Icons.Rounded.Label,
             )
             ExpandAndShrink(
                 visible = showDrawerLabels.state.value,
@@ -211,6 +246,7 @@ fun AppDrawerPreferences(
                     step = 0.1F,
                     valueRange = 0.5F..1.5F,
                     showAsPercentage = true,
+                    icon = Icons.Rounded.FormatSize,
                 )
             }
             ExpandAndShrink(
@@ -219,6 +255,7 @@ fun AppDrawerPreferences(
                 SwitchPreference(
                     adapter = prefs2.twoLineAllApps.getAdapter(),
                     label = stringResource(R.string.twoline_label),
+                    icon = Icons.Rounded.ShortText,
                 )
             }
         }
@@ -227,10 +264,12 @@ fun AppDrawerPreferences(
                 label = stringResource(id = R.string.pref_all_apps_remember_position_title),
                 description = stringResource(id = R.string.pref_all_apps_remember_position_description),
                 adapter = prefs2.rememberPosition.getAdapter(),
+                icon = Icons.Rounded.History,
             )
             SwitchPreference(
                 label = stringResource(id = R.string.pref_all_apps_show_scrollbar_title),
                 adapter = prefs2.showScrollbar.getAdapter(),
+                icon = Icons.Rounded.SwapVert,
             )
         }
     }

@@ -3,6 +3,8 @@ package app.lawnchair.ui.preferences.components.controls
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.requiredWidth
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.OutlinedButton
@@ -14,6 +16,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -33,6 +36,7 @@ fun TextPreference(
     label: String,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    icon: ImageVector? = null,
     description: (String) -> String? = { it },
 ) {
     val value = adapter.state.value
@@ -42,6 +46,7 @@ fun TextPreference(
         label = label,
         description = description,
         enabled = enabled,
+        icon = icon,
         modifier = modifier,
     )
 }
@@ -53,6 +58,7 @@ fun TextPreference(
     label: String,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    icon: ImageVector? = null,
     description: (String) -> String? = { it },
 ) {
     val mMSDLPlayerWrapper = MSDLPlayerWrapper.INSTANCE.get(LocalContext.current)
@@ -61,6 +67,8 @@ fun TextPreference(
         title = { Text(text = label) },
         modifier = modifier,
         enabled = enabled,
+        icon = icon,
+        defaultIcon = Icons.Rounded.Edit,
         description = description(value)?.let { { Text(text = it) } },
         onClick = if (enabled) {
             {

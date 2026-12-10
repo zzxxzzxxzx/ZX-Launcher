@@ -11,6 +11,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.ToggleOn
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
@@ -21,6 +22,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import app.lawnchair.preferences.PreferenceAdapter
@@ -30,6 +32,7 @@ import app.lawnchair.ui.util.preview.PreferenceGroupPreviewContainer
 import app.lawnchair.ui.util.preview.PreviewLawnchair
 import com.android.launcher3.util.MSDLPlayerWrapper
 import com.google.android.msdl.data.model.MSDLToken
+import com.zzxxzzxxzx.zxlauncher.ui.m3.M3TonalIconContainer
 
 /**
  * A toggle to enable a list of preferences.
@@ -41,6 +44,7 @@ fun MainSwitchPreference(
     modifier: Modifier = Modifier,
     description: String? = null,
     enabled: Boolean = true,
+    icon: ImageVector? = null,
     content: @Composable () -> Unit,
 ) {
     MainSwitchPreference(
@@ -50,6 +54,7 @@ fun MainSwitchPreference(
         modifier = modifier,
         description = description,
         enabled = enabled,
+        icon = icon,
         content = content,
     )
 }
@@ -62,6 +67,7 @@ fun MainSwitchPreference(
     modifier: Modifier = Modifier,
     description: String? = null,
     enabled: Boolean = true,
+    icon: ImageVector? = null,
     content: @Composable () -> Unit,
 ) {
     MainSwitchPreference(
@@ -70,6 +76,7 @@ fun MainSwitchPreference(
         label = label,
         modifier = modifier,
         enabled = enabled,
+        icon = icon,
     )
 
     ExpandAndShrink(description != null) {
@@ -100,6 +107,7 @@ fun MainSwitchPreference(
     label: String,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    icon: ImageVector? = null,
     onCheckedChange: (Boolean) -> Unit,
 ) {
     val contentPadding = 16.dp // This must match [PreferenceGroup]'s padding
@@ -125,6 +133,12 @@ fun MainSwitchPreference(
                 hoveredShape = RoundedCornerShape(24.dp),
             ),
             enabled = enabled,
+            leadingContent = {
+                M3TonalIconContainer(
+                    icon = icon ?: Icons.Rounded.ToggleOn,
+                    emphasized = checked,
+                )
+            },
             trailingContent = {
                 Switch(
                     modifier = Modifier

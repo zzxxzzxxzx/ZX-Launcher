@@ -10,6 +10,12 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.BorderStyle
+import androidx.compose.material.icons.rounded.ColorLens
+import androidx.compose.material.icons.rounded.ManageSearch
+import androidx.compose.material.icons.rounded.Opacity
+import androidx.compose.material.icons.rounded.RoundedCorner
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.TipsAndUpdates
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -100,6 +106,7 @@ fun DockSearchPreference(
                             NavigationActionPreference(
                                 label = stringResource(R.string.search_provider),
                                 destination = DockSearchProvider,
+                                icon = Icons.Rounded.ManageSearch,
                                 subtitle = stringResource(
                                     id = QsbSearchProvider.values()
                                         .first { it == hotseatQsbProviderAdapter }
@@ -113,6 +120,7 @@ fun DockSearchPreference(
                             SwitchPreference(
                                 adapter = themeQsbAdapter,
                                 label = stringResource(id = R.string.apply_accent_color_label),
+                                icon = Icons.Rounded.ColorLens,
                             )
                             SliderPreference(
                                 label = stringResource(id = R.string.corner_radius_label),
@@ -120,6 +128,7 @@ fun DockSearchPreference(
                                 step = 0.05F,
                                 valueRange = 0F..1F,
                                 showAsPercentage = true,
+                                icon = Icons.Rounded.RoundedCorner,
                             )
                             SliderPreference(
                                 label = stringResource(id = R.string.qsb_hotseat_background_transparency),
@@ -127,6 +136,7 @@ fun DockSearchPreference(
                                 step = 5,
                                 valueRange = 0..100,
                                 showUnit = "%",
+                                icon = Icons.Rounded.Opacity,
                             )
                             SliderPreference(
                                 label = stringResource(id = R.string.qsb_hotseat_stroke_width),
@@ -134,6 +144,7 @@ fun DockSearchPreference(
                                 step = 1f,
                                 valueRange = 0f..10f,
                                 showUnit = "vw",
+                                icon = Icons.Rounded.BorderStyle,
                             )
                             if (qsbHotseatStrokeWidth.state.value > 0f) {
                                 ColorPreference(preference = prefs2.strokeColorStyle)
@@ -251,6 +262,7 @@ private fun HotseatModePreference(
         adapter = adapter,
         entries = entries,
         label = stringResource(id = R.string.hotseat_mode_label),
+        icon = Icons.Rounded.Search,
         modifier = modifier,
     )
 }

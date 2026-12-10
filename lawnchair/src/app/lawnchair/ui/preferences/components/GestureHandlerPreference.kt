@@ -13,6 +13,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.TouchApp
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemDefaults
@@ -28,6 +29,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -53,6 +55,7 @@ fun GestureHandlerPreference(
     adapter: PreferenceAdapter<GestureHandlerConfig>,
     label: String,
     modifier: Modifier = Modifier,
+    icon: ImageVector = Icons.Rounded.TouchApp,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -75,6 +78,8 @@ fun GestureHandlerPreference(
     PreferenceTemplate(
         title = { Text(text = label) },
         modifier = modifier,
+        icon = icon,
+        defaultIcon = Icons.Rounded.TouchApp,
         description = { Text(text = currentConfig.getLabel(context)) },
         endWidget = {
             Icon(
@@ -139,6 +144,7 @@ fun AppGesturePreference(
     gestureType: GestureType,
     label: String,
     modifier: Modifier = Modifier,
+    icon: ImageVector = Icons.Rounded.TouchApp,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -167,6 +173,8 @@ fun AppGesturePreference(
 
     PreferenceTemplate(
         title = { Text(text = label) },
+        icon = icon,
+        defaultIcon = Icons.Rounded.TouchApp,
         description = { Text(text = currentConfig.getLabel(context)) },
         modifier = modifier.fillMaxWidth(),
         onClick = {

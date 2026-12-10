@@ -1,6 +1,7 @@
 package app.lawnchair.ui.preferences.components.controls
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.vector.ImageVector
 import app.lawnchair.util.hasFlag
 import app.lawnchair.util.setFlag
 
@@ -12,6 +13,7 @@ fun FlagSwitchPreference(
     label: String,
     description: String? = null,
     enabled: Boolean = true,
+    icon: ImageVector? = null,
     onClick: (() -> Unit)? = null,
 ) {
     SwitchPreference(
@@ -21,5 +23,6 @@ fun FlagSwitchPreference(
         description = description,
         onClick = onClick,
         enabled = enabled,
+        icon = icon,
     )
 }

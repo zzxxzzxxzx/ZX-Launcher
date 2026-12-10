@@ -1,5 +1,17 @@
 package app.lawnchair.ui.preferences.destinations
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.Bedtime
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.KeyboardDoubleArrowDown
+import androidx.compose.material.icons.rounded.KeyboardDoubleArrowUp
+import androidx.compose.material.icons.rounded.SwipeDown
+import androidx.compose.material.icons.rounded.SwipeUp
+import androidx.compose.material.icons.rounded.TouchApp
+import androidx.compose.material.icons.rounded.TravelExplore
+import androidx.compose.material.icons.rounded.Vibration
+import androidx.compose.material.icons.rounded.ViewCarousel
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -34,30 +46,37 @@ fun GesturePreferences(
             GestureHandlerPreference(
                 adapter = prefs.doubleTapGestureHandler.getAdapter(),
                 label = stringResource(id = R.string.gesture_double_tap),
+                icon = Icons.Rounded.TouchApp,
             )
             GestureHandlerPreference(
                 adapter = prefs.swipeUpGestureHandler.getAdapter(),
                 label = stringResource(id = R.string.gesture_swipe_up),
+                icon = Icons.Rounded.SwipeUp,
             )
             GestureHandlerPreference(
                 adapter = prefs.swipeDownGestureHandler.getAdapter(),
                 label = stringResource(id = R.string.gesture_swipe_down),
+                icon = Icons.Rounded.SwipeDown,
             )
             GestureHandlerPreference(
                 adapter = prefs.twoFingerSwipeUpGestureHandler.getAdapter(),
                 label = stringResource(id = R.string.gesture_two_finger_swipe_up),
+                icon = Icons.Rounded.KeyboardDoubleArrowUp,
             )
             GestureHandlerPreference(
                 adapter = prefs.twoFingerSwipeDownGestureHandler.getAdapter(),
                 label = stringResource(id = R.string.gesture_two_finger_swipe_down),
+                icon = Icons.Rounded.KeyboardDoubleArrowDown,
             )
             GestureHandlerPreference(
                 adapter = prefs.homePressGestureHandler.getAdapter(),
                 label = stringResource(id = R.string.gesture_home_tap),
+                icon = Icons.Rounded.Home,
             )
             GestureHandlerPreference(
                 adapter = prefs.backPressGestureHandler.getAdapter(),
                 label = stringResource(id = R.string.gesture_back_tap),
+                icon = Icons.AutoMirrored.Rounded.ArrowBack,
             )
         }
         PreferenceGroup(heading = stringResource(id = R.string.sleep_mode_label)) {
@@ -65,6 +84,7 @@ fun GesturePreferences(
                 adapter = prefs.sleepMode.getAdapter(),
                 entries = SleepMode.entries(),
                 label = stringResource(id = R.string.sleep_mode_label),
+                icon = Icons.Rounded.Bedtime,
             )
         }
         val navController = LocalNavController.current
@@ -72,6 +92,7 @@ fun GesturePreferences(
             ClickablePreference(
                 label = stringResource(id = R.string.zx_shake_section),
                 subtitle = stringResource(id = R.string.zx_shake_enable_desc),
+                icon = Icons.Rounded.Vibration,
                 onClick = { navController.navigate(ShakeActionSettings) },
             )
         }
@@ -79,6 +100,7 @@ fun GesturePreferences(
             ClickablePreference(
                 label = stringResource(id = R.string.zx_cts_title),
                 subtitle = stringResource(id = R.string.zx_cts_description),
+                icon = Icons.Rounded.TravelExplore,
                 onClick = { navController.navigate(CircleToSearchSettings) },
             )
         }
@@ -87,6 +109,7 @@ fun GesturePreferences(
                 ClickablePreference(
                     label = stringResource(id = R.string.quickstep_label),
                     subtitle = stringResource(id = R.string.quickstep_description),
+                    icon = Icons.Rounded.ViewCarousel,
                     onClick = { navController.navigate(Quickstep) },
                 )
             }

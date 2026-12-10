@@ -24,6 +24,7 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.ToggleOn
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -118,6 +119,7 @@ fun M3SwitchPreference(
         summary = summary,
         icon = icon,
         iconRes = iconRes,
+        defaultIcon = Icons.Rounded.ToggleOn,
         emphasizedIcon = emphasizedIcon,
         enabled = enabled,
         modifier = modifier,

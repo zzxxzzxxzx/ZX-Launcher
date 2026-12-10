@@ -12,7 +12,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.DoNotDisturbOn
 import androidx.compose.material.icons.rounded.NotificationsActive
+import androidx.compose.material.icons.rounded.NotificationsOff
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -94,6 +96,7 @@ fun MediaNotifySettingsScreen(
             M3SwitchPreference(
                 title = stringResource(R.string.zx_notif_vault_enable_title),
                 summary = stringResource(R.string.zx_notif_vault_enable_desc),
+                icon = Icons.Rounded.NotificationsOff,
                 checked = settings.notificationVaultEnabled,
                 onCheckedChange = { enabled ->
                     MediaNotifyStorage.updateSettings(context) {
@@ -104,10 +107,11 @@ fun MediaNotifySettingsScreen(
             )
 
             if (settings.notificationVaultEnabled) {
-                M3GroupDivider()
+                M3GroupDivider(insetStart = 72.dp)
                 M3SwitchPreference(
                     title = stringResource(R.string.zx_notif_vault_quiet_silence_title),
                     summary = stringResource(R.string.zx_notif_vault_quiet_silence_desc),
+                    icon = Icons.Rounded.DoNotDisturbOn,
                     checked = settings.quietModeAutoSilence,
                     onCheckedChange = { enabled ->
                         MediaNotifyStorage.updateSettings(context) {
@@ -117,7 +121,7 @@ fun MediaNotifySettingsScreen(
                 )
             }
 
-            M3GroupDivider()
+            M3GroupDivider(insetStart = 72.dp)
             M3PreferenceItem(
                 title = stringResource(R.string.zx_notif_vault_open_title),
                 summary = stringResource(

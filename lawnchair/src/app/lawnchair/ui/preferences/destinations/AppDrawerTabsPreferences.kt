@@ -15,6 +15,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Apps
+import androidx.compose.material.icons.rounded.Tab
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
@@ -123,6 +124,7 @@ fun AppDrawerTabsPreferences(
                 title = stringResource(R.string.app_drawer_tabs_enable_label),
                 summary = stringResource(R.string.app_drawer_tabs_enable_description),
                 adapter = enabledAdapter,
+                icon = Icons.Rounded.Tab,
             )
             M3GroupDivider()
             M3SegmentedSelector(

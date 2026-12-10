@@ -12,6 +12,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Backup
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
@@ -72,6 +74,7 @@ fun AutoBackupPreferenceSection() {
         M3SwitchPreference(
             title = stringResource(R.string.zx_auto_backup_enable_title),
             summary = stringResource(R.string.zx_auto_backup_enable_desc),
+            icon = Icons.Rounded.Backup,
             checked = config.enabled,
             onCheckedChange = { enabled ->
                 AutoBackupStorage.setEnabled(context, enabled)

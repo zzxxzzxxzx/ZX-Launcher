@@ -4,6 +4,8 @@ import android.content.Context
 import android.os.Build
 import android.os.VibrationEffect
 import android.os.Vibrator
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Vibration
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
@@ -23,6 +25,7 @@ fun AppDrawerHapticFeedbackPreference() {
         SwitchPreference(
             adapter = preferenceManager2().appDrawerHapticFeedback.getAdapter(),
             label = stringResource(id = R.string.app_drawer_haptic_feedback_label),
+            icon = Icons.Rounded.Vibration,
         )
     }
 }

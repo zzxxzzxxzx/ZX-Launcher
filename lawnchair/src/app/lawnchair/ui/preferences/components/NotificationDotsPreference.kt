@@ -23,6 +23,8 @@ import android.os.Bundle
 import android.provider.Settings
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -71,6 +73,7 @@ fun NotificationDotsPreference(
     PreferenceTemplate(
         title = { Text(text = stringResource(id = R.string.notification_dots)) },
         modifier = modifier,
+        icon = Icons.Rounded.NotificationsActive,
         description = { Text(text = stringResource(id = summary)) },
         endWidget = if (showWarning) {
             {

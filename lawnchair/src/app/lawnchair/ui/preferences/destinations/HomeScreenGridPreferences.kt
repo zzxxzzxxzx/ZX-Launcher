@@ -13,6 +13,11 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Dock
+import androidx.compose.material.icons.rounded.GridView
+import androidx.compose.material.icons.rounded.TableRows
+import androidx.compose.material.icons.rounded.ViewColumn
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.LocalContentColor
@@ -155,18 +160,21 @@ fun HomeScreenGridPreferences(
                                         adapter = columns.asPreferenceAdapter(),
                                         step = 1,
                                         valueRange = 3..maxGridSize,
+                                        icon = Icons.Rounded.ViewColumn,
                                     )
                                     SliderPreference(
                                         label = stringResource(id = R.string.rows),
                                         adapter = rows.asPreferenceAdapter(),
                                         step = 1,
                                         valueRange = 3..maxGridSize,
+                                        icon = Icons.Rounded.TableRows,
                                     )
                                     SliderPreference(
                                         label = stringResource(id = R.string.dock_icons),
                                         adapter = hotseatColumns.asPreferenceAdapter(),
                                         step = 1,
                                         valueRange = 3..maxGridSize,
+                                        icon = Icons.Rounded.Dock,
                                     )
                                 }
 
@@ -178,6 +186,7 @@ fun HomeScreenGridPreferences(
                                         adapter = hotseatColumnsUnfolded.asPreferenceAdapter(),
                                         step = 1,
                                         valueRange = hotseatColumns.intValue..maxGridSize,
+                                        icon = Icons.Rounded.Dock,
                                     )
                                     FakeExpandedGridPreference(
                                         columns = columns.intValue * 2,
@@ -193,18 +202,21 @@ fun HomeScreenGridPreferences(
                                     adapter = columns.asPreferenceAdapter(),
                                     step = 1,
                                     valueRange = 3..maxGridSize,
+                                    icon = Icons.Rounded.ViewColumn,
                                 )
                                 SliderPreference(
                                     label = stringResource(id = R.string.rows),
                                     adapter = rows.asPreferenceAdapter(),
                                     step = 1,
                                     valueRange = 3..maxGridSize,
+                                    icon = Icons.Rounded.TableRows,
                                 )
                                 SliderPreference(
                                     label = stringResource(id = R.string.dock_icons),
                                     adapter = hotseatColumns.asPreferenceAdapter(),
                                     step = 1,
                                     valueRange = 3..maxGridSize,
+                                    icon = Icons.Rounded.Dock,
                                 )
                             }
                         }
@@ -259,6 +271,7 @@ private fun FakeExpandedGridPreference(
     modifier: Modifier = Modifier,
 ) {
     PreferenceTemplate(
+        icon = Icons.Rounded.GridView,
         title = {
             Row(
                 horizontalArrangement = Arrangement.SpaceBetween,

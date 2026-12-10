@@ -16,6 +16,23 @@
 
 package app.lawnchair.ui.preferences.destinations
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Animation
+import androidx.compose.material.icons.rounded.Apps
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.BlurOn
+import androidx.compose.material.icons.rounded.Campaign
+import androidx.compose.material.icons.rounded.Category
+import androidx.compose.material.icons.rounded.ColorLens
+import androidx.compose.material.icons.rounded.FontDownload
+import androidx.compose.material.icons.rounded.FormatSize
+import androidx.compose.material.icons.rounded.Notifications
+import androidx.compose.material.icons.rounded.ScreenRotation
+import androidx.compose.material.icons.rounded.Style
+import androidx.compose.material.icons.rounded.SystemUpdate
+import androidx.compose.material.icons.rounded.TextFields
+import androidx.compose.material.icons.rounded.Title
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -97,6 +114,7 @@ fun GeneralPreferences(modifier: Modifier = Modifier) {
                 adapter = prefs.allowRotation.getAdapter(),
                 label = stringResource(id = R.string.home_screen_rotation_label),
                 description = stringResource(id = R.string.home_screen_rotation_description),
+                icon = Icons.Rounded.ScreenRotation,
             )
         }
         PreferenceGroup(heading = stringResource(id = R.string.updater)) {
@@ -105,12 +123,14 @@ fun GeneralPreferences(modifier: Modifier = Modifier) {
                     adapter = prefs2.autoUpdaterNightly.getAdapter(),
                     label = stringResource(id = R.string.auto_updater_label),
                     description = stringResource(id = R.string.auto_updater_description),
+                    icon = Icons.Rounded.SystemUpdate,
                 )
             }
             SwitchPreference(
                 adapter = liveInfoManager.enabled.getAdapter(),
                 label = stringResource(id = R.string.live_information_label),
                 description = stringResource(id = R.string.live_information_description),
+                icon = Icons.Rounded.Campaign,
             )
         }
         ExpandAndShrink(visible = prefs2.enableFontSelection.asState().value) {
@@ -118,22 +138,27 @@ fun GeneralPreferences(modifier: Modifier = Modifier) {
                 FontPreference(
                     fontPref = prefs.fontWorkspace,
                     label = stringResource(R.string.fontWorkspace),
+                    icon = Icons.Rounded.FontDownload,
                 )
                 FontPreference(
                     fontPref = prefs.fontHeading,
                     label = stringResource(R.string.fontHeading),
+                    icon = Icons.Rounded.Title,
                 )
                 FontPreference(
                     fontPref = prefs.fontHeadingMedium,
                     label = stringResource(R.string.fontHeadingMedium),
+                    icon = Icons.Rounded.TextFields,
                 )
                 FontPreference(
                     fontPref = prefs.fontBody,
                     label = stringResource(R.string.fontBody),
+                    icon = Icons.Rounded.FormatSize,
                 )
                 FontPreference(
                     fontPref = prefs.fontBodyMedium,
                     label = stringResource(R.string.fontBodyMedium),
+                    icon = Icons.Rounded.FormatSize,
                 )
             }
         }
@@ -146,16 +171,19 @@ fun GeneralPreferences(modifier: Modifier = Modifier) {
                 label = stringResource(id = R.string.icon_pack),
                 destination = GeneralIconPack,
                 subtitle = currentIconPackName,
+                icon = Icons.Rounded.Apps,
             )
             NavigationActionPreference(
                 label = stringResource(id = R.string.themed_icon_title),
                 destination = GeneralThemedIcons,
                 subtitle = themedIconsSubtitle,
+                icon = Icons.Rounded.ColorLens,
             )
             NavigationActionPreference(
                 label = stringResource(id = R.string.icon_shape_label),
                 destination = GeneralIconShape(ShapeRoute.APP_SHAPE),
                 subtitle = iconShapeSubtitle,
+                icon = Icons.Rounded.Category,
                 endWidget = {
                     IconShapePreview(iconShape = iconShapeAdapter.state.value)
                 },
@@ -163,6 +191,7 @@ fun GeneralPreferences(modifier: Modifier = Modifier) {
             NavigationActionPreference(
                 label = stringResource(id = R.string.advanced_icon_settings_title),
                 destination = GeneralAdvancedIcons,
+                icon = Icons.Rounded.Tune,
             )
         }
 
@@ -192,16 +221,19 @@ fun GeneralPreferences(modifier: Modifier = Modifier) {
                 },
                 label = stringResource(id = R.string.expressive_motion_haptics_title),
                 description = stringResource(id = R.string.expressive_motion_haptics_description),
+                icon = Icons.Rounded.Animation,
             )
             NavigationActionPreference(
                 label = stringResource(id = R.string.universal_blur_title),
                 destination = UniversalBlurSettings,
                 subtitle = stringResource(id = R.string.universal_blur_summary),
+                icon = Icons.Rounded.BlurOn,
             )
             NavigationActionPreference(
                 label = stringResource(id = R.string.zx_edge_glow_section),
                 destination = ZxEffects,
                 subtitle = stringResource(id = R.string.zx_edge_glow_summary),
+                icon = Icons.Rounded.AutoAwesome,
             )
         }
 
@@ -222,6 +254,7 @@ fun GeneralPreferences(modifier: Modifier = Modifier) {
                 SwitchPreference(
                     adapter = showNotificationCountAdapter,
                     label = stringResource(id = R.string.show_notification_count),
+                    icon = Icons.Rounded.Notifications,
                 )
             }
             ExpandAndShrink(visible = canDisplayNotificationDot && showNotificationCount) {
@@ -255,6 +288,7 @@ private fun ColorStylePreference(
         adapter = adapter,
         entries = entries,
         label = stringResource(id = R.string.color_style_label),
+        icon = Icons.Rounded.Style,
         modifier = modifier,
     )
 }

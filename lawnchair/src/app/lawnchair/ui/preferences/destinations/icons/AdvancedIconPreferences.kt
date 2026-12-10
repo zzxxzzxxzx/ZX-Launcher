@@ -16,6 +16,11 @@
 
 package app.lawnchair.ui.preferences.destinations.icons
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AutoFixHigh
+import androidx.compose.material.icons.rounded.Brightness6
+import androidx.compose.material.icons.rounded.Contrast
+import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -50,6 +55,7 @@ fun AdvancedIconPreferences(
                 adapter = alwaysReloadIcons,
                 label = stringResource(id = R.string.always_reload_icons_label),
                 description = stringResource(id = R.string.always_reload_icons_description),
+                icon = Icons.Rounded.Refresh,
             )
             ExpandAndShrink(visible = alwaysReloadIcons.state.value) {
                 WarningPreference(stringResource(R.string.always_reload_icons_warning))
@@ -57,6 +63,7 @@ fun AdvancedIconPreferences(
             SwitchPreference(
                 adapter = prefs.shadowBGIcons.getAdapter(),
                 label = stringResource(id = R.string.shadow_bg_icons_label),
+                icon = Icons.Rounded.Contrast,
             )
         }
 
@@ -69,6 +76,7 @@ fun AdvancedIconPreferences(
                 adapter = wrapAdaptiveIcons,
                 label = stringResource(id = R.string.reshape_unthemed_icons_title),
                 description = stringResource(id = R.string.reshape_unthemed_icons_description),
+                icon = Icons.Rounded.AutoFixHigh,
             )
             ExpandAndShrink(visible = wrapAdaptiveIcons.state.value) {
                 SliderPreference(
@@ -77,6 +85,7 @@ fun AdvancedIconPreferences(
                     valueRange = 0F..1F,
                     step = 0.1f,
                     showAsPercentage = true,
+                    icon = Icons.Rounded.Brightness6,
                 )
             }
         }

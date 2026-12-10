@@ -17,20 +17,24 @@
 package app.lawnchair.ui.preferences.components.layout
 
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.ListItemColors
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.ListItemShapes
-import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.LocalRippleConfiguration
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedListItem
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.unit.dp
+import com.zzxxzzxxzx.zxlauncher.ui.m3.M3TonalIconContainer
 
 /***
  * A template used to create most preference-related components in the Preference UI.
@@ -44,6 +48,8 @@ fun PreferenceTemplate(
     verticalAlignment: Alignment.Vertical = Alignment.CenterVertically,
     description: (@Composable () -> Unit)? = null,
     startWidget: (@Composable () -> Unit)? = null,
+    icon: ImageVector? = null,
+    defaultIcon: ImageVector = Icons.Rounded.Tune,
     endWidget: (@Composable () -> Unit)? = null,
     shapes: ListItemShapes = ListItemDefaults.shapes(),
     onClick: (() -> Unit)? = null,
@@ -68,6 +74,14 @@ fun PreferenceTemplate(
         }
     }
 
+    val effectiveStartWidget: @Composable () -> Unit = startWidget ?: {
+        Box(modifier = Modifier.padding(vertical = 2.dp)) {
+            M3TonalIconContainer(
+                icon = icon ?: defaultIcon,
+            )
+        }
+    }
+
     Column(modifier) {
         if (onClick == null) {
             SegmentedListItem(
@@ -75,7 +89,7 @@ fun PreferenceTemplate(
                 shapes = shapes,
                 modifier = contentModifier,
                 enabled = enabled,
-                leadingContent = startWidget,
+                leadingContent = effectiveStartWidget,
                 trailingContent = endWidget,
                 supportingContent = descriptionContent,
                 verticalAlignment = verticalAlignment,
@@ -88,7 +102,7 @@ fun PreferenceTemplate(
                 shapes = shapes,
                 modifier = contentModifier,
                 enabled = enabled,
-                leadingContent = startWidget,
+                leadingContent = effectiveStartWidget,
                 trailingContent = endWidget,
                 supportingContent = descriptionContent,
                 verticalAlignment = verticalAlignment,

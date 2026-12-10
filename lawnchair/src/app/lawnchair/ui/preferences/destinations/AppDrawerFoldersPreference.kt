@@ -10,7 +10,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Folder
+import androidx.compose.material.icons.rounded.FolderOpen
+import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -69,6 +73,7 @@ fun AppDrawerFolderPreferenceItem(
         ClickablePreference(
             label = stringResource(R.string.app_drawer_folder),
             modifier = Modifier,
+            icon = Icons.Rounded.Folder,
             hapticToken = null,
             onClick = {
                 mMSDLPlayerWrapper.playToken(MSDLToken.TAP_HIGH_EMPHASIS)
@@ -138,11 +143,13 @@ fun AppDrawerFoldersPreference(
                     adapter = prefs.folderApps.getAdapter(),
                     label = stringResource(id = R.string.apps_in_folder_label),
                     description = stringResource(id = R.string.apps_in_folder_description),
+                    icon = Icons.Rounded.FolderOpen,
                 )
                 SwitchPreference(
                     adapter = prefs.hideSingleAppFolders.getAdapter(),
                     label = stringResource(id = R.string.hide_single_app_folders_label),
                     description = stringResource(id = R.string.hide_single_app_folders_description),
+                    icon = Icons.Rounded.VisibilityOff,
                 )
             }
             PreferenceGroup(heading = stringResource(R.string.folders_label)) {
@@ -271,6 +278,7 @@ fun FolderEditSheet(
             if (!hideAppPicker) {
                 ClickablePreference(
                     label = stringResource(R.string.folder_manage_apps),
+                    icon = Icons.Rounded.Apps,
                     subtitle = resources.getQuantityString(
                         R.plurals.apps_count,
                         itemCount,

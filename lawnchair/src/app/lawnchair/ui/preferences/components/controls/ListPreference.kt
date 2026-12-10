@@ -21,6 +21,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
@@ -31,6 +33,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -52,6 +55,7 @@ fun <T> ListPreference(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     description: String? = null,
+    icon: ImageVector? = null,
     endWidget: (@Composable () -> Unit)? = null,
 ) {
     val value = adapter.state.value
@@ -63,6 +67,7 @@ fun <T> ListPreference(
         modifier = modifier,
         enabled = enabled,
         description = description,
+        icon = icon,
         endWidget = endWidget,
     )
 }
@@ -76,6 +81,7 @@ fun <T> ListPreference(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     description: String? = null,
+    icon: ImageVector? = null,
     endWidget: (@Composable () -> Unit)? = null,
 ) {
     val bottomSheetHandler = bottomSheetHandler
@@ -89,6 +95,8 @@ fun <T> ListPreference(
         modifier = modifier,
         enabled = enabled,
         description = currentDescription?.let { { Text(text = it) } },
+        icon = icon,
+        defaultIcon = Icons.Rounded.Tune,
         endWidget = endWidget,
         onClick = if (enabled) {
             {

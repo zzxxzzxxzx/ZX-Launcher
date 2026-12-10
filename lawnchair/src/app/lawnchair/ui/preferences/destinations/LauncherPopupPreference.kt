@@ -17,6 +17,8 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.MenuOpen
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -57,6 +59,7 @@ fun LauncherPopupPreferenceItem(
     ClickablePreference(
         modifier = modifier,
         label = stringResource(R.string.edit_menu_items),
+        icon = Icons.Rounded.MenuOpen,
         onClick = {
             navController.navigate(HomeScreenPopupEditor)
         },

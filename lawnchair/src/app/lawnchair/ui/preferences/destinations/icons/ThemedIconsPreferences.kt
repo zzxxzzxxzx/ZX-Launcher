@@ -20,6 +20,10 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Apps
+import androidx.compose.material.icons.rounded.AutoFixHigh
+import androidx.compose.material.icons.rounded.Opacity
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
@@ -150,6 +154,7 @@ fun ThemedIconsPreferences(
                     entries = themedIconPackEntries,
                     label = stringResource(id = R.string.fallback_icon_source_title),
                     enabled = fallbackEnabled,
+                    icon = Icons.Rounded.Apps,
                     endWidget = {
                         themedIconPacks.firstOrNull { it.packageName == themedIconPackAdapter.state.value }
                             .let {
@@ -171,10 +176,12 @@ fun ThemedIconsPreferences(
                     adapter = forceMonochromeAdapter,
                     label = stringResource(id = R.string.enforce_themed_icons_title),
                     description = stringResource(id = R.string.enforce_themed_icons_description),
+                    icon = Icons.Rounded.AutoFixHigh,
                 )
                 SwitchPreference(
                     adapter = prefs.transparentIconBackground.getAdapter(),
                     label = stringResource(id = R.string.transparent_background_icons_label),
+                    icon = Icons.Rounded.Opacity,
                 )
             }
         }

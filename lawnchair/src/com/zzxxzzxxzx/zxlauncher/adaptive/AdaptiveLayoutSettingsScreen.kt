@@ -12,9 +12,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Devices
 import androidx.compose.material.icons.rounded.ScreenRotation
 import androidx.compose.material.icons.rounded.StayCurrentLandscape
 import androidx.compose.material.icons.rounded.StayCurrentPortrait
+import androidx.compose.material.icons.rounded.Tablet
+import androidx.compose.material.icons.rounded.ViewSidebar
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -154,6 +157,7 @@ fun AdaptiveLayoutSettingsScreen(
             M3SwitchPreference(
                 title = stringResource(R.string.adaptive_layout_enable_title),
                 summary = stringResource(R.string.adaptive_layout_enable_description),
+                icon = Icons.Rounded.Devices,
                 checked = config.enabled,
                 onCheckedChange = { enabled ->
                     AdaptiveLayoutStorage.update(context) { it.copy(enabled = enabled) }
@@ -164,10 +168,11 @@ fun AdaptiveLayoutSettingsScreen(
             )
             ExpandAndShrink(visible = config.enabled) {
                 Column {
-                    M3GroupDivider()
+                    M3GroupDivider(insetStart = 72.dp)
                     M3SwitchPreference(
                         title = stringResource(R.string.adaptive_layout_large_screen_title),
                         summary = stringResource(R.string.adaptive_layout_large_screen_description),
+                        icon = Icons.Rounded.Tablet,
                         checked = config.applyOnLargeScreen,
                         onCheckedChange = { applyLarge ->
                             AdaptiveLayoutStorage.update(context) { it.copy(applyOnLargeScreen = applyLarge) }
@@ -178,10 +183,11 @@ fun AdaptiveLayoutSettingsScreen(
                     )
                 }
             }
-            M3GroupDivider()
+            M3GroupDivider(insetStart = 72.dp)
             M3SwitchPreference(
                 title = stringResource(R.string.adaptive_layout_nav_rail_title),
                 summary = stringResource(R.string.adaptive_layout_nav_rail_description),
+                icon = Icons.Rounded.ViewSidebar,
                 checked = config.landscapeNavRailEnabled,
                 onCheckedChange = { railEnabled ->
                     AdaptiveLayoutStorage.update(context) { it.copy(landscapeNavRailEnabled = railEnabled) }

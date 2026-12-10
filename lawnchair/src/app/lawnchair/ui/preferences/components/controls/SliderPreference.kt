@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.RestartAlt
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -39,6 +40,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -72,6 +74,7 @@ fun SliderPreference(
     showUnit: String = "",
     enabled: Boolean = true,
     defaultValue: Int? = null,
+    icon: ImageVector? = null,
 ) {
     val transformedAdapter = rememberTransformAdapter(
         adapter = adapter,
@@ -89,6 +92,7 @@ fun SliderPreference(
         showUnit = showUnit,
         enabled = enabled,
         defaultValue = defaultValue?.toFloat(),
+        icon = icon,
     )
 }
 
@@ -103,6 +107,7 @@ fun SliderPreference(
     showUnit: String = "",
     enabled: Boolean = true,
     defaultValue: Float? = null,
+    icon: ImageVector? = null,
 ) {
     var adapterValue by adapter
 
@@ -119,6 +124,7 @@ fun SliderPreference(
         showUnit = showUnit,
         enabled = enabled,
         defaultValue = defaultValue,
+        icon = icon,
     )
 }
 
@@ -134,6 +140,7 @@ private fun SliderPreference(
     showUnit: String = "",
     enabled: Boolean = true,
     defaultValue: Float? = null,
+    icon: ImageVector? = null,
 ) {
     var sliderValue by remember { mutableFloatStateOf(value) }
     var thresholdReached by remember { mutableStateOf<SliderThreshold?>(null) }
@@ -211,6 +218,8 @@ private fun SliderPreference(
             }
         },
         modifier = modifier,
+        icon = icon,
+        defaultIcon = Icons.Rounded.Tune,
         description = {
             Slider(
                 value = sliderValue,

@@ -18,11 +18,13 @@ package app.lawnchair.ui.preferences.components
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import app.lawnchair.ui.preferences.LocalNavController
 import app.lawnchair.ui.preferences.components.layout.PreferenceTemplate
@@ -39,6 +41,7 @@ fun NavigationActionPreference(
     modifier: Modifier = Modifier,
     destination: PreferenceRoute? = null,
     subtitle: String? = null,
+    icon: ImageVector? = null,
     endWidget: (@Composable () -> Unit)? = null,
 ) {
     val navController = if (destination != null) LocalNavController.current else null
@@ -48,6 +51,8 @@ fun NavigationActionPreference(
         title = { Text(text = label) },
         modifier = modifier,
         description = subtitle?.let { { Text(text = it) } },
+        icon = icon,
+        defaultIcon = Icons.Rounded.Tune,
         endWidget = endWidget ?: if (destination != null) {
             {
                 Icon(

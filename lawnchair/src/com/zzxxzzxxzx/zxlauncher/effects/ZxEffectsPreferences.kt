@@ -40,7 +40,11 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.BatteryChargingFull
+import androidx.compose.material.icons.rounded.LockOpen
 import androidx.compose.material.icons.rounded.Remove
+import androidx.compose.material.icons.rounded.Vibration
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
@@ -127,6 +131,7 @@ fun ZxEffectsPreferences(
             EffectSwitchRow(
                 title = stringResource(R.string.zx_edge_glow_enable_title),
                 subtitle = stringResource(R.string.zx_edge_glow_enable_desc),
+                icon = Icons.Rounded.AutoAwesome,
                 checked = edgeGlow.enabled,
                 onCheckedChange = { enabled ->
                     ZxEffectsStorage.updateEdgeGlow(context) { it.copy(enabled = enabled) }
@@ -138,6 +143,7 @@ fun ZxEffectsPreferences(
                 EffectSwitchRow(
                     title = stringResource(R.string.zx_edge_glow_trigger_charging),
                     subtitle = stringResource(R.string.zx_edge_glow_trigger_charging_desc),
+                    icon = Icons.Rounded.BatteryChargingFull,
                     checked = edgeGlow.triggerOnCharging,
                     onCheckedChange = { checked ->
                         ZxEffectsStorage.updateEdgeGlow(context) { it.copy(triggerOnCharging = checked) }
@@ -148,6 +154,7 @@ fun ZxEffectsPreferences(
                 EffectSwitchRow(
                     title = stringResource(R.string.zx_edge_glow_trigger_unlock),
                     subtitle = stringResource(R.string.zx_edge_glow_trigger_unlock_desc),
+                    icon = Icons.Rounded.LockOpen,
                     checked = edgeGlow.triggerOnUnlock,
                     onCheckedChange = { checked ->
                         ZxEffectsStorage.updateEdgeGlow(context) { it.copy(triggerOnUnlock = checked) }
@@ -290,6 +297,7 @@ fun ZxEffectsPreferences(
             EffectSwitchRow(
                 title = stringResource(R.string.zx_shake_enable_title),
                 subtitle = stringResource(R.string.zx_shake_enable_desc),
+                icon = Icons.Rounded.Vibration,
                 checked = shakeAction.enabled,
                 onCheckedChange = { enabled ->
                     ZxEffectsStorage.updateShakeAction(context) { it.copy(enabled = enabled) }
@@ -1094,10 +1102,12 @@ private fun EffectSwitchRow(
     subtitle: String,
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
+    icon: androidx.compose.ui.graphics.vector.ImageVector? = null,
 ) {
     M3SwitchPreference(
         title = title,
         summary = subtitle,
+        icon = icon,
         checked = checked,
         onCheckedChange = onCheckedChange,
     )

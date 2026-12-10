@@ -5,6 +5,17 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.util.Log
 import android.widget.Toast
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.BlurOn
+import androidx.compose.material.icons.rounded.BugReport
+import androidx.compose.material.icons.rounded.Campaign
+import androidx.compose.material.icons.rounded.Code
+import androidx.compose.material.icons.rounded.Flag
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Link
+import androidx.compose.material.icons.rounded.RestartAlt
+import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -56,10 +67,15 @@ fun DebugMenuPreferences(
         backArrowVisible = !LocalIsExpandedScreen.current,
         modifier = modifier,
     ) {
-        MainSwitchPreference(adapter = enableDebug, label = "Show debug menu") {
+        MainSwitchPreference(
+            adapter = enableDebug,
+            label = "Show debug menu",
+            icon = Icons.Rounded.BugReport,
+        ) {
             PreferenceGroup {
                 ClickablePreference(
                     label = "Feature flags (Views)",
+                    icon = Icons.Rounded.Flag,
                     onClick = {
                         try {
                             Intent(context, SettingsActivity::class.java)
@@ -80,24 +96,29 @@ fun DebugMenuPreferences(
                 )
                 ClickablePreference(
                     label = "Feature flags (Compose)",
+                    icon = Icons.Rounded.Flag,
                     onClick = {
                         navController.navigate(FeatureFlags)
                     },
                 )
                 ClickablePreference(
                     label = "Crash launcher",
+                    icon = Icons.Rounded.Warning,
                     onClick = { throw RuntimeException("User triggered crash") },
                 )
                 SwitchPreference(
                     adapter = liveInfoManager.enabled.getAdapter(),
                     label = "Enable live information",
+                    icon = Icons.Rounded.Campaign,
                 )
                 TextPreference(
                     adapter = liveInfoManager.endpoint.getAdapter(),
                     label = "Live information endpoint",
+                    icon = Icons.Rounded.Link,
                 )
                 ClickablePreference(
                     label = "Reset live information",
+                    icon = Icons.Rounded.RestartAlt,
                     onClick = {
                         runBlocking {
                             liveInfoManager.liveInformation.set(LiveInformation())
@@ -112,18 +133,21 @@ fun DebugMenuPreferences(
                     SwitchPreference(
                         adapter = it.getAdapter(),
                         label = it.key.name,
+                        icon = Icons.Rounded.Code,
                     )
                 }
                 flags.forEach {
                     SwitchPreference(
                         adapter = it.getAdapter(),
                         label = it.key,
+                        icon = Icons.Rounded.Code,
                     )
                 }
                 textFlags.forEach {
                     TextPreference(
                         adapter = it.getAdapter(),
                         label = it.key.name,
+                        icon = Icons.Rounded.Code,
                     )
                 }
                 // Codename for Lawnchair to intentionally omit version number from the public,
@@ -131,6 +155,7 @@ fun DebugMenuPreferences(
                 TextPreference(
                     label = "Custom version info",
                     adapter = prefs.pseudonymVersion.getAdapter(),
+                    icon = Icons.Rounded.Info,
                 )
             }
 
@@ -139,10 +164,12 @@ fun DebugMenuPreferences(
                 ClickablePreference(
                     label = "Reset All Apps Bounce",
                     subtitle = "Reset it in Feature Flags page",
+                    icon = Icons.Rounded.RestartAlt,
                 ) { }
                 ClickablePreference(
                     label = "Reset open lawn settings",
                     subtitle = hasOpenedSettings.state.value.toString(),
+                    icon = Icons.Rounded.RestartAlt,
                 ) {
                     hasOpenedSettings.onChange(false)
                 }
@@ -153,10 +180,12 @@ fun DebugMenuPreferences(
                 ClickablePreference(
                     label = "Window blurs",
                     subtitle = BlurUtils.supportsBlursOnWindows().toString(),
+                    icon = Icons.Rounded.BlurOn,
                 ) { }
                 ClickablePreference(
                     label = "App prediction",
                     subtitle = apmSupport.toString(),
+                    icon = Icons.Rounded.AutoAwesome,
                 ) {}
             }
         }

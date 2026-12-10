@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material.icons.rounded.ToggleOn
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
@@ -32,6 +33,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
@@ -51,6 +53,7 @@ fun SwitchPreference(
     modifier: Modifier = Modifier,
     description: String? = null,
     enabled: Boolean = true,
+    icon: ImageVector? = null,
     onClick: (() -> Unit)? = null,
 ) {
     val checked = adapter.state.value
@@ -62,6 +65,7 @@ fun SwitchPreference(
         description = description,
         onClick = onClick,
         enabled = enabled,
+        icon = icon,
     )
 }
 
@@ -76,6 +80,7 @@ fun SwitchPreference(
     modifier: Modifier = Modifier,
     description: String? = null,
     enabled: Boolean = true,
+    icon: ImageVector? = null,
     onClick: (() -> Unit)? = null,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
@@ -91,6 +96,8 @@ fun SwitchPreference(
         modifier = modifier,
         enabled = enabled,
         description = description?.let { { Text(text = it) } },
+        icon = icon,
+        defaultIcon = Icons.Rounded.ToggleOn,
         endWidget = {
             Row(
                 verticalAlignment = Alignment.CenterVertically,

@@ -1,5 +1,14 @@
 package app.lawnchair.ui.preferences.destinations
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.BlurOn
+import androidx.compose.material.icons.rounded.FontDownload
+import androidx.compose.material.icons.rounded.Gesture
+import androidx.compose.material.icons.rounded.GridView
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.Speed
+import androidx.compose.material.icons.rounded.Vibration
+import androidx.compose.material.icons.rounded.ViewCarousel
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -65,16 +74,19 @@ fun ExperimentalFeaturesPreferences(
                 adapter = prefs2.enableFontSelection.getAdapter(),
                 label = stringResource(id = R.string.font_picker_label),
                 description = stringResource(id = R.string.font_picker_description),
+                icon = Icons.Rounded.FontDownload,
             )
             SwitchPreference(
                 adapter = prefs.workspaceIncreaseMaxGridSize.getAdapter(),
                 label = stringResource(id = R.string.workspace_increase_max_grid_size_label),
                 description = stringResource(id = R.string.workspace_increase_max_grid_size_description),
+                icon = Icons.Rounded.GridView,
             )
             SwitchPreference(
                 adapter = prefs2.showDeckLayout.getAdapter(),
                 label = stringResource(R.string.show_deck_layout),
                 description = stringResource(R.string.show_deck_layout_description),
+                icon = Icons.Rounded.ViewCarousel,
             )
 
             /* TODO: Make this stable in the next version of Lawnchair 16 */
@@ -82,6 +94,7 @@ fun ExperimentalFeaturesPreferences(
                 adapter = prefs2.folderAnimationSpeed.getAdapter(),
                 entries = FolderAnimationSpeed.entries(),
                 label = stringResource(R.string.folder_animation_speed_label),
+                icon = Icons.Rounded.Speed,
             )
 
             // Promote when we found a more permanent place for this feature.
@@ -89,6 +102,7 @@ fun ExperimentalFeaturesPreferences(
                 adapter = prefs2.alwaysUseDefaultHomePage.getAdapter(),
                 label = stringResource(id = R.string.always_use_default_home_page_label),
                 description = stringResource(id = R.string.always_use_default_home_page_description),
+                icon = Icons.Rounded.Home,
             )
 
             SwitchPreference(
@@ -101,6 +115,7 @@ fun ExperimentalFeaturesPreferences(
                     }
                 },
                 label = stringResource(id = R.string.wallpaper_blur),
+                icon = Icons.Rounded.BlurOn,
             )
 
             val canBlur = hasPermission && enableWallpaperBlur.state.value
@@ -111,6 +126,7 @@ fun ExperimentalFeaturesPreferences(
                     step = 5,
                     valueRange = 0..100,
                     showUnit = "%",
+                    icon = Icons.Rounded.BlurOn,
                 )
             }
             ExpandAndShrink(visible = canBlur) {
@@ -119,6 +135,7 @@ fun ExperimentalFeaturesPreferences(
                     adapter = prefs.wallpaperBlurFactorThreshold.getAdapter(),
                     step = 1F,
                     valueRange = 0F..10F,
+                    icon = Icons.Rounded.BlurOn,
                 )
             }
         }
@@ -150,6 +167,7 @@ fun ExperimentalFeaturesPreferences(
                 label = stringResource(id = R.string.gesturenavcontract_label),
                 description = stringResource(id = R.string.gesturenavcontract_description),
                 enabled = Utilities.ATLEAST_Q,
+                icon = Icons.Rounded.Gesture,
             )
             ExpandAndShrink(visible = enableGncAdapter.state.value && !isGestureNavContractCompatible) {
                 WarningPreference(stringResource(R.string.gesturenavcontract_warning_incompatibility))
@@ -171,6 +189,7 @@ fun ExperimentalFeaturesPreferences(
                     },
                 ),
                 label = stringResource(R.string.vibration_feedback_level_label),
+                icon = Icons.Rounded.Vibration,
             )
         }
     }

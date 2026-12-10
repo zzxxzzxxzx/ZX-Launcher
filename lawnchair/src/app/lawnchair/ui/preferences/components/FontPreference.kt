@@ -1,8 +1,11 @@
 package app.lawnchair.ui.preferences.components
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.TextFields
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import app.lawnchair.preferences.BasePreferenceManager
 import app.lawnchair.preferences.getAdapter
@@ -17,6 +20,7 @@ fun FontPreference(
     fontPref: BasePreferenceManager.FontPref,
     label: String,
     modifier: Modifier = Modifier,
+    icon: ImageVector = Icons.Rounded.TextFields,
 ) {
     val navController = LocalNavController.current
     val mMSDLPlayerWrapper = MSDLPlayerWrapper.INSTANCE.get(LocalContext.current)
@@ -24,6 +28,8 @@ fun FontPreference(
     PreferenceTemplate(
         title = { Text(text = label) },
         modifier = modifier,
+        icon = icon,
+        defaultIcon = Icons.Rounded.TextFields,
         description = {
             val font = fontPref.getAdapter().state.value
             Text(

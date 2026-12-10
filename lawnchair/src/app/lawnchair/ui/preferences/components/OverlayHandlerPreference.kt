@@ -7,6 +7,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.material.icons.rounded.Animation
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemDefaults
@@ -19,6 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -42,6 +44,7 @@ fun OverlayHandlerPreference(
     adapter: PreferenceAdapter<FullScreenOverlayMode>,
     label: String,
     modifier: Modifier = Modifier,
+    icon: ImageVector = Icons.Rounded.Animation,
 ) {
     val scope = rememberCoroutineScope()
     val bottomSheetHandler = LocalBottomSheetHandler.current
@@ -58,6 +61,8 @@ fun OverlayHandlerPreference(
     PreferenceTemplate(
         title = { Text(text = label) },
         modifier = modifier,
+        icon = icon,
+        defaultIcon = Icons.Rounded.Animation,
         description = { Text(text = stringResource(currentConfig.labelRes)) },
         endWidget = {
             Icon(

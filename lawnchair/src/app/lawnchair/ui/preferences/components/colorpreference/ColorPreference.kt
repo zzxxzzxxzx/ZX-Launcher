@@ -16,9 +16,12 @@
 
 package app.lawnchair.ui.preferences.components.colorpreference
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.datastore.preferences.core.Preferences
@@ -44,6 +47,7 @@ import com.patrykmichalik.opto.domain.Preference
 fun ColorPreference(
     preference: Preference<ColorOption, String, Preferences.Key<String>>,
     modifier: Modifier = Modifier,
+    icon: ImageVector = Icons.Rounded.Palette,
 ) {
     val modelList = ColorPreferenceModelList.INSTANCE.get(LocalContext.current)
     val model = modelList[preference.key.name]
@@ -54,6 +58,7 @@ fun ColorPreference(
         selectedColor = adapter.state.value,
         onClick = { navController.navigate(route = ColorSelectionRoute(model.prefObject.key.name)) },
         modifier = modifier,
+        icon = icon,
     )
 }
 
@@ -63,11 +68,14 @@ fun ColorPreference(
     selectedColor: ColorOption,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    icon: ImageVector = Icons.Rounded.Palette,
 ) {
     val mMSDLPlayerWrapper = MSDLPlayerWrapper.INSTANCE.get(LocalContext.current)
     PreferenceTemplate(
         title = { Text(text = label) },
         modifier = modifier,
+        icon = icon,
+        defaultIcon = Icons.Rounded.Palette,
         description = {
             Text(text = selectedColor.colorPreferenceEntry.label())
         },

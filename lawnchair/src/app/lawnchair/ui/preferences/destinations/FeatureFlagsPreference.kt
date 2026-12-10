@@ -4,6 +4,9 @@ import android.content.Intent
 import android.widget.Toast
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Backup
+import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -41,6 +44,7 @@ fun FeatureFlagsPreference(modifier: Modifier = Modifier) {
         preferenceCategory("Server flags", "Long press to reset")
         item(key = "server flag info") {
             PreferenceTemplate(
+                icon = Icons.Rounded.Info,
                 title = {
                     Text("To change server flags, update the .aconfig files found at the aconfig/ directory, then rebuild Launcher3.")
                 },
@@ -85,7 +89,8 @@ fun FeatureFlagsPreference(modifier: Modifier = Modifier) {
         item(key = "open_backup_system") {
             val navController = LocalNavController.current
             ClickablePreference(
-                "Export",
+                label = "Export",
+                icon = Icons.Rounded.Backup,
             ) {
                 navController.navigate(CreateBackup)
             }

@@ -19,6 +19,17 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Apps
+import androidx.compose.material.icons.rounded.Dialpad
+import androidx.compose.material.icons.rounded.Fingerprint
+import androidx.compose.material.icons.rounded.Key
+import androidx.compose.material.icons.rounded.LockOpen
+import androidx.compose.material.icons.rounded.Password
+import androidx.compose.material.icons.rounded.Pin
+import androidx.compose.material.icons.rounded.Shield
+import androidx.compose.material.icons.rounded.ViewSidebar
+import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
@@ -42,6 +53,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
@@ -145,6 +157,7 @@ fun HiddenSpaceSettingsScreen(
                     ClickablePreference(
                         label = stringResource(R.string.zx_hidden_space_unlock_biometric_btn),
                         subtitle = stringResource(R.string.zx_hidden_space_unlock_desc),
+                        icon = Icons.Rounded.Fingerprint,
                         onClick = {
                             authLauncher.launch(AppLockAuthActivity.createSettingsGateIntent(context))
                         },
@@ -158,6 +171,7 @@ fun HiddenSpaceSettingsScreen(
             PrivacySwitchRow(
                 title = stringResource(R.string.zx_hidden_space_enable_title),
                 subtitle = stringResource(R.string.zx_hidden_space_enable_desc),
+                icon = Icons.Rounded.VisibilityOff,
                 checked = config.enabled,
                 onCheckedChange = { enabled ->
                     HiddenSpaceStorage.update(context) { it.copy(enabled = enabled) }
@@ -171,12 +185,14 @@ fun HiddenSpaceSettingsScreen(
                         R.string.zx_hidden_space_manage_apps_desc,
                         config.hiddenPackages.size,
                     ),
+                    icon = Icons.Rounded.Apps,
                     onClick = { showHiddenAppsPicker = true },
                 )
 
                 ClickablePreference(
                     label = stringResource(R.string.zx_hidden_space_open_now_title),
                     subtitle = stringResource(R.string.zx_hidden_space_open_now_desc),
+                    icon = Icons.Rounded.LockOpen,
                     onClick = { HiddenSpaceActivity.launch(context) },
                 )
             }
@@ -190,6 +206,7 @@ fun HiddenSpaceSettingsScreen(
                         R.string.zx_hidden_space_secret_code_toggle_desc,
                         config.secretCode,
                     ),
+                    icon = Icons.Rounded.Dialpad,
                     checked = config.accessBySecretCode,
                     onCheckedChange = { enabled ->
                         HiddenSpaceStorage.update(context) { it.copy(accessBySecretCode = enabled) }
@@ -200,6 +217,7 @@ fun HiddenSpaceSettingsScreen(
                     ClickablePreference(
                         label = stringResource(R.string.zx_hidden_space_secret_code_edit_title),
                         subtitle = config.secretCode,
+                        icon = Icons.Rounded.Key,
                         onClick = { showSecretCodeDialog = true },
                     )
                 }
@@ -207,6 +225,7 @@ fun HiddenSpaceSettingsScreen(
                 PrivacySwitchRow(
                     title = stringResource(R.string.zx_hidden_space_edge_shortcut_title),
                     subtitle = stringResource(R.string.zx_hidden_space_edge_shortcut_desc),
+                    icon = Icons.Rounded.ViewSidebar,
                     checked = config.accessByEdgeShortcut,
                     onCheckedChange = { enabled ->
                         HiddenSpaceStorage.update(context) { it.copy(accessByEdgeShortcut = enabled) }
@@ -218,6 +237,7 @@ fun HiddenSpaceSettingsScreen(
                 PrivacySwitchRow(
                     title = stringResource(R.string.zx_hidden_space_biometric_title),
                     subtitle = stringResource(R.string.zx_hidden_space_biometric_desc),
+                    icon = Icons.Rounded.Fingerprint,
                     checked = config.requireBiometric,
                     onCheckedChange = { enabled ->
                         HiddenSpaceStorage.update(context) { it.copy(requireBiometric = enabled) }
@@ -233,6 +253,7 @@ fun HiddenSpaceSettingsScreen(
                             R.string.zx_hidden_space_pin_not_set
                         },
                     ),
+                    icon = Icons.Rounded.Password,
                     onClick = { pinDialogMode = PinDialogMode.MASTER },
                 )
 
@@ -245,6 +266,7 @@ fun HiddenSpaceSettingsScreen(
                             R.string.zx_hidden_space_decoy_pin_desc
                         },
                     ),
+                    icon = Icons.Rounded.Pin,
                     onClick = { pinDialogMode = PinDialogMode.DECOY },
                 )
 
@@ -254,6 +276,7 @@ fun HiddenSpaceSettingsScreen(
                         R.string.zx_hidden_space_decoy_apps_desc,
                         config.decoyPackages.size,
                     ),
+                    icon = Icons.Rounded.Shield,
                     onClick = { showDecoyAppsPicker = true },
                 )
             }
@@ -494,10 +517,12 @@ private fun PrivacySwitchRow(
     subtitle: String,
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
+    icon: ImageVector? = null,
 ) {
     M3SwitchPreference(
         title = title,
         summary = subtitle,
+        icon = icon,
         checked = checked,
         onCheckedChange = onCheckedChange,
     )

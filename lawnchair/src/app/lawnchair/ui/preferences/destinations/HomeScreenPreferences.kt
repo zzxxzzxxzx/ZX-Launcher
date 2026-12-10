@@ -20,6 +20,42 @@ import android.content.Context
 import android.hardware.Sensor
 import android.hardware.SensorManager
 import android.widget.Toast
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AddToHomeScreen
+import androidx.compose.material.icons.rounded.AllInclusive
+import androidx.compose.material.icons.rounded.AspectRatio
+import androidx.compose.material.icons.rounded.AutoFixHigh
+import androidx.compose.material.icons.rounded.CalendarToday
+import androidx.compose.material.icons.rounded.CreateNewFolder
+import androidx.compose.material.icons.rounded.DarkMode
+import androidx.compose.material.icons.rounded.Dashboard
+import androidx.compose.material.icons.rounded.DeleteSweep
+import androidx.compose.material.icons.rounded.Devices
+import androidx.compose.material.icons.rounded.Dock
+import androidx.compose.material.icons.rounded.Folder
+import androidx.compose.material.icons.rounded.FormatColorText
+import androidx.compose.material.icons.rounded.FormatSize
+import androidx.compose.material.icons.rounded.Gradient
+import androidx.compose.material.icons.rounded.GridView
+import androidx.compose.material.icons.rounded.Label
+import androidx.compose.material.icons.rounded.Layers
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.Newspaper
+import androidx.compose.material.icons.rounded.OpenInFull
+import androidx.compose.material.icons.rounded.Padding
+import androidx.compose.material.icons.rounded.PhotoSizeSelectLarge
+import androidx.compose.material.icons.rounded.RestartAlt
+import androidx.compose.material.icons.rounded.RoundedCorner
+import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.rounded.ScreenRotation
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Speed
+import androidx.compose.material.icons.rounded.SwapHoriz
+import androidx.compose.material.icons.rounded.SwapVert
+import androidx.compose.material.icons.rounded.TouchApp
+import androidx.compose.material.icons.rounded.Visibility
+import androidx.compose.material.icons.rounded.Wallpaper
+import androidx.compose.material.icons.rounded.Widgets
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -110,26 +146,31 @@ fun HomeScreenPreferences(
                 label = stringResource(id = R.string.dock_label),
                 destination = Dock,
                 subtitle = stringResource(id = R.string.dock_description),
+                icon = Icons.Rounded.Dock,
             )
             NavigationActionPreference(
                 label = stringResource(id = R.string.folders_label),
                 destination = Folders,
                 subtitle = stringResource(id = R.string.folders_description),
+                icon = Icons.Rounded.Folder,
             )
             NavigationActionPreference(
                 label = stringResource(id = R.string.zx_widgets_settings_title),
                 destination = Widgets,
                 subtitle = stringResource(id = R.string.zx_widgets_settings_description),
+                icon = Icons.Rounded.Widgets,
             )
             NavigationActionPreference(
                 label = stringResource(id = R.string.smartspace_widget),
                 destination = Smartspace,
                 subtitle = stringResource(id = R.string.smartspace_widget_description),
+                icon = Icons.Rounded.CalendarToday,
             )
             NavigationActionPreference(
                 label = stringResource(id = R.string.search_bar_label),
                 destination = Search(),
                 subtitle = stringResource(id = R.string.drawer_search_description),
+                icon = Icons.Rounded.Search,
             )
         }
 
@@ -143,16 +184,19 @@ fun HomeScreenPreferences(
                     label = stringResource(id = R.string.auto_add_shortcuts_label),
                     description = if (lockHomeScreenAdapter.state.value) stringResource(id = R.string.home_screen_locked) else null,
                     enabled = lockHomeScreenAdapter.state.value.not(),
+                    icon = Icons.Rounded.AddToHomeScreen,
                 )
             }
             GestureHandlerPreference(
                 adapter = prefs2.doubleTapGestureHandler.getAdapter(),
                 label = stringResource(id = R.string.gesture_double_tap),
+                icon = Icons.Rounded.TouchApp,
             )
             SwitchPreference(
                 prefs.infiniteScrolling.getAdapter(),
                 label = stringResource(id = R.string.infinite_scrolling_label),
                 description = stringResource(id = R.string.infinite_scrolling_description),
+                icon = Icons.Rounded.AllInclusive,
             )
         }
         if (hasMotionSensor) {
@@ -161,6 +205,7 @@ fun HomeScreenPreferences(
                     adapter = panToMoveEnabledAdapter,
                     label = stringResource(id = R.string.pan_to_move_icon_label),
                     description = stringResource(id = R.string.pan_to_move_icon_description),
+                    icon = Icons.Rounded.ScreenRotation,
                 )
                 ExpandAndShrink(visible = panToMoveEnabledAdapter.state.value) {
                     SliderPreference(
@@ -169,6 +214,7 @@ fun HomeScreenPreferences(
                         valueRange = 0f..1f,
                         step = 0.05f,
                         showAsPercentage = true,
+                        icon = Icons.Rounded.Speed,
                     )
                 }
             }
@@ -183,6 +229,7 @@ fun HomeScreenPreferences(
                     stringResource(id = R.string.home_screen_auto_pack_icons_description)
                 },
                 confirmationText = if (isHomeLocked) null else stringResource(id = R.string.home_screen_auto_pack_icons_confirm),
+                icon = Icons.Rounded.AutoFixHigh,
                 onClick = {
                     if (isHomeLocked) {
                         Toast.makeText(context, R.string.home_screen_locked_toast, Toast.LENGTH_SHORT).show()
@@ -207,6 +254,7 @@ fun HomeScreenPreferences(
                     stringResource(id = R.string.zx_smart_folder_auto_group_desc)
                 },
                 confirmationText = if (isHomeLocked) null else stringResource(id = R.string.zx_smart_folder_auto_group_confirm),
+                icon = Icons.Rounded.CreateNewFolder,
                 onClick = {
                     if (isHomeLocked) {
                         Toast.makeText(context, R.string.home_screen_locked_toast, Toast.LENGTH_SHORT).show()
@@ -231,6 +279,7 @@ fun HomeScreenPreferences(
                 label = stringResource(id = R.string.remove_all_views_from_home_screen),
                 subtitle = if (isHomeLocked) stringResource(id = R.string.home_screen_locked) else null,
                 confirmationText = if (isHomeLocked) null else stringResource(id = R.string.remove_all_views_from_home_screen_desc),
+                icon = Icons.Rounded.DeleteSweep,
                 onClick = {
                     if (isHomeLocked) {
                         Toast.makeText(context, R.string.home_screen_locked_toast, Toast.LENGTH_SHORT).show()
@@ -250,6 +299,7 @@ fun HomeScreenPreferences(
                 label = stringResource(id = R.string.minus_one_enable),
                 description = if (feedAvailable) null else stringResource(id = R.string.minus_one_unavailable),
                 enabled = feedAvailable,
+                icon = Icons.Rounded.Newspaper,
             )
             ExpandAndShrink(visible = feedAvailable && enableFeedAdapter.state.value) {
                 FeedPreference()
@@ -266,17 +316,20 @@ fun HomeScreenPreferences(
             SwitchPreference(
                 prefs.wallpaperScrolling.getAdapter(),
                 label = stringResource(id = R.string.wallpaper_scrolling_label),
+                icon = Icons.Rounded.Wallpaper,
             )
             ExpandAndShrink(visible = Utilities.ATLEAST_R) {
                 SwitchPreference(
                     prefs2.wallpaperDepthEffect.getAdapter(),
                     label = stringResource(id = R.string.wallpaper_depth_effect_label),
                     description = stringResource(id = R.string.wallpaper_depth_effect_description),
+                    icon = Icons.Rounded.Layers,
                 )
             }
             SwitchPreference(
                 adapter = prefs2.showTopShadow.getAdapter(),
                 label = stringResource(id = R.string.show_sys_ui_scrim),
+                icon = Icons.Rounded.Gradient,
             )
         }
         val columns by prefs.workspaceColumns.getAdapter()
@@ -290,15 +343,18 @@ fun HomeScreenPreferences(
                 label = stringResource(id = R.string.zx_layout_profiles_title),
                 destination = LayoutProfiles,
                 subtitle = stringResource(id = R.string.zx_layout_profiles_subtitle),
+                icon = Icons.Rounded.Dashboard,
             )
             NavigationActionPreference(
                 label = stringResource(id = R.string.home_screen_grid),
                 destination = HomeScreenGrid,
                 subtitle = stringResource(id = R.string.x_by_y, columns, rows),
+                icon = Icons.Rounded.GridView,
             )
             NavigationActionPreference(
                 label = stringResource(id = R.string.adaptive_layout_title),
                 destination = AdaptiveLayoutSettings,
+                icon = Icons.Rounded.Devices,
                 subtitle = if (adaptiveConfig.enabled) {
                     stringResource(
                         id = R.string.adaptive_layout_subtitle_enabled,
@@ -315,6 +371,7 @@ fun HomeScreenPreferences(
                 step = 0.05f,
                 valueRange = 0F..2F,
                 showAsPercentage = true,
+                icon = Icons.Rounded.SwapHoriz,
             )
             SliderPreference(
                 label = stringResource(id = R.string.vertical_padding_label),
@@ -322,11 +379,13 @@ fun HomeScreenPreferences(
                 step = 0.05f,
                 valueRange = 0F..2F,
                 showAsPercentage = true,
+                icon = Icons.Rounded.SwapVert,
             )
             SwitchPreference(
                 adapter = lockHomeScreenAdapter,
                 label = stringResource(id = R.string.home_screen_lock),
                 description = stringResource(id = R.string.home_screen_lock_description),
+                icon = Icons.Rounded.Lock,
             )
         }
         PreferenceGroup(heading = stringResource(id = R.string.popup_menu)) {
@@ -337,11 +396,13 @@ fun HomeScreenPreferences(
             SwitchPreference(
                 adapter = showStatusBarAdapter,
                 label = stringResource(id = R.string.show_status_bar),
+                icon = Icons.Rounded.Visibility,
             )
             ExpandAndShrink(visible = showStatusBarAdapter.state.value) {
                 SwitchPreference(
                     adapter = prefs2.darkStatusBar.getAdapter(),
                     label = stringResource(id = R.string.dark_status_bar_label),
+                    icon = Icons.Rounded.DarkMode,
                 )
             }
             ExpandAndShrink(visible = showStatusBarAdapter.state.value && LawnchairApp.isRecentsEnabled) {
@@ -349,6 +410,7 @@ fun HomeScreenPreferences(
                     adapter = prefs2.statusBarClock.getAdapter(),
                     label = stringResource(id = R.string.status_bar_clock_label),
                     description = stringResource(id = R.string.status_bar_clock_description),
+                    icon = Icons.Rounded.Schedule,
                 )
             }
         }
@@ -360,10 +422,12 @@ fun HomeScreenPreferences(
                 step = 0.1f,
                 valueRange = 0.5F..1.5F,
                 showAsPercentage = true,
+                icon = Icons.Rounded.PhotoSizeSelectLarge,
             )
             SwitchPreference(
                 adapter = homeScreenLabelsAdapter,
                 label = stringResource(id = R.string.show_labels),
+                icon = Icons.Rounded.Label,
             )
             ExpandAndShrink(visible = homeScreenLabelsAdapter.state.value) {
                 SliderPreference(
@@ -372,6 +436,7 @@ fun HomeScreenPreferences(
                     step = 0.1f,
                     valueRange = 0.5F..1.5F,
                     showAsPercentage = true,
+                    icon = Icons.Rounded.FormatSize,
                 )
             }
         }
@@ -382,6 +447,7 @@ fun HomeScreenPreferences(
                 ClickablePreference(
                     label = stringResource(id = R.string.reset_custom_icons),
                     confirmationText = stringResource(id = R.string.reset_custom_icons_confirmation),
+                    icon = Icons.Rounded.RestartAlt,
                     onClick = { scope.launch { overrideRepo.deleteAll() } },
                 )
             }
@@ -390,20 +456,24 @@ fun HomeScreenPreferences(
             SwitchPreference(
                 adapter = prefs2.roundedWidgets.getAdapter(),
                 label = stringResource(id = R.string.force_rounded_widgets),
+                icon = Icons.Rounded.RoundedCorner,
             )
             SwitchPreference(
                 adapter = prefs2.allowWidgetOverlap.getAdapter(),
                 label = stringResource(id = R.string.allow_widget_overlap),
+                icon = Icons.Rounded.Layers,
             )
             SwitchPreference(
                 adapter = prefs2.widgetUnlimitedSize.getAdapter(),
                 label = stringResource(id = R.string.widget_unlimited_size_label),
                 description = stringResource(id = R.string.widget_unlimited_size_description),
+                icon = Icons.Rounded.OpenInFull,
             )
             SwitchPreference(
                 adapter = prefs2.forceWidgetResize.getAdapter(),
                 label = stringResource(id = R.string.force_widget_resize_label),
                 description = stringResource(id = R.string.force_widget_resize_description),
+                icon = Icons.Rounded.AspectRatio,
             )
             SliderPreference(
                 label = stringResource(id = R.string.widget_padding_label),
@@ -411,6 +481,7 @@ fun HomeScreenPreferences(
                 step = 0.05f,
                 valueRange = 0F..2F,
                 showAsPercentage = true,
+                icon = Icons.Rounded.Padding,
             )
         }
     }
@@ -442,6 +513,7 @@ fun HomeScreenTextColorPreference(
         adapter = preferenceManager2().workspaceTextColor.getAdapter(),
         entries = ColorMode.entries(),
         label = stringResource(id = R.string.home_screen_text_color),
+        icon = Icons.Rounded.FormatColorText,
         modifier = modifier,
     )
 }

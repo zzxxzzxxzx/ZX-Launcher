@@ -20,6 +20,18 @@ import android.content.res.Configuration
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Dock
+import androidx.compose.material.icons.rounded.Height
+import androidx.compose.material.icons.rounded.Label
+import androidx.compose.material.icons.rounded.Opacity
+import androidx.compose.material.icons.rounded.Padding
+import androidx.compose.material.icons.rounded.RoundedCorner
+import androidx.compose.material.icons.rounded.SpaceBar
+import androidx.compose.material.icons.rounded.Style
+import androidx.compose.material.icons.rounded.TableRows
+import androidx.compose.material.icons.rounded.ViewCarousel
+import androidx.compose.material.icons.rounded.ViewColumn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
@@ -66,12 +78,17 @@ fun DockPreferences(modifier: Modifier = Modifier) {
     ) {
         val hotseatBgAdapter = prefs.hotseatBG.getAdapter()
 
-        MainSwitchPreference(adapter = prefs2.isHotseatEnabled.getAdapter(), label = stringResource(id = R.string.show_hotseat_title)) {
+        MainSwitchPreference(
+            adapter = prefs2.isHotseatEnabled.getAdapter(),
+            label = stringResource(id = R.string.show_hotseat_title),
+            icon = Icons.Rounded.Dock,
+        ) {
             DockPreferencesPreview()
             PreferenceGroup(heading = stringResource(id = R.string.style)) {
                 SwitchPreference(
                     adapter = hotseatBgAdapter,
                     label = stringResource(id = R.string.hotseat_background),
+                    icon = Icons.Rounded.Style,
                 )
                 ExpandAndShrink(
                     visible = hotseatBgAdapter.state.value,
@@ -85,6 +102,7 @@ fun DockPreferences(modifier: Modifier = Modifier) {
                 SwitchPreference(
                     adapter = prefs2.enableLabelInDock.getAdapter(),
                     label = stringResource(id = R.string.show_labels),
+                    icon = Icons.Rounded.Label,
                 )
             }
         }
@@ -101,6 +119,7 @@ fun HotseatBackgroundSettings(prefs: PreferenceManager, prefs2: PreferenceManage
             step = 1f,
             valueRange = 0f..100f,
             showUnit = "dp",
+            icon = Icons.Rounded.RoundedCorner,
         )
         SliderPreference(
             label = stringResource(id = R.string.hotseat_bg_alpha),
@@ -108,6 +127,7 @@ fun HotseatBackgroundSettings(prefs: PreferenceManager, prefs2: PreferenceManage
             step = 5,
             valueRange = 5..100,
             showUnit = "%",
+            icon = Icons.Rounded.Opacity,
         )
         SliderPreference(
             label = stringResource(id = R.string.hotseat_bg_horizontal_inset_left),
@@ -115,6 +135,7 @@ fun HotseatBackgroundSettings(prefs: PreferenceManager, prefs2: PreferenceManage
             step = 5,
             valueRange = 0..100,
             showUnit = "px",
+            icon = Icons.Rounded.Padding,
         )
         SliderPreference(
             label = stringResource(id = R.string.hotseat_bg_horizontal_inset_right),
@@ -122,6 +143,7 @@ fun HotseatBackgroundSettings(prefs: PreferenceManager, prefs2: PreferenceManage
             step = 5,
             valueRange = 0..100,
             showUnit = "px",
+            icon = Icons.Rounded.Padding,
         )
         SliderPreference(
             label = stringResource(id = R.string.hotseat_bg_vertical_inset_top),
@@ -129,6 +151,7 @@ fun HotseatBackgroundSettings(prefs: PreferenceManager, prefs2: PreferenceManage
             step = 5,
             valueRange = 0..100,
             showUnit = "px",
+            icon = Icons.Rounded.Padding,
         )
         SliderPreference(
             label = stringResource(id = R.string.hotseat_bg_vertical_inset_bottom),
@@ -136,6 +159,7 @@ fun HotseatBackgroundSettings(prefs: PreferenceManager, prefs2: PreferenceManage
             step = 5,
             valueRange = 0..100,
             showUnit = "px",
+            icon = Icons.Rounded.Padding,
         )
     }
 }
@@ -155,12 +179,14 @@ fun GridSettings(prefs: PreferenceManager, prefs2: PreferenceManager2) {
                 adapter = hotseatColumnsAdapter,
                 step = 1,
                 valueRange = 3..10,
+                icon = Icons.Rounded.ViewColumn,
             )
             SliderPreference(
                 label = stringResource(id = R.string.state_unfolded, stringResource(id = R.string.dock_icons)),
                 adapter = hotseatColumnsUnfoldedAdapter,
                 step = 1,
                 valueRange = 3..10,
+                icon = Icons.Rounded.ViewColumn,
             )
             ExpandAndShrink(
                 visible = hotseatColumnsAdapter.state.value > hotseatColumnsUnfoldedAdapter.state.value,
@@ -175,6 +201,7 @@ fun GridSettings(prefs: PreferenceManager, prefs2: PreferenceManager2) {
                 adapter = hotseatColumnsAdapter,
                 step = 1,
                 valueRange = 3..10,
+                icon = Icons.Rounded.ViewColumn,
             )
         }
         SliderPreference(
@@ -182,12 +209,14 @@ fun GridSettings(prefs: PreferenceManager, prefs2: PreferenceManager2) {
             adapter = hotseatRowsAdapter,
             step = 1,
             valueRange = 1..2,
+            icon = Icons.Rounded.TableRows,
         )
         SliderPreference(
             label = stringResource(id = R.string.dock_pages),
             adapter = dockPagesAdapter,
             step = 1,
             valueRange = 1..5,
+            icon = Icons.Rounded.ViewCarousel,
         )
         SliderPreference(
             adapter = prefs2.hotseatBottomFactor.getAdapter(),
@@ -195,6 +224,7 @@ fun GridSettings(prefs: PreferenceManager, prefs2: PreferenceManager2) {
             valueRange = 0.0F..1.7F,
             step = 0.1F,
             showAsPercentage = true,
+            icon = Icons.Rounded.SpaceBar,
         )
         SliderPreference(
             adapter = prefs2.pageIndicatorHeightFactor.getAdapter(),
@@ -202,6 +232,7 @@ fun GridSettings(prefs: PreferenceManager, prefs2: PreferenceManager2) {
             valueRange = 0.0F..1.0F,
             step = 0.1F,
             showAsPercentage = true,
+            icon = Icons.Rounded.Height,
         )
     }
 }

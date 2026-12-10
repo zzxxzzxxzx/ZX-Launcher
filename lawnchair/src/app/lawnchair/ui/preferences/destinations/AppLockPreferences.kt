@@ -23,7 +23,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Clear
 import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.NotificationsOff
+import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.SearchOff
+import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -267,21 +271,25 @@ private fun AppLockContent(
                         adapter = timeoutAdapter,
                         entries = timeoutEntries,
                         label = stringResource(id = R.string.app_lock_timeout_label),
+                        icon = Icons.Rounded.Timer,
                     )
                     SwitchPreference(
                         adapter = hideFromSearchAdapter,
                         label = stringResource(id = R.string.app_lock_hide_from_search_label),
                         description = stringResource(id = R.string.app_lock_hide_from_search_description),
+                        icon = Icons.Rounded.SearchOff,
                     )
                     SwitchPreference(
                         adapter = hideNotificationsAdapter,
                         label = stringResource(id = R.string.app_lock_hide_notifications_label),
                         description = stringResource(id = R.string.app_lock_hide_notifications_description),
+                        icon = Icons.Rounded.NotificationsOff,
                     )
                     val navController = LocalNavController.current
                     ClickablePreference(
                         label = stringResource(id = R.string.zx_wellbeing_title),
                         subtitle = stringResource(id = R.string.zx_wellbeing_description),
+                        icon = Icons.Rounded.Schedule,
                         onClick = { navController.navigate(AppWellbeing) },
                     )
                 }

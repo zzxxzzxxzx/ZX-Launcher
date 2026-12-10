@@ -24,6 +24,13 @@ import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.CalendarMonth
+import androidx.compose.material.icons.rounded.CalendarToday
+import androidx.compose.material.icons.rounded.FormatListNumbered
+import androidx.compose.material.icons.rounded.OpenInNew
+import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.rounded.Widgets
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -86,6 +93,7 @@ fun SmartspacePreferences(
                 adapter = smartspaceAdapter,
                 label = stringResource(R.string.smartspace_widget_toggle_label),
                 description = stringResource(id = R.string.smartspace_widget_toggle_description).takeIf { modeIsLawnchair },
+                icon = Icons.Rounded.CalendarToday,
             ) {
                 if (modeIsLawnchair) {
                     SmartspacePreview()
@@ -166,6 +174,7 @@ fun SmartspaceProviderPreference(
         adapter = adapter,
         entries = entries,
         label = stringResource(id = R.string.smartspace_mode_label),
+        icon = Icons.Rounded.Widgets,
         modifier = modifier,
     )
 }
@@ -233,6 +242,7 @@ fun SmartspaceDateAndTimePreferences(
                 adapter = showDateAdapter,
                 label = stringResource(id = R.string.smartspace_date),
                 enabled = if (showDateAdapter.state.value) !calendarHasMinimumContent else true,
+                icon = Icons.Rounded.CalendarToday,
             )
         }
         ExpandAndShrink(visible = supportCustomizationFormat && showDateAdapter.state.value) {
@@ -243,6 +253,7 @@ fun SmartspaceDateAndTimePreferences(
                 adapter = showTimeAdapter,
                 label = stringResource(id = R.string.smartspace_time),
                 enabled = if (showTimeAdapter.state.value) !calendarHasMinimumContent else true,
+                icon = Icons.Rounded.Schedule,
             )
         }
         ExpandAndShrink(visible = supportCustomizationFormat && showTimeAdapter.state.value) {
@@ -267,6 +278,7 @@ fun SmartspaceTimeFormatPreference(
         adapter = adapter,
         entries = entries,
         label = stringResource(id = R.string.smartspace_time_format),
+        icon = Icons.Rounded.Schedule,
         modifier = modifier,
     )
 }
@@ -287,6 +299,7 @@ fun SmartspaceCalendarPreference(
         adapter = adapter,
         entries = entries,
         label = stringResource(id = R.string.smartspace_calendar),
+        icon = Icons.Rounded.CalendarMonth,
         modifier = modifier,
     )
 }
@@ -307,8 +320,12 @@ fun SmartspacerSettings(
                 adapter = prefs2.smartspacerMaxCount.getAdapter(),
                 valueRange = 5..15,
                 step = 1,
+                icon = Icons.Rounded.FormatListNumbered,
             )
-            ClickablePreference(label = stringResource(R.string.open_smartspacer_settings)) {
+            ClickablePreference(
+                label = stringResource(R.string.open_smartspacer_settings),
+                icon = Icons.Rounded.OpenInNew,
+            ) {
                 val intent = context.packageManager.getLaunchIntentForPackage(
                     SmartspacerConstants.SMARTSPACER_PACKAGE_NAME,
                 )

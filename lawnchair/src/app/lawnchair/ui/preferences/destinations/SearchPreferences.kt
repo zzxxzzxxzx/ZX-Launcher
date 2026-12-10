@@ -3,6 +3,8 @@ package app.lawnchair.ui.preferences.destinations
 import androidx.annotation.Keep
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.movableContentOf
 import androidx.compose.runtime.remember
@@ -41,6 +43,7 @@ fun SearchBarPreference(
             ClickablePreference(
                 label = stringResource(R.string.search_bar_settings),
                 modifier = modifier,
+                icon = Icons.Rounded.Search,
                 hapticToken = null,
             ) {
                 mMSDLPlayerWrapper.playToken(MSDLToken.TAP_HIGH_EMPHASIS)

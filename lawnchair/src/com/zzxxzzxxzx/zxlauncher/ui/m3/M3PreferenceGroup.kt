@@ -18,6 +18,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -188,6 +190,7 @@ fun M3PreferenceItem(
     summary: String? = null,
     icon: ImageVector? = null,
     @DrawableRes iconRes: Int? = null,
+    defaultIcon: ImageVector = Icons.Rounded.Tune,
     emphasizedIcon: Boolean = false,
     selected: Boolean = false,
     enabled: Boolean = true,
@@ -231,6 +234,13 @@ fun M3PreferenceItem(
             iconRes != null -> {
                 M3TonalIconContainer(
                     iconRes = iconRes,
+                    emphasized = emphasizedIcon || selected,
+                )
+                Spacer(modifier = Modifier.width(16.dp))
+            }
+            else -> {
+                M3TonalIconContainer(
+                    icon = defaultIcon,
                     emphasized = emphasizedIcon || selected,
                 )
                 Spacer(modifier = Modifier.width(16.dp))
