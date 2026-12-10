@@ -55,7 +55,7 @@ class CrashActivity : Activity() {
             if (isNight) 0xFFE6E1E5.toInt() else 0xFF1C1B1F.toInt(),
         )
         val errorColor = resolveThemeColor(
-            com.google.android.material.R.attr.colorError,
+            android.R.attr.colorError,
             if (isNight) 0xFFF2B8B5.toInt() else 0xFFB3261E.toInt(),
         )
         val onErrorColor = resolveThemeColor(
