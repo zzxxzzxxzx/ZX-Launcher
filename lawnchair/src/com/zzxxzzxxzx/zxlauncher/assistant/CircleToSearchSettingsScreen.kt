@@ -156,7 +156,7 @@ fun CircleToSearchSettingsScreen(
             }
         }
 
-        PreferenceGroup(
+        M3PreferenceGroup(
             heading = stringResource(R.string.zx_cts_test_section),
         ) {
             Column(
@@ -184,7 +184,7 @@ fun CircleToSearchSettingsScreen(
             }
         }
 
-        PreferenceGroup(
+        M3PreferenceGroup(
             heading = stringResource(R.string.zx_cts_shortcuts_section),
         ) {
             Column(

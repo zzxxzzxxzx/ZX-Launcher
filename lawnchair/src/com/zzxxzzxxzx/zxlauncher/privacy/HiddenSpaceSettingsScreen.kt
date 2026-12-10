@@ -214,7 +214,7 @@ fun HiddenSpaceSettingsScreen(
                 )
             }
 
-            PreferenceGroup(heading = stringResource(R.string.zx_hidden_space_decoy_section)) {
+            M3PreferenceGroup(heading = stringResource(R.string.zx_hidden_space_decoy_section)) {
                 PrivacySwitchRow(
                     title = stringResource(R.string.zx_hidden_space_biometric_title),
                     subtitle = stringResource(R.string.zx_hidden_space_biometric_desc),
