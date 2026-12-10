@@ -90,7 +90,7 @@ import com.kieronquinn.app.smartspacer.sdk.client.SmartspacerClient
 import com.patrykmichalik.opto.core.onEach
 import com.zzxxzzxxzx.zxlauncher.effects.EdgeGlowController
 import com.zzxxzzxxzx.zxlauncher.effects.ShakeActionController
-import com.zzxxzzxxzx.zxlauncher.media_notify.NowPlayingPillController
+import com.zzxxzzxxzx.zxlauncher.privacy.HiddenSpaceStorage
 import com.zzxxzzxxzx.zxlauncher.sidebar.EdgeSidebarController
 import dev.kdrag0n.monet.theme.ColorScheme
 import java.util.stream.Stream
@@ -162,7 +162,6 @@ class LawnchairLauncher : QuickstepLauncher() {
     val gestureController by unsafeLazy { GestureController(this) }
     private val edgeGlowController by unsafeLazy { EdgeGlowController(this) }
     private val shakeActionController by unsafeLazy { ShakeActionController(this) }
-    private val nowPlayingPillController by unsafeLazy { NowPlayingPillController(this) }
     private val edgeSidebarController by unsafeLazy { EdgeSidebarController(this) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -483,7 +482,6 @@ class LawnchairLauncher : QuickstepLauncher() {
         refreshPredictionContainersFromModel()
         edgeGlowController.onResume()
         shakeActionController.onResume()
-        nowPlayingPillController.onResume()
         edgeSidebarController.onResume()
 
         dragLayer.viewTreeObserver.addOnDrawListener(
@@ -514,15 +512,18 @@ class LawnchairLauncher : QuickstepLauncher() {
     override fun onPause() {
         edgeGlowController.onPause()
         shakeActionController.onPause()
-        nowPlayingPillController.onPause()
         edgeSidebarController.onPause()
         super.onPause()
+    }
+
+    override fun onStop() {
+        edgeGlowController.onStop()
+        super.onStop()
     }
 
     override fun onDestroy() {
         edgeGlowController.onDestroy()
         shakeActionController.onDestroy()
-        nowPlayingPillController.onDestroy()
         edgeSidebarController.onDestroy()
         super.onDestroy()
         // Only actually closes if required, safe to call if not enabled
@@ -546,6 +547,19 @@ class LawnchairLauncher : QuickstepLauncher() {
                 recreate()
             }
         }
+    }
+
+    override fun bindPredictedContainerInfo(info: PredictedContainerInfo) {
+        val filtered = info.getContents().filterNot { item ->
+            val pkg = app.lawnchair.applock.AppLockManager.extractPackageName(item.intent, item)
+            HiddenSpaceStorage.isHiddenPackage(this, pkg)
+        }
+        val safeInfo = if (filtered.size == info.getContents().size) {
+            info
+        } else {
+            PredictedContainerInfo(info.id, filtered)
+        }
+        super.bindPredictedContainerInfo(safeInfo)
     }
 
     private fun refreshPredictionContainersFromModel() {

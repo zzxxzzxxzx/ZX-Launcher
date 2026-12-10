@@ -6,6 +6,7 @@ import android.app.job.JobScheduler
 import android.app.job.JobService
 import android.content.ComponentName
 import android.content.Context
+import android.os.PowerManager
 import android.util.Log
 import androidx.annotation.Keep
 import kotlinx.coroutines.CoroutineScope
@@ -31,7 +32,11 @@ class AutoBackupJobService : JobService() {
         val config = AutoBackupStorage.ensureLoaded(appContext)
         if (!config.enabled) {
             AutoBackupScheduler.cancel(appContext)
-            jobFinished(params, false)
+            return false
+        }
+
+        val pm = appContext.getSystemService(PowerManager::class.java)
+        if (pm?.isPowerSaveMode == true) {
             return false
         }
 

@@ -8,6 +8,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
+import androidx.annotation.Keep
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -47,6 +48,7 @@ import app.lawnchair.applock.AppLockManager
 import app.lawnchair.ui.theme.LawnchairTheme
 import com.android.launcher3.R
 
+@Keep
 class AppUsageGuardActivity : ComponentActivity() {
 
     private var packageNameTarget: String = ""
@@ -130,7 +132,7 @@ class AppUsageGuardActivity : ComponentActivity() {
             packageName: String,
             requestId: Long,
             result: WellbeingCheckResult,
-        ) {
+        ): Boolean {
             val intent = Intent(context, AppUsageGuardActivity::class.java).apply {
                 putExtra(EXTRA_PACKAGE_NAME, packageName)
                 putExtra(EXTRA_REQUEST_ID, requestId)
@@ -141,7 +143,10 @@ class AppUsageGuardActivity : ComponentActivity() {
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 }
             }
-            context.startActivity(intent)
+            return runCatching {
+                context.startActivity(intent)
+                true
+            }.getOrDefault(false)
         }
     }
 }

@@ -47,8 +47,13 @@ import app.lawnchair.ui.preferences.components.controls.SwitchPreference
 import app.lawnchair.ui.preferences.components.layout.ExpandAndShrink
 import app.lawnchair.ui.preferences.components.layout.PreferenceGroup
 import app.lawnchair.ui.preferences.components.layout.PreferenceLayout
+import app.lawnchair.ui.preferences.navigation.Dock
+import app.lawnchair.ui.preferences.navigation.Folders
 import app.lawnchair.ui.preferences.navigation.HomeScreenGrid
 import app.lawnchair.ui.preferences.navigation.LayoutProfiles
+import app.lawnchair.ui.preferences.navigation.Search
+import app.lawnchair.ui.preferences.navigation.Smartspace
+import app.lawnchair.ui.preferences.navigation.Widgets
 import app.lawnchair.util.collectAsStateBlocking
 import com.android.launcher3.LauncherAppState
 import com.android.launcher3.LauncherSettings
@@ -96,6 +101,34 @@ fun HomeScreenPreferences(
             HomeLayoutSettings()
         }
 
+        PreferenceGroup(heading = stringResource(id = R.string.home_screen_components_section)) {
+            NavigationActionPreference(
+                label = stringResource(id = R.string.dock_label),
+                destination = Dock,
+                subtitle = stringResource(id = R.string.dock_description),
+            )
+            NavigationActionPreference(
+                label = stringResource(id = R.string.folders_label),
+                destination = Folders,
+                subtitle = stringResource(id = R.string.folders_description),
+            )
+            NavigationActionPreference(
+                label = stringResource(id = R.string.zx_widgets_settings_title),
+                destination = Widgets,
+                subtitle = stringResource(id = R.string.zx_widgets_settings_description),
+            )
+            NavigationActionPreference(
+                label = stringResource(id = R.string.smartspace_widget),
+                destination = Smartspace,
+                subtitle = stringResource(id = R.string.smartspace_widget_description),
+            )
+            NavigationActionPreference(
+                label = stringResource(id = R.string.search_bar_label),
+                destination = Search(),
+                subtitle = stringResource(id = R.string.drawer_search_description),
+            )
+        }
+
         PreferenceGroup(heading = stringResource(id = R.string.general_label)) {
             val addIconToHomeAdapter = prefs.addIconToHome.getAdapter()
             val isDeckLayoutAdapter = prefs2.deckLayout.getAdapter()
@@ -136,26 +169,45 @@ fun HomeScreenPreferences(
                 }
             }
         }
+        val isHomeLocked = lockHomeScreenAdapter.state.value
         PreferenceGroup(heading = stringResource(id = R.string.home_screen_actions)) {
             ClickablePreference(
                 label = stringResource(id = R.string.home_screen_auto_pack_icons),
-                subtitle = stringResource(id = R.string.home_screen_auto_pack_icons_description),
-                confirmationText = stringResource(id = R.string.home_screen_auto_pack_icons_confirm),
+                subtitle = if (isHomeLocked) {
+                    stringResource(id = R.string.home_screen_locked)
+                } else {
+                    stringResource(id = R.string.home_screen_auto_pack_icons_description)
+                },
+                confirmationText = if (isHomeLocked) null else stringResource(id = R.string.home_screen_auto_pack_icons_confirm),
                 onClick = {
-                    val result = HomeAutoPacker.autoPackHomeScreen(context)
-                    val msg = if (result.movedCount > 0) {
-                        context.getString(R.string.home_screen_auto_pack_icons_success, result.movedCount)
-                    } else {
-                        context.getString(R.string.home_screen_auto_pack_icons_already_packed)
+                    if (isHomeLocked) {
+                        Toast.makeText(context, R.string.home_screen_locked_toast, Toast.LENGTH_SHORT).show()
+                        return@ClickablePreference
                     }
-                    Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+                    scope.launch {
+                        val result = HomeAutoPacker.autoPackHomeScreen(context)
+                        val msg = if (result.movedCount > 0) {
+                            context.getString(R.string.home_screen_auto_pack_icons_success, result.movedCount)
+                        } else {
+                            context.getString(R.string.home_screen_auto_pack_icons_already_packed)
+                        }
+                        Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+                    }
                 },
             )
             ClickablePreference(
                 label = stringResource(id = R.string.zx_smart_folder_auto_group_label),
-                subtitle = stringResource(id = R.string.zx_smart_folder_auto_group_desc),
-                confirmationText = stringResource(id = R.string.zx_smart_folder_auto_group_confirm),
+                subtitle = if (isHomeLocked) {
+                    stringResource(id = R.string.home_screen_locked)
+                } else {
+                    stringResource(id = R.string.zx_smart_folder_auto_group_desc)
+                },
+                confirmationText = if (isHomeLocked) null else stringResource(id = R.string.zx_smart_folder_auto_group_confirm),
                 onClick = {
+                    if (isHomeLocked) {
+                        Toast.makeText(context, R.string.home_screen_locked_toast, Toast.LENGTH_SHORT).show()
+                        return@ClickablePreference
+                    }
                     scope.launch {
                         val result = HomeAutoGrouper.autoGroupHomeScreenApps(context)
                         val msg = if (result.createdFolderCount > 0) {
@@ -173,8 +225,13 @@ fun HomeScreenPreferences(
             )
             ClickablePreference(
                 label = stringResource(id = R.string.remove_all_views_from_home_screen),
-                confirmationText = stringResource(id = R.string.remove_all_views_from_home_screen_desc),
+                subtitle = if (isHomeLocked) stringResource(id = R.string.home_screen_locked) else null,
+                confirmationText = if (isHomeLocked) null else stringResource(id = R.string.remove_all_views_from_home_screen_desc),
                 onClick = {
+                    if (isHomeLocked) {
+                        Toast.makeText(context, R.string.home_screen_locked_toast, Toast.LENGTH_SHORT).show()
+                        return@ClickablePreference
+                    }
                     scope.launch {
                         clearAllViewsFromHomeScreen(context, LauncherSettings.Favorites.CONTAINER_DESKTOP)
                     }

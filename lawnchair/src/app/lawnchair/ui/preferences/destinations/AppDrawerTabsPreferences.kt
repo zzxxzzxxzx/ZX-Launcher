@@ -40,6 +40,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.lawnchair.allapps.tabs.DrawerTab
@@ -62,6 +63,7 @@ import app.lawnchair.ui.preferences.navigation.AppDrawerTabApps
 import app.lawnchair.util.appsState
 import com.android.launcher3.R
 import com.zzxxzzxxzx.zxlauncher.tabs.AppDrawerAutoCategorizer
+import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXHaptics
 import java.util.UUID
 import kotlinx.coroutines.launch
 
@@ -134,10 +136,12 @@ fun AppDrawerTabsPreferences(
                 )
             }
 
+            val view = LocalView.current
             val tabs = tabsAdapter.state.value
             val moveTab: (Int, Int) -> Unit = { fromIndex, toIndex ->
                 val current = tabsAdapter.state.value
                 if (fromIndex in current.indices && toIndex in current.indices && fromIndex != toIndex) {
+                    ZXHaptics.clockTick(view)
                     val reordered = current.toMutableList()
                     val moved = reordered.removeAt(fromIndex)
                     reordered.add(toIndex, moved)
@@ -206,6 +210,7 @@ fun AppDrawerTabsPreferences(
                         }
                         IconButton(
                             onClick = {
+                                ZXHaptics.contextClick(view)
                                 tabsAdapter.onChange(tabs.filterNot { it.id == tab.id })
                             },
                             modifier = Modifier.size(36.dp),
@@ -284,6 +289,14 @@ fun AppDrawerTabsPreferences(
                                         result.tabs.size,
                                         result.categorizedAppCount,
                                     ),
+                                    Toast.LENGTH_SHORT,
+                                ).show()
+                            } catch (e: kotlinx.coroutines.CancellationException) {
+                                throw e
+                            } catch (_: Throwable) {
+                                Toast.makeText(
+                                    context,
+                                    R.string.lawnchair_action_failed,
                                     Toast.LENGTH_SHORT,
                                 ).show()
                             } finally {

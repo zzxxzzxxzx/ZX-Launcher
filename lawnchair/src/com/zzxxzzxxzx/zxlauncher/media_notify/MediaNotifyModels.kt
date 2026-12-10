@@ -1,6 +1,5 @@
 package com.zzxxzzxxzx.zxlauncher.media_notify
 
-import android.graphics.Bitmap
 import androidx.annotation.Keep
 import kotlinx.serialization.Serializable
 
@@ -9,6 +8,7 @@ import kotlinx.serialization.Serializable
 enum class VaultCaptureReason {
     LOCKED_APP,
     FOCUS_MODE,
+    PROTECTED_APP,
 }
 
 @Keep
@@ -26,11 +26,9 @@ data class NotificationVaultEntry(
 @Keep
 @Serializable
 data class MediaNotifySettings(
-    val notificationVaultEnabled: Boolean = true,
+    val notificationVaultEnabled: Boolean = false,
     val quietModeAutoSilence: Boolean = false,
-    val nowPlayingPillEnabled: Boolean = true,
-    val showPillOnHome: Boolean = true,
-    val showPillInSmartVault: Boolean = true,
+    val protectedNotificationPackages: Set<String> = emptySet(),
 )
 
 @Keep
@@ -38,18 +36,4 @@ data class MediaNotifySettings(
 data class MediaNotifyPersistedState(
     val settings: MediaNotifySettings = MediaNotifySettings(),
     val entries: List<NotificationVaultEntry> = emptyList(),
-)
-
-/**
- * In-memory snapshot of the currently active media session.
- * Held only in memory (not serialized) because it contains a scaled album art Bitmap.
- */
-@Keep
-data class NowPlayingState(
-    val packageName: String,
-    val appLabel: String,
-    val title: String,
-    val artist: String,
-    val albumArt: Bitmap?,
-    val isPlaying: Boolean,
 )

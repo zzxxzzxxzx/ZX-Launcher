@@ -1,7 +1,9 @@
 package com.zzxxzzxxzx.zxlauncher.updater
 
+import androidx.annotation.Keep
 import java.io.File
 
+@Keep
 data class ReleaseInfo(
     val tagName: String,
     val name: String,
@@ -62,6 +64,12 @@ sealed interface DownloadState {
         val error: UpdateError,
         val detail: String? = null,
     ) : DownloadState
+}
+
+sealed interface InstallApkResult {
+    data object Launched : InstallApkResult
+    data object MissingPermission : InstallApkResult
+    data class Failed(val detail: String? = null) : InstallApkResult
 }
 
 data class UpdaterUiState(

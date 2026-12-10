@@ -9,6 +9,7 @@ import android.content.pm.ApplicationInfo
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
+import android.os.PowerManager
 import android.os.Process
 import android.provider.Settings
 import java.util.Calendar
@@ -66,30 +67,51 @@ object AppUsageStatsHelper {
         }.timeInMillis
 
         val result = HashMap<String, Long>()
+        val maxSessionMs = 2L * 60L * 60L * 1000L
         try {
             val events = usageStatsManager.queryEvents(startOfDay, now)
-            val activeStarts = HashMap<String, Long>()
-            val event = UsageEvents.Event()
-            while (events.hasNextEvent()) {
-                events.getNextEvent(event)
-                val pkg = event.packageName ?: continue
-                when (event.eventType) {
-                    UsageEvents.Event.ACTIVITY_RESUMED -> {
-                        activeStarts[pkg] = event.timeStamp
+            if (events != null) {
+                val activeStarts = HashMap<String, Long>()
+                val event = UsageEvents.Event()
+                fun flushAllActive(endTs: Long) {
+                    for ((activePkg, startedAt) in activeStarts) {
+                        val delta = endTs - startedAt
+                        if (delta in 1L..maxSessionMs) {
+                            result[activePkg] = (result[activePkg] ?: 0L) + delta
+                        }
                     }
-                    UsageEvents.Event.ACTIVITY_PAUSED,
-                    UsageEvents.Event.ACTIVITY_STOPPED,
-                    -> {
-                        val startedAt = activeStarts.remove(pkg)
-                        if (startedAt != null && event.timeStamp > startedAt) {
-                            result[pkg] = (result[pkg] ?: 0L) + (event.timeStamp - startedAt)
+                    activeStarts.clear()
+                }
+                while (events.hasNextEvent()) {
+                    events.getNextEvent(event)
+                    when (event.eventType) {
+                        UsageEvents.Event.SCREEN_NON_INTERACTIVE,
+                        UsageEvents.Event.KEYGUARD_SHOWN,
+                        UsageEvents.Event.DEVICE_SHUTDOWN,
+                        -> {
+                            flushAllActive(event.timeStamp)
+                        }
+                        UsageEvents.Event.ACTIVITY_RESUMED -> {
+                            val pkg = event.packageName ?: continue
+                            activeStarts.putIfAbsent(pkg, event.timeStamp)
+                        }
+                        UsageEvents.Event.ACTIVITY_PAUSED,
+                        UsageEvents.Event.ACTIVITY_STOPPED,
+                        -> {
+                            val pkg = event.packageName ?: continue
+                            val startedAt = activeStarts.remove(pkg)
+                            if (startedAt != null && event.timeStamp > startedAt) {
+                                val delta = (event.timeStamp - startedAt).coerceAtMost(maxSessionMs)
+                                result[pkg] = (result[pkg] ?: 0L) + delta
+                            }
                         }
                     }
                 }
-            }
-            for ((pkg, startedAt) in activeStarts) {
-                if (now > startedAt) {
-                    result[pkg] = (result[pkg] ?: 0L) + (now - startedAt)
+                val isInteractive = runCatching {
+                    (context.getSystemService(Context.POWER_SERVICE) as? PowerManager)?.isInteractive != false
+                }.getOrDefault(true)
+                if (isInteractive) {
+                    flushAllActive(now)
                 }
             }
         } catch (_: Exception) {
@@ -97,11 +119,13 @@ object AppUsageStatsHelper {
         }
 
         if (result.isEmpty()) {
-            val stats = usageStatsManager.queryUsageStats(
-                UsageStatsManager.INTERVAL_DAILY,
-                startOfDay,
-                now,
-            ).orEmpty()
+            val stats = runCatching {
+                usageStatsManager.queryUsageStats(
+                    UsageStatsManager.INTERVAL_DAILY,
+                    startOfDay,
+                    now,
+                )
+            }.getOrNull().orEmpty()
             for (stat in stats) {
                 val total = stat.totalTimeInForeground
                 if (total > 0L) {

@@ -6,6 +6,7 @@ import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.annotation.Keep
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -28,6 +29,7 @@ import androidx.compose.material.icons.rounded.BatteryStd
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Memory
+import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.SdStorage
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -58,11 +60,10 @@ import androidx.compose.ui.unit.dp
 import app.lawnchair.ui.theme.LawnchairTheme
 import com.android.launcher3.R
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+@Keep
 class RamBoosterActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -78,12 +79,14 @@ class RamBoosterActivity : ComponentActivity() {
     companion object {
         @JvmStatic
         fun launch(context: Context) {
-            val intent = Intent(context, RamBoosterActivity::class.java).apply {
-                if (context !is Activity) {
-                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            runCatching {
+                val intent = Intent(context, RamBoosterActivity::class.java).apply {
+                    if (context !is Activity) {
+                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    }
                 }
+                context.startActivity(intent)
             }
-            context.startActivity(intent)
         }
     }
 }
@@ -95,18 +98,28 @@ private fun RamBoosterPopup(
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
 
-    var snapshot by remember { mutableStateOf(SystemHealthMonitor.captureSnapshot(context)) }
+    var snapshot by remember {
+        mutableStateOf(
+            SystemHealthSnapshot(
+                usedRamBytes = 0L,
+                totalRamBytes = 1L,
+                availRamBytes = 0L,
+                lowMemory = false,
+                usedStorageBytes = 0L,
+                totalStorageBytes = 1L,
+                availStorageBytes = 0L,
+                batteryTempCelsius = 0f,
+                batteryLevelPercent = 0,
+            ),
+        )
+    }
     var isBoosting by remember { mutableStateOf(false) }
     var lastBoostResult by remember { mutableStateOf<RamBoostResult?>(null) }
 
+    // On-demand snapshot capture only (zero background polling loop)
     LaunchedEffect(Unit) {
-        while (isActive) {
-            delay(1500L)
-            if (!isBoosting) {
-                snapshot = withContext(Dispatchers.IO) {
-                    SystemHealthMonitor.captureSnapshot(context)
-                }
-            }
+        snapshot = withContext(Dispatchers.IO) {
+            runCatching { SystemHealthMonitor.captureSnapshot(context) }.getOrDefault(snapshot)
         }
     }
 
@@ -180,6 +193,22 @@ private fun RamBoosterPopup(
                             text = stringResource(R.string.zx_booster_subtitle),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    IconButton(
+                        enabled = !isBoosting,
+                        onClick = {
+                            coroutineScope.launch {
+                                snapshot = withContext(Dispatchers.IO) {
+                                    runCatching { SystemHealthMonitor.captureSnapshot(context) }
+                                        .getOrDefault(snapshot)
+                                }
+                            }
+                        },
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Refresh,
+                            contentDescription = null,
                         )
                     }
                     IconButton(onClick = onDismiss) {

@@ -36,6 +36,11 @@ sealed interface PreferenceDeepLink {
 data object Root : PreferenceRootRoute
 
 @Serializable
+data object SettingsSearch : PreferenceRoute, PreferenceDeepLink {
+    override val deepLink = "$URI/settings-search"
+}
+
+@Serializable
 data object Dummy : PreferenceRootRoute
 
 // Top-level destinations
@@ -98,6 +103,11 @@ data object Widgets : PreferenceRootRoute, PreferenceDeepLink {
 }
 
 @Serializable
+data object PrivacySecurity : PreferenceRootRoute, PreferenceDeepLink {
+    override val deepLink = "$URI/privacy-security"
+}
+
+@Serializable
 data object ZxTools : PreferenceRootRoute, PreferenceDeepLink {
     override val deepLink = "$URI/zx-tools"
 }
@@ -123,6 +133,11 @@ data object ZxEffects : PreferenceRoute, PreferenceDeepLink {
 }
 
 @Serializable
+data object ShakeActionSettings : PreferenceRoute, PreferenceDeepLink {
+    override val deepLink = "$URI/shake-action"
+}
+
+@Serializable
 data object MediaNotifySettings : PreferenceRoute, PreferenceDeepLink {
     override val deepLink = "$URI/media-notify"
 }
@@ -140,6 +155,11 @@ data object EdgeSidebarSettings : PreferenceRoute, PreferenceDeepLink {
 @Serializable
 data object HiddenSpaceSettings : PreferenceRoute, PreferenceDeepLink {
     override val deepLink = "$URI/hidden-space"
+}
+
+@Serializable
+data object ProtectedApps : PreferenceRoute, PreferenceDeepLink {
+    override val deepLink = "$URI/protected-apps"
 }
 
 @Serializable

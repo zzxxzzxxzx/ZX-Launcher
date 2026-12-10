@@ -7,11 +7,21 @@ import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.annotation.Keep
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -46,10 +56,13 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Surface
+import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -61,7 +74,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
@@ -70,8 +85,11 @@ import androidx.compose.ui.unit.dp
 import app.lawnchair.ui.theme.LawnchairTheme
 import com.android.launcher3.R
 import com.zzxxzzxxzx.zxlauncher.media_notify.NotificationVaultContent
-import com.zzxxzzxxzx.zxlauncher.media_notify.NowPlayingPillCompose
+import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXHaptics
+import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXMotionSpecs
+import com.zzxxzzxxzx.zxlauncher.ui.motion.rememberExpressiveMotionEnabled
 
+@Keep
 class SmartVaultActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -95,12 +113,14 @@ class SmartVaultActivity : ComponentActivity() {
     companion object {
         @JvmStatic
         fun launch(context: Context) {
-            val intent = Intent(context, SmartVaultActivity::class.java).apply {
-                if (context !is Activity) {
-                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            runCatching {
+                val intent = Intent(context, SmartVaultActivity::class.java).apply {
+                    if (context !is Activity) {
+                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    }
                 }
+                context.startActivity(intent)
             }
-            context.startActivity(intent)
         }
     }
 }
@@ -111,12 +131,15 @@ private fun SmartVaultBottomSheet(
     onDismiss: () -> Unit,
 ) {
     val context = LocalContext.current
+    val view = LocalView.current
+    val expressiveEnabled = rememberExpressiveMotionEnabled()
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val vaultData by SmartVaultRepository.data.collectAsState()
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
 
     LaunchedEffect(Unit) {
         SmartVaultRepository.ensureLoaded(context)
+        ZXHaptics.gestureStart(view)
     }
 
     ModalBottomSheet(
@@ -151,7 +174,10 @@ private fun SmartVaultBottomSheet(
                 }
                 if (selectedTab == 0 && vaultData.clipboardHistory.any { !it.isPinned }) {
                     TextButton(
-                        onClick = { SmartVaultRepository.clearUnpinnedClipboard(context) },
+                        onClick = {
+                            ZXHaptics.contextClick(view)
+                            SmartVaultRepository.clearUnpinnedClipboard(context)
+                        },
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.DeleteSweep,
@@ -165,12 +191,6 @@ private fun SmartVaultBottomSheet(
                 }
             }
 
-            NowPlayingPillCompose(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 6.dp),
-            )
-
             Spacer(modifier = Modifier.height(6.dp))
 
             PrimaryTabRow(
@@ -179,19 +199,28 @@ private fun SmartVaultBottomSheet(
             ) {
                 Tab(
                     selected = selectedTab == 0,
-                    onClick = { selectedTab = 0 },
+                    onClick = {
+                        if (selectedTab != 0) ZXHaptics.clockTick(view)
+                        selectedTab = 0
+                    },
                     text = { Text(stringResource(R.string.zx_vault_tab_clipboard)) },
                     icon = { Icon(Icons.Rounded.ContentPaste, contentDescription = null) },
                 )
                 Tab(
                     selected = selectedTab == 1,
-                    onClick = { selectedTab = 1 },
+                    onClick = {
+                        if (selectedTab != 1) ZXHaptics.clockTick(view)
+                        selectedTab = 1
+                    },
                     text = { Text(stringResource(R.string.zx_vault_tab_notes)) },
                     icon = { Icon(Icons.Rounded.NoteAlt, contentDescription = null) },
                 )
                 Tab(
                     selected = selectedTab == 2,
-                    onClick = { selectedTab = 2 },
+                    onClick = {
+                        if (selectedTab != 2) ZXHaptics.clockTick(view)
+                        selectedTab = 2
+                    },
                     text = { Text(stringResource(R.string.zx_vault_tab_notifications)) },
                     icon = { Icon(Icons.Rounded.Notifications, contentDescription = null) },
                 )
@@ -199,32 +228,75 @@ private fun SmartVaultBottomSheet(
 
             Spacer(modifier = Modifier.height(12.dp))
 
-            when (selectedTab) {
+            AnimatedContent(
+                targetState = selectedTab,
+                transitionSpec = {
+                    (scaleIn(
+                        initialScale = 0.96f,
+                        animationSpec = ZXMotionSpecs.spatialSpec(expressiveEnabled),
+                    ) + fadeIn(
+                        animationSpec = ZXMotionSpecs.effectsSpec(expressiveEnabled),
+                    )) togetherWith fadeOut(
+                        animationSpec = ZXMotionSpecs.effectsSpec(expressiveEnabled),
+                    )
+                },
+                label = "smart_vault_tab_content",
+            ) { tabIndex ->
+            when (tabIndex) {
                 0 -> ClipboardHistoryTab(
                     entries = vaultData.clipboardHistory,
                     onCaptureClipboard = {
                         val added = SmartVaultRepository.captureCurrentClipboard(context)
+                        if (added) ZXHaptics.confirm(view) else ZXHaptics.clockTick(view)
                         Toast.makeText(
                             context,
                             if (added) R.string.zx_vault_clipboard_captured else R.string.zx_vault_clipboard_unchanged,
                             Toast.LENGTH_SHORT,
                         ).show()
                     },
-                    onCopy = { SmartVaultRepository.copyToClipboard(context, it.text) },
-                    onShare = { SmartVaultRepository.shareText(context, it.text) },
-                    onOpenUrl = { SmartVaultRepository.openUrl(context, it.text) },
-                    onTogglePin = { SmartVaultRepository.togglePinClipboard(context, it.id) },
-                    onDelete = { SmartVaultRepository.deleteClipboardEntry(context, it.id) },
+                    onCopy = {
+                        ZXHaptics.confirm(view)
+                        SmartVaultRepository.copyToClipboard(context, it.text)
+                    },
+                    onShare = {
+                        ZXHaptics.contextClick(view)
+                        SmartVaultRepository.shareText(context, it.text)
+                    },
+                    onOpenUrl = {
+                        ZXHaptics.contextClick(view)
+                        SmartVaultRepository.openUrl(context, it.text)
+                    },
+                    onTogglePin = {
+                        ZXHaptics.contextClick(view)
+                        SmartVaultRepository.togglePinClipboard(context, it.id)
+                    },
+                    onDelete = {
+                        ZXHaptics.contextClick(view)
+                        SmartVaultRepository.deleteClipboardEntry(context, it.id)
+                    },
                 )
                 1 -> QuickNotesTab(
                     notes = vaultData.quickNotes,
                     onAddNote = { content, isTodo ->
+                        ZXHaptics.confirm(view)
                         SmartVaultRepository.addQuickNote(context, content, isTodo)
                     },
-                    onToggleDone = { SmartVaultRepository.toggleNoteDone(context, it.id) },
-                    onCopy = { SmartVaultRepository.copyToClipboard(context, it.content) },
-                    onShare = { SmartVaultRepository.shareText(context, it.content) },
-                    onDelete = { SmartVaultRepository.deleteQuickNote(context, it.id) },
+                    onToggleDone = {
+                        ZXHaptics.contextClick(view)
+                        SmartVaultRepository.toggleNoteDone(context, it.id)
+                    },
+                    onCopy = {
+                        ZXHaptics.confirm(view)
+                        SmartVaultRepository.copyToClipboard(context, it.content)
+                    },
+                    onShare = {
+                        ZXHaptics.contextClick(view)
+                        SmartVaultRepository.shareText(context, it.content)
+                    },
+                    onDelete = {
+                        ZXHaptics.contextClick(view)
+                        SmartVaultRepository.deleteQuickNote(context, it.id)
+                    },
                 )
                 else -> Column(
                     modifier = Modifier
@@ -236,10 +308,12 @@ private fun SmartVaultBottomSheet(
                     NotificationVaultContent(modifier = Modifier.fillMaxWidth())
                 }
             }
+            }
         }
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ClipboardHistoryTab(
     entries: List<ClipboardEntry>,
@@ -282,13 +356,52 @@ private fun ClipboardHistoryTab(
                 contentPadding = PaddingValues(bottom = 8.dp),
             ) {
                 items(entries, key = { it.id }) { entry ->
-                    Surface(
-                        shape = RoundedCornerShape(16.dp),
-                        color = if (entry.isPinned) {
+                    val expressiveEnabled = rememberExpressiveMotionEnabled()
+                    val dismissState = rememberSwipeToDismissBoxState(
+                        confirmValueChange = { value ->
+                            if (value == SwipeToDismissBoxValue.EndToStart) {
+                                onDelete(entry)
+                                true
+                            } else {
+                                false
+                            }
+                        },
+                    )
+                    val cardBg by animateColorAsState(
+                        targetValue = if (entry.isPinned) {
                             MaterialTheme.colorScheme.secondaryContainer
                         } else {
                             MaterialTheme.colorScheme.surfaceContainerHigh
                         },
+                        animationSpec = ZXMotionSpecs.effectsSpec(expressiveEnabled),
+                        label = "clipboard_card_bg",
+                    )
+                    SwipeToDismissBox(
+                        state = dismissState,
+                        enableDismissFromStartToEnd = false,
+                        modifier = Modifier.animateItem(
+                            placementSpec = ZXMotionSpecs.spatialSpec(expressiveEnabled),
+                        ),
+                        backgroundContent = {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .clip(RoundedCornerShape(16.dp))
+                                    .background(MaterialTheme.colorScheme.errorContainer)
+                                    .padding(horizontal = 20.dp),
+                                contentAlignment = Alignment.CenterEnd,
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Delete,
+                                    contentDescription = stringResource(R.string.zx_vault_delete),
+                                    tint = MaterialTheme.colorScheme.onErrorContainer,
+                                )
+                            }
+                        },
+                    ) {
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = cardBg,
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Column(
@@ -371,12 +484,14 @@ private fun ClipboardHistoryTab(
                             }
                         }
                     }
+                    }
                 }
             }
         }
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun QuickNotesTab(
     notes: List<QuickNoteEntry>,
@@ -449,6 +564,40 @@ private fun QuickNotesTab(
                 contentPadding = PaddingValues(bottom = 8.dp),
             ) {
                 items(notes, key = { it.id }) { note ->
+                    val expressiveEnabled = rememberExpressiveMotionEnabled()
+                    val dismissState = rememberSwipeToDismissBoxState(
+                        confirmValueChange = { value ->
+                            if (value == SwipeToDismissBoxValue.EndToStart) {
+                                onDelete(note)
+                                true
+                            } else {
+                                false
+                            }
+                        },
+                    )
+                    SwipeToDismissBox(
+                        state = dismissState,
+                        enableDismissFromStartToEnd = false,
+                        modifier = Modifier.animateItem(
+                            placementSpec = ZXMotionSpecs.spatialSpec(expressiveEnabled),
+                        ),
+                        backgroundContent = {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .clip(RoundedCornerShape(16.dp))
+                                    .background(MaterialTheme.colorScheme.errorContainer)
+                                    .padding(horizontal = 20.dp),
+                                contentAlignment = Alignment.CenterEnd,
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Delete,
+                                    contentDescription = stringResource(R.string.zx_vault_delete),
+                                    tint = MaterialTheme.colorScheme.onErrorContainer,
+                                )
+                            }
+                        },
+                    ) {
                     Surface(
                         shape = RoundedCornerShape(16.dp),
                         color = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -505,6 +654,7 @@ private fun QuickNotesTab(
                                 )
                             }
                         }
+                    }
                     }
                 }
             }

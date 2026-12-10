@@ -102,7 +102,8 @@ class LawnchairShortcut {
         private fun getAppInfo(launcher: LawnchairLauncher, itemInfo: ItemInfo): ModelAppInfo? {
             if (itemInfo is ModelAppInfo) return itemInfo
             if (itemInfo.itemType != ITEM_TYPE_APPLICATION) return null
-            val key = ComponentKey(itemInfo.targetComponent, itemInfo.user)
+            val targetCmp = itemInfo.targetComponent ?: return null
+            val key = ComponentKey(targetCmp, itemInfo.user)
             return launcher.appsView.appsStore.getApp(key)
         }
 
@@ -171,7 +172,7 @@ class LawnchairShortcut {
                     arrayOf(packageName),
                     itemInfo.user.identifier,
                 )
-            } catch (e: RemoteException) {
+            } catch (e: Throwable) {
                 Log.e("LawnchairShortcut", "Fail to query suspension authority for $packageName", e)
                 return@Factory null
             }
@@ -254,7 +255,9 @@ class LawnchairShortcut {
             val context = view.context
             val packageName = mItemInfo.targetComponent?.packageName ?: return
             val launcherApps = context.getSystemService(LauncherApps::class.java) ?: return
-            val appInfo = launcherApps.getApplicationInfo(packageName, 0, mItemInfo.user)
+            val appInfo = runCatching {
+                launcherApps.getApplicationInfo(packageName, 0, mItemInfo.user)
+            }.getOrNull() ?: return
             val appLabel = context.packageManager.getApplicationLabel(appInfo)
             AlertDialog.Builder(context)
                 .setIcon(R.drawable.ic_hourglass_top)

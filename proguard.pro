@@ -3,7 +3,6 @@
 # Optimization options.
 -allowaccessmodification
 -dontusemixedcaseclassnames
--allowaccessmodification
 -keepattributes InnerClasses, *Annotation*, Signature, SourceFile, LineNumberTable
 
 # Remove some Kotlin overhead
@@ -56,7 +55,9 @@
 -keep class app.lawnchair.allapps.tabs.*$Companion { *; }
 -keep class app.lawnchair.allapps.views.** { *; }
 -keep class app.lawnchair.allapps.LawnchairAlphabeticalAppsList { *; }
--keepattributes *Annotation*, InnerClasses
+-keep class app.lawnchair.ui.preferences.navigation.** { *; }
+-keep class app.lawnchair.ui.preferences.navigation.*$$serializer { *; }
+-keep class app.lawnchair.ui.preferences.navigation.*$Companion { *; }
 -keepclassmembers class * {
     @kotlinx.serialization.Serializable <fields>;
 }
@@ -114,7 +115,14 @@
 -keepclassmembers class com.zzxxzzxxzx.zxlauncher.privacy.** { *; }
 -keep class com.zzxxzzxxzx.zxlauncher.privacy.*$$serializer { *; }
 -keep class com.zzxxzzxxzx.zxlauncher.privacy.*$Companion { *; }
+-keep class com.zzxxzzxxzx.zxlauncher.settings.** { *; }
+-keepclassmembers class com.zzxxzzxxzx.zxlauncher.settings.** { *; }
 -keep class com.zzxxzzxxzx.zxlauncher.assistant.** { *; }
 -keepclassmembers class com.zzxxzzxxzx.zxlauncher.assistant.** { *; }
+-keep class com.zzxxzzxxzx.zxlauncher.ui.motion.** { *; }
+-keepclassmembers class com.zzxxzzxxzx.zxlauncher.ui.motion.** { *; }
+-keep class com.zzxxzzxxzx.zxlauncher.tools.power.** { *; }
+-keepclassmembers class com.zzxxzzxxzx.zxlauncher.tools.power.** { *; }
 -keep class * extends android.service.voice.VoiceInteractionService { *; }
 -keep class * extends android.service.voice.VoiceInteractionSessionService { *; }
+-keep class * extends android.service.notification.NotificationListenerService { *; }

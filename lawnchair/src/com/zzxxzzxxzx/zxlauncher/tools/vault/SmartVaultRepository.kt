@@ -1,12 +1,15 @@
 package com.zzxxzzxxzx.zxlauncher.tools.vault
 
 import android.content.ClipData
+import android.content.ClipDescription
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
 import android.net.Uri
+import android.os.Build
 import android.widget.Toast
+import app.lawnchair.applock.AppLockManager
 import app.lawnchair.util.kotlinxJson
 import com.android.launcher3.R
 import java.util.UUID
@@ -57,16 +60,21 @@ object SmartVaultRepository {
         prefs(context).edit().putString(KEY_DATA_JSON, encoded).apply()
     }
 
-    /** Captures the current system clipboard text (if non-blank and new) into history. */
-    fun captureCurrentClipboard(context: Context): Boolean {
+    /** Captures the current system clipboard text (if non-blank, non-sensitive, and new) into history. */
+    fun captureCurrentClipboard(context: Context): Boolean = runCatching {
         val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
             ?: return false
         val primaryClip = cm.primaryClip ?: return false
         if (primaryClip.itemCount <= 0) return false
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val isSensitive = primaryClip.description?.extras
+                ?.getBoolean(ClipDescription.EXTRA_IS_SENSITIVE, false) == true
+            if (isSensitive) return false
+        }
         val text = primaryClip.getItemAt(0)?.coerceToText(context)?.toString()?.trim()
             ?.takeIf { it.isNotEmpty() } ?: return false
-        return addClipboardText(context, text)
-    }
+        addClipboardText(context, text)
+    }.getOrDefault(false)
 
     fun addClipboardText(context: Context, text: String): Boolean {
         val trimmed = text.trim()
@@ -152,9 +160,11 @@ object SmartVaultRepository {
     }
 
     fun copyToClipboard(context: Context, text: String) {
-        val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return
-        cm.setPrimaryClip(ClipData.newPlainText("ZX Smart Vault", text))
-        Toast.makeText(context, R.string.zx_vault_copied_toast, Toast.LENGTH_SHORT).show()
+        runCatching {
+            val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return
+            cm.setPrimaryClip(ClipData.newPlainText(context.getString(R.string.zx_vault_title), text))
+            Toast.makeText(context, R.string.zx_vault_copied_toast, Toast.LENGTH_SHORT).show()
+        }
     }
 
     fun shareText(context: Context, text: String) {
@@ -169,9 +179,15 @@ object SmartVaultRepository {
     }
 
     fun openUrl(context: Context, url: String) {
+        val appContext = context.applicationContext
         val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
-        runCatching { context.startActivity(intent) }
+        val resolvedPkg = runCatching {
+            intent.resolveActivity(appContext.packageManager)?.packageName
+        }.getOrNull()
+        AppLockManager.launchWithAppLock(appContext, resolvedPkg) {
+            runCatching { appContext.startActivity(intent) }
+        }
     }
 }

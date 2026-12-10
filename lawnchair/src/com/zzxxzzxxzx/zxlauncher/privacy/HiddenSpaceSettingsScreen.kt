@@ -17,6 +17,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -28,8 +29,11 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -44,21 +48,22 @@ import app.lawnchair.ui.preferences.components.controls.ClickablePreference
 import app.lawnchair.ui.preferences.components.layout.PreferenceGroup
 import app.lawnchair.ui.preferences.components.layout.PreferenceLayout
 import com.android.launcher3.R
-import com.zzxxzzxxzx.zxlauncher.media_notify.MediaNotifyStorage
 
 @Composable
 fun HiddenSpaceSettingsScreen(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
-    LaunchedEffect(Unit) {
-        HiddenSpaceStorage.ensureLoaded(context)
-    }
+    val initialConfig = remember(context) { HiddenSpaceStorage.ensureLoaded(context) }
 
     val config by HiddenSpaceStorage.state.collectAsState()
-    val requiresGate = remember { MediaNotifyStorage.requiresBiometricForVault(context) }
+    val hasMasterPin = initialConfig.masterPinHash.isNotEmpty()
+    val requiresBiometric = initialConfig.requireBiometric
+    val requiresGate = initialConfig.enabled && (requiresBiometric || hasMasterPin)
     var isAuthorized by remember(requiresGate) { mutableStateOf(!requiresGate) }
     var gateLaunched by remember { mutableStateOf(false) }
+    var gatePinInput by remember { mutableStateOf("") }
+    var gatePinError by remember { mutableStateOf(false) }
 
     val authLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.StartActivityForResult(),
@@ -68,8 +73,8 @@ fun HiddenSpaceSettingsScreen(
         }
     }
 
-    LaunchedEffect(requiresGate, isAuthorized) {
-        if (requiresGate && !isAuthorized && !gateLaunched) {
+    LaunchedEffect(requiresGate, requiresBiometric, isAuthorized) {
+        if (requiresGate && requiresBiometric && !isAuthorized && !gateLaunched) {
             gateLaunched = true
             authLauncher.launch(AppLockAuthActivity.createSettingsGateIntent(context))
         }
@@ -87,13 +92,56 @@ fun HiddenSpaceSettingsScreen(
     ) {
         if (!isAuthorized) {
             PreferenceGroup(heading = stringResource(R.string.zx_hidden_space_security_section)) {
-                ClickablePreference(
-                    label = stringResource(R.string.zx_hidden_space_unlock_title),
-                    subtitle = stringResource(R.string.zx_hidden_space_unlock_desc),
-                    onClick = {
-                        authLauncher.launch(AppLockAuthActivity.createSettingsGateIntent(context))
-                    },
-                )
+                if (hasMasterPin) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        OutlinedTextField(
+                            value = gatePinInput,
+                            onValueChange = {
+                                gatePinInput = it.filter(Char::isDigit).take(8)
+                                gatePinError = false
+                            },
+                            label = { Text(stringResource(R.string.zx_hidden_space_master_pin_title)) },
+                            singleLine = true,
+                            isError = gatePinError,
+                            supportingText = if (gatePinError) {
+                                { Text(stringResource(R.string.zx_hidden_space_pin_invalid)) }
+                            } else {
+                                null
+                            },
+                            visualTransformation = PasswordVisualTransformation(),
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                        Button(
+                            onClick = {
+                                if (HiddenSpaceStorage.hashPin(gatePinInput) == config.masterPinHash) {
+                                    gatePinError = false
+                                    isAuthorized = true
+                                } else {
+                                    gatePinError = true
+                                }
+                            },
+                            enabled = gatePinInput.length >= 4,
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Text(stringResource(R.string.zx_hidden_space_unlock_pin_btn))
+                        }
+                    }
+                }
+                if (requiresBiometric) {
+                    ClickablePreference(
+                        label = stringResource(R.string.zx_hidden_space_unlock_biometric_btn),
+                        subtitle = stringResource(R.string.zx_hidden_space_unlock_desc),
+                        onClick = {
+                            authLauncher.launch(AppLockAuthActivity.createSettingsGateIntent(context))
+                        },
+                    )
+                }
             }
             return@PreferenceLayout
         }
@@ -345,6 +393,7 @@ fun HiddenSpaceSettingsScreen(
         AppMultiSelectDialog(
             title = stringResource(R.string.zx_hidden_space_decoy_apps_title),
             selectedPackages = config.decoyPackages,
+            excludedPackages = config.hiddenPackages,
             onToggle = { pkg -> HiddenSpaceStorage.toggleDecoyPackage(context, pkg) },
             onDismiss = { showDecoyAppsPicker = false },
         )
@@ -360,11 +409,17 @@ private enum class PinDialogMode {
 private fun AppMultiSelectDialog(
     title: String,
     selectedPackages: Set<String>,
+    excludedPackages: Set<String> = emptySet(),
     onToggle: (String) -> Unit,
     onDismiss: () -> Unit,
 ) {
     val context = LocalContext.current
-    val allApps = remember { HiddenSpaceStorage.loadLaunchableApps(context) }
+    val allApps by produceState(initialValue = emptyList<InstalledAppItem>(), context, excludedPackages) {
+        value = withContext(Dispatchers.IO) {
+            HiddenSpaceStorage.loadLaunchableApps(context)
+                .filterNot { it.packageName in excludedPackages }
+        }
+    }
 
     AlertDialog(
         onDismissRequest = onDismiss,

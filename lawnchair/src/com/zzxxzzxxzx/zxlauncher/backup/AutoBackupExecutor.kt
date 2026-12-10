@@ -46,8 +46,9 @@ object AutoBackupExecutor {
             LawnchairBackup.INCLUDE_APP_LOCK
 
         val placeholderBitmap = Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888)
+        var targetUri: Uri? = null
         try {
-            val targetUri = createDownloadUri(appContext, fileName)
+            targetUri = createDownloadUri(appContext, fileName)
                 ?: return@withContext AutoBackupRunResult(
                     success = false,
                     fileName = fileName,
@@ -79,6 +80,7 @@ object AutoBackupExecutor {
             AutoBackupRunResult(success = true, fileName = fileName)
         } catch (e: Exception) {
             Log.w(TAG, "Auto-backup failed", e)
+            targetUri?.let { failedUri -> cleanupFailedDestination(appContext, failedUri) }
             val err = e.localizedMessage ?: e.javaClass.simpleName
             AutoBackupStorage.recordResult(
                 context = appContext,
@@ -125,7 +127,20 @@ object AutoBackupExecutor {
         } ?: return null
 
         val outFile = File(targetDir, fileName)
+        if (outFile.exists()) {
+            runCatching { outFile.delete() }
+        }
         return Uri.fromFile(outFile)
+    }
+
+    private fun cleanupFailedDestination(context: Context, uri: Uri) {
+        runCatching {
+            if (uri.scheme == "content") {
+                context.contentResolver.delete(uri, null, null)
+            } else if (uri.scheme == "file") {
+                uri.path?.let { File(it).delete() }
+            }
+        }
     }
 
     private fun finalizeDownloadUri(context: Context, uri: Uri) {

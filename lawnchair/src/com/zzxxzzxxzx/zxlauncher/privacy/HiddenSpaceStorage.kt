@@ -116,8 +116,29 @@ object HiddenSpaceStorage {
         }
     }
 
+    fun setPackageHidden(context: Context, packageName: String, hidden: Boolean) {
+        update(context) { current ->
+            val updated = current.hiddenPackages.toMutableSet()
+            if (hidden) {
+                updated.add(packageName)
+            } else {
+                updated.remove(packageName)
+            }
+            val updatedDecoy = if (hidden) current.decoyPackages - packageName else current.decoyPackages
+            current.copy(
+                enabled = if (hidden) true else current.enabled,
+                hiddenPackages = updated,
+                decoyPackages = updatedDecoy,
+            )
+        }
+    }
+
     fun toggleDecoyPackage(context: Context, packageName: String) {
         update(context) { current ->
+            // Never allow a real hidden app to be placed into Decoy Space.
+            if (packageName in current.hiddenPackages) {
+                return@update current
+            }
             val updated = current.decoyPackages.toMutableSet()
             if (!updated.add(packageName)) {
                 updated.remove(packageName)

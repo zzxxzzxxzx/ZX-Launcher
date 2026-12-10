@@ -206,10 +206,11 @@ object ZxWidgetSystemInfo {
 
     fun quickNoteEditorPendingIntent(context: Context, appWidgetId: Int): PendingIntent {
         val intent = Intent(context, ZxQuickNoteEditorActivity::class.java).apply {
+            data = android.net.Uri.parse("zxwidget://note/$appWidgetId")
             putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
         }
-        return activityPendingIntent(context, RC_NOTE_BASE + (appWidgetId and 0x3FF), intent)
+        return activityPendingIntent(context, RC_NOTE_BASE + appWidgetId, intent)
     }
 
     fun manualRefreshPendingIntent(
@@ -219,11 +220,12 @@ object ZxWidgetSystemInfo {
     ): PendingIntent {
         val intent = Intent(context, providerClass).apply {
             action = BaseZxWidgetProvider.ACTION_MANUAL_REFRESH
+            data = android.net.Uri.parse("zxwidget://refresh/$appWidgetId")
             putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
         }
         return PendingIntent.getBroadcast(
             context,
-            RC_REFRESH_BASE + (appWidgetId and 0x3FF),
+            RC_REFRESH_BASE + appWidgetId,
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )

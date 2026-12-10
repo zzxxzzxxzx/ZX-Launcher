@@ -13,6 +13,7 @@ import java.net.HttpURLConnection
 import java.net.SocketTimeoutException
 import java.net.URL
 import java.net.UnknownHostException
+import java.util.Locale
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
@@ -148,27 +149,32 @@ object ApkDownloadInstaller {
 
     /**
      * Launches the Android package installer for [apkFile].
-     * Returns `true` if the installer was launched, or `false` if unknown-sources permission
-     * is missing (in which case the system permission screen is opened).
+     * Returns [InstallApkResult.Launched] if the installer started,
+     * [InstallApkResult.MissingPermission] if unknown-sources permission was requested,
+     * or [InstallApkResult.Failed] if launching failed for another reason.
      */
-    fun installApk(context: Context, apkFile: File): Boolean {
-        if (!apkFile.exists()) return false
+    fun installApk(context: Context, apkFile: File): InstallApkResult {
+        if (!apkFile.exists()) return InstallApkResult.Failed("APK file not found")
 
         if (!canRequestPackageInstalls(context)) {
             openInstallPermissionSettings(context)
-            return false
+            return InstallApkResult.MissingPermission
         }
 
-        val authority = "${context.packageName}.fileprovider"
-        val apkUri = FileProvider.getUriForFile(context, authority, apkFile)
+        return runCatching {
+            val authority = "${context.packageName}.fileprovider"
+            val apkUri = FileProvider.getUriForFile(context, authority, apkFile)
 
-        val installIntent = Intent(Intent.ACTION_VIEW).apply {
-            setDataAndType(apkUri, "application/vnd.android.package-archive")
-            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            val installIntent = Intent(Intent.ACTION_VIEW).apply {
+                setDataAndType(apkUri, "application/vnd.android.package-archive")
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            context.startActivity(installIntent)
+            InstallApkResult.Launched
+        }.getOrElse { error ->
+            InstallApkResult.Failed(error.localizedMessage ?: error.javaClass.simpleName)
         }
-        context.startActivity(installIntent)
-        return true
     }
 
     private fun cleanOldApks(downloadsDir: File) {
@@ -185,14 +191,18 @@ object ApkDownloadInstaller {
         while (redirects <= MAX_REDIRECTS) {
             val conn = (URL(currentUrl).openConnection() as HttpURLConnection).apply {
                 requestMethod = "GET"
-                instanceFollowRedirects = true
+                instanceFollowRedirects = false
+                useCaches = false
+                defaultUseCaches = false
                 connectTimeout = CONNECT_TIMEOUT_MS
                 readTimeout = READ_TIMEOUT_MS
                 setRequestProperty("User-Agent", USER_AGENT)
                 setRequestProperty("Accept", "application/octet-stream")
+                setRequestProperty("Cache-Control", "no-cache")
+                setRequestProperty("Pragma", "no-cache")
             }
             val code = conn.responseCode
-            if (code in 300..399) {
+            if (code in REDIRECT_CODES) {
                 val location = conn.getHeaderField("Location")
                 conn.disconnect()
                 if (location.isNullOrBlank()) {
@@ -207,15 +217,17 @@ object ApkDownloadInstaller {
         throw IllegalStateException("Too many redirects")
     }
 
+    private val REDIRECT_CODES = setOf(301, 302, 303, 307, 308)
+
     fun formatFileSize(bytes: Long): String {
         if (bytes <= 0L) return ""
         val kb = 1024.0
         val mb = kb * 1024.0
         val gb = mb * 1024.0
         return when {
-            bytes >= gb -> String.format("%.2f GB", bytes / gb)
-            bytes >= mb -> String.format("%.1f MB", bytes / mb)
-            bytes >= kb -> String.format("%.0f KB", bytes / kb)
+            bytes >= gb -> String.format(Locale.US, "%.2f GB", bytes / gb)
+            bytes >= mb -> String.format(Locale.US, "%.1f MB", bytes / mb)
+            bytes >= kb -> String.format(Locale.US, "%.0f KB", bytes / kb)
             else -> "$bytes B"
         }
     }

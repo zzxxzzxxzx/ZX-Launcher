@@ -9,6 +9,8 @@ import com.android.launcher3.LauncherAppState
 import java.io.File
 import java.util.UUID
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -23,6 +25,8 @@ object LayoutProfileManager {
         LawnchairBackup.INCLUDE_LAYOUT_AND_SETTINGS or
             LawnchairBackup.INCLUDE_DRAWER_TABS or
             LawnchairBackup.INCLUDE_APP_LOCK
+
+    private val registryMutex = Mutex()
 
     private val json = Json {
         ignoreUnknownKeys = true
@@ -70,9 +74,16 @@ object LayoutProfileManager {
 
     private suspend fun saveRegistry(context: Context, registry: LayoutProfileRegistry) =
         withContext(Dispatchers.IO) {
-            val file = registryFile(context)
-            file.parentFile?.mkdirs()
-            file.writeText(json.encodeToString(registry), Charsets.UTF_8)
+            registryMutex.withLock {
+                val file = registryFile(context)
+                file.parentFile?.mkdirs()
+                val tmpFile = File(file.parentFile, "$REGISTRY_FILE_NAME.tmp")
+                tmpFile.writeText(json.encodeToString(registry), Charsets.UTF_8)
+                if (!tmpFile.renameTo(file)) {
+                    file.writeText(json.encodeToString(registry), Charsets.UTF_8)
+                    tmpFile.delete()
+                }
+            }
         }
 
     suspend fun saveCurrentLayoutAsProfile(
@@ -95,6 +106,9 @@ object LayoutProfileManager {
                 screenshotBitmap = placeholderBitmap,
                 fileUri = Uri.fromFile(targetFile),
             )
+        } catch (t: Throwable) {
+            runCatching { targetFile.delete() }
+            throw t
         } finally {
             placeholderBitmap.recycle()
         }

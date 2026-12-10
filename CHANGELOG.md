@@ -2,6 +2,30 @@
 
 All notable changes to **ZX Launcher** are listed here.
 
+## [16.3.0] - 2026-12-10
+### Added
+- **Material 3 Expressive Motion & Haptics**:
+  - New centralized `ZXHaptics` and `ZXMotionSpecs` utilities with Android 14–17 standard haptic constants (`CLOCK_TICK`, `CONTEXT_CLICK`, `CONFIRM`, `REJECT`, `GESTURE_START`, `GESTURE_END`) and Material 3 Expressive spring physics, controlled by a toggle in **Appearance & Effects**.
+  - Sliding spring pill indicator (`dampingRatio = 0.75f`, `StiffnessMediumLow`) with press scale (`0.96f`) and tick haptics in App Drawer Custom Tabs.
+  - Responsive touch-expanding Edge Sidebar handle, spring-animated Quick Launch Pad with icon-scrub haptics, swipe-to-delete spring rows in Smart App Vault & Notification Vault, wrong-PIN horizontal shake spring in Hidden Space, and tactile ripple + instant haptic pulse on the Quick Toggles Widget.
+- **Unified Protected Apps Hub**: LineageOS-inspired **Protected Apps** screen under **Privacy & Security** (behind Biometric/PIN verification) to configure **Require Authentication**, **Hide from Drawer & Search**, and **Hide & Archive Notifications** per app in one place, with direct shortcuts to **Notification Vault** and **Secret Code & Decoy Mode**.
+- **Hide Drawer Search Bar**: New **Hide Search Bar** toggle in **App Drawer** settings with smooth animated transitions and automatic `paddingTop` / `WindowInsets` recalculation for `AllAppsRecyclerView` and Custom Tabs without status-bar overlap.
+- **Smart Battery Saver Mode**: Automatic power-saving mode under **Tools & Digital Wellbeing** that activates below 20% battery or when system Battery Saver (`PowerManager.isPowerSaveMode`) is active—pausing Edge Glow and switching all 9 widgets to **Screen-On Only** refresh until charging or battery ≥ 20%.
+- **Reorganized 8-Category Settings**: Streamlined the Settings dashboard into 8 clear sections (**Home Screen**, **App Drawer**, **Appearance & Effects**, **Privacy & Security**, **Tools & Digital Wellbeing**, **Gestures & Actions**, **Backup & Restore**, and **About**) with concise, user-friendly English and Thai descriptions.
+
+### Improved
+- **Zero-Idle-Drain Battery & Power Optimization**:
+  - **Shake to Action**: Switched accelerometer polling to `SENSOR_DELAY_NORMAL`, cached config in memory, and added `ACTION_SCREEN_OFF` auto-unregister for zero background sensor drain.
+  - **Edge Glow**: Dynamically attaches the overlay only while animating and immediately detaches & releases its GPU hardware layer on completion, pause, or screen off.
+  - **Widget & Background Jobs**: Removed `ACTION_BATTERY_CHANGED` background wakeups in favor of `ACTION_SCREEN_ON`-only Smart updates, enforced `setRequiresBatteryNotLow(true)` and Battery Saver checks across Widget, Updater, and Auto-Backup jobs, and automatically cancels widget jobs when no widgets are placed.
+  - **RAM & Storage Booster**: Eliminated the 1.5s background polling loop in favor of on-demand status capture with a manual refresh button.
+  - **Notification Service**: Disabled `ZXNotificationService` by default in `AndroidManifest.xml` and dynamically toggles component state only when Notification Vault is enabled.
+- **Cleaner Feature Naming**: Removed redundant "ZX" prefixes from all feature names, widgets, and settings entries (keeping "ZX Launcher" only for app branding and About), and updated both English and Thai translations.
+- **Stability & R8 Hardening**: Added `runCatching` guards around overlay attachment, activity launches, and lifecycle callbacks, plus `@Keep` and ProGuard rules for all custom activities, services, motion, and power utilities.
+
+### Removed
+- **Floating Mini-Player / Now Playing Pill**: Removed the floating media capsule overlay, `MediaSessionManager` listeners, Smart App Vault embed, and related settings/strings to eliminate unnecessary background media/notification wakeups.
+
 ## [16.2.0] - 2026-12-08
 ### Added
 - **App Usage Insights & Weekly Report**: 7-day screen time bar chart (`Canvas` themed with `MaterialTheme.colorScheme`), top 5 most-used apps of the week, and daily screen unlock/wakeup counts powered by `UsageStatsManager`.
@@ -9,9 +33,9 @@ All notable changes to **ZX Launcher** are listed here.
 - **Circle to Search & Digital Assistant**:
   - New **Circle to Search** action with automatic fallback to Google Lens / Google Search, available in Home button tap, Launcher Gestures, and Shake to Action.
   - Registered `VoiceInteractionService`, `VoiceInteractionSessionService`, and Assist Activity so ZX Launcher can be selected as Android's Default Digital Assistant for long-press Home from any screen.
-  - Dedicated **Circle to Search** settings page under Gestures with live Default Assistant status, shortcut to system Voice Input/Assistant settings, and quick test trigger.
+  - Dedicated **Circle to Search** settings page under **Gestures & Actions**.
 - **Layout Profiles**: Save and switch between multiple home screen layout profiles.
-- **Now Playing Media Pill & Notification Vault**: Floating Now Playing pill and searchable notification history vault via `ZXNotificationService`.
+- **Notification Vault**: Searchable notification history vault for locked and Focus Mode apps (disabled by default until explicitly enabled).
 - **Hidden Space & Decoy Mode**: Biometric and Master/Decoy PIN protected hidden app space accessible via secret search code or Edge Sidebar shortcut.
 - **Edge Sidebar & Quick Launch Pad**: Customizable edge handle with quick-launch app pad.
 - **Smart Folders & Home Auto-Grouper**: Automatic home screen app grouping and smart folder support.

@@ -67,6 +67,9 @@ import com.zzxxzzxxzx.zxlauncher.effects.ZxEffectsPreferences
 import com.zzxxzzxxzx.zxlauncher.media_notify.MediaNotifySettingsScreen
 import com.zzxxzzxxzx.zxlauncher.media_notify.NotificationVaultScreen
 import com.zzxxzzxxzx.zxlauncher.privacy.HiddenSpaceSettingsScreen
+import com.zzxxzzxxzx.zxlauncher.privacy.PrivacySecurityPreferences
+import com.zzxxzzxxzx.zxlauncher.privacy.ProtectedAppsScreen
+import com.zzxxzzxxzx.zxlauncher.settings.SettingsSearchScreen
 import com.zzxxzzxxzx.zxlauncher.sidebar.EdgeSidebarSettingsScreen
 import com.zzxxzzxxzx.zxlauncher.tools.ZxToolsPreferences
 import com.zzxxzzxxzx.zxlauncher.tools.wellbeing.AppWellbeingPreferences
@@ -124,6 +127,11 @@ fun PreferenceNavigation(
         composable<Dummy> {
             DummyPreference()
         }
+        composable<SettingsSearch>(
+            deepLinks = getDeepLink(SettingsSearch),
+        ) {
+            SettingsSearchScreen()
+        }
 
         composable<General>(
             deepLinks = getDeepLink(General),
@@ -180,6 +188,10 @@ fun PreferenceNavigation(
             deepLinks = getDeepLink(Widgets),
         ) { ZxWidgetsSettingsScreen() }
 
+        composable<PrivacySecurity>(
+            deepLinks = getDeepLink(PrivacySecurity),
+        ) { PrivacySecurityPreferences() }
+
         composable<ZxTools>(
             deepLinks = getDeepLink(ZxTools),
         ) { ZxToolsPreferences() }
@@ -198,7 +210,11 @@ fun PreferenceNavigation(
 
         composable<ZxEffects>(
             deepLinks = getDeepLink(ZxEffects),
-        ) { ZxEffectsPreferences() }
+        ) { ZxEffectsPreferences(showEdgeGlow = true, showShakeAction = false) }
+
+        composable<ShakeActionSettings>(
+            deepLinks = getDeepLink(ShakeActionSettings),
+        ) { ZxEffectsPreferences(showEdgeGlow = false, showShakeAction = true) }
 
         composable<AppDrawer>(
             deepLinks = getDeepLink(AppDrawer),
@@ -210,9 +226,8 @@ fun PreferenceNavigation(
             deepLinks = getDeepLink(AppLock),
         ) { AppLockPreferences() }
         composable<AppDrawerAppListToFolder> { backStackEntry ->
-            val args = backStackEntry.arguments!!
-            val folderInfoId = args.getInt("id")
-            SelectAppsForDrawerFolder(folderInfoId)
+            val route: AppDrawerAppListToFolder = backStackEntry.toRoute()
+            SelectAppsForDrawerFolder(route.id)
         }
         composable<AppDrawerFolder>(
             deepLinks = getDeepLink(AppDrawerFolder),
@@ -267,7 +282,7 @@ fun PreferenceNavigation(
         composable<SelectIcon> { backStackEntry ->
             val args: SelectIcon = backStackEntry.toRoute()
             val componentKey = args.componentKey
-            val key = ComponentKey.fromString(componentKey)!!
+            val key = ComponentKey.fromString(componentKey) ?: return@composable
             SelectIconPreference(key)
         }
         composable<IconPicker> { backStackEntry ->
@@ -316,6 +331,10 @@ fun PreferenceNavigation(
         composable<HiddenSpaceSettings>(
             deepLinks = getDeepLink(HiddenSpaceSettings),
         ) { HiddenSpaceSettingsScreen() }
+
+        composable<ProtectedApps>(
+            deepLinks = getDeepLink(ProtectedApps),
+        ) { ProtectedAppsScreen() }
 
         restoreBackupGraph()
         restoreNovaBackupGraph()

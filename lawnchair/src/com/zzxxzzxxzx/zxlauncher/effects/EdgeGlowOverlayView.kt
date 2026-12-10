@@ -78,6 +78,8 @@ class EdgeGlowOverlayView @JvmOverloads constructor(
     private var sweepGradient: SweepGradient? = null
     private var topHorizonShader: LinearGradient? = null
     private var bottomHorizonShader: LinearGradient? = null
+    private var rippleGradient: RadialGradient? = null
+    private var cachedTopPathLength: Float = 0f
     private var activeColors: IntArray = intArrayOf(Color.CYAN, Color.MAGENTA)
 
     private var currentConfig: EdgeGlowConfig = EdgeGlowConfig()
@@ -87,6 +89,7 @@ class EdgeGlowOverlayView @JvmOverloads constructor(
     private var speedMultiplier: Float = 1.0f
 
     private var animator: ValueAnimator? = null
+    private var onGlowFinished: (() -> Unit)? = null
 
     init {
         isClickable = false
@@ -94,15 +97,15 @@ class EdgeGlowOverlayView @JvmOverloads constructor(
         fitsSystemWindows = false
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
         visibility = GONE
-        setLayerType(LAYER_TYPE_HARDWARE, null)
     }
 
     override fun setInsets(insets: Rect) {
         // Intentionally ignored so the overlay spans 100% edge-to-edge under status & nav bars.
     }
 
-    fun playGlow(config: EdgeGlowConfig) {
+    fun playGlow(config: EdgeGlowConfig, onFinished: (() -> Unit)? = null) {
         stopGlow()
+        onGlowFinished = onFinished
 
         currentConfig = config
         activeColors = resolvePalette(config)
@@ -110,6 +113,7 @@ class EdgeGlowOverlayView @JvmOverloads constructor(
         speedMultiplier = config.speedMultiplier.coerceIn(0.5f, 2.5f)
         val durationMs = config.durationMs.coerceIn(3000L, 5000L)
 
+        setLayerType(LAYER_TYPE_HARDWARE, null)
         configurePaints()
         rebuildGeometryAndShaders(width, height)
         visibility = VISIBLE
@@ -133,16 +137,26 @@ class EdgeGlowOverlayView @JvmOverloads constructor(
             }
             addListener(
                 object : AnimatorListenerAdapter() {
-                    override fun onAnimationEnd(animation: Animator) {
+                    private var handled = false
+
+                    private fun finishGlow() {
+                        if (handled) return
+                        handled = true
                         fadeAlpha = 0f
                         visibility = GONE
+                        setLayerType(LAYER_TYPE_NONE, null)
                         animator = null
+                        val callback = onGlowFinished
+                        onGlowFinished = null
+                        callback?.invoke()
+                    }
+
+                    override fun onAnimationEnd(animation: Animator) {
+                        finishGlow()
                     }
 
                     override fun onAnimationCancel(animation: Animator) {
-                        fadeAlpha = 0f
-                        visibility = GONE
-                        animator = null
+                        finishGlow()
                     }
                 },
             )
@@ -151,11 +165,18 @@ class EdgeGlowOverlayView @JvmOverloads constructor(
     }
 
     fun stopGlow() {
+        onGlowFinished = null
         animator?.cancel()
         animator = null
         fadeAlpha = 0f
         progress = 0f
         visibility = GONE
+        setLayerType(LAYER_TYPE_NONE, null)
+    }
+
+    override fun onDetachedFromWindow() {
+        stopGlow()
+        super.onDetachedFromWindow()
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
@@ -165,7 +186,7 @@ class EdgeGlowOverlayView @JvmOverloads constructor(
 
     override fun onApplyWindowInsets(insets: android.view.WindowInsets): android.view.WindowInsets {
         if (width > 0 && height > 0) {
-            rebuildGeometryAndShaders(width, height)
+            rebuildGeometryAndShaders(width, height, insets)
         }
         return super.onApplyWindowInsets(insets)
     }
@@ -224,14 +245,13 @@ class EdgeGlowOverlayView @JvmOverloads constructor(
     }
 
     private fun drawDualCometTrail(canvas: Canvas) {
-        pathMeasure.setPath(topStartPath, true)
-        val totalLength = pathMeasure.length
+        val totalLength = cachedTopPathLength
         if (totalLength <= 1f) return
 
         val halfLength = totalLength * 0.5f
-        val cycle = (progress * 1.35f * speedMultiplier) % 1f
-        val headDist = cycle * halfLength
         val tailLength = totalLength * 0.24f
+        val cycle = (progress * 1.35f * speedMultiplier) % 1f
+        val headDist = cycle * (halfLength + tailLength)
 
         val shader = sweepGradient
         if (shader != null) {
@@ -294,12 +314,7 @@ class EdgeGlowOverlayView @JvmOverloads constructor(
         val alpha = (fadeAlpha * breath * 185f).toInt().coerceIn(0, 255)
 
         // Subtle horizontal color shift across top & bottom bands
-        val shiftX = sin(progress * 2.0 * PI * speedMultiplier).toFloat() * w * 0.12f
-
-        fillBloomPaint.maskFilter = BlurMaskFilter(
-            (strokeWidthPx * 3.5f).coerceAtLeast(dpToPx(12f)),
-            BlurMaskFilter.Blur.NORMAL,
-        )
+        val shiftX = sin(progress * 2.0 * PI * speedMultiplier).toFloat() * w * 0.14f
         fillBloomPaint.alpha = alpha
 
         // Top Horizon (under Status Bar)
@@ -334,33 +349,18 @@ class EdgeGlowOverlayView @JvmOverloads constructor(
     }
 
     private fun drawRipplePulse(canvas: Canvas) {
+        val rippleShader = rippleGradient ?: return
         val w = width.toFloat()
         val h = height.toFloat()
         val pulseCycle = (progress * 2.0f * speedMultiplier) % 1f
         val eased = 1f - (1f - pulseCycle) * (1f - pulseCycle)
         val pulseAlpha = sin(pulseCycle * PI).toFloat().coerceIn(0f, 1f)
 
-        val maxRadius = max(w, h) * 0.62f
-        val radius = (maxRadius * (0.18f + 0.82f * eased)).coerceAtLeast(16f)
-
-        val c0 = activeColors.first()
-        val c1 = activeColors[activeColors.size / 2]
-        val c2 = activeColors.last()
-
-        val rippleShader = RadialGradient(
-            w / 2f,
-            h / 2f,
-            radius,
-            intArrayOf(
-                Color.TRANSPARENT,
-                withAlpha(c0, 0.25f),
-                withAlpha(c1, 0.95f),
-                withAlpha(c2, 0.75f),
-                Color.TRANSPARENT,
-            ),
-            floatArrayOf(0f, 0.45f, 0.72f, 0.88f, 1f),
-            Shader.TileMode.CLAMP,
-        )
+        // Aspect-matched elliptical scale ensures the ripple washes evenly over all 4 edges & corners.
+        val scale = 0.82f + 0.65f * eased
+        shaderMatrix.setScale((w * 0.5f * scale).coerceAtLeast(16f), (h * 0.5f * scale).coerceAtLeast(16f))
+        shaderMatrix.postTranslate(w / 2f, h / 2f)
+        rippleShader.setLocalMatrix(shaderMatrix)
 
         val effectiveAlpha = fadeAlpha * (0.35f + 0.65f * pulseAlpha)
         outerBloomPaint.shader = rippleShader
@@ -380,6 +380,7 @@ class EdgeGlowOverlayView @JvmOverloads constructor(
         val outerBlur = (strokeWidthPx * 4.2f).coerceAtLeast(dpToPx(14f))
         val midBlur = (strokeWidthPx * 2.2f).coerceAtLeast(dpToPx(7f))
         val innerBlur = (strokeWidthPx * 0.9f).coerceAtLeast(dpToPx(3f))
+        val fillBlur = (strokeWidthPx * 3.5f).coerceAtLeast(dpToPx(12f))
 
         outerBloomPaint.strokeWidth = strokeWidthPx * 4.4f
         outerBloomPaint.maskFilter = BlurMaskFilter(outerBlur, BlurMaskFilter.Blur.NORMAL)
@@ -389,19 +390,27 @@ class EdgeGlowOverlayView @JvmOverloads constructor(
 
         innerFeatherPaint.strokeWidth = strokeWidthPx * 0.95f
         innerFeatherPaint.maskFilter = BlurMaskFilter(innerBlur, BlurMaskFilter.Blur.NORMAL)
+
+        fillBloomPaint.maskFilter = BlurMaskFilter(fillBlur, BlurMaskFilter.Blur.NORMAL)
     }
 
-    private fun rebuildGeometryAndShaders(w: Int, h: Int) {
+    private fun rebuildGeometryAndShaders(
+        w: Int,
+        h: Int,
+        insets: android.view.WindowInsets? = rootWindowInsets,
+    ) {
         if (w <= 0 || h <= 0) return
 
         // Flush to physical screen edges (0..w, 0..h) with exact 4-corner hardware radii
-        val radii = resolveCornerRadiiPx()
+        val radii = resolveCornerRadiiPx(insets)
         drawRect.set(0f, 0f, w.toFloat(), h.toFloat())
 
         borderPath.reset()
         borderPath.addRoundRect(drawRect, radii, Path.Direction.CW)
 
         buildTopCenteredPath(w.toFloat(), h.toFloat(), radii)
+        pathMeasure.setPath(topStartPath, true)
+        cachedTopPathLength = pathMeasure.length
         rebuildShaders(w.toFloat(), h.toFloat())
     }
 
@@ -453,7 +462,7 @@ class EdgeGlowOverlayView @JvmOverloads constructor(
         topHorizonShader = LinearGradient(
             0f,
             0f,
-            0f,
+            w * 0.28f,
             bandHeight,
             intArrayOf(
                 withAlpha(primary, 0.92f),
@@ -466,7 +475,7 @@ class EdgeGlowOverlayView @JvmOverloads constructor(
         )
 
         bottomHorizonShader = LinearGradient(
-            0f,
+            w * 0.28f,
             h,
             0f,
             h - bandHeight,
@@ -477,6 +486,24 @@ class EdgeGlowOverlayView @JvmOverloads constructor(
                 Color.TRANSPARENT,
             ),
             floatArrayOf(0f, 0.34f, 0.68f, 1f),
+            Shader.TileMode.CLAMP,
+        )
+
+        val c0 = palette.first()
+        val c1 = palette[palette.size / 2]
+        val c2 = palette.last()
+        rippleGradient = RadialGradient(
+            0f,
+            0f,
+            1f,
+            intArrayOf(
+                Color.TRANSPARENT,
+                withAlpha(c0, 0.30f),
+                withAlpha(c1, 0.95f),
+                withAlpha(c2, 0.78f),
+                Color.TRANSPARENT,
+            ),
+            floatArrayOf(0f, 0.55f, 0.80f, 0.92f, 1f),
             Shader.TileMode.CLAMP,
         )
     }
@@ -517,10 +544,10 @@ class EdgeGlowOverlayView @JvmOverloads constructor(
                 config.colorPreset.colors.toIntArray()
             }
             EdgeGlowColorMode.CUSTOM_SOLID -> {
-                intArrayOf(config.customSolidColor)
+                intArrayOf(config.customSolidColor or 0xFF000000.toInt())
             }
             EdgeGlowColorMode.CUSTOM_GRADIENT -> {
-                val list = config.customGradientColors
+                val list = config.customGradientColors.map { it or 0xFF000000.toInt() }
                 when {
                     list.isEmpty() -> intArrayOf(0xFF00E5FF.toInt(), 0xFFD500F9.toInt())
                     list.size == 1 -> intArrayOf(list[0], shiftHue(list[0]))
@@ -530,18 +557,13 @@ class EdgeGlowOverlayView @JvmOverloads constructor(
         }
     }
 
-    private fun resolveCornerRadiiPx(): FloatArray {
+    private fun resolveCornerRadiiPx(insets: android.view.WindowInsets? = rootWindowInsets): FloatArray {
         val fallback = dpToPx(28f)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            val insets = rootWindowInsets
-            val tl = insets?.getRoundedCorner(RoundedCorner.POSITION_TOP_LEFT)?.radius?.takeIf { it > 0 }?.toFloat()
-                ?: fallback
-            val tr = insets?.getRoundedCorner(RoundedCorner.POSITION_TOP_RIGHT)?.radius?.takeIf { it > 0 }?.toFloat()
-                ?: tl
-            val br = insets?.getRoundedCorner(RoundedCorner.POSITION_BOTTOM_RIGHT)?.radius?.takeIf { it > 0 }?.toFloat()
-                ?: tl
-            val bl = insets?.getRoundedCorner(RoundedCorner.POSITION_BOTTOM_LEFT)?.radius?.takeIf { it > 0 }?.toFloat()
-                ?: br
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && insets != null) {
+            val tl = insets.getRoundedCorner(RoundedCorner.POSITION_TOP_LEFT)?.radius?.toFloat() ?: 0f
+            val tr = insets.getRoundedCorner(RoundedCorner.POSITION_TOP_RIGHT)?.radius?.toFloat() ?: tl
+            val br = insets.getRoundedCorner(RoundedCorner.POSITION_BOTTOM_RIGHT)?.radius?.toFloat() ?: tl
+            val bl = insets.getRoundedCorner(RoundedCorner.POSITION_BOTTOM_LEFT)?.radius?.toFloat() ?: br
             return floatArrayOf(tl, tl, tr, tr, br, br, bl, bl)
         }
         return floatArrayOf(fallback, fallback, fallback, fallback, fallback, fallback, fallback, fallback)

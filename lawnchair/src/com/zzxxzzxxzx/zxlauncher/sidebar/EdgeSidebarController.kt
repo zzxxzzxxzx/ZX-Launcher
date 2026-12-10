@@ -1,5 +1,6 @@
 package com.zzxxzzxxzx.zxlauncher.sidebar
 
+import android.annotation.SuppressLint
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
@@ -42,7 +43,7 @@ class EdgeSidebarController(
             return
         }
 
-        isHomeState = launcher.stateManager.state == LauncherState.NORMAL
+        isHomeState = runCatching { launcher.stateManager.state == LauncherState.NORMAL }.getOrDefault(true)
         ensureHandleAttached(config)
         applyHandleLayout(config)
         registerStateListener()
@@ -58,7 +59,7 @@ class EdgeSidebarController(
         unregisterStateListener()
         val view = handleView
         if (view != null) {
-            (view.parent as? ViewGroup)?.removeView(view)
+            runCatching { (view.parent as? ViewGroup)?.removeView(view) }
             handleView = null
         }
     }
@@ -66,21 +67,26 @@ class EdgeSidebarController(
     private fun ensureHandleAttached(config: EdgeSidebarConfig) {
         if (handleView != null) return
         val dragLayer = launcher.dragLayer ?: return
-        val view = EdgeSidebarHandleView(launcher) {
-            QuickLaunchPadActivity.launch(launcher)
+        runCatching {
+            val view = EdgeSidebarHandleView(launcher) {
+                QuickLaunchPadActivity.launch(launcher)
+            }
+            val lp = buildLayoutParams(config)
+            dragLayer.addView(view, lp)
+            handleView = view
         }
-        val lp = buildLayoutParams(config)
-        dragLayer.addView(view, lp)
-        handleView = view
     }
 
     private fun applyHandleLayout(config: EdgeSidebarConfig) {
         val view = handleView ?: return
-        view.configure(config.side, config.handleOpacity)
-        view.layoutParams = buildLayoutParams(config)
-        view.bringToFront()
+        runCatching {
+            view.configure(config.side, config.handleOpacity)
+            view.layoutParams = buildLayoutParams(config)
+            view.bringToFront()
+        }
     }
 
+    @SuppressLint("RtlHardcoded")
     private fun buildLayoutParams(config: EdgeSidebarConfig): InsettableFrameLayout.LayoutParams {
         val handleWidthPx = dp(24)
         val handleHeightPx = dp(112)
@@ -90,9 +96,9 @@ class EdgeSidebarController(
             .coerceIn(dp(64), (screenHeight - handleHeightPx - dp(64)).coerceAtLeast(dp(64)))
 
         val horizontalGravity = if (config.side == EdgeSidebarSide.LEFT) {
-            Gravity.START
+            Gravity.LEFT
         } else {
-            Gravity.END
+            Gravity.RIGHT
         }
 
         return InsettableFrameLayout.LayoutParams(handleWidthPx, handleHeightPx).apply {
@@ -113,8 +119,10 @@ class EdgeSidebarController(
 
     private fun registerStateListener() {
         if (stateListenerRegistered) return
-        launcher.stateManager.addStateListener(stateListener)
-        stateListenerRegistered = true
+        runCatching {
+            launcher.stateManager.addStateListener(stateListener)
+            stateListenerRegistered = true
+        }
     }
 
     private fun unregisterStateListener() {

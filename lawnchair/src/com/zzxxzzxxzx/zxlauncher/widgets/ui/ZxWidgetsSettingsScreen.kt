@@ -29,7 +29,9 @@ import com.android.launcher3.R
 import com.zzxxzzxxzx.zxlauncher.widgets.core.WidgetRefreshInterval
 import com.zzxxzzxxzx.zxlauncher.widgets.core.WidgetUpdateScheduler
 import com.zzxxzzxxzx.zxlauncher.widgets.core.ZxWidgetPreferences
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @Composable
 fun ZxWidgetsSettingsScreen(
@@ -95,13 +97,17 @@ fun ZxWidgetsSettingsScreen(
                 label = stringResource(id = R.string.zx_widget_refresh_all_now),
                 subtitle = stringResource(id = R.string.zx_widget_refresh_all_now_desc),
                 onClick = {
-                    WidgetUpdateScheduler.sync(context)
-                    WidgetUpdateScheduler.refreshAllWidgets(context, onlyAutoEligible = false)
-                    Toast.makeText(
-                        context,
-                        R.string.zx_widget_refreshed_toast,
-                        Toast.LENGTH_SHORT,
-                    ).show()
+                    scope.launch {
+                        WidgetUpdateScheduler.sync(context)
+                        withContext(Dispatchers.IO) {
+                            WidgetUpdateScheduler.refreshAllWidgets(context, onlyAutoEligible = false)
+                        }
+                        Toast.makeText(
+                            context,
+                            R.string.zx_widget_refreshed_toast,
+                            Toast.LENGTH_SHORT,
+                        ).show()
+                    }
                 },
             )
         }

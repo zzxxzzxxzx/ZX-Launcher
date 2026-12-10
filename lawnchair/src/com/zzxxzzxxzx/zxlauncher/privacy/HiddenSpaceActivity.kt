@@ -9,9 +9,18 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.Keep
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -47,9 +56,14 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -58,6 +72,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -65,11 +80,18 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
 import app.lawnchair.applock.AppLockAuthActivity
+import app.lawnchair.applock.AppLockManager
 import app.lawnchair.ui.theme.LawnchairTheme
 import com.android.launcher3.R
+import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXHaptics
+import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXMotionSpecs
+import com.zzxxzzxxzx.zxlauncher.ui.motion.expressivePressScale
+import com.zzxxzzxxzx.zxlauncher.ui.motion.rememberExpressiveMotionEnabled
+import kotlin.math.roundToInt
 
 /**
  * Hidden Space & Decoy Mode Activity.
@@ -93,12 +115,14 @@ class HiddenSpaceActivity : ComponentActivity() {
     companion object {
         @JvmStatic
         fun launch(context: Context) {
-            val intent = Intent(context, HiddenSpaceActivity::class.java).apply {
-                if (context !is Activity) {
-                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            runCatching {
+                val intent = Intent(context, HiddenSpaceActivity::class.java).apply {
+                    if (context !is Activity) {
+                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    }
                 }
+                context.startActivity(intent)
             }
-            context.startActivity(intent)
         }
     }
 }
@@ -108,6 +132,8 @@ private fun HiddenSpaceRoot(
     onClose: () -> Unit,
 ) {
     val context = LocalContext.current
+    val view = LocalView.current
+    val expressiveEnabled = rememberExpressiveMotionEnabled()
     val config by HiddenSpaceStorage.state.collectAsState()
 
     val hasAnyPin = config.masterPinHash.isNotEmpty() || config.decoyPinHash.isNotEmpty()
@@ -120,13 +146,32 @@ private fun HiddenSpaceRoot(
     }
     var pinInput by remember { mutableStateOf("") }
     var pinError by remember { mutableStateOf(false) }
+    var shakeTrigger by remember { mutableIntStateOf(0) }
     var autoBiometricLaunched by remember { mutableStateOf(false) }
+    val lifecycleOwner = LocalLifecycleOwner.current
+
+    // Re-lock Hidden Space whenever the Activity goes to background or screen turns off.
+    DisposableEffect(lifecycleOwner, requiresGate) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_STOP && requiresGate) {
+                unlockState = HiddenSpaceUnlockResult.DENIED
+                pinInput = ""
+                pinError = false
+                autoBiometricLaunched = false
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
 
     val biometricLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.StartActivityForResult(),
     ) { result ->
         if (result.resultCode == Activity.RESULT_OK) {
+            ZXHaptics.confirm(view)
             unlockState = HiddenSpaceUnlockResult.REAL_SPACE
+        } else {
+            ZXHaptics.reject(view)
         }
     }
 
@@ -170,12 +215,30 @@ private fun HiddenSpaceRoot(
             }
         },
     ) { innerPadding ->
-        if (unlockState == HiddenSpaceUnlockResult.DENIED) {
+        AnimatedContent(
+            targetState = unlockState,
+            transitionSpec = {
+                (scaleIn(
+                    initialScale = 0.92f,
+                    animationSpec = ZXMotionSpecs.spatialSpec(expressiveEnabled),
+                ) + fadeIn(
+                    animationSpec = ZXMotionSpecs.effectsSpec(expressiveEnabled),
+                )) togetherWith (scaleOut(
+                    targetScale = 0.96f,
+                    animationSpec = ZXMotionSpecs.effectsSpec(expressiveEnabled),
+                ) + fadeOut(
+                    animationSpec = ZXMotionSpecs.effectsSpec(expressiveEnabled),
+                ))
+            },
+            label = "hidden_space_unlock_transition",
+        ) { currentUnlockState ->
+        if (currentUnlockState == HiddenSpaceUnlockResult.DENIED) {
             HiddenSpaceUnlockGate(
                 showPinInput = hasAnyPin,
                 showBiometricButton = config.requireBiometric,
                 pinInput = pinInput,
                 pinError = pinError,
+                shakeTrigger = shakeTrigger,
                 onPinChange = {
                     pinInput = it.filter(Char::isDigit).take(8)
                     pinError = false
@@ -184,12 +247,16 @@ private fun HiddenSpaceRoot(
                     val eval = HiddenSpaceStorage.evaluatePin(context, pinInput)
                     if (eval == HiddenSpaceUnlockResult.DENIED) {
                         pinError = true
+                        shakeTrigger++
+                        ZXHaptics.reject(view)
                     } else {
                         pinError = false
+                        ZXHaptics.confirm(view)
                         unlockState = eval
                     }
                 },
                 onLaunchBiometric = {
+                    ZXHaptics.contextClick(view)
                     biometricLauncher.launch(AppLockAuthActivity.createSettingsGateIntent(context))
                 },
                 modifier = Modifier
@@ -198,9 +265,9 @@ private fun HiddenSpaceRoot(
                     .padding(24.dp),
             )
         } else {
-            val targetPackages = when (unlockState) {
+            val targetPackages = when (currentUnlockState) {
                 HiddenSpaceUnlockResult.REAL_SPACE -> config.hiddenPackages
-                HiddenSpaceUnlockResult.DECOY_SPACE -> config.decoyPackages
+                HiddenSpaceUnlockResult.DECOY_SPACE -> config.decoyPackages - config.hiddenPackages
                 HiddenSpaceUnlockResult.DENIED -> emptySet()
             }
 
@@ -237,11 +304,15 @@ private fun HiddenSpaceRoot(
                         HiddenSpaceAppTile(
                             app = app,
                             onClick = {
-                                val launchIntent = context.packageManager
+                                ZXHaptics.clockTick(view)
+                                val appContext = context.applicationContext
+                                val launchIntent = appContext.packageManager
                                     .getLaunchIntentForPackage(app.packageName)
                                 if (launchIntent != null) {
                                     launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                                    runCatching { context.startActivity(launchIntent) }
+                                    AppLockManager.launchWithAppLock(appContext, app.packageName) {
+                                        runCatching { appContext.startActivity(launchIntent) }
+                                    }
                                     onClose()
                                 }
                             },
@@ -249,6 +320,7 @@ private fun HiddenSpaceRoot(
                     }
                 }
             }
+        }
         }
     }
 }
@@ -259,18 +331,37 @@ private fun HiddenSpaceUnlockGate(
     showBiometricButton: Boolean,
     pinInput: String,
     pinError: Boolean,
+    shakeTrigger: Int,
     onPinChange: (String) -> Unit,
     onSubmitPin: () -> Unit,
     onLaunchBiometric: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val expressiveEnabled = rememberExpressiveMotionEnabled()
+    val shakeOffsetPx = remember { Animatable(0f) }
+
+    LaunchedEffect(shakeTrigger) {
+        if (shakeTrigger > 0 && expressiveEnabled) {
+            shakeOffsetPx.snapTo(0f)
+            val offsets = listOf(-28f, 26f, -18f, 12f, 0f)
+            for (target in offsets) {
+                shakeOffsetPx.animateTo(
+                    targetValue = target,
+                    animationSpec = ZXMotionSpecs.expressiveShakeSpring(),
+                )
+            }
+        }
+    }
+
     Column(
         modifier = modifier,
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
         Surface(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .offset { IntOffset(shakeOffsetPx.value.roundToInt(), 0) },
             shape = RoundedCornerShape(24.dp),
             color = MaterialTheme.colorScheme.surfaceColorAtElevation(2.dp),
         ) {
@@ -371,11 +462,20 @@ private fun HiddenSpaceAppTile(
     val iconBitmap = remember(app.packageName) {
         runCatching { app.icon?.toBitmap(128, 128)?.asImageBitmap() }.getOrNull()
     }
+    val interactionSource = remember { MutableInteractionSource() }
 
     Column(
         modifier = Modifier
+            .expressivePressScale(
+                interactionSource = interactionSource,
+                pressedScale = ZXMotionSpecs.PRESS_SCALE_TILE,
+            )
             .clip(RoundedCornerShape(14.dp))
-            .clickable(onClick = onClick)
+            .clickable(
+                interactionSource = interactionSource,
+                indication = androidx.compose.material3.ripple(),
+                onClick = onClick,
+            )
             .padding(vertical = 8.dp, horizontal = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(6.dp),

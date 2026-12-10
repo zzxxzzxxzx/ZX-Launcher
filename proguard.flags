@@ -60,6 +60,40 @@
   *;
 }
 
+# ZX Minimal Glance AppWidget
+-keep class app.lawnchair.widget.zxglance.ZxMinimalGlanceProvider { *; }
+-keep class app.lawnchair.widget.zxglance.ZxMinimalGlanceConfigureActivity { *; }
+
+# App Lock & Biometric
+-keep class androidx.biometric.** { *; }
+-keep class app.lawnchair.applock.** { *; }
+
+# App Drawer Custom Tabs, Navigation Routes & Kotlinx Serialization
+-keep class app.lawnchair.allapps.tabs.** { *; }
+-keepclassmembers class app.lawnchair.allapps.tabs.** { *; }
+-keep class app.lawnchair.allapps.tabs.*$$serializer { *; }
+-keep class app.lawnchair.allapps.tabs.*$Companion { *; }
+-keep class app.lawnchair.allapps.views.** { *; }
+-keep class app.lawnchair.allapps.LawnchairAlphabeticalAppsList { *; }
+-keep class app.lawnchair.ui.preferences.navigation.** { *; }
+-keep class app.lawnchair.ui.preferences.navigation.*$$serializer { *; }
+-keep class app.lawnchair.ui.preferences.navigation.*$Companion { *; }
+-keepclassmembers class * {
+    @kotlinx.serialization.Serializable <fields>;
+}
+-if @kotlinx.serialization.Serializable class **
+-keepclassmembers class <1> {
+    static <1>$Companion Companion;
+}
+-if @kotlinx.serialization.Serializable class **
+-keepclassmembers class <1>$Companion {
+    kotlinx.serialization.KSerializer serializer(...);
+}
+
+# In-App Crash Catcher
+-keep class app.lawnchair.ui.crash.CrashActivity { *; }
+-keep class app.lawnchair.util.CrashHandler { *; }
+
 # ZX Native Widget Suite & JobScheduler Update Service
 -keep class com.zzxxzzxxzx.zxlauncher.widgets.** { *; }
 -keepclassmembers class com.zzxxzzxxzx.zxlauncher.widgets.** { *; }
@@ -101,7 +135,14 @@
 -keepclassmembers class com.zzxxzzxxzx.zxlauncher.privacy.** { *; }
 -keep class com.zzxxzzxxzx.zxlauncher.privacy.*$$serializer { *; }
 -keep class com.zzxxzzxxzx.zxlauncher.privacy.*$Companion { *; }
+-keep class com.zzxxzzxxzx.zxlauncher.settings.** { *; }
+-keepclassmembers class com.zzxxzzxxzx.zxlauncher.settings.** { *; }
 -keep class com.zzxxzzxxzx.zxlauncher.assistant.** { *; }
 -keepclassmembers class com.zzxxzzxxzx.zxlauncher.assistant.** { *; }
+-keep class com.zzxxzzxxzx.zxlauncher.ui.motion.** { *; }
+-keepclassmembers class com.zzxxzzxxzx.zxlauncher.ui.motion.** { *; }
+-keep class com.zzxxzzxxzx.zxlauncher.tools.power.** { *; }
+-keepclassmembers class com.zzxxzzxxzx.zxlauncher.tools.power.** { *; }
 -keep class * extends android.service.voice.VoiceInteractionService { *; }
 -keep class * extends android.service.voice.VoiceInteractionSessionService { *; }
+-keep class * extends android.service.notification.NotificationListenerService { *; }

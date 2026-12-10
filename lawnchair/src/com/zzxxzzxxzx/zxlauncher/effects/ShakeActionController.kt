@@ -1,7 +1,9 @@
 package com.zzxxzzxxzx.zxlauncher.effects
 
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
@@ -11,6 +13,7 @@ import android.hardware.camera2.CameraManager
 import android.os.SystemClock
 import android.provider.MediaStore
 import android.widget.Toast
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import app.lawnchair.LawnchairLauncher
 import app.lawnchair.gestures.handlers.SleepGestureHandler
@@ -36,13 +39,24 @@ class ShakeActionController(
     }
 
     private var isRegistered = false
+    private var screenOffReceiverRegistered = false
     private var torchCallbackRegistered = false
     private var isTorchOn = false
     private var cachedTorchCameraId: String? = null
+    private var cachedConfig: ShakeActionConfig = ShakeActionConfig()
 
     private var lastShakeEventMs = 0L
     private var lastTriggerMs = 0L
     private var shakeCount = 0
+
+    private val screenOffReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            if (intent?.action == Intent.ACTION_SCREEN_OFF) {
+                unregisterSensor()
+                unregisterTorchCallbackIfNeeded()
+            }
+        }
+    }
 
     private val torchCallback = object : CameraManager.TorchCallback() {
         override fun onTorchModeChanged(cameraId: String, enabled: Boolean) {
@@ -54,33 +68,62 @@ class ShakeActionController(
 
     fun onResume() {
         val config = ZxEffectsStorage.ensureLoaded(launcher).shakeAction
+        cachedConfig = config
         if (!config.enabled || config.action == ShakeActionType.NONE) {
             unregisterSensor()
+            unregisterScreenOffReceiver()
+            unregisterTorchCallbackIfNeeded()
             return
         }
+        registerScreenOffReceiver()
         registerSensor()
         if (config.action == ShakeActionType.TOGGLE_FLASHLIGHT) {
             registerTorchCallbackIfNeeded()
+        } else {
+            unregisterTorchCallbackIfNeeded()
         }
     }
 
     fun onPause() {
         unregisterSensor()
+        unregisterScreenOffReceiver()
         unregisterTorchCallbackIfNeeded()
     }
 
     fun onDestroy() {
         unregisterSensor()
+        unregisterScreenOffReceiver()
         unregisterTorchCallbackIfNeeded()
+    }
+
+    private fun registerScreenOffReceiver() {
+        if (screenOffReceiverRegistered) return
+        runCatching {
+            ContextCompat.registerReceiver(
+                launcher,
+                screenOffReceiver,
+                IntentFilter(Intent.ACTION_SCREEN_OFF),
+                ContextCompat.RECEIVER_NOT_EXPORTED,
+            )
+            screenOffReceiverRegistered = true
+        }
+    }
+
+    private fun unregisterScreenOffReceiver() {
+        if (!screenOffReceiverRegistered) return
+        runCatching { launcher.unregisterReceiver(screenOffReceiver) }
+        screenOffReceiverRegistered = false
     }
 
     private fun registerSensor() {
         if (isRegistered) return
         val sm = sensorManager ?: return
         val accelerometer = sm.getDefaultSensor(Sensor.TYPE_ACCELEROMETER) ?: return
-        sm.registerListener(this, accelerometer, SensorManager.SENSOR_DELAY_UI)
-        isRegistered = true
-        shakeCount = 0
+        runCatching {
+            sm.registerListener(this, accelerometer, SensorManager.SENSOR_DELAY_UI)
+            isRegistered = true
+            shakeCount = 0
+        }
     }
 
     private fun unregisterSensor() {
@@ -109,8 +152,9 @@ class ShakeActionController(
     }
 
     override fun onSensorChanged(event: SensorEvent?) {
-        if (event == null || event.sensor.type != Sensor.TYPE_ACCELEROMETER) return
-        val config = ZxEffectsStorage.ensureLoaded(launcher).shakeAction
+        if (event == null || event.sensor?.type != Sensor.TYPE_ACCELEROMETER) return
+        if (event.values == null || event.values.size < 3) return
+        val config = cachedConfig
         if (!config.enabled || config.action == ShakeActionType.NONE) return
 
         val gX = event.values[0] / SensorManager.GRAVITY_EARTH
@@ -127,7 +171,11 @@ class ShakeActionController(
         val now = SystemClock.elapsedRealtime()
         if (now - lastTriggerMs < COOLDOWN_MS) return
 
-        if (now - lastShakeEventMs > SHAKE_WINDOW_MS) {
+        val elapsedSinceLastPeak = now - lastShakeEventMs
+        if (shakeCount > 0 && elapsedSinceLastPeak < MIN_PEAK_GAP_MS) {
+            return
+        }
+        if (elapsedSinceLastPeak > SHAKE_WINDOW_MS) {
             shakeCount = 0
         }
         lastShakeEventMs = now
@@ -151,7 +199,9 @@ class ShakeActionController(
             ShakeActionType.GO_TO_FIRST_HOME -> goToFirstHomePage()
             ShakeActionType.CIRCLE_TO_SEARCH -> {
                 launcher.runOnUiThread {
-                    CircleToSearchLauncher.launch(launcher)
+                    if (!launcher.isDestroyed && !launcher.isFinishing) {
+                        runCatching { CircleToSearchLauncher.launch(launcher) }
+                    }
                 }
             }
         }
@@ -199,10 +249,13 @@ class ShakeActionController(
 
     private fun goToFirstHomePage() {
         launcher.runOnUiThread {
-            if (!launcher.isInState(LauncherState.NORMAL)) {
-                launcher.stateManager.goToState(LauncherState.NORMAL)
+            if (launcher.isDestroyed || launcher.isFinishing) return@runOnUiThread
+            runCatching {
+                if (!launcher.isInState(LauncherState.NORMAL)) {
+                    launcher.stateManager.goToState(LauncherState.NORMAL)
+                }
+                launcher.workspace?.snapToPage(0)
             }
-            launcher.workspace?.snapToPage(0)
         }
     }
 
@@ -221,6 +274,7 @@ class ShakeActionController(
 
     companion object {
         private const val SHAKE_WINDOW_MS = 500L
+        private const val MIN_PEAK_GAP_MS = 100L
         private const val COOLDOWN_MS = 1200L
         private const val REQUIRED_SHAKE_PEAKS = 2
     }

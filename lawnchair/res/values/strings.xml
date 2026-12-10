@@ -192,36 +192,42 @@
     <!-- Shown on large screens until a settings page is picked from the menu beside it. -->
     <string name="settings_pick_a_page">Pick a setting from the menu</string>
 
-    <string name="general_label">General</string>
-    <string name="general_description">Colors, icon packs, notification dots</string>
+    <string name="general_label">Appearance &amp; Effects</string>
+    <string name="general_description">Theme colors, icons, fonts, and Edge Glow</string>
 
-    <string name="home_screen_label">Home screen</string>
-    <string name="home_screen_description">Feed, grid, icons</string>
+    <string name="home_screen_label">Home Screen</string>
+    <string name="home_screen_description">Layout, Dock, folders, widgets, and auto-pack</string>
+    <string name="home_screen_components_section">Home Screen Components</string>
 
     <string name="home_screen_actions">Home screen actions</string>
 
     <string name="dock_label">Dock</string>
-    <string name="dock_description">Search bar, icon count</string>
+    <string name="dock_description">Bottom shortcut bar and search bar</string>
 
-    <string name="app_drawer_label">App drawer</string>
-    <string name="app_drawer_description">Hidden apps, column count, icons</string>
+    <string name="app_drawer_label">App Drawer</string>
+    <string name="app_drawer_description">Scrolling style, background, and category tabs</string>
 
-    <string name="drawer_search_label">Drawer search</string>
-    <string name="drawer_search_description">Web suggestions, global search</string>
+    <string name="drawer_search_label">Search</string>
+    <string name="drawer_search_description">Search bar and web suggestions</string>
 
     <string name="folders_label">Folders</string>
-    <string name="folders_description">Row and column count</string>
+    <string name="folders_description">Folder layout, shape, and preview style</string>
 
-    <string name="gestures_label">Gestures</string>
-    <string name="gestures_description">Taps and swipes</string>
+    <string name="gestures_label">Gestures &amp; Actions</string>
+    <string name="gestures_description">Swipes, taps, Shake to Action, and Circle to Search</string>
 
     <string name="quickstep_label">Recents screen</string>
     <string name="quickstep_description">Clear all button, corner radius</string>
 
-    <string name="backup_and_restore_label">Backup and restore</string>
-    <string name="backup_and_restore_description">Save current setup, restore backups</string>
+    <string name="backup_and_restore_label">Backup &amp; Restore</string>
+    <string name="backup_and_restore_description">Save and restore layout, tabs, and App Lock (.zxbackup)</string>
 
     <string name="about_label">About</string>
+
+    <string name="privacy_security_label">Privacy &amp; Security</string>
+    <string name="privacy_security_description">App Lock, Hidden Apps, Hidden Space &amp; Notification Vault</string>
+    <string name="privacy_security_apps_section">App Privacy</string>
+    <string name="hidden_apps_summary">Hide apps from App Drawer and search</string>
 
     <string name="app_info_drop_target_label">App info</string>
     <string name="debug_restart_launcher">Restart ZX Launcher</string>
@@ -1115,11 +1121,11 @@
     <string name="backup_summary_warning">Restoring will overwrite your current layout and settings, then restart the launcher.</string>
     <string name="backup_summary_unknown">Unknown</string>
 
-    <!-- ZX Minimal Glance Widget -->
-    <string name="zx_minimal_glance_name">ZX Minimal Glance</string>
-    <string name="zx_minimal_glance_description">Minimal Deep Navy clock, date, and battery glance widget</string>
+    <!-- Minimal Glance Widget -->
+    <string name="zx_minimal_glance_name">Minimal Glance</string>
+    <string name="zx_minimal_glance_description">Clean clock, date, and battery widget</string>
     <string name="zx_minimal_glance_battery_desc">Battery level</string>
-    <string name="zx_minimal_glance_config_title">Customize ZX Minimal Glance</string>
+    <string name="zx_minimal_glance_config_title">Customize Minimal Glance</string>
     <string name="zx_minimal_glance_config_opacity">Background Opacity</string>
     <string name="zx_minimal_glance_config_show_battery">Show Battery Percentage</string>
     <string name="zx_minimal_glance_config_show_battery_desc">Display device battery percentage and charging status</string>
@@ -1127,7 +1133,7 @@
 
     <!-- App Lock -->
     <string name="app_lock_label">App Lock</string>
-    <string name="app_lock_description">Require authentication before opening selected apps</string>
+    <string name="app_lock_description">Lock apps with fingerprint, face, or PIN</string>
     <string name="app_lock_prompt_title">Authentication required</string>
     <string name="app_lock_prompt_subtitle">Unlock to open %1$s</string>
     <string name="app_lock_prompt_subtitle_generic">Verify your identity to continue</string>
@@ -1175,19 +1181,19 @@
     <string name="crash_action_restart">Restart</string>
     <string name="crash_log_copied">Error log copied to clipboard</string>
 
-    <!-- ZX Native Widget Suite -->
+    <!-- Native Widget Suite -->
     <string name="zx_widgets_settings_title">Widgets</string>
-    <string name="zx_widgets_settings_description">Configure ZX Native Widget refresh frequency and updates</string>
+    <string name="zx_widgets_settings_description">Manage built-in widgets and update frequency</string>
     <string name="zx_widgets_settings_actions_heading">Actions</string>
-    <string name="zx_widget_config_title">Customize ZX Widget</string>
+    <string name="zx_widget_config_title">Customize Widget</string>
     <string name="zx_widget_config_preview_summary">Opacity %1$d%% · %2$s</string>
 
     <!-- Widget Refresh Interval -->
-    <string name="zx_widget_refresh_interval_title">Widget Refresh Interval</string>
-    <string name="zx_widget_refresh_interval_global_desc">Default update schedule for all ZX Native Widgets. Individual widgets can override this setting.</string>
+    <string name="zx_widget_refresh_interval_title">Widget Update Frequency</string>
+    <string name="zx_widget_refresh_interval_global_desc">Default update schedule for built-in widgets (can be customized per widget)</string>
     <string name="zx_widget_refresh_use_global">Use Default Setting</string>
-    <string name="zx_widget_refresh_smart">Smart / Screen-On Only</string>
-    <string name="zx_widget_refresh_smart_desc">Updates when screen turns on or battery changes without waking the device while asleep</string>
+    <string name="zx_widget_refresh_smart">Smart (Screen-On Only)</string>
+    <string name="zx_widget_refresh_smart_desc">Updates only when you turn on the screen for maximum battery life</string>
     <string name="zx_widget_refresh_15m">Every 15 Minutes</string>
     <string name="zx_widget_refresh_15m_desc">Periodic background update every 15 minutes</string>
     <string name="zx_widget_refresh_30m">Every 30 Minutes</string>
@@ -1197,46 +1203,46 @@
     <string name="zx_widget_refresh_manual">Manual Tap Only</string>
     <string name="zx_widget_refresh_manual_desc">Updates only when you tap the refresh button on a widget</string>
     <string name="zx_widget_refresh_all_now">Refresh All Widgets Now</string>
-    <string name="zx_widget_refresh_all_now_desc">Immediately update all active ZX Native Widgets on your home screen</string>
-    <string name="zx_widget_refreshed_toast">ZX widgets refreshed</string>
+    <string name="zx_widget_refresh_all_now_desc">Immediately update all active widgets on your home screen</string>
+    <string name="zx_widget_refreshed_toast">Widgets refreshed</string>
     <string name="zx_widget_refresh_now">Refresh</string>
 
-    <!-- 1. ZX Analog Clock -->
-    <string name="zx_widget_analog_clock_name">ZX Analog Clock</string>
+    <!-- 1. Analog Clock -->
+    <string name="zx_widget_analog_clock_name">Analog Clock</string>
     <string name="zx_widget_analog_clock_desc">Minimal Material 3 analog clock with Dynamic Color dial and hands</string>
 
-    <!-- 2. ZX Vertical Dual-Tone Clock -->
-    <string name="zx_widget_vertical_clock_name">ZX Vertical Clock</string>
+    <!-- 2. Vertical Dual-Tone Clock -->
+    <string name="zx_widget_vertical_clock_name">Vertical Clock</string>
     <string name="zx_widget_vertical_clock_desc">Modern stacked dual-tone digital clock with date</string>
 
-    <!-- 3. ZX Search & Quick Pill -->
-    <string name="zx_widget_search_pill_name">ZX Search Pill</string>
+    <!-- 3. Search & Quick Pill -->
+    <string name="zx_widget_search_pill_name">Search Pill</string>
     <string name="zx_widget_search_pill_desc">Capsule search bar with quick voice search and camera shortcuts</string>
     <string name="zx_widget_search_hint">Search…</string>
     <string name="zx_widget_voice_search_desc">Voice search</string>
     <string name="zx_widget_camera_shortcut_desc">Open camera</string>
 
-    <!-- 4. ZX System & Battery Monitor -->
-    <string name="zx_widget_system_monitor_name">ZX System Monitor</string>
+    <!-- 4. System & Battery Monitor -->
+    <string name="zx_widget_system_monitor_name">System Monitor</string>
     <string name="zx_widget_system_monitor_desc">Clean dashboard showing battery level, free RAM, and available storage</string>
     <string name="zx_widget_sysmon_battery">Battery</string>
     <string name="zx_widget_sysmon_ram">Free RAM</string>
     <string name="zx_widget_sysmon_storage">Storage</string>
 
-    <!-- 5. ZX Quick Toggles Bar -->
-    <string name="zx_widget_quick_toggles_name">ZX Quick Toggles</string>
-    <string name="zx_widget_quick_toggles_desc">Quick shortcuts for Wi-Fi, Bluetooth, Sound, and ZX Launcher Settings</string>
+    <!-- 5. Quick Toggles Bar -->
+    <string name="zx_widget_quick_toggles_name">Quick Toggles</string>
+    <string name="zx_widget_quick_toggles_desc">Quick shortcuts for Wi-Fi, Bluetooth, Sound, and Launcher Settings</string>
     <string name="zx_widget_toggle_wifi">Wi-Fi</string>
     <string name="zx_widget_toggle_bluetooth">Bluetooth</string>
     <string name="zx_widget_toggle_sound">Sound</string>
-    <string name="zx_widget_toggle_launcher_settings">ZX Settings</string>
+    <string name="zx_widget_toggle_launcher_settings">Settings</string>
 
-    <!-- 6. ZX Calendar & Date Card -->
-    <string name="zx_widget_calendar_card_name">ZX Calendar Card</string>
+    <!-- 6. Calendar & Date Card -->
+    <string name="zx_widget_calendar_card_name">Calendar Card</string>
     <string name="zx_widget_calendar_card_desc">Clean date card with weekday, day number, month, and year</string>
 
-    <!-- 7. ZX Quick Note / Sticky Pad -->
-    <string name="zx_widget_quick_note_name">ZX Quick Note</string>
+    <!-- 7. Quick Note / Sticky Pad -->
+    <string name="zx_widget_quick_note_name">Quick Note</string>
     <string name="zx_widget_quick_note_desc">Sticky note pad on your home screen—tap to edit anytime</string>
     <string name="zx_widget_quick_note_header">Quick Note</string>
     <string name="zx_widget_quick_note_placeholder">Tap to write a note or reminder…</string>
@@ -1246,8 +1252,8 @@
     <string name="zx_widget_quick_note_clear">Clear</string>
     <string name="zx_widget_quick_note_save">Save</string>
 
-    <!-- 8. ZX Battery Circle Gauge -->
-    <string name="zx_widget_battery_gauge_name">ZX Battery Gauge</string>
+    <!-- 8. Battery Circle Gauge -->
+    <string name="zx_widget_battery_gauge_name">Battery Gauge</string>
     <string name="zx_widget_battery_gauge_desc">Compact battery percentage widget with rounded progress indicator</string>
     <string name="zx_widget_battery_charging">Charging</string>
     <string name="zx_widget_battery_ready">Ready</string>
@@ -1317,9 +1323,9 @@
     <string name="home_screen_auto_pack_icons_confirm">Rearrange icons on each home screen page to remove empty gaps? Widgets will remain in place.</string>
     <string name="home_screen_auto_pack_icons_success">Auto-packed %1$d icons on home screen</string>
     <string name="home_screen_auto_pack_icons_already_packed">Home screen icons are already neatly packed</string>
-    <!-- ZX Tools & Digital Wellbeing (Phase 2) -->
-    <string name="zx_tools_label">ZX Tools &amp; Wellbeing</string>
-    <string name="zx_tools_description">Usage timer, focus mode, RAM booster, and smart vault</string>
+    <!-- Tools & Digital Wellbeing -->
+    <string name="zx_tools_label">Tools &amp; Digital Wellbeing</string>
+    <string name="zx_tools_description">App Timer, Focus Mode, RAM Booster, and Smart App Vault</string>
     <string name="zx_tools_wellbeing_section">Digital Wellbeing</string>
     <string name="zx_tools_performance_section">Performance</string>
     <string name="zx_tools_productivity_section">Productivity</string>
@@ -1329,8 +1335,8 @@
     <string name="gesture_handler_open_smart_vault">Open Smart App Vault</string>
     <string name="gesture_handler_open_ram_booster">Open RAM &amp; Cache Booster</string>
 
-    <string name="zx_wellbeing_title">App Usage Timer &amp; Focus Mode</string>
-    <string name="zx_wellbeing_description">Set daily app limits and block distractions with Focus Mode</string>
+    <string name="zx_wellbeing_title">App Timer &amp; Focus Mode</string>
+    <string name="zx_wellbeing_description">Set daily app limits and pause distracting apps</string>
     <string name="zx_wellbeing_permission_granted_title">Usage Access Granted</string>
     <string name="zx_wellbeing_permission_granted_desc">Daily screen time tracking is active</string>
     <string name="zx_wellbeing_permission_missing_title">Usage Access Required</string>
@@ -1357,9 +1363,9 @@
     <string name="zx_wellbeing_guard_unlock_button">Unlock with Biometrics</string>
     <string name="zx_wellbeing_guard_close_button">Close</string>
 
-    <string name="zx_booster_title">ZX RAM &amp; Cache Quick Booster</string>
-    <string name="zx_booster_subtitle">Real-time memory, storage, and battery monitor</string>
-    <string name="zx_booster_description">Monitor RAM, storage, battery temperature, and clear background apps</string>
+    <string name="zx_booster_title">RAM &amp; Storage Booster</string>
+    <string name="zx_booster_subtitle">Check memory, storage, and battery status on demand</string>
+    <string name="zx_booster_description">Check device status and clear background memory in one tap</string>
     <string name="zx_booster_ram_label">RAM Usage</string>
     <string name="zx_booster_ram_value">%1$s / %2$s</string>
     <string name="zx_booster_ram_free">Available: %1$s</string>
@@ -1373,8 +1379,8 @@
     <string name="zx_booster_result_optimized">Memory optimized (%1$d background apps cleared)</string>
 
     <string name="zx_vault_title">Smart App Vault</string>
-    <string name="zx_vault_subtitle">Clipboard history, links, and quick notes</string>
-    <string name="zx_vault_description">Quick floating drawer for clipboard history, links, and to-do notes</string>
+    <string name="zx_vault_subtitle">Clipboard history, saved links, and to-do notes</string>
+    <string name="zx_vault_description">Quick access to clipboard history, saved links, and to-do lists</string>
     <string name="zx_vault_tab_clipboard">Clipboard</string>
     <string name="zx_vault_tab_notes">Notes &amp; To-Do</string>
     <string name="zx_vault_clear_unpinned">Clear</string>
@@ -1394,12 +1400,13 @@
     <string name="zx_vault_notes_empty">No notes yet. Add a quick note or to-do item above.</string>
     <string name="zx_vault_copied_toast">Copied to clipboard</string>
     <string name="zx_vault_share_chooser">Share via</string>
-    <!-- ZX Effects: Edge Glow & Shake to Action (Phase 3) -->
-    <string name="zx_effects_section">Effects &amp; Motion</string>
+    <!-- Effects: Edge Glow & Shake to Action -->
+    <string name="zx_effects_section">Effects</string>
     <string name="zx_effects_title">Edge Glow &amp; Shake to Action</string>
-    <string name="zx_effects_description">Charging aura edge lighting and shake quick actions on Home</string>
+    <string name="zx_effects_description">Edge lighting and shake quick actions on Home</string>
 
-    <string name="zx_edge_glow_section">ZX Edge Glow &amp; Charging Aura</string>
+    <string name="zx_edge_glow_section">Edge Glow</string>
+    <string name="zx_edge_glow_summary">Animated light border when charging or unlocking</string>
     <string name="zx_edge_glow_preview_title">Theme Edge Glow Preview</string>
     <string name="zx_edge_glow_preview_active">Active on Home Screen only (battery-safe)</string>
     <string name="zx_edge_glow_preview_off">Disabled</string>
@@ -1499,14 +1506,14 @@
     <string name="zx_layout_profiles_preset_weekend">Weekend Mode</string>
     <string name="zx_layout_profiles_preset_minimal">Minimal Mode</string>
 
-    <!-- ZX Notification Vault & Now Playing Pill -->
-    <string name="zx_notification_service_label">ZX Notification &amp; Media Service</string>
-    <string name="zx_media_notify_title">Notification Vault &amp; Now Playing</string>
-    <string name="zx_media_notify_description">Quiet Mode notification history and floating mini-player</string>
+    <!-- Notification Vault -->
+    <string name="zx_notification_service_label">Notification Vault Service</string>
+    <string name="zx_media_notify_title">Notification Vault</string>
+    <string name="zx_media_notify_description">Save notifications from locked and Focus Mode apps</string>
     <string name="zx_media_notify_permission_section">Notification Access</string>
     <string name="zx_media_notify_permission_granted">Notification access granted</string>
     <string name="zx_media_notify_permission_required">Notification access required</string>
-    <string name="zx_media_notify_permission_desc">Allow ZX Notification &amp; Media Service to record Quiet Mode notifications and display active media controls.</string>
+    <string name="zx_media_notify_permission_desc">Allow Notification Vault Service to save notifications from locked and Focus Mode apps.</string>
     <string name="zx_media_notify_permission_grant_btn">Grant Access</string>
     <string name="zx_notif_vault_section">Notification Vault &amp; Quiet Mode</string>
     <string name="zx_notif_vault_title">Notification Vault</string>
@@ -1529,18 +1536,6 @@
     <string name="zx_notif_vault_delete_item">Delete notification</string>
     <string name="zx_notif_vault_reason_locked">App Lock</string>
     <string name="zx_notif_vault_reason_focus">Focus Mode</string>
-    <string name="zx_now_playing_section">Floating Mini-Player &amp; Now Playing</string>
-    <string name="zx_now_playing_enable_title">Enable Now Playing Pill</string>
-    <string name="zx_now_playing_enable_desc">Show a minimalist media capsule when music or media is playing</string>
-    <string name="zx_now_playing_home_title">Show on Home Screen</string>
-    <string name="zx_now_playing_home_desc">Display floating Now Playing Pill at the top of the Home Screen</string>
-    <string name="zx_now_playing_vault_title">Show in Smart App Vault</string>
-    <string name="zx_now_playing_vault_desc">Embed Now Playing Pill at the top of Smart App Vault</string>
-    <string name="zx_media_previous">Previous track</string>
-    <string name="zx_media_play">Play</string>
-    <string name="zx_media_pause">Pause</string>
-    <string name="zx_media_next">Next track</string>
-    <string name="zx_media_open_app">Open media app</string>
     <string name="zx_vault_tab_notifications">Notifications</string>
 
     <!-- ZX Edge Sidebar & Quick Launch Pad -->
@@ -1652,6 +1647,51 @@
     <string name="zx_cts_test_desc">Try launching Circle to Search immediately to verify compatibility on your device.</string>
     <string name="zx_cts_test_btn">Test Circle to Search</string>
     <string name="zx_cts_shortcuts_section">Launcher Gestures &amp; Home Button</string>
-    <string name="zx_cts_shortcuts_desc">You can also assign \"Circle to Search\" to Home button tap, Double tap, Swipe gestures in Gestures settings, or Shake to Action in ZX Effects.</string>
+    <string name="zx_cts_shortcuts_desc">You can also assign \"Circle to Search\" to Home button tap, Double tap, Swipe gestures, or Shake to Action in Gestures &amp; Actions.</string>
     <string name="zx_cts_unavailable_toast">Google Search or Lens app is not available on this device</string>
+
+    <!-- Settings Search -->
+    <string name="settings_search_placeholder">Search settings…</string>
+    <string name="settings_search_empty_title">No matching settings</string>
+    <string name="settings_search_empty_desc">Try searching by feature name in English or Thai</string>
+
+    <!-- Material 3 Expressive Motion & Haptics -->
+    <string name="expressive_motion_haptics_title">Expressive Motion &amp; Haptics</string>
+    <string name="expressive_motion_haptics_description">Enable fluid spring physics and tactile haptic feedback across tabs, panels, vaults, and widgets</string>
+
+    <!-- Unified Protected Apps -->
+    <string name="protected_apps_section">Protected Apps &amp; Vault</string>
+    <string name="protected_apps_title">Protected Apps</string>
+    <string name="protected_apps_description">Lock apps, hide them from Drawer &amp; Search, and archive notifications in one place</string>
+    <string name="protected_apps_summary_count">%1$d protected apps</string>
+    <string name="protected_apps_locked_title">Authentication Required</string>
+    <string name="protected_apps_locked_desc">Verify your identity with fingerprint, face, or device PIN to manage Protected Apps.</string>
+    <string name="protected_apps_unlock_btn">Verify Identity</string>
+    <string name="protected_apps_quick_access_section">Quick Access</string>
+    <string name="protected_apps_secret_decoy_title">Secret Code &amp; Decoy Mode</string>
+    <string name="protected_apps_secret_decoy_desc">Configure secret search code &amp; decoy PIN</string>
+    <string name="protected_apps_lock_options_btn">App Lock Timeout &amp; Options</string>
+    <string name="protected_apps_search_hint">Search installed apps…</string>
+    <string name="protected_apps_filter_all">All Apps</string>
+    <string name="protected_apps_filter_protected">Protected Only</string>
+    <string name="protected_apps_empty">No matching apps found</string>
+    <string name="protected_apps_levels_active">%1$d protection levels active</string>
+    <string name="protected_apps_not_protected">Not protected</string>
+    <string name="protected_apps_level_auth_title">Require Authentication</string>
+    <string name="protected_apps_level_auth_desc">Require fingerprint, face, or PIN before opening this app</string>
+    <string name="protected_apps_level_hide_title">Hide from Drawer &amp; Search</string>
+    <string name="protected_apps_level_hide_desc">Move immediately into Hidden Space and conceal from App Drawer &amp; Search</string>
+    <string name="protected_apps_level_notif_title">Hide &amp; Archive Notifications</string>
+    <string name="protected_apps_level_notif_desc">Silence status bar alerts and store notifications in Notification Vault</string>
+    <string name="protected_apps_notif_reason">Protected App</string>
+    <string name="zx_notif_vault_description">Read archived notifications from protected and Focus Mode apps</string>
+
+    <!-- App Drawer Hide Search Bar -->
+    <string name="hide_drawer_search_bar_title">Hide Search Bar</string>
+    <string name="hide_drawer_search_bar_description">Hide the top search bar in the App Drawer for a cleaner, more spacious app list</string>
+
+    <!-- Smart Battery Saver -->
+    <string name="smart_battery_saver_title">Smart Battery Saver</string>
+    <string name="smart_battery_saver_description">Automatically pause Edge Glow and switch all 9 widgets to Screen-On Only below 20% battery or in system Battery Saver</string>
+    <string name="smart_battery_saver_active_desc">Active — Edge Glow paused and widgets set to Screen-On Only until charging or ≥ 20% battery</string>
 </resources>

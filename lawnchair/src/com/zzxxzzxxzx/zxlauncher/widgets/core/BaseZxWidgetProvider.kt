@@ -5,8 +5,10 @@ import android.appwidget.AppWidgetProvider
 import android.content.Context
 import android.content.Intent
 import android.widget.RemoteViews
+import androidx.annotation.Keep
 import com.android.launcher3.R
 
+@Keep
 abstract class BaseZxWidgetProvider : AppWidgetProvider() {
 
     override fun onEnabled(context: Context) {
@@ -67,9 +69,11 @@ abstract class BaseZxWidgetProvider : AppWidgetProvider() {
         appWidgetIds: IntArray,
     ) {
         for (appWidgetId in appWidgetIds) {
-            val views = buildRemoteViews(context, appWidgetId)
-            applyBackgroundOpacity(context, appWidgetId, views)
-            appWidgetManager.updateAppWidget(appWidgetId, views)
+            runCatching {
+                val views = buildRemoteViews(context, appWidgetId)
+                applyBackgroundOpacity(context, appWidgetId, views)
+                appWidgetManager.updateAppWidget(appWidgetId, views)
+            }
         }
     }
 

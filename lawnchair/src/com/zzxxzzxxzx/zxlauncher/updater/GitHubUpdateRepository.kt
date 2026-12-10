@@ -30,11 +30,15 @@ object GitHubUpdateRepository {
             val url = URL(RELEASES_API_URL)
             connection = (url.openConnection() as HttpURLConnection).apply {
                 requestMethod = "GET"
+                useCaches = false
+                defaultUseCaches = false
                 connectTimeout = CONNECT_TIMEOUT_MS
                 readTimeout = READ_TIMEOUT_MS
                 setRequestProperty("Accept", "application/vnd.github+json")
                 setRequestProperty("User-Agent", USER_AGENT)
                 setRequestProperty("X-GitHub-Api-Version", "2022-11-28")
+                setRequestProperty("Cache-Control", "no-cache")
+                setRequestProperty("Pragma", "no-cache")
             }
 
             val responseCode = connection.responseCode
@@ -84,7 +88,9 @@ object GitHubUpdateRepository {
     ): UpdateCheckResult {
         return try {
             val releasesArray = JSONArray(jsonText)
-            var matchedReleaseObj: JSONObject? = null
+            var latestEligibleTag: String? = null
+            var bestNewerRelease: ReleaseInfo? = null
+            var foundNewerWithoutApk = false
 
             for (i in 0 until releasesArray.length()) {
                 val releaseObj = releasesArray.optJSONObject(i) ?: continue
@@ -92,53 +98,63 @@ object GitHubUpdateRepository {
                 val isPreRelease = releaseObj.optBoolean("prerelease", false)
                 if (!includePreReleases && isPreRelease) continue
 
-                matchedReleaseObj = releaseObj
-                break
+                val tagName = releaseObj.optString("tag_name", "").trim()
+                val name = releaseObj.optString("name", "").trim()
+                if (latestEligibleTag == null) {
+                    latestEligibleTag = tagName.ifBlank { name }
+                }
+
+                if (!VersionComparator.isNewerVersion(currentVersion, tagName, name, BuildConfig.VERSION_CODE)) {
+                    continue
+                }
+
+                val assets = releaseObj.optJSONArray("assets")
+                val apkAsset = findApkAsset(assets)
+                val downloadUrl = apkAsset?.optString("browser_download_url", "")?.trim().orEmpty()
+                if (apkAsset == null || downloadUrl.isBlank()) {
+                    foundNewerWithoutApk = true
+                    continue
+                }
+
+                val candidate = ReleaseInfo(
+                    tagName = tagName,
+                    name = name.ifBlank { tagName },
+                    body = releaseObj.optString("body", "").trim(),
+                    isPreRelease = isPreRelease,
+                    apkName = apkAsset.optString("name", "ZX-Launcher.apk").trim(),
+                    downloadUrl = downloadUrl,
+                    apkSizeBytes = apkAsset.optLong("size", 0L).coerceAtLeast(0L),
+                    publishedAt = releaseObj.optString("published_at", "").trim(),
+                    htmlUrl = releaseObj.optString("html_url", "").trim(),
+                )
+
+                val currentBest = bestNewerRelease
+                if (currentBest == null ||
+                    VersionComparator.compareRemoteReleases(
+                        candidate.tagName,
+                        candidate.name,
+                        currentBest.tagName,
+                        currentBest.name,
+                    ) > 0
+                ) {
+                    bestNewerRelease = candidate
+                }
             }
 
-            if (matchedReleaseObj == null) {
-                return UpdateCheckResult.UpToDate(currentVersion = currentVersion)
-            }
-
-            val tagName = matchedReleaseObj.optString("tag_name", "").trim()
-            val name = matchedReleaseObj.optString("name", "").trim()
-            val body = matchedReleaseObj.optString("body", "").trim()
-            val isPreRelease = matchedReleaseObj.optBoolean("prerelease", false)
-            val publishedAt = matchedReleaseObj.optString("published_at", "").trim()
-            val htmlUrl = matchedReleaseObj.optString("html_url", "").trim()
-
-            if (!VersionComparator.isNewerVersion(currentVersion, tagName, name)) {
-                return UpdateCheckResult.UpToDate(
+            if (bestNewerRelease != null) {
+                return UpdateCheckResult.UpdateAvailable(
                     currentVersion = currentVersion,
-                    latestTag = tagName.ifBlank { name },
+                    release = bestNewerRelease,
                 )
             }
 
-            val assets = matchedReleaseObj.optJSONArray("assets")
-            val apkAsset = findApkAsset(assets)
-                ?: return UpdateCheckResult.Error(UpdateError.NO_APK_FOUND)
-
-            val apkName = apkAsset.optString("name", "ZX-Launcher.apk").trim()
-            val downloadUrl = apkAsset.optString("browser_download_url", "").trim()
-            val apkSize = apkAsset.optLong("size", 0L).coerceAtLeast(0L)
-
-            if (downloadUrl.isBlank()) {
+            if (foundNewerWithoutApk) {
                 return UpdateCheckResult.Error(UpdateError.NO_APK_FOUND)
             }
 
-            UpdateCheckResult.UpdateAvailable(
+            UpdateCheckResult.UpToDate(
                 currentVersion = currentVersion,
-                release = ReleaseInfo(
-                    tagName = tagName,
-                    name = name.ifBlank { tagName },
-                    body = body,
-                    isPreRelease = isPreRelease,
-                    apkName = apkName,
-                    downloadUrl = downloadUrl,
-                    apkSizeBytes = apkSize,
-                    publishedAt = publishedAt,
-                    htmlUrl = htmlUrl,
-                ),
+                latestTag = latestEligibleTag,
             )
         } catch (e: Exception) {
             UpdateCheckResult.Error(

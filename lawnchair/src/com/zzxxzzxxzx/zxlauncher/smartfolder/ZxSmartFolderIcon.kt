@@ -21,10 +21,13 @@ import app.lawnchair.LawnchairLauncher
 import app.lawnchair.launcherNullable
 import app.lawnchair.preferences2.PreferenceManager2
 import app.lawnchair.preferences2.firstCached
+import com.android.launcher3.CellLayout
 import com.android.launcher3.DropTarget
 import com.android.launcher3.LauncherAppState
 import com.android.launcher3.LauncherSettings
+import com.android.launcher3.LauncherState
 import com.android.launcher3.R
+import com.android.launcher3.celllayout.CellLayoutLayoutParams
 import com.android.launcher3.celllayout.CellPosMapper
 import com.android.launcher3.dragndrop.DragOptions
 import com.android.launcher3.folder.FolderIcon
@@ -32,6 +35,7 @@ import com.android.launcher3.logging.StatsLogManager
 import com.android.launcher3.model.data.FolderInfo
 import com.android.launcher3.model.data.ItemInfo
 import com.android.launcher3.model.data.WorkspaceItemInfo
+import com.android.launcher3.touch.ItemClickHandler
 import com.android.launcher3.touch.ItemLongClickListener
 import com.android.launcher3.views.OptionsPopupView
 import kotlin.math.roundToInt
@@ -52,6 +56,7 @@ class ZxSmartFolderIcon @JvmOverloads constructor(
     private var activeMode: SmartFolderMode = SmartFolderMode.NORMAL_1X1
     private var delegateLongClickListener: OnLongClickListener? = null
     private var activePopup: OptionsPopupView<LawnchairLauncher>? = null
+    private var savedPadding: Rect? = null
 
     private val isDesktopFolder: Boolean
         get() = mInfo != null && mInfo.container == LauncherSettings.Favorites.CONTAINER_DESKTOP
@@ -59,6 +64,12 @@ class ZxSmartFolderIcon @JvmOverloads constructor(
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
         syncModeFromInfoAndRender()
+    }
+
+    override fun onDetachedFromWindow() {
+        runCatching { activePopup?.close(false) }
+        activePopup = null
+        super.onDetachedFromWindow()
     }
 
     override fun onItemsChanged(animate: Boolean) {
@@ -103,14 +114,20 @@ class ZxSmartFolderIcon @JvmOverloads constructor(
         super.onMeasure(widthMeasureSpec, heightMeasureSpec)
         if (activeMode.isExpanded) {
             val container = expandedContainer ?: return
+            if (savedPadding == null) {
+                savedPadding = Rect(paddingLeft, paddingTop, paddingRight, paddingBottom)
+            }
             if (paddingLeft != 0 || paddingTop != 0 || paddingRight != 0 || paddingBottom != 0) {
                 setPadding(0, 0, 0, 0)
             }
             val width = MeasureSpec.getSize(widthMeasureSpec)
             val height = MeasureSpec.getSize(heightMeasureSpec)
+            val lp = container.layoutParams as? MarginLayoutParams
+            val horizontalMargins = (lp?.leftMargin ?: 0) + (lp?.rightMargin ?: 0)
+            val verticalMargins = (lp?.topMargin ?: 0) + (lp?.bottomMargin ?: 0)
             container.measure(
-                MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY),
-                MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY),
+                MeasureSpec.makeMeasureSpec((width - horizontalMargins).coerceAtLeast(0), MeasureSpec.EXACTLY),
+                MeasureSpec.makeMeasureSpec((height - verticalMargins).coerceAtLeast(0), MeasureSpec.EXACTLY),
             )
             setMeasuredDimension(width, height)
         }
@@ -129,13 +146,56 @@ class ZxSmartFolderIcon @JvmOverloads constructor(
     }
 
     private fun syncModeFromInfoAndRender() {
-        val mode = resolveEffectiveMode()
+        var mode = resolveEffectiveMode()
+
+        // Reconcile CellLayout span after AOSP WorkspaceItemProcessor resets folder spanX/spanY to 1x1 on reload.
+        val cellLayout = parent?.parent as? CellLayout
+        val lp = layoutParams as? CellLayoutLayoutParams
+        val info = mInfo
+        if (cellLayout != null && lp != null && info != null) {
+            if (mode.isExpanded) {
+                val fits = lp.cellX >= 0 &&
+                    lp.cellY >= 0 &&
+                    lp.cellX + mode.span <= cellLayout.countX &&
+                    lp.cellY + mode.span <= cellLayout.countY
+                if (!fits) {
+                    mode = SmartFolderMode.NORMAL_1X1
+                } else if (lp.cellHSpan != mode.span || lp.cellVSpan != mode.span || info.spanX != mode.span || info.spanY != mode.span) {
+                    runCatching {
+                        cellLayout.markCellsAsUnoccupiedForView(this)
+                        info.spanX = mode.span
+                        info.spanY = mode.span
+                        lp.cellHSpan = mode.span
+                        lp.cellVSpan = mode.span
+                        cellLayout.markCellsAsOccupiedForView(this)
+                        (parent as? View)?.requestLayout()
+                    }
+                }
+            } else if (lp.cellHSpan != 1 || lp.cellVSpan != 1) {
+                runCatching {
+                    cellLayout.markCellsAsUnoccupiedForView(this)
+                    info.spanX = 1
+                    info.spanY = 1
+                    lp.cellHSpan = 1
+                    lp.cellVSpan = 1
+                    cellLayout.markCellsAsOccupiedForView(this)
+                    (parent as? View)?.requestLayout()
+                }
+            }
+        }
+
         activeMode = mode
 
         if (!mode.isExpanded) {
             expandedContainer?.visibility = View.GONE
+            savedPadding?.let {
+                setPadding(it.left, it.top, it.right, it.bottom)
+                savedPadding = null
+            }
             super.setIconVisible(true)
-            getFolderName()?.visibility = View.VISIBLE
+            val prefs2 = PreferenceManager2.getInstance(context)
+            val showLabels = runCatching { prefs2.showIconLabelsOnHomeScreen.firstCached(prefs2) }.getOrDefault(true)
+            getFolderName()?.visibility = if (showLabels) View.VISIBLE else View.GONE
             requestLayout()
             invalidate()
             return
@@ -222,7 +282,9 @@ class ZxSmartFolderIcon @JvmOverloads constructor(
         grid.columnCount = span
         grid.rowCount = span
 
-        val items = info.getContents().filterIsInstance<WorkspaceItemInfo>()
+        val items = info.getContents()
+            .filterIsInstance<WorkspaceItemInfo>()
+            .sortedBy { it.rank }
         val hasOverflow = items.size > totalSlots
         val directAppCount = if (hasOverflow) totalSlots - 1 else items.size.coerceAtMost(totalSlots)
         val cellPadding = dpToPx(if (span == 3) 4f else 6f)
@@ -349,9 +411,18 @@ class ZxSmartFolderIcon @JvmOverloads constructor(
 
     private fun launchItemDirectly(view: View, item: WorkspaceItemInfo) {
         val launcher = context.launcherNullable
-        val intent = item.intent
-        if (launcher != null && intent != null) {
-            launcher.startActivitySafely(view, intent, item)
+        if (launcher != null) {
+            view.tag = item
+            runCatching {
+                ItemClickHandler.onClickAppShortcut(view, item, launcher)
+            }.onFailure {
+                val intent = item.intent
+                if (intent != null) {
+                    launcher.startActivitySafely(view, intent, item)
+                } else {
+                    openParentFolder()
+                }
+            }
         } else {
             openParentFolder()
         }
@@ -368,11 +439,34 @@ class ZxSmartFolderIcon @JvmOverloads constructor(
         val launcher = context.launcherNullable ?: return false
         val info = mInfo ?: return false
         if (info.container != LauncherSettings.Favorites.CONTAINER_DESKTOP) return false
+        if (!ItemLongClickListener.canStartDrag(launcher) || !launcher.isInState(LauncherState.NORMAL)) {
+            return false
+        }
+
+        val prefs2 = PreferenceManager2.getInstance(launcher)
+        val isLocked = prefs2.lockHomeScreen.firstCached(prefs2)
+        if (isLocked) {
+            runCatching { launcher.workspace?.showHomeScreenLockedToast() }
+            return true
+        }
 
         val bounds = Rect()
         launcher.dragLayer.getDescendantRectRelativeToSelf(this, bounds)
 
         val options = buildList {
+            if (activeMode.isExpanded) {
+                add(
+                    OptionsPopupView.OptionItem(
+                        launcher,
+                        R.string.zx_smart_folder_expand_all,
+                        R.drawable.ic_folder,
+                        StatsLogManager.LauncherEvent.IGNORE,
+                    ) {
+                        openParentFolder()
+                        true
+                    },
+                )
+            }
             if (activeMode != SmartFolderMode.NORMAL_1X1) {
                 add(
                     OptionsPopupView.OptionItem(
@@ -423,30 +517,26 @@ class ZxSmartFolderIcon @JvmOverloads constructor(
         )
         activePopup = popup
 
-        val prefs2 = PreferenceManager2.getInstance(launcher)
-        val isLocked = prefs2.lockHomeScreen.firstCached(prefs2)
-        if (!isLocked) {
-            val touchSlop = ViewConfiguration.get(launcher).scaledTouchSlop.toDouble()
-            val dragOptions = DragOptions().apply {
-                preDragCondition = object : DragOptions.PreDragCondition {
-                    override fun shouldStartDrag(distanceDragged: Double): Boolean {
-                        return distanceDragged >= touchSlop
-                    }
+        val touchSlop = ViewConfiguration.get(launcher).scaledTouchSlop.toDouble()
+        val dragOptions = DragOptions().apply {
+            preDragCondition = object : DragOptions.PreDragCondition {
+                override fun shouldStartDrag(distanceDragged: Double): Boolean {
+                    return distanceDragged >= touchSlop
+                }
 
-                    override fun onPreDragStart(dragObject: DropTarget.DragObject?) {
-                        // Keep popup open while user holds finger without dragging.
-                    }
+                override fun onPreDragStart(dragObject: DropTarget.DragObject?) {
+                    // Keep popup open while user holds finger without dragging.
+                }
 
-                    override fun onPreDragEnd(dragObject: DropTarget.DragObject?, dragStarted: Boolean) {
-                        if (dragStarted) {
-                            popup?.close(false)
-                            activePopup = null
-                        }
+                override fun onPreDragEnd(dragObject: DropTarget.DragObject?, dragStarted: Boolean) {
+                    if (dragStarted) {
+                        popup?.close(false)
+                        activePopup = null
                     }
                 }
             }
-            ItemLongClickListener.beginDrag(this, launcher, info, dragOptions)
         }
+        ItemLongClickListener.beginDrag(this, launcher, info, dragOptions)
 
         return true
     }
@@ -456,6 +546,11 @@ class ZxSmartFolderIcon @JvmOverloads constructor(
         info: FolderInfo,
         targetMode: SmartFolderMode,
     ) {
+        val prefs2 = PreferenceManager2.getInstance(launcher)
+        if (prefs2.lockHomeScreen.firstCached(prefs2)) {
+            runCatching { launcher.workspace?.showHomeScreenLockedToast() }
+            return
+        }
         val idp = LauncherAppState.getIDP(launcher)
         val columns = idp.numColumns
         val rows = idp.numRows
@@ -510,10 +605,20 @@ class ZxSmartFolderIcon @JvmOverloads constructor(
     ): Pair<Int, Int>? {
         val occupied = Array(rows) { BooleanArray(columns) }
         for (item in occupiedItems) {
+            val effectiveSpanX = if (item.itemType == LauncherSettings.Favorites.ITEM_TYPE_FOLDER) {
+                maxOf(item.spanX, SmartFolderStorage.getMode(context, item.id).span)
+            } else {
+                item.spanX.coerceAtLeast(1)
+            }
+            val effectiveSpanY = if (item.itemType == LauncherSettings.Favorites.ITEM_TYPE_FOLDER) {
+                maxOf(item.spanY, SmartFolderStorage.getMode(context, item.id).span)
+            } else {
+                item.spanY.coerceAtLeast(1)
+            }
             val startX = item.cellX.coerceIn(0, columns - 1)
             val startY = item.cellY.coerceIn(0, rows - 1)
-            val endX = (item.cellX + item.spanX.coerceAtLeast(1)).coerceAtMost(columns)
-            val endY = (item.cellY + item.spanY.coerceAtLeast(1)).coerceAtMost(rows)
+            val endX = (item.cellX + effectiveSpanX).coerceAtMost(columns)
+            val endY = (item.cellY + effectiveSpanY).coerceAtMost(rows)
             for (y in startY until endY) {
                 for (x in startX until endX) {
                     occupied[y][x] = true

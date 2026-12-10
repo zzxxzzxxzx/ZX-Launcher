@@ -17,10 +17,11 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /**
- * Central NotificationListenerService for ZX Launcher Phase 2:
- * 1) Captures notifications from Biometric App Lock & Focus Mode apps into Notification Vault.
- * 2) Powers MediaSessionManager in NowPlayingMediaManager for the floating Now Playing Pill.
+ * NotificationListenerService for Notification Vault:
+ * Captures notifications from App Lock & Focus Mode apps into Notification Vault.
  *
+ * Disabled by default in Manifest and dynamically enabled only when Notification Vault is active
+ * to guarantee zero background wakeups when unused.
  * Completely independent from AOSP's com.android.launcher3.notification.NotificationListener.
  */
 @Keep
@@ -28,20 +29,23 @@ class ZXNotificationService : NotificationListenerService() {
 
     override fun onListenerConnected() {
         super.onListenerConnected()
+        val persisted = MediaNotifyStorage.ensureLoaded(applicationContext)
+        if (!persisted.settings.notificationVaultEnabled) {
+            _isServiceConnected.value = false
+            // Unbind cleanly without disabling the component mid-grant while user is in Settings.
+            runCatching { requestUnbind() }
+            return
+        }
         _isServiceConnected.value = true
-        MediaNotifyStorage.ensureLoaded(applicationContext)
-        NowPlayingMediaManager.start(applicationContext)
     }
 
     override fun onListenerDisconnected() {
         super.onListenerDisconnected()
         _isServiceConnected.value = false
-        NowPlayingMediaManager.stop()
     }
 
     override fun onDestroy() {
         _isServiceConnected.value = false
-        NowPlayingMediaManager.stop()
         super.onDestroy()
     }
 
@@ -81,12 +85,17 @@ class ZXNotificationService : NotificationListenerService() {
             reason = captureReason,
         )
 
-        if (persisted.settings.quietModeAutoSilence && sbn.isClearable) {
+        val isProtectedNotification = pkg in persisted.settings.protectedNotificationPackages
+        if ((persisted.settings.quietModeAutoSilence || isProtectedNotification) && sbn.isClearable) {
             runCatching { cancelNotification(sbn.key) }
         }
     }
 
     private fun resolveCaptureReason(context: Context, packageName: String): VaultCaptureReason? {
+        val persisted = MediaNotifyStorage.ensureLoaded(context)
+        if (packageName in persisted.settings.protectedNotificationPackages) {
+            return VaultCaptureReason.PROTECTED_APP
+        }
         if (AppLockManager.isAppLocked(context, packageName)) {
             return VaultCaptureReason.LOCKED_APP
         }
@@ -113,6 +122,30 @@ class ZXNotificationService : NotificationListenerService() {
         @JvmStatic
         fun componentName(context: Context): ComponentName =
             ComponentName(context.applicationContext, ZXNotificationService::class.java)
+
+        /**
+         * Enables or disables ZXNotificationService at the PackageManager component level
+         * so Android never binds or wakes it in the background when Notification Vault is off.
+         */
+        @JvmStatic
+        fun syncComponentState(context: Context, enabled: Boolean) {
+            runCatching {
+                val appContext = context.applicationContext
+                val newState = if (enabled) {
+                    PackageManager.COMPONENT_ENABLED_STATE_ENABLED
+                } else {
+                    PackageManager.COMPONENT_ENABLED_STATE_DISABLED
+                }
+                val pm = appContext.packageManager
+                val comp = componentName(appContext)
+                if (pm.getComponentEnabledSetting(comp) != newState) {
+                    pm.setComponentEnabledSetting(comp, newState, PackageManager.DONT_KILL_APP)
+                }
+                if (enabled && isNotificationAccessGranted(appContext)) {
+                    runCatching { NotificationListenerService.requestRebind(comp) }
+                }
+            }
+        }
 
         /**
          * Checks whether ZXNotificationService specifically is enabled in Android Notification Access.

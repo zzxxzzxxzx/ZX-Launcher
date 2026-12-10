@@ -126,11 +126,25 @@ class ZxUpdaterViewModel(
 
     fun installDownloadedApk() {
         val downloaded = _uiState.value.downloadState as? DownloadState.Downloaded ?: return
-        val launched = runCatching {
-            ApkDownloadInstaller.installApk(appContext, downloaded.file)
-        }.getOrDefault(false)
-
-        _uiState.update { it.copy(needsInstallPermission = !launched) }
+        when (val result = ApkDownloadInstaller.installApk(appContext, downloaded.file)) {
+            InstallApkResult.Launched -> {
+                _uiState.update { it.copy(needsInstallPermission = false) }
+            }
+            InstallApkResult.MissingPermission -> {
+                _uiState.update { it.copy(needsInstallPermission = true) }
+            }
+            is InstallApkResult.Failed -> {
+                _uiState.update {
+                    it.copy(
+                        needsInstallPermission = false,
+                        downloadState = DownloadState.Error(
+                            error = UpdateError.DOWNLOAD_FAILED,
+                            detail = result.detail,
+                        ),
+                    )
+                }
+            }
+        }
     }
 
     fun setIncludePreReleases(enabled: Boolean) {

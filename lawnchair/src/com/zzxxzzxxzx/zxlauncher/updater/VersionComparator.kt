@@ -1,18 +1,23 @@
 package com.zzxxzzxxzx.zxlauncher.updater
 
+import com.android.launcher3.BuildConfig
+
 /**
- * Safely compares GitHub release versions (e.g. `v16.1.0`, `v16.0.6-zxlauncher`,
- * `v16.0.7-beta.1`, `build-15-20250401`) against `BuildConfig.VERSION_NAME` without crashing.
+ * Safely compares GitHub release versions (e.g. `v16.2.0`, `v16.2.1-beta.1`,
+ * `build-45-a1b2c3d` with title `ZX Launcher v16.2.0 /pre release (#45)`)
+ * against `BuildConfig.VERSION_NAME` and `BuildConfig.VERSION_CODE` without crashing.
  */
 object VersionComparator {
 
     private val semVerRegex = Regex("""(\d+(?:\.\d+){1,3})(?:[-_.]?([a-zA-Z0-9._-]+))?""")
-    private val numberTokenRegex = Regex("""\d+""")
+    private val ciBuildTagRegex = Regex("""build[-_](\d+)""", RegexOption.IGNORE_CASE)
+    private val titleBuildNumberRegex = Regex("""\(#(\d+)\)""")
 
     private data class ParsedVersion(
         val coreNumbers: List<Long>,
         val preReleaseTokens: List<String>,
         val isPreReleaseSuffix: Boolean,
+        val ciBuildNumber: Long? = null,
     )
 
     /**
@@ -22,6 +27,7 @@ object VersionComparator {
         currentVersion: String,
         remoteTag: String,
         remoteName: String = "",
+        currentVersionCode: Int = BuildConfig.VERSION_CODE,
     ): Boolean {
         val cleanCurrent = normalizeRaw(currentVersion)
         val cleanRemoteTag = normalizeRaw(remoteTag)
@@ -30,59 +36,74 @@ object VersionComparator {
         if (cleanRemoteTag.isBlank() && cleanRemoteName.isBlank()) return false
         if (cleanCurrent.equals(cleanRemoteTag, ignoreCase = true)) return false
 
-        val currentParsed = parseVersion(cleanCurrent)
-        val remoteCandidate = when {
-            semVerRegex.containsMatchIn(cleanRemoteTag) -> cleanRemoteTag
-            semVerRegex.containsMatchIn(cleanRemoteName) -> cleanRemoteName
-            else -> cleanRemoteTag.ifBlank { cleanRemoteName }
-        }
-        val remoteParsed = parseVersion(remoteCandidate)
+        val currentBuildNum = (currentVersionCode % 10_000).toLong().takeIf { it > 0L }
+        val currentParsed = parseVersion(cleanCurrent, ciBuildNumber = currentBuildNum)
+        val remoteParsed = parseRemoteRelease(cleanRemoteTag, cleanRemoteName)
 
         if (currentParsed == null || remoteParsed == null) {
-            return cleanRemoteTag.isNotBlank() && !cleanRemoteTag.equals(cleanCurrent, ignoreCase = true)
+            return false
         }
 
         return compareParsed(remoteParsed, currentParsed) > 0
+    }
+
+    /**
+     * Compares two remote releases to pick the highest version.
+     */
+    fun compareRemoteReleases(
+        tagA: String,
+        nameA: String,
+        tagB: String,
+        nameB: String,
+    ): Int {
+        val parsedA = parseRemoteRelease(normalizeRaw(tagA), normalizeRaw(nameA)) ?: return -1
+        val parsedB = parseRemoteRelease(normalizeRaw(tagB), normalizeRaw(nameB)) ?: return 1
+        return compareParsed(parsedA, parsedB)
+    }
+
+    private fun parseRemoteRelease(cleanTag: String, cleanName: String): ParsedVersion? {
+        val buildNum = extractCiBuildNumber(cleanTag) ?: extractCiBuildNumber(cleanName)
+        val remoteCandidate = when {
+            semVerRegex.containsMatchIn(cleanTag) -> cleanTag
+            semVerRegex.containsMatchIn(cleanName) -> cleanName
+            else -> return null
+        }
+        return parseVersion(remoteCandidate, ciBuildNumber = buildNum)
+    }
+
+    private fun extractCiBuildNumber(input: String): Long? {
+        ciBuildTagRegex.find(input)?.groupValues?.getOrNull(1)?.toLongOrNull()?.let { return it }
+        titleBuildNumberRegex.find(input)?.groupValues?.getOrNull(1)?.toLongOrNull()?.let { return it }
+        return null
     }
 
     private fun normalizeRaw(raw: String): String {
         return raw.trim().removePrefix("v").removePrefix("V").trim()
     }
 
-    private fun parseVersion(input: String): ParsedVersion? {
+    private fun parseVersion(input: String, ciBuildNumber: Long? = null): ParsedVersion? {
         if (input.isBlank()) return null
 
-        val match = semVerRegex.find(input)
-        if (match != null) {
-            val core = match.groupValues[1]
-                .split('.')
-                .mapNotNull { it.toLongOrNull() }
-            if (core.isEmpty()) return null
+        val match = semVerRegex.find(input) ?: return null
+        val core = match.groupValues[1]
+            .split('.')
+            .mapNotNull { it.toLongOrNull() }
+        if (core.isEmpty()) return null
 
-            val suffix = match.groupValues.getOrElse(2) { "" }.trim()
-            val suffixTokens = if (suffix.isBlank()) {
-                emptyList()
-            } else {
-                suffix.split('.', '-', '_').filter { it.isNotBlank() }
-            }
-            val isPre = isPreReleaseIndicator(suffixTokens)
-            return ParsedVersion(
-                coreNumbers = core,
-                preReleaseTokens = suffixTokens,
-                isPreReleaseSuffix = isPre,
-            )
+        val suffix = match.groupValues.getOrElse(2) { "" }.trim()
+        val suffixTokens = if (suffix.isBlank()) {
+            emptyList()
+        } else {
+            suffix.split('.', '-', '_').filter { it.isNotBlank() }
         }
-
-        val fallbackNumbers = numberTokenRegex.findAll(input)
-            .mapNotNull { it.value.toLongOrNull() }
-            .take(4)
-            .toList()
-        if (fallbackNumbers.isEmpty()) return null
-
+        val isPre = isPreReleaseIndicator(suffixTokens) ||
+            input.contains("/pre", ignoreCase = true) ||
+            input.contains("pre-release", ignoreCase = true)
         return ParsedVersion(
-            coreNumbers = fallbackNumbers,
-            preReleaseTokens = emptyList(),
-            isPreReleaseSuffix = false,
+            coreNumbers = core,
+            preReleaseTokens = suffixTokens,
+            isPreReleaseSuffix = isPre,
+            ciBuildNumber = ciBuildNumber,
         )
     }
 
@@ -104,6 +125,11 @@ object VersionComparator {
         }
 
         // Core numbers are equal.
+        // If both carry CI build numbers (e.g. build-46 vs build-45 on the same semver), compare them directly.
+        if (a.ciBuildNumber != null && b.ciBuildNumber != null && a.ciBuildNumber != b.ciBuildNumber) {
+            return a.ciBuildNumber.compareTo(b.ciBuildNumber)
+        }
+
         // A stable version (no pre-release suffix) is newer than a pre-release of the same core version.
         if (a.isPreReleaseSuffix != b.isPreReleaseSuffix) {
             return if (a.isPreReleaseSuffix) -1 else 1

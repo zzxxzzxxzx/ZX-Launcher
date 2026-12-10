@@ -155,7 +155,15 @@ class LawnchairAlphabeticalAppsList<T>(
             folderList.forEach { folderEntry ->
                 val resolvedApps = folderEntry.itemComponentKeys.mapNotNull { keyString ->
                     val componentKey = ComponentKey.fromString(keyString) ?: return@mapNotNull null
-                    appsStore.getApp(componentKey) as? AppInfo
+                    val app = appsStore.getApp(componentKey) as? AppInfo ?: return@mapNotNull null
+                    val pkg = app.componentName?.packageName
+                    if (hiddenApps.contains(app.toComponentKey().toString()) ||
+                        HiddenSpaceStorage.isHiddenPackage(context, pkg)
+                    ) {
+                        null
+                    } else {
+                        app
+                    }
                 }
 
                 val minFolderSize = if (prefs.hideSingleAppFolders.get()) 2 else 1

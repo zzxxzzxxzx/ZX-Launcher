@@ -7,6 +7,8 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.Keep
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_STRONG
 import androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_WEAK
@@ -15,13 +17,25 @@ import androidx.biometric.BiometricPrompt
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
 import com.android.launcher3.R
+import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXHaptics
 
+@Keep
 class AppLockAuthActivity : FragmentActivity() {
 
     private var mode: String = MODE_APP_LAUNCH
     private var packageNameTarget: String? = null
     private var requestId: Long = INVALID_REQUEST_ID
     private var authHandled: Boolean = false
+
+    private val deviceCredentialLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult(),
+    ) { result ->
+        if (result.resultCode == RESULT_OK) {
+            handleAuthSuccess()
+        } else {
+            handleAuthCancelled()
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -36,7 +50,10 @@ class AppLockAuthActivity : FragmentActivity() {
             return
         }
 
-        showBiometricPrompt()
+        val prompt = buildBiometricPrompt()
+        if (savedInstanceState == null) {
+            showBiometricPrompt(prompt)
+        }
     }
 
     override fun onDestroy() {
@@ -55,9 +72,9 @@ class AppLockAuthActivity : FragmentActivity() {
         return keyguardManager?.isDeviceSecure == true
     }
 
-    private fun showBiometricPrompt() {
+    private fun buildBiometricPrompt(): BiometricPrompt {
         val executor = ContextCompat.getMainExecutor(this)
-        val prompt = BiometricPrompt(
+        return BiometricPrompt(
             this,
             executor,
             object : BiometricPrompt.AuthenticationCallback() {
@@ -72,7 +89,9 @@ class AppLockAuthActivity : FragmentActivity() {
                 }
             },
         )
+    }
 
+    private fun showBiometricPrompt(prompt: BiometricPrompt) {
         val subtitle = when (mode) {
             MODE_SETTINGS_GATE -> getString(R.string.app_lock_settings_prompt_subtitle)
             else -> {
@@ -91,7 +110,22 @@ class AppLockAuthActivity : FragmentActivity() {
             .setAllowedAuthenticators(ALLOWED_AUTHENTICATORS)
             .build()
 
-        prompt.authenticate(promptInfo)
+        runCatching {
+            prompt.authenticate(promptInfo)
+        }.onFailure {
+            val km = getSystemService(KeyguardManager::class.java)
+            @Suppress("DEPRECATION")
+            val fallbackIntent = km?.createConfirmDeviceCredentialIntent(
+                getString(R.string.app_lock_prompt_title),
+                subtitle,
+            )
+            if (fallbackIntent != null) {
+                runCatching { deviceCredentialLauncher.launch(fallbackIntent) }
+                    .onFailure { handleAuthCancelled() }
+            } else {
+                handleAuthCancelled()
+            }
+        }
     }
 
     private fun resolveAppLabel(pkg: String?): String? {
@@ -107,6 +141,7 @@ class AppLockAuthActivity : FragmentActivity() {
     private fun handleAuthSuccess() {
         if (authHandled) return
         authHandled = true
+        ZXHaptics.confirm(window?.decorView)
         if (mode == MODE_APP_LAUNCH) {
             val pkg = packageNameTarget
             AppLockManager.markUnlocked(pkg)
@@ -121,6 +156,7 @@ class AppLockAuthActivity : FragmentActivity() {
     private fun handleAuthCancelled() {
         if (authHandled) return
         authHandled = true
+        ZXHaptics.reject(window?.decorView)
         if (mode == MODE_APP_LAUNCH && requestId != INVALID_REQUEST_ID) {
             AppLockManager.cancelPendingLaunch(requestId)
         }
@@ -141,7 +177,7 @@ class AppLockAuthActivity : FragmentActivity() {
             BIOMETRIC_STRONG or BIOMETRIC_WEAK or DEVICE_CREDENTIAL
 
         @JvmStatic
-        fun startForAppLaunch(context: Context, packageName: String, requestId: Long) {
+        fun startForAppLaunch(context: Context, packageName: String, requestId: Long): Boolean {
             val intent = Intent(context, AppLockAuthActivity::class.java).apply {
                 putExtra(EXTRA_MODE, MODE_APP_LAUNCH)
                 putExtra(EXTRA_PACKAGE_NAME, packageName)
@@ -150,7 +186,10 @@ class AppLockAuthActivity : FragmentActivity() {
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 }
             }
-            context.startActivity(intent)
+            return runCatching {
+                context.startActivity(intent)
+                true
+            }.getOrDefault(false)
         }
 
         @JvmStatic

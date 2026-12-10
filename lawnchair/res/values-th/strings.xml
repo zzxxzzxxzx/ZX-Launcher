@@ -26,19 +26,43 @@
     <string name="create_backup_description">ส่งออกเลย์เอาต์ Dock วิดเจ็ต การตั้งค่า และธีมเป็นไฟล์ .zxbackup</string>
     <string name="restore_backup_description">นำเข้าไฟล์ .zxbackup และตรวจสอบเนื้อหาก่อนกู้คืน</string>
 
-    <!-- ZX Minimal Glance Widget -->
-    <string name="zx_minimal_glance_name">ZX Minimal Glance</string>
-    <string name="zx_minimal_glance_description">วิดเจ็ตนาฬิกา วันที่ และแบตเตอรี่สไตล์มินิมอลโทนสี Deep Navy</string>
+    <!-- Main Settings Categories (8 Categories) -->
+    <string name="home_screen_label">หน้าจอหลัก</string>
+    <string name="home_screen_description">ผังหน้าจอ แถบ Dock โฟลเดอร์ วิดเจ็ต และจัดเรียงไอคอน</string>
+    <string name="home_screen_components_section">องค์ประกอบหน้าจอหลัก</string>
+    <string name="dock_label">แถบ Dock</string>
+    <string name="dock_description">แถบแอปด้านล่างและช่องค้นหา</string>
+    <string name="folders_label">โฟลเดอร์</string>
+    <string name="folders_description">รูปแบบและจำนวนแอปในโฟลเดอร์</string>
+    <string name="drawer_search_description">แถบค้นหาและคำแนะนำการค้นหา</string>
+    <string name="app_drawer_label">หน้ารวมแอป</string>
+    <string name="app_drawer_description">รูปแบบการเลื่อน พื้นหลัง และแท็บหมวดหมู่แอป</string>
+    <string name="general_label">รูปลักษณ์และเอฟเฟกต์</string>
+    <string name="general_description">โทนสีธีม ไอคอน ฟอนต์ และแสงขอบจอ</string>
+    <string name="privacy_security_label">ความเป็นส่วนตัวและความปลอดภัย</string>
+    <string name="privacy_security_description">ล็อกแอป ซ่อนแอป พื้นที่ลับ และคลังการแจ้งเตือน</string>
+    <string name="privacy_security_apps_section">ความเป็นส่วนตัวของแอป</string>
+    <string name="hidden_apps_label">พื้นที่ซ่อนแอป</string>
+    <string name="hidden_apps_summary">ซ่อนแอปออกจากหน้ารวมแอปและช่องค้นหา</string>
+    <string name="gestures_label">ท่าทางสั่งงานด่วน</string>
+    <string name="gestures_description">ปัด แตะ เขย่าเครื่องสั่งงาน และ Circle to Search</string>
+    <string name="backup_and_restore_label">สำรองและกู้คืนข้อมูล</string>
+    <string name="backup_and_restore_description">สำรองและนำเข้าผังหน้าจอ แท็บ และรายการล็อกแอป (.zxbackup)</string>
+    <string name="about_label">เกี่ยวกับแอป</string>
+
+    <!-- Minimal Glance Widget -->
+    <string name="zx_minimal_glance_name">Minimal Glance</string>
+    <string name="zx_minimal_glance_description">วิดเจ็ตนาฬิกา วันที่ และแบตเตอรี่สไตล์มินิมอล</string>
     <string name="zx_minimal_glance_battery_desc">ระดับแบตเตอรี่</string>
-    <string name="zx_minimal_glance_config_title">ปรับแต่ง ZX Minimal Glance</string>
+    <string name="zx_minimal_glance_config_title">ปรับแต่ง Minimal Glance</string>
     <string name="zx_minimal_glance_config_opacity">ความทึบแสงพื้นหลัง</string>
     <string name="zx_minimal_glance_config_show_battery">แสดงเปอร์เซ็นต์แบตเตอรี่</string>
     <string name="zx_minimal_glance_config_show_battery_desc">แสดงเปอร์เซ็นต์แบตเตอรี่และสถานะการชาร์จของอุปกรณ์</string>
     <string name="zx_minimal_glance_config_save">บันทึกวิดเจ็ต</string>
 
     <!-- App Lock -->
-    <string name="app_lock_label">ล็อกแอป (App Lock)</string>
-    <string name="app_lock_description">ต้องยืนยันตัวตนก่อนเปิดแอปที่เลือกไว้</string>
+    <string name="app_lock_label">ล็อกแอป</string>
+    <string name="app_lock_description">ล็อกแอปด้วยลายนิ้วมือ ใบหน้า หรือรหัสผ่าน</string>
     <string name="app_lock_prompt_title">จำเป็นต้องยืนยันตัวตน</string>
     <string name="app_lock_prompt_subtitle">ปลดล็อกเพื่อเปิด %1$s</string>
     <string name="app_lock_prompt_subtitle_generic">ยืนยันตัวตนของคุณเพื่อดำเนินการต่อ</string>
@@ -88,19 +112,19 @@
     <string name="crash_action_restart">รีสตาร์ท</string>
     <string name="crash_log_copied">คัดลอกบันทึกข้อผิดพลาดไปยังคลิปบอร์ดแล้ว</string>
 
-    <!-- ZX Native Widget Suite -->
+    <!-- Native Widget Suite -->
     <string name="zx_widgets_settings_title">วิดเจ็ต</string>
-    <string name="zx_widgets_settings_description">ตั้งค่าความถี่การอัปเดตและจัดการชุดวิดเจ็ต ZX Native</string>
+    <string name="zx_widgets_settings_description">จัดการชุดวิดเจ็ตในตัวและความถี่การอัปเดต</string>
     <string name="zx_widgets_settings_actions_heading">การดำเนินการ</string>
-    <string name="zx_widget_config_title">ปรับแต่งวิดเจ็ต ZX</string>
+    <string name="zx_widget_config_title">ปรับแต่งวิดเจ็ต</string>
     <string name="zx_widget_config_preview_summary">ความทึบแสง %1$d%% · %2$s</string>
 
     <!-- Widget Refresh Interval -->
     <string name="zx_widget_refresh_interval_title">ความถี่การอัปเดตวิดเจ็ต</string>
-    <string name="zx_widget_refresh_interval_global_desc">กำหนดรอบการอัปเดตเริ่มต้นสำหรับชุดวิดเจ็ต ZX ทั้งหมด (สามารถปรับแยกเฉพาะตัวได้ในหน้าตั้งค่าวิดเจ็ต)</string>
+    <string name="zx_widget_refresh_interval_global_desc">กำหนดรอบการอัปเดตเริ่มต้นสำหรับวิดเจ็ตในตัวทั้งหมด (ปรับแยกเฉพาะตัวได้)</string>
     <string name="zx_widget_refresh_use_global">ใช้ค่าเริ่มต้นกลาง</string>
-    <string name="zx_widget_refresh_smart">อัจฉริยะ / เปิดหน้าจออัปเดต</string>
-    <string name="zx_widget_refresh_smart_desc">อัปเดตเมื่อเปิดหน้าจอหรือสถานะแบตเตอรี่เปลี่ยน โดยไม่ปลุกเครื่องขณะปิดจอ</string>
+    <string name="zx_widget_refresh_smart">อัจฉริยะ (อัปเดตตอนเปิดหน้าจอ)</string>
+    <string name="zx_widget_refresh_smart_desc">อัปเดตเฉพาะตอนเปิดหน้าจอเพื่อประหยัดแบตเตอรี่สูงสุด</string>
     <string name="zx_widget_refresh_15m">ทุก 15 นาที</string>
     <string name="zx_widget_refresh_15m_desc">อัปเดตข้อมูลอัตโนมัติในเบื้องหลังทุก 15 นาที</string>
     <string name="zx_widget_refresh_30m">ทุก 30 นาที</string>
@@ -110,46 +134,46 @@
     <string name="zx_widget_refresh_manual">อัปเดตเองเท่านั้น</string>
     <string name="zx_widget_refresh_manual_desc">อัปเดตเฉพาะเมื่อผู้ใช้กดปุ่มรีเฟรชบนวิดเจ็ต</string>
     <string name="zx_widget_refresh_all_now">รีเฟรชวิดเจ็ตทั้งหมดทันที</string>
-    <string name="zx_widget_refresh_all_now_desc">สั่งอัปเดตข้อมูลวิดเจ็ต ZX ทั้งหมดบนหน้าจอหลักทันที</string>
-    <string name="zx_widget_refreshed_toast">รีเฟรชวิดเจ็ต ZX เรียบร้อยแล้ว</string>
+    <string name="zx_widget_refresh_all_now_desc">สั่งอัปเดตข้อมูลวิดเจ็ตทั้งหมดบนหน้าจอหลักทันที</string>
+    <string name="zx_widget_refreshed_toast">รีเฟรชวิดเจ็ตเรียบร้อยแล้ว</string>
     <string name="zx_widget_refresh_now">รีเฟรช</string>
 
-    <!-- 1. ZX Analog Clock -->
-    <string name="zx_widget_analog_clock_name">นาฬิกาเข็ม ZX</string>
+    <!-- 1. Analog Clock -->
+    <string name="zx_widget_analog_clock_name">นาฬิกาเข็ม</string>
     <string name="zx_widget_analog_clock_desc">นาฬิกาแบบเข็มดีไซน์มินิมอล ปรับสีตามธีม Dynamic Color อัตโนมัติ</string>
 
-    <!-- 2. ZX Vertical Dual-Tone Clock -->
-    <string name="zx_widget_vertical_clock_name">นาฬิกาแนวตั้ง ZX</string>
+    <!-- 2. Vertical Dual-Tone Clock -->
+    <string name="zx_widget_vertical_clock_name">นาฬิกาแนวตั้ง</string>
     <string name="zx_widget_vertical_clock_desc">นาฬิกาดิจิทัลตัวเลขใหญ่เรียงแนวตั้งแบบทูโทน พร้อมแสดงวันที่</string>
 
-    <!-- 3. ZX Search & Quick Pill -->
-    <string name="zx_widget_search_pill_name">แถบค้นหา ZX</string>
+    <!-- 3. Search & Quick Pill -->
+    <string name="zx_widget_search_pill_name">แถบค้นหา</string>
     <string name="zx_widget_search_pill_desc">แถบค้นหาทรงแคปซูล พร้อมทางลัดค้นหาด้วยเสียงและเปิดกล้อง</string>
     <string name="zx_widget_search_hint">ค้นหา…</string>
     <string name="zx_widget_voice_search_desc">ค้นหาด้วยเสียง</string>
     <string name="zx_widget_camera_shortcut_desc">เปิดกล้อง</string>
 
-    <!-- 4. ZX System & Battery Monitor -->
-    <string name="zx_widget_system_monitor_name">สถานะระบบและแบตเตอรี่ ZX</string>
+    <!-- 4. System & Battery Monitor -->
+    <string name="zx_widget_system_monitor_name">สถานะระบบและแบตเตอรี่</string>
     <string name="zx_widget_system_monitor_desc">แดชบอร์ดแสดงเปอร์เซ็นต์แบตเตอรี่ RAM คงเหลือ และพื้นที่จัดเก็บข้อมูล</string>
     <string name="zx_widget_sysmon_battery">แบตเตอรี่</string>
     <string name="zx_widget_sysmon_ram">RAM เหลือ</string>
     <string name="zx_widget_sysmon_storage">พื้นที่เหลือ</string>
 
-    <!-- 5. ZX Quick Toggles Bar -->
-    <string name="zx_widget_quick_toggles_name">แถบทางลัดด่วน ZX</string>
-    <string name="zx_widget_quick_toggles_desc">ทางลัดเปิดการตั้งค่า Wi-Fi, Bluetooth, เสียง และตั้งค่า ZX Launcher</string>
+    <!-- 5. Quick Toggles Bar -->
+    <string name="zx_widget_quick_toggles_name">แถบทางลัดด่วน</string>
+    <string name="zx_widget_quick_toggles_desc">ทางลัดเปิดการตั้งค่า Wi-Fi, Bluetooth, เสียง และการตั้งค่าลอนเชอร์</string>
     <string name="zx_widget_toggle_wifi">Wi-Fi</string>
     <string name="zx_widget_toggle_bluetooth">บลูทูธ</string>
     <string name="zx_widget_toggle_sound">เสียง</string>
-    <string name="zx_widget_toggle_launcher_settings">ตั้งค่า ZX</string>
+    <string name="zx_widget_toggle_launcher_settings">ตั้งค่า</string>
 
-    <!-- 6. ZX Calendar & Date Card -->
-    <string name="zx_widget_calendar_card_name">การ์ดปฏิทิน ZX</string>
+    <!-- 6. Calendar & Date Card -->
+    <string name="zx_widget_calendar_card_name">การ์ดปฏิทิน</string>
     <string name="zx_widget_calendar_card_desc">การ์ดแสดงวันในสัปดาห์ วันที่ตัวเลขขนาดใหญ่ เดือน และปี</string>
 
-    <!-- 7. ZX Quick Note / Sticky Pad -->
-    <string name="zx_widget_quick_note_name">โน้ตด่วน ZX</string>
+    <!-- 7. Quick Note / Sticky Pad -->
+    <string name="zx_widget_quick_note_name">โน้ตด่วน</string>
     <string name="zx_widget_quick_note_desc">กระดาษโน้ตบนหน้าจอหลัก แตะเพื่อพิมพ์แก้ไขข้อความได้ทันที</string>
     <string name="zx_widget_quick_note_header">โน้ตด่วน</string>
     <string name="zx_widget_quick_note_placeholder">แตะเพื่อจดโน้ตหรือรายการเตือนความจำ…</string>
@@ -159,8 +183,8 @@
     <string name="zx_widget_quick_note_clear">ล้างข้อความ</string>
     <string name="zx_widget_quick_note_save">บันทึก</string>
 
-    <!-- 8. ZX Battery Circle Gauge -->
-    <string name="zx_widget_battery_gauge_name">เกจแบตเตอรี่ ZX</string>
+    <!-- 8. Battery Circle Gauge -->
+    <string name="zx_widget_battery_gauge_name">เกจแบตเตอรี่</string>
     <string name="zx_widget_battery_gauge_desc">วิดเจ็ตขนาดกะทัดรัดแสดงเปอร์เซ็นต์แบตเตอรี่ พร้อมแถบสถานะพลังงาน</string>
     <string name="zx_widget_battery_charging">กำลังชาร์จ</string>
     <string name="zx_widget_battery_ready">พร้อมใช้</string>
@@ -235,7 +259,7 @@
     <string name="home_screen_auto_pack_icons_already_packed">ไอคอนบนหน้าจอหลักเรียงชิดกันเรียบร้อยอยู่แล้ว</string>
     <!-- ZX Tools & Digital Wellbeing (Phase 2) -->
     <string name="zx_tools_label">เครื่องมือและสุขภาพดิจิทัล</string>
-    <string name="zx_tools_description">จำกัดเวลาแอป โหมดโฟกัส เร่งความเร็ว RAM และ Smart App Vault</string>
+    <string name="zx_tools_description">ตัวจับเวลาแอป โหมดโฟกัส ตัวช่วยเร่งความเร็ว และแผงเก็บข้อความ</string>
     <string name="zx_tools_wellbeing_section">สุขภาพดิจิทัล</string>
     <string name="zx_tools_performance_section">ประสิทธิภาพเครื่อง</string>
     <string name="zx_tools_productivity_section">การทำงานด่วน</string>
@@ -245,8 +269,8 @@
     <string name="gesture_handler_open_smart_vault">เปิด Smart App Vault</string>
     <string name="gesture_handler_open_ram_booster">เปิด RAM &amp; Cache Booster</string>
 
-    <string name="zx_wellbeing_title">จำกัดเวลาใช้งานและโหมดโฟกัส</string>
-    <string name="zx_wellbeing_description">ตั้งโควต้าเวลารายวันและบล็อกแอปที่รบกวนสมาธิด้วยโหมดโฟกัส</string>
+    <string name="zx_wellbeing_title">ตัวจับเวลาแอปและโหมดโฟกัส</string>
+    <string name="zx_wellbeing_description">จำกัดเวลาใช้งานรายวันและบล็อกแอปชั่วคราว</string>
     <string name="zx_wellbeing_permission_granted_title">ได้รับสิทธิ์เข้าถึงการใช้งานแล้ว</string>
     <string name="zx_wellbeing_permission_granted_desc">กำลังติดตามเวลาใช้งานแอปรายวัน</string>
     <string name="zx_wellbeing_permission_missing_title">ต้องอนุญาตสิทธิ์เข้าถึงการใช้งาน</string>
@@ -273,9 +297,9 @@
     <string name="zx_wellbeing_guard_unlock_button">ยืนยันตัวตนเพื่อปลดล็อก</string>
     <string name="zx_wellbeing_guard_close_button">ปิด</string>
 
-    <string name="zx_booster_title">ZX RAM &amp; Cache Quick Booster</string>
-    <string name="zx_booster_subtitle">ดูสถานะ RAM พื้นที่เก็บข้อมูล และอุณหภูมิแบตเตอรี่แบบเรียลไทม์</string>
-    <string name="zx_booster_description">ตรวจสอบ RAM พื้นที่เก็บข้อมูล อุณหภูมิแบตเตอรี่ และเคลียร์แอปเบื้องหลัง</string>
+    <string name="zx_booster_title">ตัวช่วยเร่งความเร็วและพื้นที่เก็บข้อมูล</string>
+    <string name="zx_booster_subtitle">ตรวจสอบสถานะหน่วยความจำ พื้นที่ และแบตเตอรี่</string>
+    <string name="zx_booster_description">ตรวจสอบสถานะเครื่องและเคลียร์หน่วยความจำเบื้องหลัง</string>
     <string name="zx_booster_ram_label">การใช้งาน RAM</string>
     <string name="zx_booster_ram_value">%1$s / %2$s</string>
     <string name="zx_booster_ram_free">ว่างอยู่: %1$s</string>
@@ -288,9 +312,9 @@
     <string name="zx_booster_result_freed">คืนพื้นที่ RAM ได้ %1$s (เคลียร์แอปเบื้องหลัง %2$d รายการ)</string>
     <string name="zx_booster_result_optimized">ปรับแต่งหน่วยความจำแล้ว (เคลียร์แอปเบื้องหลัง %1$d รายการ)</string>
 
-    <string name="zx_vault_title">Smart App Vault</string>
-    <string name="zx_vault_subtitle">ประวัติคลิปบอร์ด ลิงก์สำคัญ และโน้ตด่วน</string>
-    <string name="zx_vault_description">แผงลอยเก็บข้อความที่คัดลอก ลิงก์ และรายการ To-Do ไว้หยิบใช้ทันที</string>
+    <string name="zx_vault_title">แผงเก็บข้อความและโน้ตด่วน</string>
+    <string name="zx_vault_subtitle">ประวัติการคัดลอก ลิงก์สำคัญ และรายการสิ่งที่ต้องทำ</string>
+    <string name="zx_vault_description">ประวัติการคัดลอก ลิงก์สำคัญ และรายการสิ่งที่ต้องทำ</string>
     <string name="zx_vault_tab_clipboard">คลิปบอร์ด</string>
     <string name="zx_vault_tab_notes">โน้ตด่วน &amp; To-Do</string>
     <string name="zx_vault_clear_unpinned">ล้างรายการ</string>
@@ -310,12 +334,13 @@
     <string name="zx_vault_notes_empty">ยังไม่มีโน้ตด่วน เพิ่มรายการใหม่ได้จากช่องด้านบน</string>
     <string name="zx_vault_copied_toast">คัดลอกไปยังคลิปบอร์ดแล้ว</string>
     <string name="zx_vault_share_chooser">แชร์ผ่าน</string>
-    <!-- ZX Effects: Edge Glow & Shake to Action (Phase 3) -->
-    <string name="zx_effects_section">เอฟเฟกต์แสงและการเคลื่อนไหว</string>
+    <!-- Effects: Edge Glow & Shake to Action -->
+    <string name="zx_effects_section">เอฟเฟกต์</string>
     <string name="zx_effects_title">แสงขอบจอและเขย่าเพื่อสั่งงาน</string>
-    <string name="zx_effects_description">เส้นแสงออร่าชาร์จแบตและคำสั่งด่วนเมื่อเขย่าเครื่องบนหน้าโฮม</string>
+    <string name="zx_effects_description">แสงขอบจอและคำสั่งด่วนเมื่อเขย่าเครื่องบนหน้าหลัก</string>
 
-    <string name="zx_edge_glow_section">ZX Edge Glow &amp; ออร่าชาร์จแบต</string>
+    <string name="zx_edge_glow_section">แสงขอบจอ</string>
+    <string name="zx_edge_glow_summary">แสดงแสงวิ่งรอบขอบจอเมื่อชาร์จแบตหรือปลดล็อกหน้าจอ</string>
     <string name="zx_edge_glow_preview_title">ตัวอย่างเส้นแสงขอบจอตามธีมระบบ</string>
     <string name="zx_edge_glow_preview_active">ทำงานเฉพาะบนหน้าโฮม (ประหยัดแบตเตอรี่)</string>
     <string name="zx_edge_glow_preview_off">ปิดใช้งานอยู่</string>
@@ -416,13 +441,13 @@
     <string name="zx_layout_profiles_preset_minimal">โหมดมินิมอล</string>
 
     <!-- ZX Notification Vault & Now Playing Pill -->
-    <string name="zx_notification_service_label">บริการแจ้งเตือนและสื่อ ZX</string>
-    <string name="zx_media_notify_title">คลังการแจ้งเตือน &amp; แถบเล่นสื่อ</string>
-    <string name="zx_media_notify_description">สรุปการแจ้งเตือนโหมดเงียบและแถบควบคุมเพลงแบบมินิมอล</string>
+    <string name="zx_notification_service_label">บริการคลังการแจ้งเตือน</string>
+    <string name="zx_media_notify_title">คลังการแจ้งเตือน</string>
+    <string name="zx_media_notify_description">บันทึกการแจ้งเตือนจากแอปที่ล็อกและโหมดโฟกัส</string>
     <string name="zx_media_notify_permission_section">สิทธิ์เข้าถึงการแจ้งเตือน</string>
     <string name="zx_media_notify_permission_granted">ได้รับสิทธิ์เข้าถึงการแจ้งเตือนแล้ว</string>
     <string name="zx_media_notify_permission_required">ต้องเปิดสิทธิ์เข้าถึงการแจ้งเตือน</string>
-    <string name="zx_media_notify_permission_desc">อนุญาตให้ \"บริการแจ้งเตือนและสื่อ ZX\" บันทึกการแจ้งเตือนในโหมดเงียบและแสดงแถบควบคุมเพลงที่กำลังเล่น</string>
+    <string name="zx_media_notify_permission_desc">อนุญาตให้ \"บริการคลังการแจ้งเตือน\" บันทึกการแจ้งเตือนจากแอปที่ล็อกและโหมดโฟกัส</string>
     <string name="zx_media_notify_permission_grant_btn">เปิดสิทธิ์</string>
     <string name="zx_notif_vault_section">คลังการแจ้งเตือน &amp; โหมดเงียบ</string>
     <string name="zx_notif_vault_title">คลังการแจ้งเตือน</string>
@@ -445,18 +470,6 @@
     <string name="zx_notif_vault_delete_item">ลบการแจ้งเตือน</string>
     <string name="zx_notif_vault_reason_locked">แอปที่ล็อก</string>
     <string name="zx_notif_vault_reason_focus">โหมดโฟกัส</string>
-    <string name="zx_now_playing_section">แถบเล่นเพลงมินิมอล (Now Playing Pill)</string>
-    <string name="zx_now_playing_enable_title">เปิดใช้งานแถบเล่นเพลง (Now Playing Pill)</string>
-    <string name="zx_now_playing_enable_desc">แสดงแถบแคปซูลควบคุมสื่อแบบมินิมอลเมื่อมีเพลงหรือสื่อกำลังเล่นอยู่</string>
-    <string name="zx_now_playing_home_title">แสดงบนหน้าจอหลัก</string>
-    <string name="zx_now_playing_home_desc">แสดงแถบแคปซูลลอยตัวด้านบนของหน้า Home Screen</string>
-    <string name="zx_now_playing_vault_title">แสดงใน Smart App Vault</string>
-    <string name="zx_now_playing_vault_desc">ฝังแถบควบคุมเพลงไว้ด้านบนของหน้าต่าง Smart App Vault</string>
-    <string name="zx_media_previous">เพลงก่อนหน้า</string>
-    <string name="zx_media_play">เล่น</string>
-    <string name="zx_media_pause">หยุดชั่วคราว</string>
-    <string name="zx_media_next">เพลงถัดไป</string>
-    <string name="zx_media_open_app">เปิดแอปเพลง</string>
     <string name="zx_vault_tab_notifications">แจ้งเตือน</string>
 
     <!-- ZX Edge Sidebar & Quick Launch Pad -->
@@ -568,6 +581,59 @@
     <string name="zx_cts_test_desc">กดเพื่อทดสอบเรียกใช้งาน Circle to Search บนอุปกรณ์ของคุณได้ทันที</string>
     <string name="zx_cts_test_btn">ทดสอบเรียก Circle to Search</string>
     <string name="zx_cts_shortcuts_section">ปุ่ม Home และท่าทางในลอนเชอร์</string>
-    <string name="zx_cts_shortcuts_desc">คุณยังสามารถกำหนด \"Circle to Search\" ให้กับปุ่ม Home การแตะสองครั้ง ท่าทางปัดในหน้า Gestures หรือการเขย่าเครื่องใน ZX Effects ได้อีกด้วย</string>
+    <string name="zx_cts_shortcuts_desc">คุณยังสามารถกำหนด \"Circle to Search\" ให้กับปุ่ม Home การแตะสองครั้ง ท่าทางปัด หรือการเขย่าเครื่องในหน้าท่าทางสั่งงานด่วนได้อีกด้วย</string>
     <string name="zx_cts_unavailable_toast">ไม่พบแอป Google Search หรือ Google Lens บนอุปกรณ์นี้</string>
+
+    <!-- Settings Search & Missing Core Translations -->
+    <string name="settings_search_placeholder">ค้นหาการตั้งค่า…</string>
+    <string name="settings_search_empty_title">ไม่พบการตั้งค่าที่ตรงกัน</string>
+    <string name="settings_search_empty_desc">ลองค้นหาด้วยชื่อฟีเจอร์ภาษาไทยหรือภาษาอังกฤษ</string>
+    <string name="quickstep_description">ปรับแต่งหน้าแอปล่าสุด (Recents) และแถบงาน</string>
+    <string name="smartspace_widget_description">แสดงวันที่ สภาพอากาศ และข้อมูลสรุปบนหน้าจอหลัก</string>
+    <string name="home_screen_all_views_removed_msg">ล้างไอคอนบนหน้าจอหลักแล้ว</string>
+    <string name="lawnchair_actions">การทำงานด่วน</string>
+    <string name="lawnchair_action_failed">ไม่สามารถเรียกใช้งานคำสั่งได้</string>
+    <string name="please_wait">กรุณารอสักครู่…</string>
+    <string name="action_upload_crash_report">อัปโหลดรายงานข้อผิดพลาด</string>
+    <string name="crash_report_notif_title">%1$s หยุดทำงานกะทันหัน</string>
+
+    <!-- Material 3 Expressive Motion & Haptics -->
+    <string name="expressive_motion_haptics_title">การสั่นตอบสนองและแอนิเมชันแบบไดนามิก</string>
+    <string name="expressive_motion_haptics_description">เปิดใช้ฟิสิกส์สปริงที่นุ่มนวลและการสั่นตอบสนองแบบมีมิติในแท็บ แผงลัด คลังข้อความ และวิดเจ็ต</string>
+
+    <!-- Unified Protected Apps -->
+    <string name="protected_apps_section">พื้นที่ปกป้องแอปและคลังลับ</string>
+    <string name="protected_apps_title">พื้นที่ปกป้องแอป</string>
+    <string name="protected_apps_description">ล็อกการเปิดแอป ซ่อนจากหน้ารวมแอปและค้นหา พร้อมเก็บการแจ้งเตือนลงคลังเงียบในหน้าเดียว</string>
+    <string name="protected_apps_summary_count">ปกป้องอยู่ %1$d แอป</string>
+    <string name="protected_apps_locked_title">ต้องยืนยันตัวตนก่อนเข้าถึง</string>
+    <string name="protected_apps_locked_desc">ยืนยันตัวตนด้วยลายนิ้วมือ ใบหน้า หรือรหัสผ่านเครื่องเพื่อจัดการพื้นที่ปกป้องแอป</string>
+    <string name="protected_apps_unlock_btn">ยืนยันตัวตน</string>
+    <string name="protected_apps_quick_access_section">เข้าถึงด่วน</string>
+    <string name="protected_apps_secret_decoy_title">รหัสลับและโหมดรหัสหลอก</string>
+    <string name="protected_apps_secret_decoy_desc">ตั้งค่ารหัสลับค้นหาและรหัสหลอก</string>
+    <string name="protected_apps_lock_options_btn">ตั้งค่าเวลาล็อกซ้ำและตัวเลือกล็อกแอป</string>
+    <string name="protected_apps_search_hint">ค้นหาแอปที่ติดตั้ง…</string>
+    <string name="protected_apps_filter_all">แอปทั้งหมด</string>
+    <string name="protected_apps_filter_protected">เฉพาะแอปที่ปกป้อง</string>
+    <string name="protected_apps_empty">ไม่พบแอปที่ตรงกัน</string>
+    <string name="protected_apps_levels_active">เปิดการปกป้อง %1$d ระดับ</string>
+    <string name="protected_apps_not_protected">ยังไม่ได้ปกป้อง</string>
+    <string name="protected_apps_level_auth_title">ล็อกการเปิดแอป</string>
+    <string name="protected_apps_level_auth_desc">ต้องสแกนนิ้ว ใบหน้า หรือใส่รหัสผ่านทุกครั้งก่อนเปิดแอป</string>
+    <string name="protected_apps_level_hide_title">ซ่อนจากหน้ารวมแอปและค้นหา</string>
+    <string name="protected_apps_level_hide_desc">ย้ายเข้าพื้นที่ลับทันทีและซ่อนจากการค้นหาปกติ</string>
+    <string name="protected_apps_level_notif_title">ซ่อนการแจ้งเตือนลงคลังเงียบ</string>
+    <string name="protected_apps_level_notif_desc">ซ่อนไม่ให้เด้งบนแถบสถานะและเก็บประวัติไว้ในคลังแจ้งเตือน</string>
+    <string name="protected_apps_notif_reason">แอปที่ปกป้อง</string>
+    <string name="zx_notif_vault_description">เปิดอ่านประวัติการแจ้งเตือนที่เก็บไว้จากแอปที่ปกป้องและโหมดโฟกัส</string>
+
+    <!-- App Drawer Hide Search Bar -->
+    <string name="hide_drawer_search_bar_title">ซ่อนแถบค้นหาด้านบน</string>
+    <string name="hide_drawer_search_bar_description">ซ่อนแถบค้นหาด้านบนในหน้ารวมแอปเพื่อเพิ่มพื้นที่แสดงผลไอคอนให้โปร่งสบายตายิ่งขึ้น</string>
+
+    <!-- Smart Battery Saver -->
+    <string name="smart_battery_saver_title">โหมดประหยัดพลังงานอัจฉริยะ</string>
+    <string name="smart_battery_saver_description">ระงับแสงขอบจอชั่วคราวและปรับวิดเจ็ตทั้ง 9 แบบให้อัปเดตเฉพาะตอนเปิดหน้าจออัตโนมัติเมื่อแบตเตอรี่ต่ำกว่า 20% หรือเปิดโหมดประหยัดแบตเตอรี่</string>
+    <string name="smart_battery_saver_active_desc">กำลังทำงาน — ระงับแสงขอบจอและปรับวิดเจ็ตให้อัปเดตเฉพาะตอนเปิดหน้าจอจนกว่าจะชาร์จหรือแบตเตอรี่ ≥ 20%</string>
 </resources>

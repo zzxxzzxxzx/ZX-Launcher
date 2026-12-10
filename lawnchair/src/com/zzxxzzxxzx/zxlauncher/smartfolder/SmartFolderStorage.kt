@@ -52,13 +52,15 @@ object SmartFolderStorage {
     }
 
     fun restoreAll(context: Context, state: SmartFolderBackupState?) {
+        if (state == null) return
         val editor = prefs(context).edit().clear()
-        state?.folderModes?.forEach { (folderId, modeId) ->
+        state.folderModes.forEach { (folderId, modeId) ->
             val mode = SmartFolderMode.fromId(modeId)
             if (folderId > 0 && mode.isExpanded) {
                 editor.putString("$KEY_PREFIX$folderId", mode.id)
             }
         }
-        editor.apply()
+        // Use synchronous commit() because callers immediately restart the launcher process.
+        editor.commit()
     }
 }

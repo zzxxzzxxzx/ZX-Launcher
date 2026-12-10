@@ -106,6 +106,11 @@ fun AppDrawerPreferences(
                 subtitle = stringResource(id = R.string.app_lock_description),
             )
             SearchBarPreference(SearchRoute.DRAWER_SEARCH, showLabel = false)
+            SwitchPreference(
+                adapter = prefs2.hideAppDrawerSearchBar.getAdapter(),
+                label = stringResource(id = R.string.hide_drawer_search_bar_title),
+                description = stringResource(id = R.string.hide_drawer_search_bar_description),
+            )
             NavigationActionPreference(
                 label = stringResource(R.string.suggestion_pref_screen_title),
                 destination = Predictions,
