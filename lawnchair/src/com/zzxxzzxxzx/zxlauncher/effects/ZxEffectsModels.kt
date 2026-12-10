@@ -22,6 +22,8 @@ enum class EdgeGlowStyle {
     DUAL_COMET_TRAIL,
     HORIZON_GLOW,
     RIPPLE_PULSE,
+    CORNER_PRISM_BLOOM,
+    SIDE_WAVE_BREATHE,
 }
 
 @Keep

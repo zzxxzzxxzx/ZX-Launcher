@@ -6,7 +6,11 @@ import android.graphics.Matrix
 import android.graphics.Paint as AndroidPaint
 import android.graphics.Path as AndroidPath
 import android.graphics.PathMeasure
+import android.graphics.PorterDuff
+import android.graphics.PorterDuffColorFilter
+import android.graphics.RadialGradient
 import android.graphics.RectF
+import android.graphics.Shader
 import android.graphics.SweepGradient
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
@@ -145,7 +149,7 @@ fun ZxEffectsPreferences(
                     },
                 )
 
-                // Glow Style selector (5 styles)
+                // Glow Style selector (7 styles)
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -167,6 +171,8 @@ fun ZxEffectsPreferences(
                             EdgeGlowStyle.DUAL_COMET_TRAIL to R.string.zx_edge_glow_style_dual_comet,
                             EdgeGlowStyle.HORIZON_GLOW to R.string.zx_edge_glow_style_horizon_glow,
                             EdgeGlowStyle.RIPPLE_PULSE to R.string.zx_edge_glow_style_ripple_pulse,
+                            EdgeGlowStyle.CORNER_PRISM_BLOOM to R.string.zx_edge_glow_style_corner_prism_bloom,
+                            EdgeGlowStyle.SIDE_WAVE_BREATHE to R.string.zx_edge_glow_style_side_wave_breathe,
                         )
                         styleOptions.forEach { (style, labelRes) ->
                             FilterChip(
@@ -178,6 +184,20 @@ fun ZxEffectsPreferences(
                             )
                         }
                     }
+                    val styleDescRes = when (edgeGlow.style) {
+                        EdgeGlowStyle.AMBIENT_BLOOM -> R.string.zx_edge_glow_style_ambient_bloom_desc
+                        EdgeGlowStyle.AURORA_SWEEP -> R.string.zx_edge_glow_style_aurora_sweep_desc
+                        EdgeGlowStyle.DUAL_COMET_TRAIL -> R.string.zx_edge_glow_style_dual_comet_desc
+                        EdgeGlowStyle.HORIZON_GLOW -> R.string.zx_edge_glow_style_horizon_glow_desc
+                        EdgeGlowStyle.RIPPLE_PULSE -> R.string.zx_edge_glow_style_ripple_pulse_desc
+                        EdgeGlowStyle.CORNER_PRISM_BLOOM -> R.string.zx_edge_glow_style_corner_prism_bloom_desc
+                        EdgeGlowStyle.SIDE_WAVE_BREATHE -> R.string.zx_edge_glow_style_side_wave_breathe_desc
+                    }
+                    Text(
+                        text = stringResource(styleDescRes),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
 
                 // Color Mode selector
@@ -781,6 +801,22 @@ private fun EdgeGlowPreviewCanvas(
             isDither = true
         }
     }
+    val softFeatherShader = remember {
+        RadialGradient(
+            0f,
+            0f,
+            1f,
+            intArrayOf(
+                AndroidColor.WHITE,
+                EdgeGlowMath.withAlpha(AndroidColor.WHITE, 0.72f),
+                EdgeGlowMath.withAlpha(AndroidColor.WHITE, 0.30f),
+                EdgeGlowMath.withAlpha(AndroidColor.WHITE, 0.08f),
+                AndroidColor.TRANSPARENT,
+            ),
+            floatArrayOf(0f, 0.25f, 0.56f, 0.82f, 1f),
+            Shader.TileMode.CLAMP,
+        )
+    }
     val reusableRect = remember { RectF() }
     val reusableCometPath = remember { AndroidPath() }
     val reusableSegPath = remember { AndroidPath() }
@@ -871,6 +907,113 @@ private fun EdgeGlowPreviewCanvas(
                         )
                         drawRect(brush = radial, blendMode = BlendMode.Screen)
                     }
+                }
+            }
+            EdgeGlowStyle.CORNER_PRISM_BLOOM -> {
+                val baseR = (cornerPx * 1.45f + strokePx * 5.2f).coerceIn(38.dp.toPx(), size.height * 0.82f)
+                val anchors = listOf(
+                    Offset(cornerPx * 0.16f, cornerPx * 0.16f),
+                    Offset(size.width - cornerPx * 0.16f, cornerPx * 0.16f),
+                    Offset(size.width - cornerPx * 0.16f, size.height - cornerPx * 0.16f),
+                    Offset(cornerPx * 0.16f, size.height - cornerPx * 0.16f),
+                )
+                anchors.forEachIndexed { idx, center ->
+                    val pulse = EdgeGlowMath.cornerPrismPulse(animProgress - idx * 0.25f) * envAlpha
+                    val outerR = (baseR * (0.72f + 0.36f * pulse)).coerceAtLeast(24.dp.toPx())
+                    val colorPos = (animProgress + idx * 0.25f) % 1f
+                    val primary = Color(EdgeGlowMath.samplePeriodicPalette(paletteInts, colorPos))
+                    val halo = Color(EdgeGlowMath.samplePeriodicPalette(paletteInts, (colorPos + 0.16f) % 1f))
+                    val core = Color(EdgeGlowMath.lerpColorArgb(primary.toArgb(), AndroidColor.WHITE, 0.28f))
+
+                    // Layer 1: Wide outer prism bloom (Screen)
+                    drawCircle(
+                        brush = Brush.radialGradient(
+                            0f to halo.copy(alpha = 0.74f * pulse),
+                            0.42f to primary.copy(alpha = 0.36f * pulse),
+                            0.78f to halo.copy(alpha = 0.10f * pulse),
+                            1f to Color.Transparent,
+                            center = center,
+                            radius = outerR,
+                        ),
+                        radius = outerR,
+                        center = center,
+                        blendMode = BlendMode.Screen,
+                    )
+
+                    // Layer 2: Additive luminous corner core (Plus)
+                    val innerR = outerR * 0.54f
+                    drawCircle(
+                        brush = Brush.radialGradient(
+                            0f to core.copy(alpha = 0.72f * pulse),
+                            0.48f to primary.copy(alpha = 0.28f * pulse),
+                            1f to Color.Transparent,
+                            center = center,
+                            radius = innerR,
+                        ),
+                        radius = innerR,
+                        center = center,
+                        blendMode = BlendMode.Plus,
+                    )
+                }
+            }
+            EdgeGlowStyle.SIDE_WAVE_BREATHE -> {
+                drawIntoCanvas { canvas ->
+                    val native = canvas.nativeCanvas
+                    val bandW = (strokePx * 6.5f).coerceIn(22.dp.toPx(), size.width * 0.26f)
+                    val beamHalfH = (size.height * 0.42f).coerceAtLeast(28.dp.toPx())
+                    val coreW = (strokePx * 1.4f).coerceAtLeast(4.dp.toPx())
+
+                    flarePaint.shader = softFeatherShader
+                    flarePaint.maskFilter = BlurMaskFilter(
+                        (strokePx * 1.8f).coerceAtLeast(6.dp.toPx()),
+                        BlurMaskFilter.Blur.NORMAL,
+                    )
+
+                    // Left edge (0f) & Right edge (0.5f, opposing direction)
+                    for (side in 0 until 2) {
+                        val isLeft = side == 0
+                        val edgeX = if (isLeft) 0f else size.width
+                        val phaseOffset = if (isLeft) 0f else 0.5f
+
+                        val centerY = size.height * EdgeGlowMath.organicSideWaveCenter(animProgress, phaseOffset)
+                        val breath = EdgeGlowMath.organicBreathWave(animProgress + phaseOffset * 0.9f) * envAlpha
+
+                        val primaryInt = EdgeGlowMath.samplePeriodicPalette(paletteInts, (animProgress + phaseOffset) % 1f)
+                        val haloInt = EdgeGlowMath.samplePeriodicPalette(paletteInts, (animProgress + phaseOffset + 0.22f) % 1f)
+                        val coreInt = EdgeGlowMath.lerpColorArgb(primaryInt, AndroidColor.WHITE, 0.26f)
+
+                        // Outer feathered veil
+                        val outerRx = bandW * (1.02f + 0.20f * breath)
+                        val outerRy = beamHalfH * (1.05f + 0.14f * breath)
+                        shaderMatrix.setScale(outerRx, outerRy)
+                        shaderMatrix.postTranslate(edgeX, centerY)
+                        softFeatherShader.setLocalMatrix(shaderMatrix)
+                        flarePaint.colorFilter = PorterDuffColorFilter(haloInt, PorterDuff.Mode.SRC_IN)
+                        flarePaint.alpha = (breath * 185f).toInt().coerceIn(0, 255)
+                        native.drawOval(edgeX - outerRx, centerY - outerRy, edgeX + outerRx, centerY + outerRy, flarePaint)
+
+                        // Mid luminous wave
+                        val midRx = bandW * 0.58f
+                        val midRy = beamHalfH * 0.74f
+                        shaderMatrix.setScale(midRx, midRy)
+                        shaderMatrix.postTranslate(edgeX, centerY)
+                        softFeatherShader.setLocalMatrix(shaderMatrix)
+                        flarePaint.colorFilter = PorterDuffColorFilter(primaryInt, PorterDuff.Mode.SRC_IN)
+                        flarePaint.alpha = (breath * 210f).toInt().coerceIn(0, 255)
+                        native.drawOval(edgeX - midRx, centerY - midRy, edgeX + midRx, centerY + midRy, flarePaint)
+
+                        // Inner core
+                        val coreRy = beamHalfH * 0.44f
+                        shaderMatrix.setScale(coreW, coreRy)
+                        shaderMatrix.postTranslate(edgeX, centerY)
+                        softFeatherShader.setLocalMatrix(shaderMatrix)
+                        flarePaint.colorFilter = PorterDuffColorFilter(coreInt, PorterDuff.Mode.SRC_IN)
+                        flarePaint.alpha = (breath * 220f).toInt().coerceIn(0, 255)
+                        native.drawOval(edgeX - coreW, centerY - coreRy, edgeX + coreW, centerY + coreRy, flarePaint)
+                    }
+
+                    flarePaint.shader = null
+                    flarePaint.colorFilter = null
                 }
             }
             EdgeGlowStyle.AMBIENT_BLOOM,

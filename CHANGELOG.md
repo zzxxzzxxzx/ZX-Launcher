@@ -2,6 +2,17 @@
 
 All notable changes to **ZX Launcher** are listed here.
 
+## [16.4.1] - 2026-12-10
+### Added
+- **2 New Edge Glow Styles (Now 7 Styles Total)**:
+  - **Corner Prism Bloom (แสงมุมจอสี่ทิศ)**: Multi-layer radial prism blooms (`RadialGradient` + `BlurMaskFilter` + `BlendMode.SCREEN`/`PLUS`) radiating from all 4 hardware rounded corners (`WindowInsets.getRoundedCorner()`) with smooth Cubic Ease-In-Out clockwise expansion and color rotation, keeping edge midpoints clear.
+  - **Side Wave Breathe (คลื่นแสงหายใจข้างจอ)**: Soft feathered light waves strictly along the left and right edges (leaving top and bottom clean) using Organic Sine Wave interpolation so left and right focal brightness glide in opposing vertical directions with silky fading tails.
+
+### Improved
+- **Edge Glow Settings & Live Preview**:
+  - Synchronized both new styles in the Settings **Live Preview** across all color modes (System Dynamic, 6 Presets, Custom Solid, and Custom Gradient) with localized descriptions for every style in English and Thai (`res/values-th/strings.xml`).
+  - Hardened R8/ProGuard enum keep rules for `com.zzxxzzxxzx.zxlauncher.effects.*` in `proguard.pro` and `proguard.flags`.
+
 ## [16.4.0] - 2026-12-10
 ### Added
 - **Universal Background Blur & Adaptive Text Contrast Engine**:

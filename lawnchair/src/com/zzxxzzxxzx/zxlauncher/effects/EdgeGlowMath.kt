@@ -8,7 +8,7 @@ import kotlin.math.exp
 import kotlin.math.sin
 
 /**
- * Shared graphics & shader math utilities for all 5 Edge Glow styles,
+ * Shared graphics & shader math utilities for all 7 Edge Glow styles,
  * ensuring identical ultra-smooth rendering in both the live Home Screen overlay
  * and the Settings live preview canvas.
  */
@@ -38,6 +38,63 @@ object EdgeGlowMath {
     fun cubicEaseOut(t: Float): Float {
         val inv = 1f - t.coerceIn(0f, 1f)
         return 1f - inv * inv * inv
+    }
+
+    /**
+     * Smooth Cubic Ease-In-Out: symmetric S-curve from 0 -> 1.
+     */
+    fun cubicEaseInOut(t: Float): Float {
+        val c = t.coerceIn(0f, 1f)
+        return if (c < 0.5f) {
+            4f * c * c * c
+        } else {
+            val f = -2f * c + 2f
+            1f - (f * f * f) / 2f
+        }
+    }
+
+    /**
+     * Symmetric Cubic Ease-In-Out radial pulse (0.34f..1.0f) for Corner Prism Bloom.
+     * Each corner expands and contracts smoothly as the clockwise prism wave passes through it.
+     */
+    fun cornerPrismPulse(phase: Float): Float {
+        val p = ((phase % 1f) + 1f) % 1f
+        val envelope = if (p < 0.5f) {
+            cubicEaseInOut(p * 2f)
+        } else {
+            cubicEaseInOut((1f - p) * 2f)
+        }
+        return (0.34f + 0.66f * envelope).coerceIn(0f, 1f)
+    }
+
+    /**
+     * Organic sine wave vertical focal position (0.22f..0.78f of height) for Side Wave Breathe.
+     * Pass [phaseOffset] = 0f for the left edge and 0.5f for the right edge so both sides
+     * glide smoothly in opposing vertical directions while leaving top & bottom edges clear.
+     */
+    fun organicSideWaveCenter(cycles: Float, phaseOffset: Float = 0f): Float {
+        val theta = (cycles + phaseOffset) * 2.0 * PI
+        val primary = sin(theta).toFloat()
+        val harmonic = sin(theta * 2.0 + 0.65).toFloat()
+        val combined = (0.80f * primary + 0.20f * harmonic).coerceIn(-1f, 1f)
+        return (0.50f + 0.28f * combined).coerceIn(0.20f, 0.80f)
+    }
+
+    /**
+     * Samples a cyclic color palette smoothly with cosine interpolation at normalized [t] (0f..1f),
+     * ensuring seamless color transitions with zero discontinuity across the loop boundary.
+     */
+    fun samplePeriodicPalette(palette: IntArray, t: Float): Int {
+        if (palette.isEmpty()) return Color.CYAN
+        if (palette.size == 1) return palette[0]
+        val wrapped = ((t % 1f) + 1f) % 1f
+        val n = palette.size
+        val scaled = wrapped * n
+        val idx0 = scaled.toInt() % n
+        val idx1 = (idx0 + 1) % n
+        val localFrac = scaled - scaled.toInt()
+        val smoothFrac = ((1.0 - cos(localFrac * PI)) * 0.5).toFloat()
+        return lerpColorArgb(palette[idx0], palette[idx1], smoothFrac)
     }
 
     /**
