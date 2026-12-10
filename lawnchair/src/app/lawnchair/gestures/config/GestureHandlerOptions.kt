@@ -14,7 +14,6 @@ val gestureHandlerOptions = listOf(
     GestureHandlerOption.OpenSearch,
     GestureHandlerOption.OpenApp,
     GestureHandlerOption.OpenAssistant,
-    GestureHandlerOption.CircleToSearch,
     GestureHandlerOption.OpenSmartVault,
     GestureHandlerOption.OpenRamBooster,
 )

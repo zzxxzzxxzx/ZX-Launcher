@@ -360,16 +360,8 @@
     <string name="zx_edge_glow_style_ambient_bloom_desc">ออร่าแสงฟุ้งละมุนหายใจเข้าออกอย่างนุ่มนวลรอบขอบหน้าจอทุกด้าน</string>
     <string name="zx_edge_glow_style_aurora_sweep">คลื่นแสงหมุนวน</string>
     <string name="zx_edge_glow_style_aurora_sweep_desc">แสงออโรร่าไล่เฉดสีหมุนวนต่อเนื่องรอบหน้าจอแบบไร้รอยต่อ</string>
-    <string name="zx_edge_glow_style_dual_comet">เส้นดาวตกวิ่งคู่</string>
-    <string name="zx_edge_glow_style_dual_comet_desc">ลำแสงดาวตกคู่หางฟุ้งนุ่มวิ่งขนานกันจากขอบบนลงสู่ขอบล่าง</string>
-    <string name="zx_edge_glow_style_horizon_glow">แสงขอบบน-ล่าง</string>
-    <string name="zx_edge_glow_style_horizon_glow_desc">แสงบรรยากาศฟุ้งนุ่มเฉพาะขอบด้านบนและด้านล่างของหน้าจอ</string>
     <string name="zx_edge_glow_style_ripple_pulse">แสงกะพริบตามจังหวะ</string>
     <string name="zx_edge_glow_style_ripple_pulse_desc">ระลอกคลื่นแสงแผ่ขยายเป็นจังหวะอย่างนุ่มนวลทั่วขอบหน้าจอ</string>
-    <string name="zx_edge_glow_style_corner_prism_bloom">แสงมุมจอสี่ทิศ</string>
-    <string name="zx_edge_glow_style_corner_prism_bloom_desc">แสงฟุ้งทรงรัศมีเปล่งประกายจากมุมโค้งทั้ง 4 ด้าน สลับน้ำหนักสีหมุนวนตามเข็มนาฬิกาโดยไม่บังกลางขอบจอ</string>
-    <string name="zx_edge_glow_style_side_wave_breathe">คลื่นแสงหายใจข้างจอ</string>
-    <string name="zx_edge_glow_style_side_wave_breathe_desc">ลำแสงฟุ้งละมุนเฉพาะขอบซ้ายและขวา เลื่อนขึ้นลงสวนทางกันอย่างช้าๆ พร้อมหางแสงจางเนียนกลมกลืนพื้นหลัง</string>
     <string name="zx_edge_glow_color_mode_label">โหมดสีแสงขอบจอ</string>
     <string name="zx_edge_glow_color_mode_system">ตามธีมระบบ</string>
     <string name="zx_edge_glow_color_mode_preset">พรีเซ็ตสีสำเร็จรูป</string>
@@ -570,24 +562,6 @@
     <string name="zx_auto_backup_now_success">บันทึก %1$s ลงใน Downloads แล้ว</string>
     <string name="zx_auto_backup_now_failed">การสำรองข้อมูลอัตโนมัติล้มเหลว</string>
 
-    <!-- ZX Phase 4: Circle to Search & Digital Assistant -->
-    <string name="gesture_handler_circle_to_search">Circle to Search</string>
-    <string name="zx_shake_action_circle_to_search">Circle to Search</string>
-    <string name="zx_cts_section">ผู้ช่วยดิจิทัลและการค้นหา</string>
-    <string name="zx_cts_title">Circle to Search</string>
-    <string name="zx_cts_description">เรียกใช้ Circle to Search ผ่านปุ่ม Home ท่าทาง หรือกดปุ่ม Home ค้าง</string>
-    <string name="zx_cts_assistant_status_title">แอปผู้ช่วยดิจิทัลเริ่มต้น</string>
-    <string name="zx_cts_assistant_status_active">เปิดใช้งานอยู่ — ตั้ง ZX Launcher เป็นผู้ช่วยดิจิทัลเริ่มต้นแล้ว</string>
-    <string name="zx_cts_assistant_status_inactive">ยังไม่ได้ตั้งเป็นผู้ช่วยดิจิทัลเริ่มต้น</string>
-    <string name="zx_cts_assistant_hint">ตั้ง ZX Launcher เป็นแอปผู้ช่วยดิจิทัลเริ่มต้น เพื่อให้สามารถกดปุ่ม Home ค้างจากทุกหน้าจอเพื่อเรียก Circle to Search (พร้อมสลับไป Google Lens หรือ Google Search อัตโนมัติหากเครื่องไม่รองรับ)</string>
-    <string name="zx_cts_open_assistant_settings_btn">ตั้งค่าผู้ช่วยดิจิทัลเริ่มต้น</string>
-    <string name="zx_cts_test_section">ทดสอบการใช้งาน</string>
-    <string name="zx_cts_test_desc">กดเพื่อทดสอบเรียกใช้งาน Circle to Search บนอุปกรณ์ของคุณได้ทันที</string>
-    <string name="zx_cts_test_btn">ทดสอบเรียก Circle to Search</string>
-    <string name="zx_cts_shortcuts_section">ปุ่ม Home และท่าทางในลอนเชอร์</string>
-    <string name="zx_cts_shortcuts_desc">คุณยังสามารถกำหนด \"Circle to Search\" ให้กับปุ่ม Home การแตะสองครั้ง ท่าทางปัด หรือการเขย่าเครื่องในหน้าท่าทางสั่งงานด่วนได้อีกด้วย</string>
-    <string name="zx_cts_unavailable_toast">ไม่พบแอป Google Search หรือ Google Lens บนอุปกรณ์นี้</string>
-
     <!-- Settings Search & Missing Core Translations -->
     <string name="settings_search_placeholder">ค้นหาการตั้งค่า…</string>
     <string name="settings_search_empty_title">ไม่พบการตั้งค่าที่ตรงกัน</string>
@@ -643,23 +617,6 @@
     <string name="smart_battery_saver_title">โหมดประหยัดพลังงานอัจฉริยะ</string>
     <string name="smart_battery_saver_description">ระงับแสงขอบจอชั่วคราวและปรับวิดเจ็ตทั้ง 9 แบบให้อัปเดตเฉพาะตอนเปิดหน้าจออัตโนมัติเมื่อแบตเตอรี่ต่ำกว่า 20% หรือเปิดโหมดประหยัดแบตเตอรี่</string>
     <string name="smart_battery_saver_active_desc">กำลังทำงาน — ระงับแสงขอบจอและปรับวิดเจ็ตให้อัปเดตเฉพาะตอนเปิดหน้าจอจนกว่าจะชาร์จหรือแบตเตอรี่ ≥ 20%</string>
-
-    <!-- Adaptive Landscape & Large-Screen Mode -->
-    <string name="adaptive_layout_title">ผังหน้าจอแยกตามแนวหมุน</string>
-    <string name="adaptive_layout_subtitle_enabled">ผังแนวนอน %1$d×%2$d</string>
-    <string name="adaptive_layout_subtitle_disabled">ตั้งค่าจำนวนกริดและขนาดไอคอนแยกสำหรับแนวนอนและจอใหญ่</string>
-    <string name="adaptive_layout_status_landscape_active">กำลังใช้ผังแนวนอนและจอใหญ่</string>
-    <string name="adaptive_layout_status_portrait_active">กำลังใช้ผังแนวตั้ง</string>
-    <string name="adaptive_layout_status_summary">แนวตั้ง %1$d×%2$d  •  แนวนอน %3$d×%4$d</string>
-    <string name="adaptive_layout_enable_title">เปิดใช้ผังหน้าจอแยกตามแนวหมุน</string>
-    <string name="adaptive_layout_enable_description">สลับจำนวนคอลัมน์ แถว และขนาดไอคอนอัตโนมัติเมื่อหมุนเป็นแนวนอนหรือใช้งานบนหน้าจอใหญ่</string>
-    <string name="adaptive_layout_large_screen_title">ใช้งานกับแท็บเล็ตและจอนอก</string>
-    <string name="adaptive_layout_large_screen_description">เปิดใช้ผังหน้าจอขยายอัตโนมัติเมื่อแสดงผลบนแท็บเล็ตหรือจอภายนอก (600dp ขึ้นไป)</string>
-    <string name="adaptive_layout_nav_rail_title">แถบนำทางด้านข้างในลิ้นชักแอป</string>
-    <string name="adaptive_layout_nav_rail_description">ย้ายแท็บหมวดหมู่ในลิ้นชักแอปไปแสดงเป็นแถบด้านข้างอัตโนมัติเมื่อหมุนแนวนอน เพื่อเพิ่มพื้นที่แสดงไอคอนในแนวตั้ง</string>
-    <string name="adaptive_layout_landscape_section">แนวนอน / แท็บเล็ต / จอนอก</string>
-    <string name="adaptive_layout_portrait_section">แนวตั้ง</string>
-    <string name="adaptive_layout_applied_toast">บันทึกและใช้การตั้งค่าผังหน้าจอเรียบร้อยแล้ว</string>
 
     <!-- Web App Shortcuts & Quick Pinning -->
     <string name="webapp_settings_title">ทางลัดเว็บแอป</string>
@@ -745,39 +702,4 @@
     <string name="zx_widget_a11y_toggle_bluetooth">เปิดการตั้งค่าบลูทูธ</string>
     <string name="zx_widget_a11y_toggle_sound">เปิดการตั้งค่าเสียง</string>
     <string name="zx_widget_a11y_toggle_settings">เปิดการตั้งค่าลอนเชอร์</string>
-
-    <!-- Universal Background Blur & Adaptive Text Contrast -->
-    <string name="universal_blur_title">ความเบลอพื้นหลังและสีข้อความ</string>
-    <string name="universal_blur_summary">ปรับความเบลอพื้นหลังแบบเนียนสมูท ลดแสงอัตโนมัติ และปรับสีตัวหนังสือให้อ่านง่ายตลอดเวลา</string>
-    <string name="universal_blur_preview_section">พรีวิวความเบลอและสีตัวหนังสือเรียลไทม์</string>
-    <string name="universal_blur_master_section">ทั่วไป</string>
-    <string name="universal_blur_enable_title">เปิดใช้งานระบบเบลอพื้นหลังแบบยูนิเวอร์แซล</string>
-    <string name="universal_blur_enable_desc">เบลอและลดแสงพื้นหลังอย่างนุ่มนวลทั้งหน้าหลัก หน้ารวมแอป โฟลเดอร์ และคลังข้อมูลอัจฉริยะ (หยุดทันทีเมื่อปิดจอหรือเปิดประหยัดแบต)</string>
-    <string name="universal_blur_adaptive_text_title">ปรับสีตัวหนังสือและเงาขอบอัตโนมัติ</string>
-    <string name="universal_blur_adaptive_text_desc">สลับสีชื่อแอป นาฬิกา และข้อความเป็นสีขาวหรือสีเข้มพร้อมเงาขอบบางๆ อัตโนมัติตามความสว่างหลังเบลอและลดแสง</string>
-    <string name="universal_blur_profiles_section">ระดับความเบลอแยกตามหน้า</string>
-    <string name="universal_blur_home_title">ความเบลอหน้าจอหลัก</string>
-    <string name="universal_blur_home_desc">ปรับความเบลอภาพพื้นหลังบนหน้าจอหลัก</string>
-    <string name="universal_blur_drawer_title">ความเบลอหน้ารวมแอป</string>
-    <string name="universal_blur_drawer_desc">ไล่ระดับความเบลออัตโนมัติอย่างนุ่มนวลตามระยะปัดนิ้วเปิดหน้ารวมแอป</string>
-    <string name="universal_blur_folder_vault_title">ความเบลอโฟลเดอร์และคลังข้อมูลอัจฉริยะ</string>
-    <string name="universal_blur_folder_vault_desc">เบลอฉากหลังสไตล์ Glassmorphism เมื่อเปิดโฟลเดอร์หรือแผงเครื่องมือ</string>
-    <string name="universal_blur_dimming_section">ลดแสงวอลเปเปอร์อัตโนมัติ</string>
-    <string name="universal_blur_night_dim_title">ระดับความมืดพื้นหลัง</string>
-    <string name="universal_blur_night_dim_desc">ลดความสว่างวอลเปเปอร์พร้อมชั้นกันรอยชั้นสีสำหรับจอ OLED (0–70%)</string>
-    <string name="universal_blur_auto_dim_dark_title">ลดแสงอัตโนมัติในโหมดมืด</string>
-    <string name="universal_blur_auto_dim_dark_desc">ลดความสว่างพื้นหลังอัตโนมัติเฉพาะเมื่อระบบเปิดใช้งานโหมดมืด</string>
-    <string name="universal_blur_preview_date_sample">พฤหัสบดี 10 ธ.ค.</string>
-    <string name="universal_blur_preview_app_camera">กล้อง</string>
-    <string name="universal_blur_preview_app_photos">รูปภาพ</string>
-    <string name="universal_blur_preview_app_messages">ข้อความ</string>
-    <string name="universal_blur_preview_app_music">เพลง</string>
-    <string name="universal_blur_preview_search_apps">ค้นหาแอป…</string>
-    <string name="universal_blur_preview_folder_name">แอปประจำวัน</string>
-    <string name="universal_blur_mode_home">หน้าหลัก</string>
-    <string name="universal_blur_mode_drawer">หน้ารวมแอป</string>
-    <string name="universal_blur_mode_folder">โฟลเดอร์</string>
-    <string name="universal_blur_mode_night">โหมดกลางคืน</string>
-    <string name="universal_blur_contrast_light_text">ตัวอักษรสีสว่าง</string>
-    <string name="universal_blur_contrast_dark_text">ตัวอักษรสีเข้ม</string>
 </resources>

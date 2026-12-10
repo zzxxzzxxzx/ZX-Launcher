@@ -50,8 +50,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import com.zzxxzzxxzx.zxlauncher.adaptive.AdaptiveLayoutStorage
-import com.zzxxzzxxzx.zxlauncher.adaptive.DrawerLandscapeNavRail
 import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXHaptics
 import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXMotionSpecs
 import com.zzxxzzxxzx.zxlauncher.ui.motion.expressivePressScale
@@ -93,9 +91,7 @@ class SearchContainerView @JvmOverloads constructor(
     private var tabBarView: ComposeView? = null
     private var webAppsStripView: ComposeView? = null
     private val selectedTabId = MutableStateFlow(TAB_ALL_ID)
-    private val landscapeRailMode = MutableStateFlow(false)
     private var tabObserverJob: Job? = null
-    private var adaptiveObserverJob: Job? = null
     private var webAppsObserverJob: Job? = null
     private var showScrollbarJob: Job? = null
     private var hideSearchBarJob: Job? = null
@@ -104,9 +100,7 @@ class SearchContainerView @JvmOverloads constructor(
     private var mainRecyclerView: AllAppsRecyclerView? = null
     private var lastTopInset: Int = 0
     private var lastBottomInset: Int = 0
-    private var lastLeftInset: Int = 0
     private var measuredTabBarHeight: Int = 0
-    private var measuredTabBarWidth: Int = 0
     private var measuredWebAppsStripHeight: Int = 0
     private var hasVisibleWebAppsInTab: Boolean = false
     private var latestTabState: TabBarState? = null
@@ -116,7 +110,6 @@ class SearchContainerView @JvmOverloads constructor(
     private var fastScrollerEnabled: Boolean = true
     private var lastAppliedHeaderTopExtra: Int = 0
     private var lastAppliedFastScrollerTopExtra: Int = 0
-    private var lastAppliedRailStartOffset: Int = 0
 
     override fun createSearchUiDelegate() = LawnchairSearchUiDelegate(this)
 
@@ -135,9 +128,7 @@ class SearchContainerView @JvmOverloads constructor(
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
-        AdaptiveLayoutStorage.ensureLoaded(context)
         WebAppRepository.ensureLoaded(context)
-        landscapeRailMode.value = AdaptiveLayoutStorage.isLandscapeNavRailActive(context, resources.configuration)
         val lifecycleOwner = findViewTreeLifecycleOwner() ?: return
         tabObserverJob?.cancel()
         tabObserverJob = combine(
@@ -154,17 +145,6 @@ class SearchContainerView @JvmOverloads constructor(
             applyTabBarLayout(state)
             applyTabFilter(state)
         }.launchIn(lifecycleOwner.lifecycleScope)
-
-        adaptiveObserverJob?.cancel()
-        adaptiveObserverJob = AdaptiveLayoutStorage.config
-            .onEach {
-                val railActive = AdaptiveLayoutStorage.isLandscapeNavRailActive(context, resources.configuration)
-                if (landscapeRailMode.value != railActive) {
-                    landscapeRailMode.value = railActive
-                }
-                latestTabState?.let { applyTabBarLayout(it) }
-            }
-            .launchIn(lifecycleOwner.lifecycleScope)
 
         webAppsObserverJob?.cancel()
         webAppsObserverJob = combine(
@@ -206,10 +186,6 @@ class SearchContainerView @JvmOverloads constructor(
 
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
-        val railActive = AdaptiveLayoutStorage.isLandscapeNavRailActive(context, newConfig)
-        if (landscapeRailMode.value != railActive) {
-            landscapeRailMode.value = railActive
-        }
         latestTabState?.let { state ->
             post { applyTabBarLayout(state) }
         }
@@ -220,8 +196,6 @@ class SearchContainerView @JvmOverloads constructor(
         pendingFilterRunnable = null
         tabObserverJob?.cancel()
         tabObserverJob = null
-        adaptiveObserverJob?.cancel()
-        adaptiveObserverJob = null
         webAppsObserverJob?.cancel()
         webAppsObserverJob = null
         showScrollbarJob?.cancel()
@@ -328,7 +302,6 @@ class SearchContainerView @JvmOverloads constructor(
                     val enabled by prefs2.appDrawerTabsEnabled.asState()
                     val tabs by prefs2.appDrawerTabs.asState()
                     val currentId by selectedTabId.asStateFlowValue()
-                    val useLandscapeRail by landscapeRailMode.asStateFlowValue()
                     if (enabled && tabs.isNotEmpty()) {
                         val onSelect: (String) -> Unit = { id ->
                             selectedTabId.value = id
@@ -336,30 +309,18 @@ class SearchContainerView @JvmOverloads constructor(
                                 runCatching { mSearchUiManager?.resetSearch() }
                             }
                         }
-                        if (useLandscapeRail) {
-                            DrawerLandscapeNavRail(
-                                tabs = tabs,
-                                selectedTabId = currentId,
-                                onSelectTab = onSelect,
-                            )
-                        } else {
-                            DrawerTabBarContent(
-                                tabs = tabs,
-                                selectedTabId = currentId,
-                                onSelectTab = onSelect,
-                            )
-                        }
+                        DrawerTabBarContent(
+                            tabs = tabs,
+                            selectedTabId = currentId,
+                            onSelectTab = onSelect,
+                        )
                     }
                 }
             }
             addOnLayoutChangeListener { v, _, _, _, _, _, _, _, _ ->
                 val newHeight = v.height
-                val newWidth = v.width
-                if ((newHeight > 0 && newHeight != measuredTabBarHeight) ||
-                    (newWidth > 0 && newWidth != measuredTabBarWidth)
-                ) {
-                    if (newHeight > 0) measuredTabBarHeight = newHeight
-                    if (newWidth > 0) measuredTabBarWidth = newWidth
+                if (newHeight > 0 && newHeight != measuredTabBarHeight) {
+                    measuredTabBarHeight = newHeight
                     latestTabState?.let { state ->
                         post { applyTabBarLayout(state) }
                     }
@@ -424,11 +385,9 @@ class SearchContainerView @JvmOverloads constructor(
             )
             val topChanged = lastTopInset != systemBars.top
             val bottomChanged = lastBottomInset != systemBars.bottom
-            val leftChanged = lastLeftInset != systemBars.left
             lastTopInset = systemBars.top
             lastBottomInset = systemBars.bottom
-            lastLeftInset = systemBars.left
-            if (topChanged || bottomChanged || leftChanged) {
+            if (topChanged || bottomChanged) {
                 latestTabState?.let { applyTabBarLayout(it) }
             }
             insets
@@ -473,7 +432,6 @@ class SearchContainerView @JvmOverloads constructor(
         val searchBarEffectivelyHidden = isSearchBarHidden() || searchBarHiddenByPref
         val isOnSheet = runCatching { mActivityContext.deviceProfile.shouldShowAllAppsOnSheet() }.getOrDefault(false)
         if (!visible) {
-            syncRailStartOffset(0)
             if (searchBarEffectivelyHidden && !isOnSheet) {
                 val effectiveTopInset = maxOf(lastTopInset, topInset)
                 val statusBarClearance = (effectiveTopInset - paddingTop).coerceAtLeast(0)
@@ -486,77 +444,12 @@ class SearchContainerView @JvmOverloads constructor(
             return
         }
 
-        val useLandscapeRail = AdaptiveLayoutStorage.isLandscapeNavRailActive(context, resources.configuration)
-        if (landscapeRailMode.value != useLandscapeRail) {
-            landscapeRailMode.value = useLandscapeRail
-        }
-
         val searchAtTop = !searchBarEffectivelyHidden &&
             !isSearchBarFloating() &&
             mSearchContainer != null &&
             mSearchContainer.visibility == View.VISIBLE &&
             mSearchContainer.parent === this
 
-        if (useLandscapeRail) {
-            val railWidthPx = measuredTabBarWidth.takeIf { it > 0 && it < width / 2 }
-                ?: (96 * resources.displayMetrics.density).toInt()
-            val effectiveTopInset = maxOf(lastTopInset, topInset)
-            val effectiveBottomInset = maxOf(lastBottomInset, bottomInset, navBarScrimHeight)
-            val effectiveLeftInset = (lastLeftInset - paddingLeft).coerceAtLeast(0)
-            val topClearance = if (searchBarEffectivelyHidden && !isOnSheet) {
-                (effectiveTopInset - paddingTop).coerceAtLeast(0)
-            } else {
-                0
-            }
-
-            val railLp = RelativeLayout.LayoutParams(
-                RelativeLayout.LayoutParams.WRAP_CONTENT,
-                RelativeLayout.LayoutParams.MATCH_PARENT,
-            ).apply {
-                addRule(RelativeLayout.ALIGN_PARENT_START)
-                if (searchAtTop) {
-                    addRule(RelativeLayout.BELOW, R.id.search_container_all_apps)
-                } else {
-                    addRule(RelativeLayout.ALIGN_PARENT_TOP)
-                    topMargin = topClearance
-                }
-                bottomMargin = effectiveBottomInset
-                marginStart = effectiveLeftInset
-            }
-            bar.layoutParams = railLp
-
-            val railOffsetPx = effectiveLeftInset + railWidthPx
-            syncRailStartOffset(railOffsetPx)
-
-            if (strip != null && showWebAppsStrip) {
-                val stripLp = RelativeLayout.LayoutParams(
-                    RelativeLayout.LayoutParams.MATCH_PARENT,
-                    RelativeLayout.LayoutParams.WRAP_CONTENT,
-                ).apply {
-                    if (searchAtTop) {
-                        addRule(RelativeLayout.BELOW, R.id.search_container_all_apps)
-                    } else {
-                        addRule(RelativeLayout.ALIGN_PARENT_TOP)
-                        topMargin = topClearance
-                    }
-                    marginStart = railOffsetPx
-                }
-                strip.layoutParams = stripLp
-            }
-
-            setExtraRecyclerPadding(
-                topExtra = topClearance + webAppsStripHeightPx,
-                bottomExtra = 0,
-            )
-            syncHeaderAndScrollerTopOffset(topClearance + webAppsStripHeightPx)
-            if (searchAtTop && mSearchContainer != null && indexOfChild(mSearchContainer) != childCount - 1) {
-                mSearchContainer.bringToFront()
-            }
-            return
-        }
-
-        // Portrait / horizontal tab bar mode
-        syncRailStartOffset(0)
         val lp = (bar.layoutParams as? RelativeLayout.LayoutParams) ?: RelativeLayout.LayoutParams(
             RelativeLayout.LayoutParams.MATCH_PARENT,
             RelativeLayout.LayoutParams.WRAP_CONTENT,
@@ -676,27 +569,6 @@ class SearchContainerView @JvmOverloads constructor(
         }
         val topHeaderOffset = (if (visible && !isBottom) tabBarHeightPx else 0) + webAppsStripHeightPx
         syncHeaderAndScrollerTopOffset(topHeaderOffset)
-    }
-
-    private fun syncRailStartOffset(railOffsetPx: Int) {
-        if (lastAppliedRailStartOffset == railOffsetPx) return
-        val delta = railOffsetPx - lastAppliedRailStartOffset
-        lastAppliedRailStartOffset = railOffsetPx
-
-        resolveMainRecyclerView()?.let { rv ->
-            val rvLp = rv.layoutParams as? RelativeLayout.LayoutParams
-            if (rvLp != null) {
-                rvLp.marginStart = (rvLp.marginStart + delta).coerceAtLeast(0)
-                rv.layoutParams = rvLp
-            }
-        }
-        mHeader?.let { header ->
-            val headerLp = header.layoutParams as? RelativeLayout.LayoutParams
-            if (headerLp != null) {
-                headerLp.marginStart = (headerLp.marginStart + delta).coerceAtLeast(0)
-                header.layoutParams = headerLp
-            }
-        }
     }
 
     private fun syncHeaderAndScrollerTopOffset(topTabHeightPx: Int) {

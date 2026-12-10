@@ -6,8 +6,16 @@ All notable changes to **ZX Launcher** are listed here.
 ### Improved
 - **100% Unified M3 Tonal Icon Containers Across Every Settings Screen**:
   - Enforced `40.dp` circular Material 3 Tonal Icon Containers (`secondaryContainer` / `onSecondaryContainer`) with automatic fallback icons across all base preference components (`PreferenceTemplate`, `M3PreferenceItem`, `M3SwitchPreference`, `MainSwitchPreference`, `SwitchPreference`, `FlagSwitchPreference`, `TwoTargetSwitchPreference`, `SliderPreference`, `ClickablePreference`, `ListPreference`, `TextPreference`, `NavigationActionPreference`, `FontPreference`, `ColorPreference`, `GestureHandlerPreference`, `OverlayHandlerPreference`) so every settings row aligns cleanly at `72.dp` from the start edge.
-  - Added semantic Material Rounded icons to every preference row across all main and sub-settings screens (**Appearance & Effects**, **Home Screen**, **Dock**, **App Drawer**, **Folders**, **Gestures**, **Search**, **Smartspace**, **Quickstep**, **Predictions**, **Icon Settings**, **Home Screen Grid**, **App Lock**, **App Drawer Folders & Tabs**, **Adaptive Layout**, **Auto Backup**, **Media & Notification Vault**, **Hidden Space**, **Effects**, **Experimental Features**, and **Debug Menu**).
+  - Added semantic Material Rounded icons to every preference row across all main and sub-settings screens (**Appearance & Effects**, **Home Screen**, **Dock**, **App Drawer**, **Folders**, **Gestures**, **Search**, **Smartspace**, **Quickstep**, **Predictions**, **Icon Settings**, **Home Screen Grid**, **App Lock**, **App Drawer Folders & Tabs**, **Auto Backup**, **Media & Notification Vault**, **Hidden Space**, **Effects**, **Experimental Features**, and **Debug Menu**).
+- **Streamlined Edge Glow (3 Core Styles + Safe Fallback)**:
+  - Focused Edge Glow on its 3 signature styles: **Ambient Bloom** (default), **Aurora Sweep**, and **Ripple Pulse**, removing extra styles (*Dual Comet Trail*, *Top & Bottom Horizon Glow*, *Corner Prism Bloom*, and *Side Wave Breathe*) for lighter rendering and cleaner settings.
+  - Added safe deserialization fallback (`EdgeGlowStyleSerializer` & `ShakeActionTypeSerializer`) so any previously saved removed style automatically falls back to **Ambient Bloom** without crashing.
 - **Upstream Sync**: Merged latest `LawnchairLauncher:16-dev` Quickstep and compatibility updates.
+
+### Removed
+- **Adaptive Landscape Grid**: Removed custom landscape/large-screen grid overrides and the App Drawer Landscape Navigation Rail to restore standard Lawnchair 16 rotation and layout behavior cleanly.
+- **Circle to Search / Digital Assistant**: Removed `VoiceInteractionService`, `ZxAssistActivity`, `BIND_VOICE_INTERACTION` declarations, Gesture/Shake actions, and related settings/strings.
+- **Background Blur & Contrast**: Removed `UniversalBlurController`, `AdaptiveTextContrastEngine`, Night Dimming, Live Blur Preview, and related settings/strings so Home Screen, App Drawer, Folders, and Smart App Vault use standard Lawnchair 16 rendering and text contrast.
 
 ## [16.4.2] - 2026-12-10
 ### Added

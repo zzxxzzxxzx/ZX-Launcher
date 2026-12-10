@@ -20,7 +20,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Animation
 import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.BlurOn
 import androidx.compose.material.icons.rounded.Campaign
 import androidx.compose.material.icons.rounded.Category
 import androidx.compose.material.icons.rounded.ColorLens
@@ -72,7 +71,6 @@ import app.lawnchair.ui.preferences.navigation.GeneralAdvancedIcons
 import app.lawnchair.ui.preferences.navigation.GeneralIconPack
 import app.lawnchair.ui.preferences.navigation.GeneralIconShape
 import app.lawnchair.ui.preferences.navigation.GeneralThemedIcons
-import app.lawnchair.ui.preferences.navigation.UniversalBlurSettings
 import app.lawnchair.ui.preferences.navigation.ZxEffects
 import com.android.launcher3.BuildConfig
 import com.android.launcher3.R
@@ -222,12 +220,6 @@ fun GeneralPreferences(modifier: Modifier = Modifier) {
                 label = stringResource(id = R.string.expressive_motion_haptics_title),
                 description = stringResource(id = R.string.expressive_motion_haptics_description),
                 icon = Icons.Rounded.Animation,
-            )
-            NavigationActionPreference(
-                label = stringResource(id = R.string.universal_blur_title),
-                destination = UniversalBlurSettings,
-                subtitle = stringResource(id = R.string.universal_blur_summary),
-                icon = Icons.Rounded.BlurOn,
             )
             NavigationActionPreference(
                 label = stringResource(id = R.string.zx_edge_glow_section),

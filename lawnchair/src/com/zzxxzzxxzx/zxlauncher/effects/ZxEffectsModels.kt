@@ -1,29 +1,76 @@
 package com.zzxxzzxxzx.zxlauncher.effects
 
 import androidx.annotation.Keep
+import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.descriptors.PrimitiveKind
+import kotlinx.serialization.descriptors.PrimitiveSerialDescriptor
+import kotlinx.serialization.descriptors.SerialDescriptor
+import kotlinx.serialization.encoding.Decoder
+import kotlinx.serialization.encoding.Encoder
 
 @Keep
-@Serializable
+object ShakeActionTypeSerializer : KSerializer<ShakeActionType> {
+    override val descriptor: SerialDescriptor =
+        PrimitiveSerialDescriptor("ShakeActionType", PrimitiveKind.STRING)
+
+    override fun serialize(encoder: Encoder, value: ShakeActionType) {
+        encoder.encodeString(value.name)
+    }
+
+    override fun deserialize(decoder: Decoder): ShakeActionType {
+        val raw = runCatching { decoder.decodeString() }.getOrNull()
+        return ShakeActionType.fromNameOrDefault(raw)
+    }
+}
+
+@Keep
+@Serializable(with = ShakeActionTypeSerializer::class)
 enum class ShakeActionType {
     NONE,
     TOGGLE_FLASHLIGHT,
     OPEN_CAMERA,
     LOCK_SCREEN,
     GO_TO_FIRST_HOME,
-    CIRCLE_TO_SEARCH,
+    ;
+
+    companion object {
+        fun fromNameOrDefault(name: String?): ShakeActionType {
+            if (name.isNullOrBlank()) return TOGGLE_FLASHLIGHT
+            return entries.firstOrNull { it.name == name } ?: TOGGLE_FLASHLIGHT
+        }
+    }
 }
 
 @Keep
-@Serializable
+object EdgeGlowStyleSerializer : KSerializer<EdgeGlowStyle> {
+    override val descriptor: SerialDescriptor =
+        PrimitiveSerialDescriptor("EdgeGlowStyle", PrimitiveKind.STRING)
+
+    override fun serialize(encoder: Encoder, value: EdgeGlowStyle) {
+        encoder.encodeString(value.name)
+    }
+
+    override fun deserialize(decoder: Decoder): EdgeGlowStyle {
+        val raw = runCatching { decoder.decodeString() }.getOrNull()
+        return EdgeGlowStyle.fromNameOrDefault(raw)
+    }
+}
+
+@Keep
+@Serializable(with = EdgeGlowStyleSerializer::class)
 enum class EdgeGlowStyle {
     AMBIENT_BLOOM,
     AURORA_SWEEP,
-    DUAL_COMET_TRAIL,
-    HORIZON_GLOW,
     RIPPLE_PULSE,
-    CORNER_PRISM_BLOOM,
-    SIDE_WAVE_BREATHE,
+    ;
+
+    companion object {
+        fun fromNameOrDefault(name: String?): EdgeGlowStyle {
+            if (name.isNullOrBlank()) return AMBIENT_BLOOM
+            return entries.firstOrNull { it.name == name } ?: AMBIENT_BLOOM
+        }
+    }
 }
 
 @Keep

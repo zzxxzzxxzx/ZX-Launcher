@@ -30,7 +30,6 @@ import androidx.compose.material.icons.rounded.CreateNewFolder
 import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.Dashboard
 import androidx.compose.material.icons.rounded.DeleteSweep
-import androidx.compose.material.icons.rounded.Devices
 import androidx.compose.material.icons.rounded.Dock
 import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.FormatColorText
@@ -57,8 +56,6 @@ import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.Wallpaper
 import androidx.compose.material.icons.rounded.Widgets
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -85,7 +82,6 @@ import app.lawnchair.ui.preferences.components.controls.SwitchPreference
 import app.lawnchair.ui.preferences.components.layout.ExpandAndShrink
 import app.lawnchair.ui.preferences.components.layout.PreferenceGroup
 import app.lawnchair.ui.preferences.components.layout.PreferenceLayout
-import app.lawnchair.ui.preferences.navigation.AdaptiveLayoutSettings
 import app.lawnchair.ui.preferences.navigation.Dock
 import app.lawnchair.ui.preferences.navigation.Folders
 import app.lawnchair.ui.preferences.navigation.HomeScreenGrid
@@ -99,7 +95,6 @@ import com.android.launcher3.LauncherSettings
 import com.android.launcher3.R
 import com.android.launcher3.Utilities
 import com.android.launcher3.celllayout.CellPosMapper
-import com.zzxxzzxxzx.zxlauncher.adaptive.AdaptiveLayoutStorage
 import com.zzxxzzxxzx.zxlauncher.smartfolder.HomeAutoGrouper
 import com.zzxxzzxxzx.zxlauncher.workspace.HomeAutoPacker
 import kotlinx.coroutines.launch
@@ -334,10 +329,6 @@ fun HomeScreenPreferences(
         }
         val columns by prefs.workspaceColumns.getAdapter()
         val rows by prefs.workspaceRows.getAdapter()
-        LaunchedEffect(Unit) {
-            AdaptiveLayoutStorage.ensureLoaded(context)
-        }
-        val adaptiveConfig by AdaptiveLayoutStorage.config.collectAsState()
         PreferenceGroup(heading = stringResource(id = R.string.layout)) {
             NavigationActionPreference(
                 label = stringResource(id = R.string.zx_layout_profiles_title),
@@ -350,20 +341,6 @@ fun HomeScreenPreferences(
                 destination = HomeScreenGrid,
                 subtitle = stringResource(id = R.string.x_by_y, columns, rows),
                 icon = Icons.Rounded.GridView,
-            )
-            NavigationActionPreference(
-                label = stringResource(id = R.string.adaptive_layout_title),
-                destination = AdaptiveLayoutSettings,
-                icon = Icons.Rounded.Devices,
-                subtitle = if (adaptiveConfig.enabled) {
-                    stringResource(
-                        id = R.string.adaptive_layout_subtitle_enabled,
-                        adaptiveConfig.landscapeColumns,
-                        adaptiveConfig.landscapeRows,
-                    )
-                } else {
-                    stringResource(id = R.string.adaptive_layout_subtitle_disabled)
-                },
             )
             SliderPreference(
                 label = stringResource(id = R.string.horizontal_padding_label),

@@ -20,7 +20,6 @@ import android.animation.AnimatorSet
 import android.app.ActivityOptions
 import android.content.Context
 import android.content.Intent
-import android.content.res.Configuration
 import android.graphics.RectF
 import android.graphics.drawable.Drawable
 import android.os.Bundle
@@ -56,7 +55,6 @@ import com.android.launcher3.AbstractFloatingView
 import com.android.launcher3.BaseActivity
 import com.android.launcher3.BubbleTextView
 import com.android.launcher3.GestureNavContract
-import com.android.launcher3.InvariantDeviceProfile
 import com.android.launcher3.LauncherAppState
 import com.android.launcher3.LauncherSettings.Favorites.CONTAINER_ALL_APPS_PREDICTION
 import com.android.launcher3.LauncherSettings.Favorites.CONTAINER_HOTSEAT_PREDICTION
@@ -92,7 +90,6 @@ import com.kieronquinn.app.smartspacer.sdk.client.SmartspacerClient
 import com.patrykmichalik.opto.core.onEach
 import com.zzxxzzxxzx.zxlauncher.effects.EdgeGlowController
 import com.zzxxzzxxzx.zxlauncher.effects.ShakeActionController
-import com.zzxxzzxxzx.zxlauncher.effects.blur.UniversalBlurController
 import com.zzxxzzxxzx.zxlauncher.privacy.HiddenSpaceStorage
 import com.zzxxzzxxzx.zxlauncher.sidebar.EdgeSidebarController
 import dev.kdrag0n.monet.theme.ColorScheme
@@ -166,7 +163,6 @@ class LawnchairLauncher : QuickstepLauncher() {
     private val edgeGlowController by unsafeLazy { EdgeGlowController(this) }
     private val shakeActionController by unsafeLazy { ShakeActionController(this) }
     private val edgeSidebarController by unsafeLazy { EdgeSidebarController(this) }
-    private val universalBlurController by unsafeLazy { UniversalBlurController(this) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         layoutInflater.factory2 = LawnchairLayoutFactory(this)
@@ -280,7 +276,6 @@ class LawnchairLauncher : QuickstepLauncher() {
     override fun collectStateHandlers(out: MutableList<StateHandler<LauncherState>>) {
         super.collectStateHandlers(out)
         out.add(SearchBarStateHandler(this))
-        out.add(universalBlurController.createStateHandler())
     }
 
     override fun getAllAppsItemLongClickListener(): View.OnLongClickListener {
@@ -488,11 +483,6 @@ class LawnchairLauncher : QuickstepLauncher() {
         edgeGlowController.onResume()
         shakeActionController.onResume()
         edgeSidebarController.onResume()
-        universalBlurController.onResume()
-        if (lastAdaptiveGridActive == null) {
-            lastAdaptiveGridActive = com.zzxxzzxxzx.zxlauncher.adaptive.AdaptiveLayoutStorage
-                .isAdaptiveGridActive(this, resources.configuration)
-        }
 
         dragLayer.viewTreeObserver.addOnDrawListener(
             object : ViewTreeObserver.OnDrawListener {
@@ -523,28 +513,11 @@ class LawnchairLauncher : QuickstepLauncher() {
         edgeGlowController.onPause()
         shakeActionController.onPause()
         edgeSidebarController.onPause()
-        universalBlurController.onPause()
         super.onPause()
-    }
-
-    private var lastAdaptiveGridActive: Boolean? = null
-
-    override fun onConfigurationChanged(newConfig: Configuration) {
-        super.onConfigurationChanged(newConfig)
-        runCatching {
-            val adaptiveActive = com.zzxxzzxxzx.zxlauncher.adaptive.AdaptiveLayoutStorage
-                .isAdaptiveGridActive(this, newConfig)
-            if (lastAdaptiveGridActive != null && lastAdaptiveGridActive != adaptiveActive) {
-                InvariantDeviceProfile.INSTANCE.get(this).onPreferencesChanged(this)
-            }
-            lastAdaptiveGridActive = adaptiveActive
-        }
-        universalBlurController.onConfigurationChanged()
     }
 
     override fun onStop() {
         edgeGlowController.onStop()
-        universalBlurController.onStop()
         super.onStop()
     }
 
@@ -552,7 +525,6 @@ class LawnchairLauncher : QuickstepLauncher() {
         edgeGlowController.onDestroy()
         shakeActionController.onDestroy()
         edgeSidebarController.onDestroy()
-        universalBlurController.onDestroy()
         super.onDestroy()
         // Only actually closes if required, safe to call if not enabled
         SmartspacerClient.close()

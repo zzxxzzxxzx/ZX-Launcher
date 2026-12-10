@@ -92,7 +92,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.lawnchair.ui.theme.LawnchairTheme
 import com.android.launcher3.R
-import com.zzxxzzxxzx.zxlauncher.effects.blur.UniversalBlurController
 import com.zzxxzzxxzx.zxlauncher.media_notify.NotificationVaultContent
 import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXHaptics
 import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXMotionSpecs
@@ -109,7 +108,6 @@ class SmartVaultActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        UniversalBlurController.applyGlassmorphismToActivityWindow(this)
         SmartVaultRepository.ensureLoaded(this)
         WebAppRepository.ensureLoaded(this)
         val initialTab = intent?.getIntExtra(EXTRA_INITIAL_TAB, TAB_CLIPBOARD)
@@ -123,11 +121,6 @@ class SmartVaultActivity : ComponentActivity() {
                 )
             }
         }
-    }
-
-    override fun onResume() {
-        super.onResume()
-        UniversalBlurController.applyGlassmorphismToActivityWindow(this)
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {

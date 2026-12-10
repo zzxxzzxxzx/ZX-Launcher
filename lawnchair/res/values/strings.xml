@@ -1429,16 +1429,8 @@
     <string name="zx_edge_glow_style_ambient_bloom_desc">Soft multi-layer breathing aura glowing smoothly around all screen edges</string>
     <string name="zx_edge_glow_style_aurora_sweep">Aurora Sweep</string>
     <string name="zx_edge_glow_style_aurora_sweep_desc">Seamless rotating aurora gradient flowing continuously around the display</string>
-    <string name="zx_edge_glow_style_dual_comet">Dual Comet Trail</string>
-    <string name="zx_edge_glow_style_dual_comet_desc">Twin luminous comets racing symmetrically along the left and right edges</string>
-    <string name="zx_edge_glow_style_horizon_glow">Top &amp; Bottom Horizon Glow</string>
-    <string name="zx_edge_glow_style_horizon_glow_desc">Atmospheric horizon wash glowing softly along the top and bottom edges</string>
     <string name="zx_edge_glow_style_ripple_pulse">Ripple Pulse</string>
     <string name="zx_edge_glow_style_ripple_pulse_desc">Concentric damped-spring light ripples pulsing outward across the screen</string>
-    <string name="zx_edge_glow_style_corner_prism_bloom">Corner Prism Bloom</string>
-    <string name="zx_edge_glow_style_corner_prism_bloom_desc">Radial prism blooms radiating from all four rounded corners in a smooth clockwise cycle</string>
-    <string name="zx_edge_glow_style_side_wave_breathe">Side Wave Breathe</string>
-    <string name="zx_edge_glow_style_side_wave_breathe_desc">Feathered light waves gliding in opposite directions along the left and right edges</string>
     <string name="zx_edge_glow_color_mode_label">Color mode</string>
     <string name="zx_edge_glow_color_mode_system">System Dynamic</string>
     <string name="zx_edge_glow_color_mode_preset">Color Presets</string>
@@ -1639,24 +1631,6 @@
     <string name="zx_auto_backup_now_success">Saved %1$s to Downloads</string>
     <string name="zx_auto_backup_now_failed">Auto-backup failed</string>
 
-    <!-- ZX Phase 4: Circle to Search & Digital Assistant -->
-    <string name="gesture_handler_circle_to_search">Circle to Search</string>
-    <string name="zx_shake_action_circle_to_search">Circle to Search</string>
-    <string name="zx_cts_section">Assistant &amp; Search</string>
-    <string name="zx_cts_title">Circle to Search</string>
-    <string name="zx_cts_description">Trigger Circle to Search from Home button, gestures, or long-press Home</string>
-    <string name="zx_cts_assistant_status_title">Default Digital Assistant</string>
-    <string name="zx_cts_assistant_status_active">Active — ZX Launcher is set as your Default Digital Assistant</string>
-    <string name="zx_cts_assistant_status_inactive">Not set as Default Digital Assistant</string>
-    <string name="zx_cts_assistant_hint">Set ZX Launcher as your Default Digital Assistant so long-pressing the Home button from any app launches Circle to Search (with automatic fallback to Google Lens or Google Search).</string>
-    <string name="zx_cts_open_assistant_settings_btn">Default Assistant Settings</string>
-    <string name="zx_cts_test_section">Quick Test</string>
-    <string name="zx_cts_test_desc">Try launching Circle to Search immediately to verify compatibility on your device.</string>
-    <string name="zx_cts_test_btn">Test Circle to Search</string>
-    <string name="zx_cts_shortcuts_section">Launcher Gestures &amp; Home Button</string>
-    <string name="zx_cts_shortcuts_desc">You can also assign \"Circle to Search\" to Home button tap, Double tap, Swipe gestures, or Shake to Action in Gestures &amp; Actions.</string>
-    <string name="zx_cts_unavailable_toast">Google Search or Lens app is not available on this device</string>
-
     <!-- Settings Search -->
     <string name="settings_search_placeholder">Search settings…</string>
     <string name="settings_search_empty_title">No matching settings</string>
@@ -1704,23 +1678,6 @@
     <string name="smart_battery_saver_title">Smart Battery Saver</string>
     <string name="smart_battery_saver_description">Automatically pause Edge Glow and switch all 9 widgets to Screen-On Only below 20% battery or in system Battery Saver</string>
     <string name="smart_battery_saver_active_desc">Active — Edge Glow paused and widgets set to Screen-On Only until charging or ≥ 20% battery</string>
-
-    <!-- Adaptive Landscape & Large-Screen Mode -->
-    <string name="adaptive_layout_title">Adaptive Landscape Grid</string>
-    <string name="adaptive_layout_subtitle_enabled">Landscape grid %1$d×%2$d</string>
-    <string name="adaptive_layout_subtitle_disabled">Use separate grid and icon sizes for landscape &amp; large screens</string>
-    <string name="adaptive_layout_status_landscape_active">Landscape &amp; Large-Screen layout active</string>
-    <string name="adaptive_layout_status_portrait_active">Portrait layout active</string>
-    <string name="adaptive_layout_status_summary">Portrait %1$d×%2$d  •  Landscape %3$d×%4$d</string>
-    <string name="adaptive_layout_enable_title">Enable Adaptive Landscape Grid</string>
-    <string name="adaptive_layout_enable_description">Automatically switch grid columns, rows, and icon size when rotating to landscape or using a large screen</string>
-    <string name="adaptive_layout_large_screen_title">Apply on Tablets &amp; External Displays</string>
-    <string name="adaptive_layout_large_screen_description">Also activate the expanded layout on tablets and external displays (600dp+)</string>
-    <string name="adaptive_layout_nav_rail_title">Landscape Navigation Rail</string>
-    <string name="adaptive_layout_nav_rail_description">Move App Drawer Custom Tabs to a side navigation rail in landscape mode to maximize vertical app space</string>
-    <string name="adaptive_layout_landscape_section">Landscape &amp; Large Screen</string>
-    <string name="adaptive_layout_portrait_section">Portrait</string>
-    <string name="adaptive_layout_applied_toast">Adaptive layout settings applied</string>
 
     <!-- Web App Shortcuts & Quick Pinning -->
     <string name="webapp_settings_title">Web App Shortcuts</string>
@@ -1806,39 +1763,4 @@
     <string name="zx_widget_a11y_toggle_bluetooth">Open Bluetooth settings</string>
     <string name="zx_widget_a11y_toggle_sound">Open Sound settings</string>
     <string name="zx_widget_a11y_toggle_settings">Open Launcher settings</string>
-
-    <!-- Universal Background Blur & Adaptive Text Contrast -->
-    <string name="universal_blur_title">Background Blur &amp; Contrast</string>
-    <string name="universal_blur_summary">Ultra-smooth background blur, night dimming, and auto-readable text</string>
-    <string name="universal_blur_preview_section">Live Blur &amp; Contrast Preview</string>
-    <string name="universal_blur_master_section">General</string>
-    <string name="universal_blur_enable_title">Enable Universal Background Blur</string>
-    <string name="universal_blur_enable_desc">Hardware-accelerated smooth blur and dimming across Home, Drawer, Folders, and Smart App Vault (pauses on screen off &amp; Battery Saver)</string>
-    <string name="universal_blur_adaptive_text_title">Adaptive Text Contrast &amp; Soft Scrim</string>
-    <string name="universal_blur_adaptive_text_desc">Automatically switches app labels, clock, and drawer text between light and dark with a subtle soft shadow based on post-blur brightness</string>
-    <string name="universal_blur_profiles_section">Per-Context Blur Profiles</string>
-    <string name="universal_blur_home_title">Home Screen Blur</string>
-    <string name="universal_blur_home_desc">Background wallpaper blur intensity on the Home Screen</string>
-    <string name="universal_blur_drawer_title">App Drawer Blur</string>
-    <string name="universal_blur_drawer_desc">Smoothly interpolates while swiping open the App Drawer</string>
-    <string name="universal_blur_folder_vault_title">Folders &amp; Smart App Vault Blur</string>
-    <string name="universal_blur_folder_vault_desc">Glassmorphism backdrop blur behind Folders and Smart App Vault</string>
-    <string name="universal_blur_dimming_section">Smart Night Dimming</string>
-    <string name="universal_blur_night_dim_title">Wallpaper Dimming</string>
-    <string name="universal_blur_night_dim_desc">Anti-banding dithered dimming scrim to reduce glare on dark/OLED screens (0–70%)</string>
-    <string name="universal_blur_auto_dim_dark_title">Auto-Dim in Dark Mode</string>
-    <string name="universal_blur_auto_dim_dark_desc">Apply wallpaper dimming automatically only when system Dark Mode is enabled</string>
-    <string name="universal_blur_preview_date_sample">Thursday, Dec 10</string>
-    <string name="universal_blur_preview_app_camera">Camera</string>
-    <string name="universal_blur_preview_app_photos">Photos</string>
-    <string name="universal_blur_preview_app_messages">Messages</string>
-    <string name="universal_blur_preview_app_music">Music</string>
-    <string name="universal_blur_preview_search_apps">Search apps…</string>
-    <string name="universal_blur_preview_folder_name">Essentials</string>
-    <string name="universal_blur_mode_home">Home Screen</string>
-    <string name="universal_blur_mode_drawer">App Drawer</string>
-    <string name="universal_blur_mode_folder">Folder</string>
-    <string name="universal_blur_mode_night">Night Mode</string>
-    <string name="universal_blur_contrast_light_text">Light Text</string>
-    <string name="universal_blur_contrast_dark_text">Dark Text</string>
 </resources>

@@ -9,7 +9,6 @@ import androidx.compose.material.icons.rounded.KeyboardDoubleArrowUp
 import androidx.compose.material.icons.rounded.SwipeDown
 import androidx.compose.material.icons.rounded.SwipeUp
 import androidx.compose.material.icons.rounded.TouchApp
-import androidx.compose.material.icons.rounded.TravelExplore
 import androidx.compose.material.icons.rounded.Vibration
 import androidx.compose.material.icons.rounded.ViewCarousel
 import androidx.compose.runtime.Composable
@@ -26,7 +25,6 @@ import app.lawnchair.ui.preferences.components.controls.ClickablePreference
 import app.lawnchair.ui.preferences.components.controls.ListPreference
 import app.lawnchair.ui.preferences.components.layout.PreferenceGroup
 import app.lawnchair.ui.preferences.components.layout.PreferenceLayout
-import app.lawnchair.ui.preferences.navigation.CircleToSearchSettings
 import app.lawnchair.ui.preferences.navigation.Quickstep
 import app.lawnchair.ui.preferences.navigation.ShakeActionSettings
 import com.android.launcher3.BuildConfig
@@ -94,14 +92,6 @@ fun GesturePreferences(
                 subtitle = stringResource(id = R.string.zx_shake_enable_desc),
                 icon = Icons.Rounded.Vibration,
                 onClick = { navController.navigate(ShakeActionSettings) },
-            )
-        }
-        PreferenceGroup(heading = stringResource(id = R.string.zx_cts_section)) {
-            ClickablePreference(
-                label = stringResource(id = R.string.zx_cts_title),
-                subtitle = stringResource(id = R.string.zx_cts_description),
-                icon = Icons.Rounded.TravelExplore,
-                onClick = { navController.navigate(CircleToSearchSettings) },
             )
         }
         if (LawnchairApp.isRecentsEnabled || BuildConfig.DEBUG) {

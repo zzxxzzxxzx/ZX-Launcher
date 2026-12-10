@@ -448,37 +448,6 @@
             android:exported="false"
             android:permission="android.permission.BIND_JOB_SERVICE" />
 
-        <!-- ZX Launcher Digital Assistant (Circle to Search on long-press Home) -->
-        <service
-            android:name="com.zzxxzzxxzx.zxlauncher.assistant.ZxVoiceInteractionService"
-            android:exported="true"
-            android:label="@string/zx_cts_title"
-            android:permission="android.permission.BIND_VOICE_INTERACTION">
-            <meta-data
-                android:name="android.voice_interaction"
-                android:resource="@xml/zx_voice_interaction_service" />
-            <intent-filter>
-                <action android:name="android.service.voice.VoiceInteractionService" />
-            </intent-filter>
-        </service>
-
-        <service
-            android:name="com.zzxxzzxxzx.zxlauncher.assistant.ZxVoiceInteractionSessionService"
-            android:exported="true"
-            android:permission="android.permission.BIND_VOICE_INTERACTION" />
-
-        <activity
-            android:name="com.zzxxzzxxzx.zxlauncher.assistant.ZxAssistActivity"
-            android:excludeFromRecents="true"
-            android:exported="true"
-            android:label="@string/zx_cts_title"
-            android:theme="@style/Theme.Transparent">
-            <intent-filter>
-                <action android:name="android.intent.action.ASSIST" />
-                <category android:name="android.intent.category.DEFAULT" />
-            </intent-filter>
-        </activity>
-
         <service
             android:name="com.zzxxzzxxzx.zxlauncher.media_notify.ZXNotificationService"
             android:enabled="false"

@@ -19,7 +19,6 @@ import app.lawnchair.LawnchairLauncher
 import app.lawnchair.gestures.handlers.SleepGestureHandler
 import com.android.launcher3.LauncherState
 import com.android.launcher3.R
-import com.zzxxzzxxzx.zxlauncher.assistant.CircleToSearchLauncher
 import kotlin.math.sqrt
 import kotlinx.coroutines.launch
 
@@ -197,13 +196,6 @@ class ShakeActionController(
             ShakeActionType.OPEN_CAMERA -> openCamera()
             ShakeActionType.LOCK_SCREEN -> lockScreen()
             ShakeActionType.GO_TO_FIRST_HOME -> goToFirstHomePage()
-            ShakeActionType.CIRCLE_TO_SEARCH -> {
-                launcher.runOnUiThread {
-                    if (!launcher.isDestroyed && !launcher.isFinishing) {
-                        runCatching { CircleToSearchLauncher.launch(launcher) }
-                    }
-                }
-            }
         }
     }
 

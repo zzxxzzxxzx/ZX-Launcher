@@ -40,7 +40,6 @@ import app.lawnchair.ui.preferences.components.layout.PreferenceGroup
 import app.lawnchair.ui.preferences.components.layout.PreferenceSearchScaffold
 import app.lawnchair.ui.preferences.navigation.About
 import app.lawnchair.ui.preferences.navigation.AboutLicenses
-import app.lawnchair.ui.preferences.navigation.AdaptiveLayoutSettings
 import app.lawnchair.ui.preferences.navigation.AppDrawer
 import app.lawnchair.ui.preferences.navigation.AppDrawerFolder
 import app.lawnchair.ui.preferences.navigation.AppDrawerHiddenApps
@@ -48,7 +47,6 @@ import app.lawnchair.ui.preferences.navigation.AppDrawerTabs
 import app.lawnchair.ui.preferences.navigation.AppLock
 import app.lawnchair.ui.preferences.navigation.AppWellbeing
 import app.lawnchair.ui.preferences.navigation.BackupAndRestore
-import app.lawnchair.ui.preferences.navigation.CircleToSearchSettings
 import app.lawnchair.ui.preferences.navigation.CreateBackup
 import app.lawnchair.ui.preferences.navigation.Dock
 import app.lawnchair.ui.preferences.navigation.EdgeSidebarSettings
@@ -74,7 +72,6 @@ import app.lawnchair.ui.preferences.navigation.Quickstep
 import app.lawnchair.ui.preferences.navigation.Search
 import app.lawnchair.ui.preferences.navigation.ShakeActionSettings
 import app.lawnchair.ui.preferences.navigation.Smartspace
-import app.lawnchair.ui.preferences.navigation.UniversalBlurSettings
 import app.lawnchair.ui.preferences.navigation.WeeklyUsageReport
 import app.lawnchair.ui.preferences.navigation.Widgets
 import app.lawnchair.ui.preferences.navigation.ZxEffects
@@ -118,14 +115,6 @@ private val SETTINGS_SEARCH_ENTRIES: List<SettingsSearchEntry> = listOf(
         categoryRes = R.string.home_screen_label,
         keywords = "grid columns rows icon size layout กริด คอลัมน์ แถว ขนาดไอคอน",
         route = HomeScreenGrid,
-    ),
-    SettingsSearchEntry(
-        id = "adaptive_landscape_grid",
-        titleRes = R.string.adaptive_layout_title,
-        subtitleRes = R.string.adaptive_layout_subtitle_disabled,
-        categoryRes = R.string.home_screen_label,
-        keywords = "adaptive landscape tablet large screen rotation navigation rail grid แนวนอน จอใหญ่ แท็บเล็ต หมุนหน้าจอ แถบด้านข้าง",
-        route = AdaptiveLayoutSettings,
     ),
     SettingsSearchEntry(
         id = "home_popup",
@@ -228,19 +217,11 @@ private val SETTINGS_SEARCH_ENTRIES: List<SettingsSearchEntry> = listOf(
         route = General,
     ),
     SettingsSearchEntry(
-        id = "universal_blur",
-        titleRes = R.string.universal_blur_title,
-        subtitleRes = R.string.universal_blur_summary,
-        categoryRes = R.string.general_label,
-        keywords = "blur background glassmorphism dim dimming dark mode adaptive contrast text shadow scrim wallpaper เบลอ พื้นหลัง ลดแสง โหมดมืด สีตัวหนังสือ อ่านง่าย วอลเปเปอร์",
-        route = UniversalBlurSettings,
-    ),
-    SettingsSearchEntry(
         id = "edge_glow",
         titleRes = R.string.zx_edge_glow_section,
         subtitleRes = R.string.zx_edge_glow_summary,
         categoryRes = R.string.general_label,
-        keywords = "edge glow lighting neon border aurora comet horizon ripple gradient color แสงขอบจอ เอฟเฟกต์ ขอบจอ สี ไล่เฉด",
+        keywords = "edge glow lighting neon border ambient bloom aurora sweep ripple pulse gradient color แสงขอบจอ เอฟเฟกต์ ขอบจอ สี ไล่เฉด",
         route = ZxEffects,
     ),
     SettingsSearchEntry(
@@ -418,14 +399,6 @@ private val SETTINGS_SEARCH_ENTRIES: List<SettingsSearchEntry> = listOf(
         categoryRes = R.string.gestures_label,
         keywords = "shake action sensor flashlight camera lock screen เขย่าเครื่อง ไฟฉาย กล้อง ล็อกหน้าจอ",
         route = ShakeActionSettings,
-    ),
-    SettingsSearchEntry(
-        id = "circle_to_search",
-        titleRes = R.string.zx_cts_title,
-        subtitleRes = R.string.zx_cts_description,
-        categoryRes = R.string.gestures_label,
-        keywords = "circle to search assistant lens google search ผู้ช่วยดิจิทัล วงกลมค้นหา เลนส์",
-        route = CircleToSearchSettings,
     ),
     SettingsSearchEntry(
         id = "quickstep",

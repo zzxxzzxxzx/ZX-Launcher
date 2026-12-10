@@ -55,11 +55,6 @@ data object HomeScreen : PreferenceRootRoute, PreferenceDeepLink {
 }
 
 @Serializable
-data object AdaptiveLayoutSettings : PreferenceRoute, PreferenceDeepLink {
-    override val deepLink = "$URI/adaptive-layout"
-}
-
-@Serializable
 data object Dock : PreferenceRootRoute, PreferenceDeepLink {
     override val deepLink = "$URI/dock"
 }
@@ -128,18 +123,8 @@ data object WeeklyUsageReport : PreferenceRoute, PreferenceDeepLink {
 }
 
 @Serializable
-data object CircleToSearchSettings : PreferenceRoute, PreferenceDeepLink {
-    override val deepLink = "$URI/circle-to-search"
-}
-
-@Serializable
 data object ZxEffects : PreferenceRoute, PreferenceDeepLink {
     override val deepLink = "$URI/zx-effects"
-}
-
-@Serializable
-data object UniversalBlurSettings : PreferenceRoute, PreferenceDeepLink {
-    override val deepLink = "$URI/universal-blur"
 }
 
 @Serializable
