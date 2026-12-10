@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -35,8 +36,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -147,6 +148,7 @@ private fun RamBoosterPopup(
         Card(
             modifier = Modifier
                 .fillMaxWidth()
+                .widthIn(max = 520.dp)
                 .clickable(
                     indication = null,
                     interactionSource = remember { MutableInteractionSource() },
@@ -154,7 +156,7 @@ private fun RamBoosterPopup(
                 ),
             shape = RoundedCornerShape(28.dp),
             colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
             ),
         ) {
             Column(
@@ -195,7 +197,7 @@ private fun RamBoosterPopup(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
-                    IconButton(
+                    FilledTonalIconButton(
                         enabled = !isBoosting,
                         onClick = {
                             coroutineScope.launch {
@@ -211,7 +213,8 @@ private fun RamBoosterPopup(
                             contentDescription = null,
                         )
                     }
-                    IconButton(onClick = onDismiss) {
+                    Spacer(modifier = Modifier.width(6.dp))
+                    FilledTonalIconButton(onClick = onDismiss) {
                         Icon(
                             imageVector = Icons.Rounded.Close,
                             contentDescription = stringResource(android.R.string.cancel),
@@ -327,8 +330,8 @@ private fun RamBoosterPopup(
                     enabled = !isBoosting,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(50.dp),
-                    shape = RoundedCornerShape(16.dp),
+                        .height(52.dp),
+                    shape = CircleShape,
                 ) {
                     if (isBoosting) {
                         CircularProgressIndicator(
@@ -366,7 +369,7 @@ private fun MetricProgressCard(
     progress: Float,
 ) {
     Surface(
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(20.dp),
         color = MaterialTheme.colorScheme.surfaceContainer,
         modifier = Modifier.fillMaxWidth(),
     ) {
@@ -406,8 +409,8 @@ private fun MetricProgressCard(
                 progress = { progress },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(8.dp)
-                    .clip(RoundedCornerShape(4.dp)),
+                    .height(10.dp)
+                    .clip(CircleShape),
                 strokeCap = StrokeCap.Round,
             )
             if (subText != null) {

@@ -1,54 +1,71 @@
 package app.lawnchair.ui.preferences.destinations
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Backup
+import androidx.compose.material.icons.rounded.DashboardCustomize
+import androidx.compose.material.icons.rounded.ImportExport
+import androidx.compose.material.icons.rounded.Restore
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import app.lawnchair.backup.ui.restoreBackupOpener
 import app.lawnchair.backup.ui.restoreNovaBackupOpener
 import app.lawnchair.ui.preferences.LocalIsExpandedScreen
-import app.lawnchair.ui.preferences.components.NavigationActionPreference
-import app.lawnchair.ui.preferences.components.controls.ClickablePreference
-import app.lawnchair.ui.preferences.components.layout.PreferenceGroup
-import app.lawnchair.ui.preferences.components.layout.PreferenceLayout
+import app.lawnchair.ui.preferences.LocalNavController
 import app.lawnchair.ui.preferences.navigation.CreateBackup
 import app.lawnchair.ui.preferences.navigation.LayoutProfiles
 import com.android.launcher3.R
 import com.zzxxzzxxzx.zxlauncher.backup.AutoBackupPreferenceSection
+import com.zzxxzzxxzx.zxlauncher.ui.m3.M3GroupDivider
+import com.zzxxzzxxzx.zxlauncher.ui.m3.M3PreferenceGroup
+import com.zzxxzzxxzx.zxlauncher.ui.m3.M3PreferenceItem
+import com.zzxxzzxxzx.zxlauncher.ui.m3.M3SettingsColumnScreen
 
 @Composable
 fun BackupAndRestorePreference(
     modifier: Modifier = Modifier,
 ) {
-    PreferenceLayout(
-        label = stringResource(R.string.backup_and_restore_label),
+    val navController = LocalNavController.current
+    val onRestoreBackup = restoreBackupOpener()
+    val onRestoreNova = restoreNovaBackupOpener()
+
+    M3SettingsColumnScreen(
+        title = stringResource(R.string.backup_and_restore_label),
         backArrowVisible = !LocalIsExpandedScreen.current,
         modifier = modifier,
     ) {
-        PreferenceGroup {
-            NavigationActionPreference(
-                label = stringResource(R.string.zx_layout_profiles_title),
-                subtitle = stringResource(R.string.zx_layout_profiles_subtitle),
-                destination = LayoutProfiles,
+        M3PreferenceGroup {
+            M3PreferenceItem(
+                title = stringResource(R.string.zx_layout_profiles_title),
+                summary = stringResource(R.string.zx_layout_profiles_subtitle),
+                icon = Icons.Rounded.DashboardCustomize,
+                emphasizedIcon = true,
+                onClick = { navController.navigate(LayoutProfiles) },
             )
         }
-        PreferenceGroup {
-            NavigationActionPreference(
-                label = stringResource(R.string.create_backup),
-                subtitle = stringResource(R.string.create_backup_description),
-                destination = CreateBackup,
+        M3PreferenceGroup {
+            M3PreferenceItem(
+                title = stringResource(R.string.create_backup),
+                summary = stringResource(R.string.create_backup_description),
+                icon = Icons.Rounded.Backup,
+                onClick = { navController.navigate(CreateBackup) },
             )
-            ClickablePreference(
-                label = stringResource(R.string.restore_backup),
-                subtitle = stringResource(R.string.restore_backup_description),
-                onClick = restoreBackupOpener(),
+            M3GroupDivider(insetStart = 72.dp)
+            M3PreferenceItem(
+                title = stringResource(R.string.restore_backup),
+                summary = stringResource(R.string.restore_backup_description),
+                icon = Icons.Rounded.Restore,
+                onClick = onRestoreBackup,
             )
         }
         AutoBackupPreferenceSection()
-        PreferenceGroup {
-            ClickablePreference(
-                label = stringResource(R.string.restore_nova_backup),
-                subtitle = stringResource(R.string.restore_nova_backup_description),
-                onClick = restoreNovaBackupOpener(),
+        M3PreferenceGroup {
+            M3PreferenceItem(
+                title = stringResource(R.string.restore_nova_backup),
+                summary = stringResource(R.string.restore_nova_backup_description),
+                icon = Icons.Rounded.ImportExport,
+                onClick = onRestoreNova,
             )
         }
     }

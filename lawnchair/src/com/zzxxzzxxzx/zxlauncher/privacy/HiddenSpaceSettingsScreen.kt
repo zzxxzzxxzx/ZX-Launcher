@@ -12,18 +12,24 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -45,10 +51,12 @@ import androidx.compose.ui.unit.dp
 import app.lawnchair.applock.AppLockAuthActivity
 import app.lawnchair.ui.preferences.LocalIsExpandedScreen
 import app.lawnchair.ui.preferences.components.controls.ClickablePreference
-import app.lawnchair.ui.preferences.components.layout.PreferenceGroup
-import app.lawnchair.ui.preferences.components.layout.PreferenceLayout
 import com.android.launcher3.R
+import com.zzxxzzxxzx.zxlauncher.ui.m3.M3PreferenceGroup
+import com.zzxxzzxxzx.zxlauncher.ui.m3.M3SettingsColumnScreen
+import com.zzxxzzxxzx.zxlauncher.ui.m3.M3SwitchPreference
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HiddenSpaceSettingsScreen(
     modifier: Modifier = Modifier,
@@ -85,13 +93,13 @@ fun HiddenSpaceSettingsScreen(
     var showDecoyAppsPicker by remember { mutableStateOf(false) }
     var pinDialogMode by remember { mutableStateOf<PinDialogMode?>(null) }
 
-    PreferenceLayout(
-        label = stringResource(R.string.zx_hidden_space_title),
-        isExpandedScreen = LocalIsExpandedScreen.current,
+    M3SettingsColumnScreen(
+        title = stringResource(R.string.zx_hidden_space_title),
+        backArrowVisible = !LocalIsExpandedScreen.current,
         modifier = modifier,
     ) {
         if (!isAuthorized) {
-            PreferenceGroup(heading = stringResource(R.string.zx_hidden_space_security_section)) {
+            M3PreferenceGroup(heading = stringResource(R.string.zx_hidden_space_security_section)) {
                 if (hasMasterPin) {
                     Column(
                         modifier = Modifier
@@ -143,10 +151,10 @@ fun HiddenSpaceSettingsScreen(
                     )
                 }
             }
-            return@PreferenceLayout
+            return@M3SettingsColumnScreen
         }
 
-        PreferenceGroup(heading = stringResource(R.string.zx_hidden_space_general_section)) {
+        M3PreferenceGroup(heading = stringResource(R.string.zx_hidden_space_general_section)) {
             PrivacySwitchRow(
                 title = stringResource(R.string.zx_hidden_space_enable_title),
                 subtitle = stringResource(R.string.zx_hidden_space_enable_desc),
@@ -175,7 +183,7 @@ fun HiddenSpaceSettingsScreen(
         }
 
         if (config.enabled) {
-            PreferenceGroup(heading = stringResource(R.string.zx_hidden_space_access_section)) {
+            M3PreferenceGroup(heading = stringResource(R.string.zx_hidden_space_access_section)) {
                 PrivacySwitchRow(
                     title = stringResource(R.string.zx_hidden_space_secret_code_toggle_title),
                     subtitle = stringResource(
@@ -291,71 +299,54 @@ fun HiddenSpaceSettingsScreen(
     if (activePinMode != null) {
         var pinText by remember(activePinMode) { mutableStateOf("") }
         val isMaster = activePinMode == PinDialogMode.MASTER
-        AlertDialog(
+        val pinSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+        val hasExisting = if (isMaster) config.masterPinHash.isNotEmpty() else config.decoyPinHash.isNotEmpty()
+
+        ModalBottomSheet(
             onDismissRequest = { pinDialogMode = null },
-            title = {
+            sheetState = pinSheetState,
+            shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .navigationBarsPadding()
+                    .padding(horizontal = 24.dp)
+                    .padding(bottom = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(14.dp),
+            ) {
                 Text(
-                    stringResource(
+                    text = stringResource(
                         if (isMaster) {
                             R.string.zx_hidden_space_master_pin_title
                         } else {
                             R.string.zx_hidden_space_decoy_pin_title
                         },
                     ),
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.onSurface,
                 )
-            },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        text = stringResource(R.string.zx_hidden_space_pin_rule_hint),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    OutlinedTextField(
-                        value = pinText,
-                        onValueChange = { pinText = it.filter(Char::isDigit).take(8) },
-                        singleLine = true,
-                        visualTransformation = PasswordVisualTransformation(),
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
-                        label = { Text(stringResource(R.string.zx_hidden_space_pin_hint)) },
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        if (pinText.length < 4) return@TextButton
-                        val newHash = HiddenSpaceStorage.hashPin(pinText)
-                        val collides = if (isMaster) {
-                            config.decoyPinHash.isNotEmpty() && newHash == config.decoyPinHash
-                        } else {
-                            config.masterPinHash.isNotEmpty() && newHash == config.masterPinHash
-                        }
-                        if (collides) {
-                            Toast.makeText(
-                                context,
-                                R.string.zx_hidden_space_pin_collision_error,
-                                Toast.LENGTH_SHORT,
-                            ).show()
-                            return@TextButton
-                        }
-                        HiddenSpaceStorage.update(context) { current ->
-                            if (isMaster) {
-                                current.copy(masterPinHash = newHash)
-                            } else {
-                                current.copy(decoyPinHash = newHash)
-                            }
-                        }
-                        pinDialogMode = null
-                    },
+                Text(
+                    text = stringResource(R.string.zx_hidden_space_pin_rule_hint),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                OutlinedTextField(
+                    value = pinText,
+                    onValueChange = { pinText = it.filter(Char::isDigit).take(8) },
+                    singleLine = true,
+                    shape = RoundedCornerShape(16.dp),
+                    visualTransformation = PasswordVisualTransformation(),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
+                    label = { Text(stringResource(R.string.zx_hidden_space_pin_hint)) },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End),
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(stringResource(android.R.string.ok))
-                }
-            },
-            dismissButton = {
-                Row {
-                    val hasExisting = if (isMaster) config.masterPinHash.isNotEmpty() else config.decoyPinHash.isNotEmpty()
                     if (hasExisting) {
                         TextButton(
                             onClick = {
@@ -372,12 +363,45 @@ fun HiddenSpaceSettingsScreen(
                             Text(stringResource(R.string.zx_hidden_space_pin_clear))
                         }
                     }
-                    TextButton(onClick = { pinDialogMode = null }) {
+                    FilledTonalButton(
+                        onClick = { pinDialogMode = null },
+                        shape = CircleShape,
+                    ) {
                         Text(stringResource(android.R.string.cancel))
                     }
+                    Button(
+                        enabled = pinText.length >= 4,
+                        shape = CircleShape,
+                        onClick = {
+                            val newHash = HiddenSpaceStorage.hashPin(pinText)
+                            val collides = if (isMaster) {
+                                config.decoyPinHash.isNotEmpty() && newHash == config.decoyPinHash
+                            } else {
+                                config.masterPinHash.isNotEmpty() && newHash == config.masterPinHash
+                            }
+                            if (collides) {
+                                Toast.makeText(
+                                    context,
+                                    R.string.zx_hidden_space_pin_collision_error,
+                                    Toast.LENGTH_SHORT,
+                                ).show()
+                                return@Button
+                            }
+                            HiddenSpaceStorage.update(context) { current ->
+                                if (isMaster) {
+                                    current.copy(masterPinHash = newHash)
+                                } else {
+                                    current.copy(decoyPinHash = newHash)
+                                }
+                            }
+                            pinDialogMode = null
+                        },
+                    ) {
+                        Text(stringResource(android.R.string.ok))
+                    }
                 }
-            },
-        )
+            }
+        }
     }
 
     if (showHiddenAppsPicker) {
@@ -471,30 +495,10 @@ private fun PrivacySwitchRow(
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
 ) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable { onCheckedChange(!checked) }
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            Spacer(modifier = Modifier.height(2.dp))
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        Switch(
-            checked = checked,
-            onCheckedChange = onCheckedChange,
-        )
-    }
+    M3SwitchPreference(
+        title = title,
+        summary = subtitle,
+        checked = checked,
+        onCheckedChange = onCheckedChange,
+    )
 }

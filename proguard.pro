@@ -142,3 +142,6 @@
 -keep class * extends android.service.voice.VoiceInteractionService { *; }
 -keep class * extends android.service.voice.VoiceInteractionSessionService { *; }
 -keep class * extends android.service.notification.NotificationListenerService { *; }
+
+# Keep Material 3 UI design system components
+-keep class com.zzxxzzxxzx.zxlauncher.ui.m3.** { *; }

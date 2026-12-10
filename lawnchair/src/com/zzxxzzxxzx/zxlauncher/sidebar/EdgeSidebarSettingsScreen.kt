@@ -3,21 +3,19 @@ package com.zzxxzzxxzx.zxlauncher.sidebar
 import android.widget.Toast
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Apps
+import androidx.compose.material.icons.rounded.Dock
+import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -34,11 +32,16 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.lawnchair.ui.preferences.LocalIsExpandedScreen
-import app.lawnchair.ui.preferences.components.controls.ClickablePreference
-import app.lawnchair.ui.preferences.components.layout.PreferenceGroup
-import app.lawnchair.ui.preferences.components.layout.PreferenceLayout
 import com.android.launcher3.R
 import com.zzxxzzxxzx.zxlauncher.privacy.HiddenSpaceStorage
+import com.zzxxzzxxzx.zxlauncher.ui.m3.M3GroupDivider
+import com.zzxxzzxxzx.zxlauncher.ui.m3.M3Option
+import com.zzxxzzxxzx.zxlauncher.ui.m3.M3PreferenceGroup
+import com.zzxxzzxxzx.zxlauncher.ui.m3.M3PreferenceItem
+import com.zzxxzzxxzx.zxlauncher.ui.m3.M3SegmentedSelector
+import com.zzxxzzxxzx.zxlauncher.ui.m3.M3SettingsColumnScreen
+import com.zzxxzzxxzx.zxlauncher.ui.m3.M3SliderControl
+import com.zzxxzzxxzx.zxlauncher.ui.m3.M3SwitchPreference
 import kotlin.math.roundToInt
 
 @Composable
@@ -53,15 +56,17 @@ fun EdgeSidebarSettingsScreen(
     val config by EdgeSidebarStorage.state.collectAsState()
     var showFavoritePicker by remember { mutableStateOf(false) }
 
-    PreferenceLayout(
-        label = stringResource(R.string.zx_sidebar_title),
-        isExpandedScreen = LocalIsExpandedScreen.current,
+    M3SettingsColumnScreen(
+        title = stringResource(R.string.zx_sidebar_title),
+        backArrowVisible = !LocalIsExpandedScreen.current,
         modifier = modifier,
     ) {
-        PreferenceGroup(heading = stringResource(R.string.zx_sidebar_general_section)) {
-            SidebarSwitchRow(
+        M3PreferenceGroup(heading = stringResource(R.string.zx_sidebar_general_section)) {
+            M3SwitchPreference(
                 title = stringResource(R.string.zx_sidebar_enable_title),
-                subtitle = stringResource(R.string.zx_sidebar_enable_desc),
+                summary = stringResource(R.string.zx_sidebar_enable_desc),
+                icon = Icons.Rounded.Dock,
+                emphasizedIcon = config.enabled,
                 checked = config.enabled,
                 onCheckedChange = { enabled ->
                     EdgeSidebarStorage.update(context) { it.copy(enabled = enabled) }
@@ -69,120 +74,66 @@ fun EdgeSidebarSettingsScreen(
             )
 
             if (config.enabled) {
-                ClickablePreference(
-                    label = stringResource(R.string.zx_sidebar_preview_title),
-                    subtitle = stringResource(R.string.zx_sidebar_preview_desc),
+                M3GroupDivider(insetStart = 72.dp)
+                M3PreferenceItem(
+                    title = stringResource(R.string.zx_sidebar_preview_title),
+                    summary = stringResource(R.string.zx_sidebar_preview_desc),
+                    icon = Icons.Rounded.PlayArrow,
                     onClick = { QuickLaunchPadActivity.launch(context) },
                 )
             }
         }
 
         if (config.enabled) {
-            PreferenceGroup(heading = stringResource(R.string.zx_sidebar_appearance_section)) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 12.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Text(
-                        text = stringResource(R.string.zx_sidebar_side_title),
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        FilterChip(
-                            selected = config.side == EdgeSidebarSide.LEFT,
-                            onClick = {
-                                EdgeSidebarStorage.update(context) {
-                                    it.copy(side = EdgeSidebarSide.LEFT)
-                                }
-                            },
-                            label = { Text(stringResource(R.string.zx_sidebar_side_left)) },
-                        )
-                        FilterChip(
-                            selected = config.side == EdgeSidebarSide.RIGHT,
-                            onClick = {
-                                EdgeSidebarStorage.update(context) {
-                                    it.copy(side = EdgeSidebarSide.RIGHT)
-                                }
-                            },
-                            label = { Text(stringResource(R.string.zx_sidebar_side_right)) },
-                        )
-                    }
-                }
+            M3PreferenceGroup(heading = stringResource(R.string.zx_sidebar_appearance_section)) {
+                M3SegmentedSelector(
+                    title = stringResource(R.string.zx_sidebar_side_title),
+                    options = listOf(
+                        M3Option(EdgeSidebarSide.LEFT, stringResource(R.string.zx_sidebar_side_left)),
+                        M3Option(EdgeSidebarSide.RIGHT, stringResource(R.string.zx_sidebar_side_right)),
+                    ),
+                    selected = config.side,
+                    onSelect = { side ->
+                        EdgeSidebarStorage.update(context) { it.copy(side = side) }
+                    },
+                )
 
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 8.dp),
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                    ) {
-                        Text(
-                            text = stringResource(R.string.zx_sidebar_position_title),
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurface,
-                        )
-                        Text(
-                            text = "${(config.verticalPositionFraction * 100).roundToInt()}%",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.primary,
-                        )
-                    }
-                    Slider(
-                        value = config.verticalPositionFraction,
-                        onValueChange = { value ->
-                            EdgeSidebarStorage.update(context) {
-                                it.copy(verticalPositionFraction = value)
-                            }
-                        },
-                        valueRange = EdgeSidebarConfig.MIN_VERTICAL_FRACTION..EdgeSidebarConfig.MAX_VERTICAL_FRACTION,
-                    )
-                }
+                M3GroupDivider()
+                M3SliderControl(
+                    title = stringResource(R.string.zx_sidebar_position_title),
+                    value = config.verticalPositionFraction,
+                    valueText = "${(config.verticalPositionFraction * 100).roundToInt()}%",
+                    valueRange = EdgeSidebarConfig.MIN_VERTICAL_FRACTION..EdgeSidebarConfig.MAX_VERTICAL_FRACTION,
+                    onValueChange = { value ->
+                        EdgeSidebarStorage.update(context) {
+                            it.copy(verticalPositionFraction = value)
+                        }
+                    },
+                )
 
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 8.dp),
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                    ) {
-                        Text(
-                            text = stringResource(R.string.zx_sidebar_opacity_title),
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurface,
-                        )
-                        Text(
-                            text = "${(config.handleOpacity * 100).roundToInt()}%",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.primary,
-                        )
-                    }
-                    Slider(
-                        value = config.handleOpacity,
-                        onValueChange = { value ->
-                            EdgeSidebarStorage.update(context) {
-                                it.copy(handleOpacity = value)
-                            }
-                        },
-                        valueRange = EdgeSidebarConfig.MIN_OPACITY..EdgeSidebarConfig.MAX_OPACITY,
-                    )
-                }
+                M3GroupDivider()
+                M3SliderControl(
+                    title = stringResource(R.string.zx_sidebar_opacity_title),
+                    value = config.handleOpacity,
+                    valueText = "${(config.handleOpacity * 100).roundToInt()}%",
+                    valueRange = EdgeSidebarConfig.MIN_OPACITY..EdgeSidebarConfig.MAX_OPACITY,
+                    onValueChange = { value ->
+                        EdgeSidebarStorage.update(context) {
+                            it.copy(handleOpacity = value)
+                        }
+                    },
+                )
             }
 
-            PreferenceGroup(heading = stringResource(R.string.zx_sidebar_favorites_section)) {
-                ClickablePreference(
-                    label = stringResource(R.string.zx_sidebar_pick_favorites_title),
-                    subtitle = stringResource(
+            M3PreferenceGroup(heading = stringResource(R.string.zx_sidebar_favorites_section)) {
+                M3PreferenceItem(
+                    title = stringResource(R.string.zx_sidebar_pick_favorites_title),
+                    summary = stringResource(
                         R.string.zx_sidebar_pick_favorites_desc,
                         config.favoritePackages.size,
                         EdgeSidebarConfig.MAX_FAVORITE_APPS,
                     ),
+                    icon = Icons.Rounded.Apps,
                     onClick = { showFavoritePicker = true },
                 )
             }
@@ -259,41 +210,6 @@ fun EdgeSidebarSettingsScreen(
                     Text(stringResource(android.R.string.ok))
                 }
             },
-        )
-    }
-}
-
-@Composable
-private fun SidebarSwitchRow(
-    title: String,
-    subtitle: String,
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit,
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable { onCheckedChange(!checked) }
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            Spacer(modifier = Modifier.height(2.dp))
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        Switch(
-            checked = checked,
-            onCheckedChange = onCheckedChange,
         )
     }
 }

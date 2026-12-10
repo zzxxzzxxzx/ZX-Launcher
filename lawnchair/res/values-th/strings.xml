@@ -618,8 +618,11 @@
     <string name="protected_apps_secret_decoy_desc">ตั้งค่ารหัสลับค้นหาและรหัสหลอก</string>
     <string name="protected_apps_lock_options_btn">ตั้งค่าเวลาล็อกซ้ำและตัวเลือกล็อกแอป</string>
     <string name="protected_apps_search_hint">ค้นหาแอปที่ติดตั้ง…</string>
-    <string name="protected_apps_filter_all">แอปทั้งหมด</string>
+    <string name="protected_apps_filter_all">ทั้งหมด</string>
     <string name="protected_apps_filter_protected">เฉพาะแอปที่ปกป้อง</string>
+    <string name="protected_apps_filter_locked">ล็อกอยู่</string>
+    <string name="protected_apps_filter_hidden">ซ่อนอยู่</string>
+    <string name="protected_apps_filter_notif_hidden">ซ่อนแจ้งเตือน</string>
     <string name="protected_apps_empty">ไม่พบแอปที่ตรงกัน</string>
     <string name="protected_apps_levels_active">เปิดการปกป้อง %1$d ระดับ</string>
     <string name="protected_apps_not_protected">ยังไม่ได้ปกป้อง</string>

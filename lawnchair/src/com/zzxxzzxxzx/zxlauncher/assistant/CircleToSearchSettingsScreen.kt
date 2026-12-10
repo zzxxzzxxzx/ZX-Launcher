@@ -36,9 +36,9 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import app.lawnchair.ui.preferences.LocalIsExpandedScreen
-import app.lawnchair.ui.preferences.components.layout.PreferenceGroup
-import app.lawnchair.ui.preferences.components.layout.PreferenceLayout
 import com.android.launcher3.R
+import com.zzxxzzxxzx.zxlauncher.ui.m3.M3PreferenceGroup
+import com.zzxxzzxxzx.zxlauncher.ui.m3.M3SettingsColumnScreen
 
 @Composable
 fun CircleToSearchSettingsScreen(
@@ -61,15 +61,13 @@ fun CircleToSearchSettingsScreen(
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
-    PreferenceLayout(
-        label = stringResource(R.string.zx_cts_title),
+    M3SettingsColumnScreen(
+        title = stringResource(R.string.zx_cts_title),
         backArrowVisible = !LocalIsExpandedScreen.current,
         modifier = modifier,
     ) {
         Card(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 8.dp),
+            modifier = Modifier.fillMaxWidth(),
             colors = CardDefaults.cardColors(
                 containerColor = if (isDefaultAssistant) {
                     MaterialTheme.colorScheme.primaryContainer
@@ -77,7 +75,7 @@ fun CircleToSearchSettingsScreen(
                     MaterialTheme.colorScheme.surfaceContainerHigh
                 },
             ),
-            shape = RoundedCornerShape(20.dp),
+            shape = RoundedCornerShape(24.dp),
         ) {
             Column(
                 modifier = Modifier.padding(20.dp),

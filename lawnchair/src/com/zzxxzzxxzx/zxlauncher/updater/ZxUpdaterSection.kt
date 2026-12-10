@@ -65,6 +65,10 @@ import app.lawnchair.ui.preferences.components.layout.PreferenceGroup
 import com.android.launcher3.R
 import com.zzxxzzxxzx.zxlauncher.ui.accessibility.highContrastBorderStroke
 import com.zzxxzzxxzx.zxlauncher.ui.accessibility.rememberIsHighContrastEnabled
+import com.zzxxzzxxzx.zxlauncher.ui.m3.M3GroupDivider
+import com.zzxxzzxxzx.zxlauncher.ui.m3.M3PreferenceGroup
+import com.zzxxzzxxzx.zxlauncher.ui.m3.M3SwitchPreference
+import com.zzxxzzxxzx.zxlauncher.ui.m3.M3TonalIconContainer
 
 @Composable
 fun ZxUpdaterSection(
@@ -105,7 +109,7 @@ fun ZxUpdaterSection(
         }
     }
 
-    PreferenceGroup(
+    M3PreferenceGroup(
         heading = stringResource(id = R.string.zx_updater_section_title),
         modifier = modifier,
     ) {
@@ -122,20 +126,24 @@ fun ZxUpdaterSection(
             },
         )
 
+        M3GroupDivider()
+
         // 2. Include Pre-releases switch
-        UpdaterSwitchRow(
+        M3SwitchPreference(
             title = stringResource(id = R.string.zx_updater_include_prereleases_title),
-            subtitle = stringResource(id = R.string.zx_updater_include_prereleases_desc),
+            summary = stringResource(id = R.string.zx_updater_include_prereleases_desc),
             checked = uiState.includePreReleases,
             onCheckedChange = { enabled ->
                 viewModel.setIncludePreReleases(enabled)
             },
         )
 
+        M3GroupDivider()
+
         // 3. Update Notifications switch
-        UpdaterSwitchRow(
+        M3SwitchPreference(
             title = stringResource(id = R.string.zx_updater_notifications_title),
-            subtitle = stringResource(id = R.string.zx_updater_notifications_desc),
+            summary = stringResource(id = R.string.zx_updater_notifications_desc),
             checked = uiState.notificationsEnabled,
             onCheckedChange = { enabled ->
                 if (!enabled) {
@@ -193,10 +201,15 @@ private fun CheckUpdatesRow(
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        M3TonalIconContainer(
+            icon = Icons.Rounded.SystemUpdate,
+            emphasized = checkResult is UpdateCheckResult.UpdateAvailable,
+        )
+        Spacer(modifier = Modifier.width(16.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = stringResource(id = R.string.zx_updater_check_title),
-                style = MaterialTheme.typography.bodyLarge,
+                style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurface,
             )
             Spacer(modifier = Modifier.height(2.dp))

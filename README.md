@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="https://github.com/zzxxzzxxzx/ZX-Launcher/releases">
-    <img src="https://img.shields.io/badge/Version-v16.4.1%20Stable-1E90FF?style=for-the-badge" alt="Version v16.4.1 Stable" />
+    <img src="https://img.shields.io/badge/Version-v16.4.2%20Stable-1E90FF?style=for-the-badge" alt="Version v16.4.2 Stable" />
   </a>
   <img src="https://img.shields.io/badge/Android-8.0%2B%20(API%2026%2B)-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android 8.0+" />
   <img src="https://img.shields.io/badge/Base-Lawnchair%2016--dev-0B0F19?style=for-the-badge" alt="Lawnchair 16-dev" />
@@ -21,7 +21,7 @@
 </p>
 
 <p align="center">
-  <a href="#whats-new-in-v1641--มีอะไรใหม่ใน-v1641">What's New</a> •
+  <a href="#whats-new-in-v1642--มีอะไรใหม่ใน-v1642">What's New</a> •
   <a href="#highlights--features--จุดเด่นและฟีเจอร์หลัก">Features</a> •
   <a href="#installation--permissions--การติดตั้งและการขอสิทธิ์">Installation &amp; Permissions</a> •
   <a href="#building-from-source--การคอมไพล์จากซอร์สโค้ด">Build</a> •
@@ -30,8 +30,9 @@
 
 ---
 
-## What's New in v16.4.1 / มีอะไรใหม่ใน v16.4.1
+## What's New in v16.4.2 / มีอะไรใหม่ใน v16.4.2
 
+- **100% Material Design 3 (Material You / M3 Expressive) UI/UX Overhaul:** Unified reusable M3 design system (`M3SettingsScaffold`, grouped expressive cards, 40dp Tonal Icon Containers, M3 Switches with thumb checkmarks, `SingleChoiceSegmentedButtonRow`, capsule Search Bar with Breadcrumb Badges, `ModalBottomSheet` for Protected Apps & PIN/Decoy setup, Hero Card About page, M3 `errorContainer` Crash Catcher, and responsive `840dp` tablet/landscape centering across all Settings screens).
 - **Universal Background Blur & Adaptive Text Contrast:** Hardware-accelerated `RenderEffect` blur across Home Screen, App Drawer, Folders, and Smart App Vault, plus **Smart Night Dimming**, **Auto-Dim in Dark Mode**, automatic **Adaptive Text Contrast**, and a real-time **Live Preview**.
 - **Ultra-Smooth Edge Glow (7 Styles):** 600ms/800ms Cubic Ease-In-Out lifecycle, new **Corner Prism Bloom** & **Side Wave Breathe** styles, seamless periodic cosine-blended **Aurora Sweep**, Gaussian-falloff **Dual Comet Trail**, and **Dual-Layer Bloom** synced to physical screen corners.
 - **Permission & Privacy Audit:** On-demand scanner grouping apps with **Location**, **Camera**, **Microphone**, **Contacts**, and **Install Unknown Apps** permissions, with one-tap **Add to Protected Apps** and **Manage Permissions**.

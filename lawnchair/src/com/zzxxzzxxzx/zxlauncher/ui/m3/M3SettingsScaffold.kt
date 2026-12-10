@@ -1,0 +1,249 @@
+package com.zzxxzzxxzx.zxlauncher.ui.m3
+
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
+import androidx.annotation.Keep
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LargeTopAppBar
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import app.lawnchair.ui.preferences.LocalIsExpandedScreen
+
+/**
+ * Standard Material 3 responsive maximum content width for Settings & sub-screens
+ * on landscape phones, foldables, and tablets.
+ */
+val M3SettingsMaxWidth: Dp = 840.dp
+
+/**
+ * Standard Material 3 Edge-to-Edge Settings Scaffold.
+ *
+ * Uses [LargeTopAppBar] for primary/phone screens or [TopAppBar] for sub-screens/expanded screens
+ * with [TopAppBarDefaults.exitUntilCollapsedScrollBehavior], respects [WindowInsets.safeDrawing],
+ * uses [MaterialTheme.colorScheme.surfaceContainerLowest] as the base surface, and centers
+ * content within [M3SettingsMaxWidth] on wide displays.
+ */
+@Keep
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun M3SettingsScaffold(
+    title: String,
+    modifier: Modifier = Modifier,
+    backArrowVisible: Boolean = true,
+    useLargeTopAppBar: Boolean = !LocalIsExpandedScreen.current,
+    onBackClick: (() -> Unit)? = null,
+    actions: @Composable RowScope.() -> Unit = {},
+    bottomBar: @Composable () -> Unit = {},
+    floatingActionButton: @Composable () -> Unit = {},
+    snackbarHost: @Composable () -> Unit = {},
+    content: @Composable (PaddingValues) -> Unit,
+) {
+    val backDispatcher = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
+    val scrollBehavior = if (useLargeTopAppBar) {
+        TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    } else {
+        TopAppBarDefaults.pinnedScrollBehavior()
+    }
+
+    val topBarColors = TopAppBarDefaults.topAppBarColors(
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+        scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+        navigationIconContentColor = MaterialTheme.colorScheme.onSurface,
+        titleContentColor = MaterialTheme.colorScheme.onSurface,
+        actionIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+
+    val navIcon: @Composable () -> Unit = {
+        if (backArrowVisible) {
+            IconButton(
+                onClick = {
+                    if (onBackClick != null) {
+                        onBackClick()
+                    } else {
+                        backDispatcher?.onBackPressed()
+                    }
+                },
+            ) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                    contentDescription = null,
+                )
+            }
+        }
+    }
+
+    Scaffold(
+        modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+        contentWindowInsets = WindowInsets.safeDrawing,
+        topBar = {
+            if (useLargeTopAppBar) {
+                LargeTopAppBar(
+                    title = {
+                        Text(
+                            text = title,
+                            fontWeight = FontWeight.Medium,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    },
+                    navigationIcon = navIcon,
+                    actions = actions,
+                    scrollBehavior = scrollBehavior,
+                    colors = topBarColors,
+                )
+            } else {
+                TopAppBar(
+                    title = {
+                        Text(
+                            text = title,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    },
+                    navigationIcon = navIcon,
+                    actions = actions,
+                    scrollBehavior = scrollBehavior,
+                    colors = topBarColors,
+                )
+            }
+        },
+        bottomBar = bottomBar,
+        floatingActionButton = floatingActionButton,
+        snackbarHost = snackbarHost,
+    ) { innerPadding ->
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.TopCenter,
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .widthIn(max = M3SettingsMaxWidth),
+            ) {
+                content(innerPadding)
+            }
+        }
+    }
+}
+
+/**
+ * Convenience scrollable column screen built on [M3SettingsScaffold] with standard 16.dp
+ * horizontal margins, 16.dp group spacing, and adaptive tablet/landscape centering.
+ */
+@Keep
+@Composable
+fun M3SettingsColumnScreen(
+    title: String,
+    modifier: Modifier = Modifier,
+    backArrowVisible: Boolean = !LocalIsExpandedScreen.current,
+    useLargeTopAppBar: Boolean = !LocalIsExpandedScreen.current,
+    onBackClick: (() -> Unit)? = null,
+    scrollState: ScrollState = rememberScrollState(),
+    verticalArrangement: Arrangement.Vertical = Arrangement.spacedBy(16.dp),
+    actions: @Composable RowScope.() -> Unit = {},
+    bottomBar: @Composable () -> Unit = {},
+    floatingActionButton: @Composable () -> Unit = {},
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    M3SettingsScaffold(
+        title = title,
+        modifier = modifier,
+        backArrowVisible = backArrowVisible,
+        useLargeTopAppBar = useLargeTopAppBar,
+        onBackClick = onBackClick,
+        actions = actions,
+        bottomBar = bottomBar,
+        floatingActionButton = floatingActionButton,
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(scrollState)
+                .padding(innerPadding)
+                .padding(horizontal = 16.dp)
+                .padding(top = 8.dp, bottom = 24.dp),
+            verticalArrangement = verticalArrangement,
+            content = content,
+        )
+    }
+}
+
+/**
+ * Convenience [LazyColumn] screen built on [M3SettingsScaffold] with standard 16.dp
+ * horizontal margins, 16.dp section spacing, and adaptive tablet/landscape centering.
+ */
+@Keep
+@Composable
+fun M3SettingsLazyColumnScreen(
+    title: String,
+    modifier: Modifier = Modifier,
+    backArrowVisible: Boolean = !LocalIsExpandedScreen.current,
+    useLargeTopAppBar: Boolean = !LocalIsExpandedScreen.current,
+    onBackClick: (() -> Unit)? = null,
+    state: LazyListState = rememberLazyListState(),
+    verticalArrangement: Arrangement.Vertical = Arrangement.spacedBy(16.dp),
+    actions: @Composable RowScope.() -> Unit = {},
+    bottomBar: @Composable () -> Unit = {},
+    floatingActionButton: @Composable () -> Unit = {},
+    content: LazyListScope.() -> Unit,
+) {
+    M3SettingsScaffold(
+        title = title,
+        modifier = modifier,
+        backArrowVisible = backArrowVisible,
+        useLargeTopAppBar = useLargeTopAppBar,
+        onBackClick = onBackClick,
+        actions = actions,
+        bottomBar = bottomBar,
+        floatingActionButton = floatingActionButton,
+    ) { innerPadding ->
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            state = state,
+            contentPadding = PaddingValues(
+                start = 16.dp,
+                end = 16.dp,
+                top = innerPadding.calculateTopPadding() + 8.dp,
+                bottom = innerPadding.calculateBottomPadding() + 24.dp,
+            ),
+            verticalArrangement = verticalArrangement,
+            content = content,
+        )
+    }
+}

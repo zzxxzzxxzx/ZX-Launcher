@@ -65,8 +65,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.lawnchair.applock.AppLockAuthActivity
 import app.lawnchair.ui.preferences.LocalIsExpandedScreen
-import app.lawnchair.ui.preferences.components.layout.PreferenceLayout
 import com.android.launcher3.R
+import com.zzxxzzxxzx.zxlauncher.ui.m3.M3BadgePill
+import com.zzxxzzxxzx.zxlauncher.ui.m3.M3ExpressiveCard
+import com.zzxxzzxxzx.zxlauncher.ui.m3.M3SettingsColumnScreen
+import com.zzxxzzxxzx.zxlauncher.ui.m3.M3TonalIconContainer
 import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXHaptics
 import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXMotionSpecs
 import com.zzxxzzxxzx.zxlauncher.ui.motion.rememberExpressiveMotionEnabled
@@ -75,15 +78,13 @@ import com.zzxxzzxxzx.zxlauncher.ui.motion.rememberExpressiveMotionEnabled
 fun NotificationVaultScreen(
     modifier: Modifier = Modifier,
 ) {
-    PreferenceLayout(
-        label = stringResource(R.string.zx_notif_vault_title),
-        isExpandedScreen = LocalIsExpandedScreen.current,
+    M3SettingsColumnScreen(
+        title = stringResource(R.string.zx_notif_vault_title),
+        backArrowVisible = !LocalIsExpandedScreen.current,
         modifier = modifier,
     ) {
         NotificationVaultContent(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 8.dp),
+            modifier = Modifier.fillMaxWidth(),
         )
     }
 }
@@ -151,23 +152,20 @@ fun NotificationVaultContent(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         if (!isUnlocked) {
-            Surface(
+            M3ExpressiveCard(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
-                color = MaterialTheme.colorScheme.surfaceColorAtElevation(2.dp),
             ) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(24.dp),
+                        .padding(vertical = 8.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Lock,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(36.dp),
+                    M3TonalIconContainer(
+                        icon = Icons.Rounded.Lock,
+                        emphasized = true,
+                        size = 56.dp,
                     )
                     Text(
                         text = stringResource(R.string.zx_notif_vault_locked_title),
@@ -177,7 +175,7 @@ fun NotificationVaultContent(
                     )
                     Text(
                         text = stringResource(R.string.zx_notif_vault_locked_desc),
-                        style = MaterialTheme.typography.bodySmall,
+                        style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     Spacer(modifier = Modifier.height(4.dp))
@@ -185,7 +183,7 @@ fun NotificationVaultContent(
                         onClick = {
                             authLauncher.launch(AppLockAuthActivity.createSettingsGateIntent(context))
                         },
-                        shape = RoundedCornerShape(12.dp),
+                        shape = androidx.compose.foundation.shape.CircleShape,
                     ) {
                         Text(stringResource(R.string.zx_notif_vault_unlock_btn))
                     }
@@ -250,23 +248,20 @@ fun NotificationVaultContent(
         }
 
         if (entries.isEmpty()) {
-            Surface(
+            M3ExpressiveCard(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
-                color = MaterialTheme.colorScheme.surfaceColorAtElevation(1.dp),
             ) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(24.dp),
+                        .padding(vertical = 12.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    Icon(
-                        imageVector = Icons.Rounded.NotificationsOff,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(32.dp),
+                    M3TonalIconContainer(
+                        icon = Icons.Rounded.NotificationsOff,
+                        emphasized = false,
+                        size = 48.dp,
                     )
                     Text(
                         text = stringResource(R.string.zx_notif_vault_empty),
@@ -289,8 +284,8 @@ fun NotificationVaultContent(
 
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
-                    color = MaterialTheme.colorScheme.surfaceColorAtElevation(2.dp),
+                    shape = RoundedCornerShape(24.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainerLow,
                 ) {
                     Column(modifier = Modifier.fillMaxWidth()) {
                         Row(
@@ -460,8 +455,8 @@ private fun NotificationVaultItemRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .background(MaterialTheme.colorScheme.surfaceColorAtElevation(2.dp))
-            .padding(horizontal = 14.dp, vertical = 10.dp),
+            .background(MaterialTheme.colorScheme.surfaceContainerLow)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.Top,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {

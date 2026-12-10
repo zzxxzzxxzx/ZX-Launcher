@@ -1,18 +1,26 @@
 package com.zzxxzzxxzx.zxlauncher.settings
 
 import android.content.Context
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.annotation.Keep
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.SearchOff
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -74,6 +82,13 @@ import app.lawnchair.ui.preferences.navigation.ZxTools
 import com.android.launcher3.R
 import com.zzxxzzxxzx.zxlauncher.tools.booster.RamBoosterActivity
 import com.zzxxzzxxzx.zxlauncher.tools.vault.SmartVaultActivity
+import com.zzxxzzxxzx.zxlauncher.ui.m3.M3BadgePill
+import com.zzxxzzxxzx.zxlauncher.ui.m3.M3CapsuleSearchBar
+import com.zzxxzzxxzx.zxlauncher.ui.m3.M3GroupDivider
+import com.zzxxzzxxzx.zxlauncher.ui.m3.M3PreferenceGroup
+import com.zzxxzzxxzx.zxlauncher.ui.m3.M3PreferenceItem
+import com.zzxxzzxxzx.zxlauncher.ui.m3.M3SettingsMaxWidth
+import com.zzxxzzxxzx.zxlauncher.ui.m3.M3TonalIconContainer
 
 @Keep
 private data class SettingsSearchEntry(
@@ -508,63 +523,103 @@ fun SettingsSearchScreen(
         }
     }
 
-    PreferenceSearchScaffold(
-        value = query,
-        onValueChange = { query = it },
+    val backDispatcher = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
+
+    Scaffold(
         modifier = modifier,
-        placeholder = {
-            Text(
-                text = stringResource(R.string.settings_search_placeholder),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        },
-    ) { innerPadding ->
-        if (filteredItems.isEmpty()) {
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+        contentWindowInsets = WindowInsets.safeDrawing,
+        topBar = {
             Box(
                 modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding)
-                    .padding(horizontal = 24.dp),
+                    .fillMaxWidth()
+                    .statusBarsPadding()
+                    .padding(horizontal = 16.dp, vertical = 10.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    Text(
-                        text = stringResource(R.string.settings_search_empty_title),
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                    Text(
-                        text = stringResource(R.string.settings_search_empty_desc),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
+                M3CapsuleSearchBar(
+                    query = query,
+                    onQueryChange = { query = it },
+                    placeholder = stringResource(R.string.settings_search_placeholder),
+                    showBackButton = true,
+                    onBackClick = { backDispatcher?.onBackPressed() },
+                    modifier = Modifier.widthIn(max = M3SettingsMaxWidth),
+                )
             }
-        } else {
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding),
-                contentPadding = PaddingValues(vertical = 8.dp),
-            ) {
-                item(key = "results_group") {
-                    PreferenceGroup {
-                        filteredItems.forEach { item ->
-                            val subtitleText = if (item.subtitle.isNotBlank() && item.subtitle != item.category) {
-                                "${item.category} • ${item.subtitle}"
-                            } else {
-                                item.category
+        },
+    ) { innerPadding ->
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.TopCenter,
+        ) {
+            if (filteredItems.isEmpty()) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .widthIn(max = M3SettingsMaxWidth)
+                        .padding(innerPadding)
+                        .padding(horizontal = 24.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        M3TonalIconContainer(
+                            icon = Icons.Rounded.SearchOff,
+                            emphasized = false,
+                        )
+                        Text(
+                            text = stringResource(R.string.settings_search_empty_title),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        Text(
+                            text = stringResource(R.string.settings_search_empty_desc),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            } else {
+                LazyColumn(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .widthIn(max = M3SettingsMaxWidth),
+                    contentPadding = PaddingValues(
+                        start = 16.dp,
+                        end = 16.dp,
+                        top = innerPadding.calculateTopPadding() + 4.dp,
+                        bottom = innerPadding.calculateBottomPadding() + 24.dp,
+                    ),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    item(key = "results_group") {
+                        M3PreferenceGroup {
+                            filteredItems.forEachIndexed { index, item ->
+                                if (index > 0) {
+                                    M3GroupDivider()
+                                }
+                                val summaryText = if (item.subtitle.isNotBlank() && item.subtitle != item.category) {
+                                    item.subtitle
+                                } else {
+                                    null
+                                }
+                                M3PreferenceItem(
+                                    title = item.title,
+                                    summary = summaryText,
+                                    trailingContent = {
+                                        M3BadgePill(
+                                            text = item.category,
+                                            containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                                        )
+                                    },
+                                    onClick = {
+                                        navigateSafely(navController, context, item.entry)
+                                    },
+                                )
                             }
-                            ClickablePreference(
-                                label = item.title,
-                                subtitle = subtitleText,
-                                onClick = {
-                                    navigateSafely(navController, context, item.entry)
-                                },
-                            )
                         }
                     }
                 }

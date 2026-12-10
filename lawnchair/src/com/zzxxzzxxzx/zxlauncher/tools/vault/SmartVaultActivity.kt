@@ -184,6 +184,7 @@ private fun SmartVaultBottomSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
+        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
     ) {
         Column(
@@ -882,7 +883,7 @@ private fun WebAppsTab(
                                             modifier = Modifier
                                                 .size(26.dp)
                                                 .clip(RoundedCornerShape(7.dp))
-                                                .background(Color.White)
+                                                .background(MaterialTheme.colorScheme.surfaceContainerLowest)
                                                 .padding(3.dp),
                                             contentAlignment = Alignment.Center,
                                         ) {

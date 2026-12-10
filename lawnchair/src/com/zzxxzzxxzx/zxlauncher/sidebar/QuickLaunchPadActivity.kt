@@ -263,10 +263,10 @@ private fun QuickLaunchPadOverlay(
                     onClick = {},
                 ),
             shape = RoundedCornerShape(28.dp),
-            color = MaterialTheme.colorScheme.surfaceColorAtElevation(4.dp).copy(alpha = 0.92f),
+            color = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.94f),
             border = BorderStroke(
                 width = 1.dp,
-                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f),
+                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f),
             ),
             shadowElevation = 10.dp,
         ) {

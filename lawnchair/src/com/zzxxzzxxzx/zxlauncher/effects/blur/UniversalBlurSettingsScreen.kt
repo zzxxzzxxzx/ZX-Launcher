@@ -79,9 +79,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.lawnchair.ui.preferences.LocalIsExpandedScreen
-import app.lawnchair.ui.preferences.components.layout.PreferenceGroup
-import app.lawnchair.ui.preferences.components.layout.PreferenceLayout
 import com.android.launcher3.R
+import com.zzxxzzxxzx.zxlauncher.ui.m3.M3PreferenceGroup
+import com.zzxxzzxxzx.zxlauncher.ui.m3.M3SettingsColumnScreen
+import com.zzxxzzxxzx.zxlauncher.ui.m3.M3SliderControl
+import com.zzxxzzxxzx.zxlauncher.ui.m3.M3SwitchPreference
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlin.math.roundToInt
@@ -129,13 +131,13 @@ fun UniversalBlurSettingsScreen(
         }
     }
 
-    PreferenceLayout(
-        label = stringResource(R.string.universal_blur_title),
-        isExpandedScreen = LocalIsExpandedScreen.current,
+    M3SettingsColumnScreen(
+        title = stringResource(R.string.universal_blur_title),
+        backArrowVisible = !LocalIsExpandedScreen.current,
         modifier = modifier,
     ) {
         // Live Blur & Contrast Preview Card at the top
-        PreferenceGroup(
+        M3PreferenceGroup(
             heading = stringResource(R.string.universal_blur_preview_section),
         ) {
             LiveBlurContrastPreviewCard(
@@ -151,7 +153,7 @@ fun UniversalBlurSettingsScreen(
         }
 
         // Master Switch & Adaptive Contrast
-        PreferenceGroup(
+        M3PreferenceGroup(
             heading = stringResource(R.string.universal_blur_master_section),
         ) {
             BlurSwitchRow(
@@ -177,7 +179,7 @@ fun UniversalBlurSettingsScreen(
 
         // Per-Context Blur Profiles
         if (config.enabled) {
-            PreferenceGroup(
+            M3PreferenceGroup(
                 heading = stringResource(R.string.universal_blur_profiles_section),
             ) {
                 BlurSliderRow(
@@ -218,7 +220,7 @@ fun UniversalBlurSettingsScreen(
             }
 
             // Smart Night Dimming
-            PreferenceGroup(
+            M3PreferenceGroup(
                 heading = stringResource(R.string.universal_blur_dimming_section),
             ) {
                 BlurSliderRow(
@@ -400,7 +402,7 @@ private fun LiveBlurContrastPreviewCard(
                         modifier = Modifier
                             .fillMaxSize()
                             .background(
-                                (if (isNightSimulated) Color.Black else Color.White)
+                                (if (isNightSimulated) MaterialTheme.colorScheme.scrim else MaterialTheme.colorScheme.surface)
                                     .copy(alpha = animatedBlur * 0.28f),
                             ),
                     )
@@ -411,7 +413,7 @@ private fun LiveBlurContrastPreviewCard(
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
-                            .background(Color.Black.copy(alpha = animatedDim)),
+                            .background(MaterialTheme.colorScheme.scrim.copy(alpha = animatedDim)),
                     )
                 }
 
@@ -500,11 +502,13 @@ private fun LiveBlurContrastPreviewCard(
                     }
 
                     BlurContextMode.APP_DRAWER -> {
+                        val scrimBase = MaterialTheme.colorScheme.scrim
+                        val surfaceBase = MaterialTheme.colorScheme.surface
                         Column(
                             modifier = Modifier
                                 .fillMaxSize()
                                 .background(
-                                    (if (contrastStyle.useLightText) Color.Black else Color.White)
+                                    (if (contrastStyle.useLightText) scrimBase else surfaceBase)
                                         .copy(alpha = 0.14f + animatedBlur * 0.12f),
                                 )
                                 .padding(horizontal = 16.dp, vertical = 14.dp),
@@ -521,7 +525,7 @@ private fun LiveBlurContrastPreviewCard(
                                         .height(34.dp)
                                         .clip(RoundedCornerShape(17.dp))
                                         .background(
-                                            (if (contrastStyle.useLightText) Color.White else Color.Black)
+                                            (if (contrastStyle.useLightText) surfaceBase else scrimBase)
                                                 .copy(alpha = 0.16f),
                                         )
                                         .padding(horizontal = 14.dp),
@@ -597,19 +601,20 @@ private fun LiveBlurContrastPreviewCard(
                             )
 
                             // Glassmorphic Folder / Vault Card
+                            val cardGlassColor = if (contrastStyle.useLightText) {
+                                MaterialTheme.colorScheme.surface
+                            } else {
+                                MaterialTheme.colorScheme.scrim
+                            }
                             Column(
                                 modifier = Modifier
                                     .align(Alignment.Center)
                                     .fillMaxWidth(0.84f)
                                     .clip(RoundedCornerShape(22.dp))
-                                    .background(
-                                        (if (contrastStyle.useLightText) Color.White else Color.Black)
-                                            .copy(alpha = 0.14f),
-                                    )
+                                    .background(cardGlassColor.copy(alpha = 0.14f))
                                     .border(
                                         width = 1.dp,
-                                        color = (if (contrastStyle.useLightText) Color.White else Color.Black)
-                                            .copy(alpha = 0.24f),
+                                        color = cardGlassColor.copy(alpha = 0.24f),
                                         shape = RoundedCornerShape(22.dp),
                                     )
                                     .padding(horizontal = 16.dp, vertical = 14.dp),
@@ -864,30 +869,12 @@ private fun BlurSwitchRow(
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
 ) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        Switch(
-            checked = checked,
-            onCheckedChange = onCheckedChange,
-        )
-    }
+    M3SwitchPreference(
+        title = title,
+        summary = subtitle,
+        checked = checked,
+        onCheckedChange = onCheckedChange,
+    )
 }
 
 @Composable
@@ -899,39 +886,12 @@ private fun BlurSliderRow(
     valueRange: ClosedFloatingPointRange<Float>,
     onValueChange: (Float) -> Unit,
 ) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(
-                text = valueLabel,
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary,
-            )
-        }
-        Slider(
-            value = value.coerceIn(valueRange.start, valueRange.endInclusive),
-            onValueChange = onValueChange,
-            valueRange = valueRange,
-        )
-    }
+    M3SliderControl(
+        title = title,
+        summary = subtitle,
+        value = value,
+        valueText = valueLabel,
+        valueRange = valueRange,
+        onValueChange = onValueChange,
+    )
 }

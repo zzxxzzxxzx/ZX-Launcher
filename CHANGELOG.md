@@ -2,6 +2,18 @@
 
 All notable changes to **ZX Launcher** are listed here.
 
+## [16.4.2] - 2026-12-10
+### Added
+- **Reusable Material Design 3 Design System (`com.zzxxzzxxzx.zxlauncher.ui.m3.*`)**:
+  - Added `M3SettingsScaffold`, `M3SettingsColumnScreen`, and `M3SettingsLazyColumnScreen` with edge-to-edge `LargeTopAppBar`/`TopAppBar` (`exitUntilCollapsedScrollBehavior`), `WindowInsets.safeDrawing`, `surfaceContainerLowest` surface, and centered responsive layout (`widthIn(max = 840.dp)`) for landscape phones, foldables, and tablets.
+  - Added `M3PreferenceGroup` (`24.dp` expressive tonal cards), `M3PreferenceItem` (`40.dp` Tonal Icon Containers), `M3Switch` (thumb checkmark icon + haptics), `M3SegmentedSelector` (`SingleChoiceSegmentedButtonRow`), `M3FilterChipSelector`, `M3SliderControl` (capsule value badge), and `M3CapsuleSearchBar`.
+
+### Improved
+- **100% Material Design 3 (Material You / M3 Expressive) UI/UX Overhaul**:
+  - Upgraded the **Settings Dashboard** (8 categories with tonal icon containers and capsule search bar), **Settings Search** (M3 result cards with category Breadcrumb Badges), **About** (Material You Expressive `primaryContainer` Hero Card with `AssistChip` version badge and grouped links/licenses), and **Crash Catcher** (Material 3 `errorContainer`/`onErrorContainer` styling).
+  - Standardized all feature sub-screens and floating tools (**Edge Glow**, **Universal Blur**, **Protected Apps** with 4-way status FilterChips & per-app `ModalBottomSheet`, **Hidden Space** PIN/Decoy `ModalBottomSheet`, **Notification Vault**, **App Drawer Custom Tabs** with Top/Bottom segmented selector & M3 cards, **Adaptive Landscape Grid**, **Layout Profiles**, **Backup & Restore**, **Widgets**, **RAM Booster**, **Smart App Vault**, **Edge Sidebar**, **Tools & Digital Wellbeing**, and **Circle to Search**) to M3 components and `MaterialTheme.colorScheme.*` tokens with zero hardcoded UI colors.
+  - Added R8/ProGuard keep rules for `com.zzxxzzxxzx.zxlauncher.ui.m3.**` in `proguard.pro` and `proguard.flags` and synced English/Thai localizations.
+
 ## [16.4.1] - 2026-12-10
 ### Added
 - **2 New Edge Glow Styles (Now 7 Styles Total)**:

@@ -9,14 +9,13 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ScreenRotation
 import androidx.compose.material.icons.rounded.StayCurrentLandscape
 import androidx.compose.material.icons.rounded.StayCurrentPortrait
 import androidx.compose.material3.Button
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -27,7 +26,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
@@ -36,18 +34,19 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import app.lawnchair.preferences.asPreferenceAdapter
 import app.lawnchair.preferences.getAdapter
 import app.lawnchair.preferences.preferenceManager
 import app.lawnchair.preferences2.preferenceManager2
 import app.lawnchair.ui.preferences.LocalIsExpandedScreen
-import app.lawnchair.ui.preferences.components.controls.SliderPreference
-import app.lawnchair.ui.preferences.components.controls.SwitchPreference
 import app.lawnchair.ui.preferences.components.layout.ExpandAndShrink
-import app.lawnchair.ui.preferences.components.layout.PreferenceGroup
-import app.lawnchair.ui.preferences.components.layout.PreferenceLayout
 import com.android.launcher3.InvariantDeviceProfile
 import com.android.launcher3.R
+import com.zzxxzzxxzx.zxlauncher.ui.m3.M3GroupDivider
+import com.zzxxzzxxzx.zxlauncher.ui.m3.M3PreferenceGroup
+import com.zzxxzzxxzx.zxlauncher.ui.m3.M3SettingsColumnScreen
+import com.zzxxzzxxzx.zxlauncher.ui.m3.M3SliderControl
+import com.zzxxzzxxzx.zxlauncher.ui.m3.M3SwitchPreference
+import com.zzxxzzxxzx.zxlauncher.ui.m3.M3TonalIconContainer
 import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXHaptics
 import kotlin.math.roundToInt
 
@@ -87,10 +86,9 @@ fun AdaptiveLayoutSettingsScreen(
         draftLandscapeHotseat.intValue != config.landscapeHotseatColumns ||
         (draftLandscapeIconScale.floatValue * 100).roundToInt() != (config.landscapeIconSizeFactor * 100).roundToInt()
 
-    PreferenceLayout(
-        label = stringResource(R.string.adaptive_layout_title),
+    M3SettingsColumnScreen(
+        title = stringResource(R.string.adaptive_layout_title),
         backArrowVisible = !LocalIsExpandedScreen.current,
-        isExpandedScreen = LocalIsExpandedScreen.current,
         modifier = modifier,
     ) {
         Surface(
@@ -99,31 +97,23 @@ fun AdaptiveLayoutSettingsScreen(
             } else {
                 MaterialTheme.colorScheme.surfaceContainerHigh
             },
-            shape = RoundedCornerShape(20.dp),
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 4.dp),
+            shape = RoundedCornerShape(24.dp),
+            modifier = Modifier.fillMaxWidth(),
         ) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(16.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
             ) {
-                Icon(
-                    imageVector = when {
+                M3TonalIconContainer(
+                    icon = when {
                         isCurrentlyLandscape -> Icons.Rounded.StayCurrentLandscape
                         isCurrentlyLargeScreen -> Icons.Rounded.ScreenRotation
                         else -> Icons.Rounded.StayCurrentPortrait
                     },
-                    contentDescription = null,
-                    tint = if (isAdaptiveCurrentlyActive) {
-                        MaterialTheme.colorScheme.onSecondaryContainer
-                    } else {
-                        MaterialTheme.colorScheme.primary
-                    },
-                    modifier = Modifier.size(28.dp),
+                    emphasized = isAdaptiveCurrentlyActive,
                 )
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
@@ -132,7 +122,7 @@ fun AdaptiveLayoutSettingsScreen(
                         } else {
                             stringResource(R.string.adaptive_layout_status_portrait_active)
                         },
-                        style = MaterialTheme.typography.titleSmall,
+                        style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
                         color = if (isAdaptiveCurrentlyActive) {
                             MaterialTheme.colorScheme.onSecondaryContainer
@@ -160,70 +150,81 @@ fun AdaptiveLayoutSettingsScreen(
             }
         }
 
-        PreferenceGroup {
-            SwitchPreference(
+        M3PreferenceGroup {
+            M3SwitchPreference(
+                title = stringResource(R.string.adaptive_layout_enable_title),
+                summary = stringResource(R.string.adaptive_layout_enable_description),
                 checked = config.enabled,
                 onCheckedChange = { enabled ->
-                    ZXHaptics.contextClick(view)
                     AdaptiveLayoutStorage.update(context) { it.copy(enabled = enabled) }
                     runCatching {
                         InvariantDeviceProfile.INSTANCE.get(context).onPreferencesChanged(context)
                     }
                 },
-                label = stringResource(R.string.adaptive_layout_enable_title),
-                description = stringResource(R.string.adaptive_layout_enable_description),
             )
             ExpandAndShrink(visible = config.enabled) {
-                SwitchPreference(
-                    checked = config.applyOnLargeScreen,
-                    onCheckedChange = { applyLarge ->
-                        ZXHaptics.clockTick(view)
-                        AdaptiveLayoutStorage.update(context) { it.copy(applyOnLargeScreen = applyLarge) }
-                        runCatching {
-                            InvariantDeviceProfile.INSTANCE.get(context).onPreferencesChanged(context)
-                        }
-                    },
-                    label = stringResource(R.string.adaptive_layout_large_screen_title),
-                    description = stringResource(R.string.adaptive_layout_large_screen_description),
-                )
+                Column {
+                    M3GroupDivider()
+                    M3SwitchPreference(
+                        title = stringResource(R.string.adaptive_layout_large_screen_title),
+                        summary = stringResource(R.string.adaptive_layout_large_screen_description),
+                        checked = config.applyOnLargeScreen,
+                        onCheckedChange = { applyLarge ->
+                            AdaptiveLayoutStorage.update(context) { it.copy(applyOnLargeScreen = applyLarge) }
+                            runCatching {
+                                InvariantDeviceProfile.INSTANCE.get(context).onPreferencesChanged(context)
+                            }
+                        },
+                    )
+                }
             }
-            SwitchPreference(
+            M3GroupDivider()
+            M3SwitchPreference(
+                title = stringResource(R.string.adaptive_layout_nav_rail_title),
+                summary = stringResource(R.string.adaptive_layout_nav_rail_description),
                 checked = config.landscapeNavRailEnabled,
                 onCheckedChange = { railEnabled ->
-                    ZXHaptics.clockTick(view)
                     AdaptiveLayoutStorage.update(context) { it.copy(landscapeNavRailEnabled = railEnabled) }
                 },
-                label = stringResource(R.string.adaptive_layout_nav_rail_title),
-                description = stringResource(R.string.adaptive_layout_nav_rail_description),
             )
         }
 
         ExpandAndShrink(visible = config.enabled) {
-            PreferenceGroup(heading = stringResource(R.string.adaptive_layout_landscape_section)) {
-                SliderPreference(
-                    label = stringResource(R.string.columns),
-                    adapter = draftLandscapeCols.asPreferenceAdapter(),
-                    step = 1,
-                    valueRange = 3..maxGridSize,
+            M3PreferenceGroup(heading = stringResource(R.string.adaptive_layout_landscape_section)) {
+                M3SliderControl(
+                    title = stringResource(R.string.columns),
+                    value = draftLandscapeCols.intValue.toFloat(),
+                    valueText = "${draftLandscapeCols.intValue}",
+                    valueRange = 3f..maxGridSize.toFloat(),
+                    steps = (maxGridSize - 4).coerceAtLeast(0),
+                    onValueChange = { draftLandscapeCols.intValue = it.roundToInt() },
                 )
-                SliderPreference(
-                    label = stringResource(R.string.rows),
-                    adapter = draftLandscapeRows.asPreferenceAdapter(),
-                    step = 1,
-                    valueRange = 3..AdaptiveLayoutConfig.MAX_LANDSCAPE_ROWS.coerceAtMost(maxGridSize),
+                M3GroupDivider()
+                val maxRows = AdaptiveLayoutConfig.MAX_LANDSCAPE_ROWS.coerceAtMost(maxGridSize)
+                M3SliderControl(
+                    title = stringResource(R.string.rows),
+                    value = draftLandscapeRows.intValue.toFloat(),
+                    valueText = "${draftLandscapeRows.intValue}",
+                    valueRange = 3f..maxRows.toFloat(),
+                    steps = (maxRows - 4).coerceAtLeast(0),
+                    onValueChange = { draftLandscapeRows.intValue = it.roundToInt() },
                 )
-                SliderPreference(
-                    label = stringResource(R.string.dock_icons),
-                    adapter = draftLandscapeHotseat.asPreferenceAdapter(),
-                    step = 1,
-                    valueRange = 3..maxGridSize,
+                M3GroupDivider()
+                M3SliderControl(
+                    title = stringResource(R.string.dock_icons),
+                    value = draftLandscapeHotseat.intValue.toFloat(),
+                    valueText = "${draftLandscapeHotseat.intValue}",
+                    valueRange = 3f..maxGridSize.toFloat(),
+                    steps = (maxGridSize - 4).coerceAtLeast(0),
+                    onValueChange = { draftLandscapeHotseat.intValue = it.roundToInt() },
                 )
-                SliderPreference(
-                    label = stringResource(R.string.icon_sizes),
-                    adapter = draftLandscapeIconScale.asPreferenceAdapter(),
-                    step = 0.05f,
+                M3GroupDivider()
+                M3SliderControl(
+                    title = stringResource(R.string.icon_sizes),
+                    value = draftLandscapeIconScale.floatValue,
+                    valueText = "${(draftLandscapeIconScale.floatValue * 100).roundToInt()}%",
                     valueRange = AdaptiveLayoutConfig.MIN_ICON_SCALE..AdaptiveLayoutConfig.MAX_ICON_SCALE,
-                    showAsPercentage = true,
+                    onValueChange = { draftLandscapeIconScale.floatValue = (it * 20f).roundToInt() / 20f },
                 )
                 Button(
                     onClick = {
@@ -246,7 +247,7 @@ fun AdaptiveLayoutSettingsScreen(
                         ).show()
                     },
                     enabled = hasUnsavedLandscapeChanges,
-                    shape = RoundedCornerShape(14.dp),
+                    shape = CircleShape,
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp, vertical = 12.dp),
@@ -256,31 +257,40 @@ fun AdaptiveLayoutSettingsScreen(
             }
         }
 
-        PreferenceGroup(heading = stringResource(R.string.adaptive_layout_portrait_section)) {
-            SliderPreference(
-                label = stringResource(R.string.columns),
-                adapter = portraitColumnsAdapter,
-                step = 1,
-                valueRange = 3..maxGridSize,
+        M3PreferenceGroup(heading = stringResource(R.string.adaptive_layout_portrait_section)) {
+            M3SliderControl(
+                title = stringResource(R.string.columns),
+                value = portraitColumnsAdapter.state.value.toFloat(),
+                valueText = "${portraitColumnsAdapter.state.value}",
+                valueRange = 3f..maxGridSize.toFloat(),
+                steps = (maxGridSize - 4).coerceAtLeast(0),
+                onValueChange = { portraitColumnsAdapter.onChange(it.roundToInt()) },
             )
-            SliderPreference(
-                label = stringResource(R.string.rows),
-                adapter = portraitRowsAdapter,
-                step = 1,
-                valueRange = 3..maxGridSize,
+            M3GroupDivider()
+            M3SliderControl(
+                title = stringResource(R.string.rows),
+                value = portraitRowsAdapter.state.value.toFloat(),
+                valueText = "${portraitRowsAdapter.state.value}",
+                valueRange = 3f..maxGridSize.toFloat(),
+                steps = (maxGridSize - 4).coerceAtLeast(0),
+                onValueChange = { portraitRowsAdapter.onChange(it.roundToInt()) },
             )
-            SliderPreference(
-                label = stringResource(R.string.dock_icons),
-                adapter = portraitHotseatAdapter,
-                step = 1,
-                valueRange = 3..maxGridSize,
+            M3GroupDivider()
+            M3SliderControl(
+                title = stringResource(R.string.dock_icons),
+                value = portraitHotseatAdapter.state.value.toFloat(),
+                valueText = "${portraitHotseatAdapter.state.value}",
+                valueRange = 3f..maxGridSize.toFloat(),
+                steps = (maxGridSize - 4).coerceAtLeast(0),
+                onValueChange = { portraitHotseatAdapter.onChange(it.roundToInt()) },
             )
-            SliderPreference(
-                label = stringResource(R.string.icon_sizes),
-                adapter = portraitIconSizeAdapter,
-                step = 0.1f,
+            M3GroupDivider()
+            M3SliderControl(
+                title = stringResource(R.string.icon_sizes),
+                value = portraitIconSizeAdapter.state.value,
+                valueText = "${(portraitIconSizeAdapter.state.value * 100).roundToInt()}%",
                 valueRange = 0.5f..1.5f,
-                showAsPercentage = true,
+                onValueChange = { portraitIconSizeAdapter.onChange((it * 10f).roundToInt() / 10f) },
             )
         }
     }
