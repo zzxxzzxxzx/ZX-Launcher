@@ -7,12 +7,19 @@ import android.os.Handler
 import android.os.Looper
 import android.os.ResultReceiver
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -34,7 +41,6 @@ import app.lawnchair.preferences.PreferenceAdapter
 import app.lawnchair.preferences.getAdapter
 import app.lawnchair.preferences2.preferenceManager2
 import app.lawnchair.ui.ModalBottomSheetContent
-import app.lawnchair.ui.preferences.components.layout.PreferenceDivider
 import app.lawnchair.ui.preferences.components.layout.PreferenceTemplate
 import app.lawnchair.ui.util.LocalBottomSheetHandler
 import com.android.launcher3.util.ComponentKey
@@ -70,6 +76,13 @@ fun GestureHandlerPreference(
         title = { Text(text = label) },
         modifier = modifier,
         description = { Text(text = currentConfig.getLabel(context)) },
+        endWidget = {
+            Icon(
+                imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        },
         onClick = {
             mMSDLPlayerWrapper.playToken(MSDLToken.TAP_MEDIUM_EMPHASIS)
             bottomSheetHandler.show {
@@ -85,26 +98,33 @@ fun GestureHandlerPreference(
                     },
                 ) {
                     LazyColumn {
-                        itemsIndexed(newOptions) { index, option ->
-                            if (index > 0) {
-                                PreferenceDivider(startIndent = 40.dp)
-                            }
+                        items(newOptions) { option ->
                             val selected = currentConfig::class.java == option.configClass
-                            PreferenceTemplate(
-                                title = { Text(option.getLabel(context)) },
-                                onClick = {
-                                    bottomSheetHandler.hide()
-                                    mMSDLPlayerWrapper.playToken(MSDLToken.TAP_LOW_EMPHASIS)
-                                    onSelect(option)
+                            Surface(
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 2.dp),
+                                shape = RoundedCornerShape(16.dp),
+                                color = if (selected) {
+                                    MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.55f)
+                                } else {
+                                    Color.Transparent
                                 },
-                                startWidget = {
-                                    RadioButton(
-                                        selected = selected,
-                                        onClick = null,
-                                    )
-                                },
-                                colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                            )
+                            ) {
+                                PreferenceTemplate(
+                                    title = { Text(option.getLabel(context)) },
+                                    onClick = {
+                                        bottomSheetHandler.hide()
+                                        mMSDLPlayerWrapper.playToken(MSDLToken.TAP_LOW_EMPHASIS)
+                                        onSelect(option)
+                                    },
+                                    startWidget = {
+                                        RadioButton(
+                                            selected = selected,
+                                            onClick = null,
+                                        )
+                                    },
+                                    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                                )
+                            }
                         }
                     }
                 }

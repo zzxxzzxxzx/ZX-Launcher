@@ -16,25 +16,24 @@
 
 package app.lawnchair.ui.preferences.components.layout
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.requiredHeight
-import androidx.compose.material3.ListItemDefaults
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.zzxxzzxxzx.zxlauncher.ui.accessibility.highContrastBorderStroke
 
 @Composable
 fun PreferenceGroup(
@@ -42,21 +41,31 @@ fun PreferenceGroup(
     heading: String? = null,
     description: String? = null,
     showDescription: Boolean = true,
-    itemSpacing: Dp = ListItemDefaults.SegmentedGap,
+    itemSpacing: Dp = 0.dp,
     content: @Composable () -> Unit,
 ) {
+    val border = highContrastBorderStroke()
+        ?: BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
+
     Column(
-        modifier = modifier,
+        modifier = modifier.fillMaxWidth(),
     ) {
         PreferenceGroupHeading(heading)
 
-        Column(
+        Surface(
             modifier = Modifier
-                .padding(horizontal = 16.dp)
-                .clip(MaterialTheme.shapes.large),
-            verticalArrangement = Arrangement.spacedBy(itemSpacing),
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp),
+            shape = RoundedCornerShape(24.dp),
+            color = MaterialTheme.colorScheme.surfaceContainerLow,
+            border = border,
         ) {
-            content()
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(itemSpacing),
+            ) {
+                content()
+            }
         }
         PreferenceGroupDescription(description = description, showDescription = showDescription)
     }
@@ -67,24 +76,17 @@ fun PreferenceGroupHeading(
     heading: String?,
     modifier: Modifier = Modifier,
 ) {
-    if (heading != null) {
-        Column(
-            verticalArrangement = Arrangement.Center,
+    if (!heading.isNullOrBlank()) {
+        Text(
+            text = heading,
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.primary,
             modifier = modifier
-                .height(48.dp)
-                .padding(horizontal = 32.dp)
-                .fillMaxWidth(),
-        ) {
-            Text(
-                text = heading,
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.semantics { this.heading() },
-            )
-        }
-    } else {
-        Spacer(modifier = modifier.requiredHeight(8.dp))
+                .fillMaxWidth()
+                .padding(start = 28.dp, end = 28.dp, bottom = 8.dp)
+                .semantics { this.heading() },
+        )
     }
 }
 
@@ -99,7 +101,7 @@ fun PreferenceGroupDescription(
             modifier = modifier,
             visible = showDescription,
         ) {
-            Row(modifier = Modifier.padding(start = 32.dp, end = 32.dp, top = 16.dp)) {
+            Row(modifier = Modifier.padding(start = 28.dp, end = 28.dp, top = 8.dp)) {
                 Text(
                     text = it,
                     style = MaterialTheme.typography.bodyMedium,

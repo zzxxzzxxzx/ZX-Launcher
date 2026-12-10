@@ -19,15 +19,18 @@ package app.lawnchair.ui.preferences.components.controls
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.LocalTextStyle
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.RestartAlt
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -38,6 +41,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import androidx.compose.ui.unit.dp
@@ -67,6 +71,7 @@ fun SliderPreference(
     showAsPercentage: Boolean = false,
     showUnit: String = "",
     enabled: Boolean = true,
+    defaultValue: Int? = null,
 ) {
     val transformedAdapter = rememberTransformAdapter(
         adapter = adapter,
@@ -83,6 +88,7 @@ fun SliderPreference(
         showAsPercentage = showAsPercentage,
         showUnit = showUnit,
         enabled = enabled,
+        defaultValue = defaultValue?.toFloat(),
     )
 }
 
@@ -96,6 +102,7 @@ fun SliderPreference(
     showAsPercentage: Boolean = false,
     showUnit: String = "",
     enabled: Boolean = true,
+    defaultValue: Float? = null,
 ) {
     var adapterValue by adapter
 
@@ -111,6 +118,7 @@ fun SliderPreference(
         showAsPercentage = showAsPercentage,
         showUnit = showUnit,
         enabled = enabled,
+        defaultValue = defaultValue,
     )
 }
 
@@ -125,6 +133,7 @@ private fun SliderPreference(
     showAsPercentage: Boolean = false,
     showUnit: String = "",
     enabled: Boolean = true,
+    defaultValue: Float? = null,
 ) {
     var sliderValue by remember { mutableFloatStateOf(value) }
     var thresholdReached by remember { mutableStateOf<SliderThreshold?>(null) }
@@ -154,22 +163,50 @@ private fun SliderPreference(
                         .weight(1f)
                         .padding(end = 8.dp),
                 )
-                CompositionLocalProvider(
-                    LocalContentColor provides MaterialTheme.colorScheme.onSurface,
-                    LocalTextStyle provides MaterialTheme.typography.bodyLarge,
-                ) {
-                    val value = snapSliderValue(valueRange.start, sliderValue, step)
-                    Text(
-                        text = if (showAsPercentage) {
-                            stringResource(
-                                id = R.string.n_percent,
-                                (value * 100).roundToInt(),
-                            ) + " $showUnit"
-                        } else {
-                            value.roundToInt().toString() + " $showUnit"
-                        },
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                val snappedValue = snapSliderValue(valueRange.start, sliderValue, step)
+                val formattedValue = if (showAsPercentage) {
+                    val base = stringResource(
+                        id = R.string.n_percent,
+                        (snappedValue * 100).roundToInt(),
                     )
+                    if (showUnit.isNotBlank()) "$base $showUnit" else base
+                } else {
+                    val base = snappedValue.roundToInt().toString()
+                    if (showUnit.isNotBlank()) "$base $showUnit" else base
+                }
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    if (defaultValue != null && kotlin.math.abs(snappedValue - defaultValue) > 0.001f && enabled) {
+                        IconButton(
+                            onClick = {
+                                mMSDLPlayerWrapper.playToken(MSDLToken.TAP_LOW_EMPHASIS)
+                                sliderValue = defaultValue
+                                onValueChangeFinished(defaultValue)
+                            },
+                            modifier = Modifier.size(32.dp),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.RestartAlt,
+                                contentDescription = stringResource(id = R.string.action_reset),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(18.dp),
+                            )
+                        }
+                    }
+                    Surface(
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                    ) {
+                        Text(
+                            text = formattedValue,
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Medium,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                        )
+                    }
                 }
             }
         },
@@ -213,9 +250,7 @@ private fun SliderPreference(
                 onValueChangeFinished = { onValueChangeFinished(sliderValue) },
                 valueRange = valueRange,
                 steps = getSteps(valueRange, step),
-                modifier = Modifier
-                    .padding(top = 2.dp, bottom = 8.dp)
-                    .height(24.dp),
+                modifier = Modifier.padding(top = 4.dp),
                 enabled = enabled,
             )
         },

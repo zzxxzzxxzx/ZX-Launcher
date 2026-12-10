@@ -3,6 +3,7 @@ package app.lawnchair.ui.preferences.about
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.AlertDialog
@@ -109,6 +110,8 @@ fun UpdateSection(
                 val apkMajor = comparison?.second?.getOrNull(0) ?: 0
                 AlertDialog(
                     onDismissRequest = { showMajorDialog = false },
+                    shape = RoundedCornerShape(28.dp),
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                     title = { Text(stringResource(R.string.major_update_label)) },
                     text = { Text(stringResource(R.string.major_update_description, "$currentMajor", "$apkMajor")) },
                     icon = { Icon(Icons.Rounded.Warning, null) },

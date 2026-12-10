@@ -5,6 +5,7 @@ import android.content.Intent
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,6 +16,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.ArrowDropDown
@@ -25,8 +27,10 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -39,6 +43,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -50,7 +55,6 @@ import app.lawnchair.preferences.PreferenceAdapter
 import app.lawnchair.preferences.getAdapter
 import app.lawnchair.ui.AndroidText
 import app.lawnchair.ui.OverflowMenu
-import app.lawnchair.ui.preferences.components.layout.PreferenceDivider
 import app.lawnchair.ui.preferences.components.layout.PreferenceGroupItem
 import app.lawnchair.ui.preferences.components.layout.PreferenceLazyColumn
 import app.lawnchair.ui.preferences.components.layout.PreferenceSearchScaffold
@@ -59,6 +63,7 @@ import app.lawnchair.ui.preferences.components.layout.preferenceGroupItems
 import com.android.launcher3.R
 import com.android.launcher3.util.MSDLPlayerWrapper
 import com.google.android.msdl.data.model.MSDLToken
+import com.zzxxzzxxzx.zxlauncher.ui.m3.M3TonalIconContainer
 
 private enum class ContentType {
     ADD_BUTTON,
@@ -163,7 +168,10 @@ fun FontSelection(
                             title = { Text(stringResource(id = R.string.pref_fonts_add_fonts)) },
                             description = { Text(stringResource(id = R.string.pref_fonts_add_fonts_summary)) },
                             startWidget = {
-                                Icon(imageVector = Icons.Rounded.Add, contentDescription = null)
+                                M3TonalIconContainer(
+                                    icon = Icons.Rounded.Add,
+                                    emphasized = true,
+                                )
                             },
                         )
                     }
@@ -177,7 +185,6 @@ fun FontSelection(
                         cutTop = true,
                         cutBottom = index != customFonts.lastIndex,
                     ) {
-                        PreferenceDivider(startIndent = 40.dp)
                         FontSelectionItem(
                             adapter = adapter,
                             family = family,
@@ -216,57 +223,72 @@ private fun FontSelectionItem(
 ) {
     val mMSDLPlayerWrapper = MSDLPlayerWrapper.INSTANCE.get(LocalContext.current)
     val selected = family.variants.any { it.value == adapter.state.value }
-    PreferenceTemplate(
-        modifier = modifier,
-        onClick = {
-            adapter.onChange(family.default)
-            mMSDLPlayerWrapper.playToken(MSDLToken.TAP_MEDIUM_EMPHASIS)
+    Surface(
+        modifier = modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+        shape = RoundedCornerShape(16.dp),
+        color = if (selected) {
+            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
+        } else {
+            Color.Transparent
         },
-        title = {
-            Box {
-                Text(
-                    text = family.displayName,
-                    modifier = Modifier
-                        .align(Alignment.CenterStart)
-                        .fillMaxWidth(),
-                    fontFamily = family.default.composeFontFamily,
-                )
-            }
+        border = if (selected) {
+            BorderStroke(2.dp, MaterialTheme.colorScheme.primary)
+        } else {
+            null
         },
-        startWidget = {
-            RadioButton(
-                selected = selected,
-                onClick = null,
-            )
-        },
-        endWidget = when {
-            selected && family.variants.size > 1 -> {
-                {
-                    VariantDropdown(adapter = adapter, family = family)
+    ) {
+        PreferenceTemplate(
+            onClick = {
+                adapter.onChange(family.default)
+                mMSDLPlayerWrapper.playToken(MSDLToken.TAP_MEDIUM_EMPHASIS)
+            },
+            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+            title = {
+                Box {
+                    Text(
+                        text = family.displayName,
+                        modifier = Modifier
+                            .align(Alignment.CenterStart)
+                            .fillMaxWidth(),
+                        fontFamily = family.default.composeFontFamily,
+                    )
                 }
-            }
-
-            onDelete != null -> {
-                {
-                    IconButton(
-                        onClick = {
-                            onDelete()
-                            mMSDLPlayerWrapper.playToken(MSDLToken.SUCCESS)
-                        },
-                        shapes = IconButtonDefaults.shapes(),
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Delete,
-                            contentDescription = stringResource(id = R.string.action_delete),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+            },
+            startWidget = {
+                RadioButton(
+                    selected = selected,
+                    onClick = null,
+                )
+            },
+            endWidget = when {
+                selected && family.variants.size > 1 -> {
+                    {
+                        VariantDropdown(adapter = adapter, family = family)
                     }
                 }
-            }
 
-            else -> null
-        },
-    )
+                onDelete != null -> {
+                    {
+                        IconButton(
+                            onClick = {
+                                onDelete()
+                                mMSDLPlayerWrapper.playToken(MSDLToken.SUCCESS)
+                            },
+                            shapes = IconButtonDefaults.shapes(),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Delete,
+                                contentDescription = stringResource(id = R.string.action_delete),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                }
+
+                else -> null
+            },
+        )
+    }
 }
 
 private fun removeFamilyPrefix(

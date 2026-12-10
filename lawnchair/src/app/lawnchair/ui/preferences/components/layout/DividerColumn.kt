@@ -21,8 +21,8 @@ import kotlin.math.roundToInt
 @Composable
 fun DividerColumn(
     modifier: Modifier = Modifier,
-    color: Color = MaterialTheme.colorScheme.surface,
-    thickness: Dp = ListItemDefaults.SegmentedGap,
+    color: Color = Color.Transparent,
+    thickness: Dp = 0.dp,
     startIndent: Dp = 0.dp,
     endIndent: Dp = 0.dp,
     dividersToSkip: Int = 0,

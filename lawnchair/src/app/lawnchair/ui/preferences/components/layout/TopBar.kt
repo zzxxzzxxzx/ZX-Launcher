@@ -50,13 +50,21 @@ fun TopBar(
     val backDispatcher = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
     val buttonPadding = 4.dp
 
+    val topBarColors = TopAppBarDefaults.topAppBarColors(
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+        scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+        navigationIconContentColor = MaterialTheme.colorScheme.onSurface,
+        titleContentColor = MaterialTheme.colorScheme.onSurface,
+        actionIconContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+
     if (isExpandedScreen) {
         TopAppBar(
             modifier = modifier,
             title = {
                 Text(
                     text = label,
-                    fontWeight = FontWeight.Bold,
+                    fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -77,10 +85,7 @@ fun TopBar(
                 }
             },
             scrollBehavior = scrollBehavior,
-            colors = TopAppBarDefaults.topAppBarColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
-                scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
-            ),
+            colors = topBarColors,
         )
     } else {
         LargeTopAppBar(
@@ -89,6 +94,8 @@ fun TopBar(
                 Text(
                     text = label,
                     fontWeight = FontWeight.Medium,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
                 )
             },
             actions = {
@@ -107,10 +114,7 @@ fun TopBar(
                 }
             },
             scrollBehavior = scrollBehavior,
-            colors = TopAppBarDefaults.topAppBarColors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
-                scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
-            ),
+            colors = topBarColors,
         )
     }
 }

@@ -4,17 +4,22 @@ import android.app.Activity
 import android.content.Intent
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import app.lawnchair.gestures.config.GestureHandlerConfig
 import app.lawnchair.gestures.handlers.OpenAppTarget
-import app.lawnchair.ui.preferences.LocalIsExpandedScreen
 import app.lawnchair.ui.preferences.components.AppItem
 import app.lawnchair.ui.preferences.components.AppItemPlaceholder
 import app.lawnchair.ui.preferences.components.layout.PreferenceLazyColumn
-import app.lawnchair.ui.preferences.components.layout.PreferenceScaffold
+import app.lawnchair.ui.preferences.components.layout.PreferenceSearchScaffold
 import app.lawnchair.ui.preferences.components.layout.preferenceGroupItems
 import app.lawnchair.util.App
 import app.lawnchair.util.appsState
@@ -28,6 +33,18 @@ fun PickAppForGesture() {
     val mMSDLPlayerWrapper = MSDLPlayerWrapper.INSTANCE.get(LocalContext.current)
     val apps by appsState()
     val state = rememberLazyListState()
+    var searchQuery by remember { mutableStateOf("") }
+
+    val filteredApps by remember(apps, searchQuery) {
+        derivedStateOf {
+            val q = searchQuery.trim().lowercase()
+            if (q.isEmpty()) {
+                apps
+            } else {
+                apps.filter { it.label.lowercase().contains(q) }
+            }
+        }
+    }
 
     val activity = LocalContext.current as Activity
     fun onSelectApp(app: App) {
@@ -40,15 +57,21 @@ fun PickAppForGesture() {
         activity.finish()
     }
 
-    PreferenceScaffold(
-        label = stringResource(id = R.string.pick_app_for_gesture),
-        isExpandedScreen = LocalIsExpandedScreen.current,
-    ) {
-        Crossfade(targetState = apps.isNotEmpty(), label = "") { present ->
+    PreferenceSearchScaffold(
+        value = searchQuery,
+        onValueChange = { searchQuery = it },
+        placeholder = {
+            Text(
+                text = stringResource(id = R.string.pick_app_for_gesture),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        },
+    ) { padding ->
+        Crossfade(targetState = apps.isNotEmpty(), label = "pick_app_for_gesture") { present ->
             if (present) {
-                PreferenceLazyColumn(it, state = state) {
+                PreferenceLazyColumn(padding, state = state) {
                     preferenceGroupItems(
-                        items = apps,
+                        items = filteredApps,
                         isFirstChild = true,
                     ) { _, app ->
                         AppItem(
@@ -61,7 +84,7 @@ fun PickAppForGesture() {
                     }
                 }
             } else {
-                PreferenceLazyColumn(it, enabled = false) {
+                PreferenceLazyColumn(padding, enabled = false) {
                     preferenceGroupItems(
                         count = 20,
                         isFirstChild = true,

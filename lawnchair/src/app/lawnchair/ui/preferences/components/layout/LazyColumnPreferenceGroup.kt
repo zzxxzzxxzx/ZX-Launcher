@@ -35,7 +35,7 @@ import app.lawnchair.ui.theme.preferenceGroupColor
 fun LazyListScope.preferenceGroupItems(
     count: Int,
     isFirstChild: Boolean,
-    showDividers: Boolean = true,
+    showDividers: Boolean = false,
     heading:
     @Composable()
     (() -> String)? = null,
@@ -47,7 +47,7 @@ fun LazyListScope.preferenceGroupItems(
 ) {
     item {
         if (!isFirstChild) {
-            Spacer(modifier = Modifier.requiredHeight(8.dp))
+            Spacer(modifier = Modifier.requiredHeight(16.dp))
         }
         PreferenceGroupHeading(heading?.let { it() })
     }
@@ -56,9 +56,9 @@ fun LazyListScope.preferenceGroupItems(
             Column {
                 if (showDividers && it > 0) {
                     HorizontalDivider(
-                        modifier = Modifier,
-                        thickness = 3.dp,
-                        color = MaterialTheme.colorScheme.surface,
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                        thickness = 1.dp,
+                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f),
                     )
                 }
                 itemContent(it)
@@ -70,7 +70,7 @@ fun LazyListScope.preferenceGroupItems(
 inline fun <T> LazyListScope.preferenceGroupItems(
     items: List<T>,
     isFirstChild: Boolean,
-    showDividers: Boolean = true,
+    showDividers: Boolean = false,
     noinline heading:
     @Composable()
     (() -> String)? = null,
@@ -100,13 +100,14 @@ fun PreferenceGroupItem(
     content: @Composable () -> Unit,
 ) {
     val shape = remember(cutTop, cutBottom) {
-        val top = if (cutTop) 0.dp else 16.dp
-        val bottom = if (cutBottom) 0.dp else 16.dp
+        val top = if (cutTop) 0.dp else 24.dp
+        val bottom = if (cutBottom) 0.dp else 24.dp
         RoundedCornerShape(top, top, bottom, bottom)
     }
     Surface(
         modifier = modifier.padding(horizontal = 16.dp),
         shape = shape,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
     ) {
         content()
     }

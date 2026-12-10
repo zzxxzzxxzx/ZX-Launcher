@@ -18,14 +18,19 @@ package app.lawnchair.ui.preferences.destinations
 
 import android.content.Context
 import androidx.annotation.Keep
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material3.Icon
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -152,25 +157,42 @@ private fun ShapeTabContent(currentTab: ShapeRoute) {
         heading = stringResource(id = R.string.presets),
     ) {
         entries.forEach { item ->
-            PreferenceTemplate(
-                title = { Text(item.label()) },
-                enabled = item.enabled,
-                startWidget = {
-                    RadioButton(
-                        selected = item.value == shapeAdapter.state.value,
-                        onClick = null,
-                        enabled = item.enabled,
-                    )
+            val selected = item.value == shapeAdapter.state.value
+            Surface(
+                modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                shape = RoundedCornerShape(16.dp),
+                color = if (selected) {
+                    MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f)
+                } else {
+                    Color.Transparent
                 },
-                endWidget = {
-                    IconShapePreview(iconShape = item.value)
-                },
-                onClick = if (item.enabled) {
-                    { shapeAdapter.onChange(newValue = item.value) }
+                border = if (selected) {
+                    BorderStroke(2.dp, MaterialTheme.colorScheme.primary)
                 } else {
                     null
                 },
-            )
+            ) {
+                PreferenceTemplate(
+                    title = { Text(item.label()) },
+                    enabled = item.enabled,
+                    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                    startWidget = {
+                        RadioButton(
+                            selected = selected,
+                            onClick = null,
+                            enabled = item.enabled,
+                        )
+                    },
+                    endWidget = {
+                        IconShapePreview(iconShape = item.value)
+                    },
+                    onClick = if (item.enabled) {
+                        { shapeAdapter.onChange(newValue = item.value) }
+                    } else {
+                        null
+                    },
+                )
+            }
         }
     }
 }

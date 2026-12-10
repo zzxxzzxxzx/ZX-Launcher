@@ -74,6 +74,8 @@ fun HomeLayoutSettings(
             onDismissRequest = {
                 // Prevent dismissal during loading
             },
+            shape = RoundedCornerShape(28.dp),
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
             title = {
                 Text(
                     text = stringResource(R.string.home_lawn_deck_label_beta),

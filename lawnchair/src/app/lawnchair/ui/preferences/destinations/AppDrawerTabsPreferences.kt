@@ -310,6 +310,8 @@ fun AppDrawerTabsPreferences(
     if (showAutoCategorizeDialog) {
         AlertDialog(
             onDismissRequest = { showAutoCategorizeDialog = false },
+            shape = RoundedCornerShape(28.dp),
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
             title = { Text(text = stringResource(R.string.app_drawer_tabs_auto_categorize_confirm_title)) },
             text = { Text(text = stringResource(R.string.app_drawer_tabs_auto_categorize_confirm_message)) },
             confirmButton = {
@@ -403,6 +405,8 @@ private fun TabNameDialog(
     var text by remember(initialName) { mutableStateOf(initialName) }
     AlertDialog(
         onDismissRequest = onDismiss,
+        shape = RoundedCornerShape(28.dp),
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
         title = { Text(text = title) },
         text = {
             OutlinedTextField(

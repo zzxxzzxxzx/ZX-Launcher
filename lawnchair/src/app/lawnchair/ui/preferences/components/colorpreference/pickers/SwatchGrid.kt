@@ -2,6 +2,7 @@ package app.lawnchair.ui.preferences.components.colorpreference.pickers
 
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
@@ -57,7 +59,7 @@ fun <T> SwatchGrid(
     ) {
         Column(
             modifier = Modifier
-                .background(color = MaterialTheme.colorScheme.surfaceContainer)
+                .background(color = Color.Transparent)
                 .then(contentModifier),
         ) {
             for (rowNo in 1..rowCount) {
@@ -113,6 +115,17 @@ fun <T> ColorSwatch(
             .fillMaxWidth()
             .aspectRatio(ratio = 1F)
             .clip(CircleShape)
+            .then(
+                if (selected) {
+                    Modifier
+                        .border(2.dp, MaterialTheme.colorScheme.primary, CircleShape)
+                        .background(MaterialTheme.colorScheme.primaryContainer)
+                        .padding(3.dp)
+                        .clip(CircleShape)
+                } else {
+                    Modifier
+                },
+            )
             .background(Color(color))
             .clickable(onClick = onClick),
     ) {

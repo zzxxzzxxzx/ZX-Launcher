@@ -17,12 +17,16 @@
 package app.lawnchair.ui.preferences.components.controls
 
 import android.R as AndroidR
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -32,7 +36,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.lawnchair.preferences.PreferenceAdapter
 import app.lawnchair.ui.ModalBottomSheetContent
-import app.lawnchair.ui.preferences.components.layout.PreferenceDivider
 import app.lawnchair.ui.preferences.components.layout.PreferenceTemplate
 import app.lawnchair.ui.theme.LawnchairTheme
 import app.lawnchair.ui.util.bottomSheetHandler
@@ -103,33 +106,41 @@ fun <T> ListPreference(
                         },
                     ) {
                         LazyColumn {
-                            itemsIndexed(entries) { index, item ->
-                                if (index > 0) {
-                                    PreferenceDivider(startIndent = 40.dp)
+                            items(entries) { item ->
+                                val isSelected = item.value == value
+                                Surface(
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 2.dp),
+                                    shape = RoundedCornerShape(16.dp),
+                                    color = if (isSelected) {
+                                        MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.55f)
+                                    } else {
+                                        Color.Transparent
+                                    },
+                                ) {
+                                    PreferenceTemplate(
+                                        enabled = item.enabled,
+                                        title = { Text(item.label()) },
+                                        onClick = {
+                                            mMSDLPlayerWrapper.playToken(MSDLToken.TAP_LOW_EMPHASIS)
+                                            if (item.enabled) {
+                                                onValueChange(item.value)
+                                                bottomSheetHandler.hide()
+                                            }
+                                        },
+                                        startWidget = {
+                                            RadioButton(
+                                                selected = isSelected,
+                                                onClick = null,
+                                                enabled = item.enabled,
+                                            )
+                                        },
+                                        endWidget = item.endWidget,
+                                        colors = ListItemDefaults.colors(
+                                            containerColor = Color.Transparent,
+                                            disabledContainerColor = Color.Transparent,
+                                        ),
+                                    )
                                 }
-                                PreferenceTemplate(
-                                    enabled = item.enabled,
-                                    title = { Text(item.label()) },
-                                    onClick = {
-                                        mMSDLPlayerWrapper.playToken(MSDLToken.TAP_LOW_EMPHASIS)
-                                        if (item.enabled) {
-                                            onValueChange(item.value)
-                                            bottomSheetHandler.hide()
-                                        }
-                                    },
-                                    startWidget = {
-                                        RadioButton(
-                                            selected = item.value == value,
-                                            onClick = null,
-                                            enabled = item.enabled,
-                                        )
-                                    },
-                                    endWidget = item.endWidget,
-                                    colors = ListItemDefaults.colors(
-                                        containerColor = Color.Transparent,
-                                        disabledContainerColor = Color.Transparent,
-                                    ),
-                                )
                             }
                         }
                     }

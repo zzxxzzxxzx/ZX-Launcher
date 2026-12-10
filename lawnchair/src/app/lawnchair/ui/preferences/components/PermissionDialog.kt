@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
@@ -69,6 +70,8 @@ fun PermissionDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         modifier = modifier,
+        shape = RoundedCornerShape(28.dp),
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
         title = { Text(title) },
         text = { Text(text) },
         confirmButton = {
@@ -117,6 +120,8 @@ fun WallpaperAccessPermissionDialog(
             AlertDialog(
                 onDismissRequest = onDismiss,
                 modifier = modifier,
+                shape = RoundedCornerShape(28.dp),
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                 title = {
                     Text(stringResource(R.string.manage_storage_access_denied_title))
                 },
@@ -141,6 +146,8 @@ fun WallpaperAccessPermissionDialog(
                 AlertDialog(
                     onDismissRequest = onDismiss,
                     modifier = modifier,
+                    shape = RoundedCornerShape(28.dp),
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                     title = {
                         Text(stringResource(R.string.permission_desc_wallpaper_multiple))
                     },

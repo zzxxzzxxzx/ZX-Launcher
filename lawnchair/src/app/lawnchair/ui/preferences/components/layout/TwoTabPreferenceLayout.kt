@@ -65,7 +65,7 @@ fun TwoTabPreferenceLayout(
             modifier = Modifier
                 .padding(horizontal = 16.dp)
                 .clip(CircleShape)
-                .background(preferenceGroupColor()),
+                .background(MaterialTheme.colorScheme.surfaceContainerLow),
         ) {
             Tab(
                 label = firstPageLabel,
@@ -94,13 +94,13 @@ fun TwoTabPreferenceLayout(
         ) { page ->
             when (page) {
                 0 -> {
-                    Column {
+                    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                         firstPageContent()
                     }
                 }
 
                 1 -> {
-                    Column {
+                    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                         secondPageContent()
                     }
                 }
@@ -128,7 +128,7 @@ private fun RowScope.Tab(
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
-            .height(64.dp)
+            .height(52.dp)
             .clip(shape)
             .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = selectedProgress))
             .clickable(onClick = onClick)

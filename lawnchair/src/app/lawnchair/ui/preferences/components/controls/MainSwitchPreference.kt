@@ -8,9 +8,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
@@ -118,43 +118,38 @@ fun MainSwitchPreference(
             onClick = { wrappedOnCheckedChange(!checked) },
             selected = checked,
             shapes = ListItemDefaults.shapes().copy(
-                shape = MaterialTheme.shapes.medium,
-                selectedShape = MaterialTheme.shapes.extraLarge,
-                pressedShape = CircleShape,
-                focusedShape = CircleShape,
-                hoveredShape = CircleShape,
+                shape = RoundedCornerShape(24.dp),
+                selectedShape = RoundedCornerShape(24.dp),
+                pressedShape = RoundedCornerShape(28.dp),
+                focusedShape = RoundedCornerShape(24.dp),
+                hoveredShape = RoundedCornerShape(24.dp),
             ),
             enabled = enabled,
             trailingContent = {
                 Switch(
                     modifier = Modifier
-                        .padding(top = contentPadding, bottom = contentPadding, start = contentPadding)
-                        .height(24.dp),
+                        .padding(start = contentPadding),
                     checked = checked,
                     onCheckedChange = wrappedOnCheckedChange,
                     enabled = enabled,
                     interactionSource = interactionSource,
-                    thumbContent = {
-                        if (checked) {
+                    thumbContent = if (checked) {
+                        {
                             Icon(
-                                imageVector = Icons.Filled.Check,
-                                contentDescription = null,
-                                modifier = Modifier.size(SwitchDefaults.IconSize),
-                            )
-                        } else {
-                            Icon(
-                                imageVector = Icons.Filled.Close,
+                                imageVector = Icons.Rounded.Check,
                                 contentDescription = null,
                                 modifier = Modifier.size(SwitchDefaults.IconSize),
                             )
                         }
+                    } else {
+                        null
                     },
                 )
             },
             colors = ListItemDefaults.colors(
-                containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                 selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                disabledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
             ),
         ) {
             Text(text = label, style = MaterialTheme.typography.titleMedium)

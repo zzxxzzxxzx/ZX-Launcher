@@ -12,6 +12,10 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
@@ -38,6 +42,7 @@ import com.google.android.msdl.data.model.MSDLToken
 import com.patrykmichalik.opto.domain.Preference
 import kotlinx.coroutines.launch
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ColorSelection(
     label: String,
@@ -106,28 +111,25 @@ fun ColorSelection(
             { page: Int -> scope.launch { pagerState.animateScrollToPage(page) } }
 
         Column {
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(space = 8.dp),
-                modifier = Modifier.padding(horizontal = 16.dp),
+            val presetsLabel = stringResource(id = R.string.presets)
+            val customLabel = stringResource(id = R.string.custom)
+            SingleChoiceSegmentedButtonRow(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
             ) {
-                Chip(
-                    label = stringResource(id = R.string.presets),
-                    onClick = {
-                        mMSDLPlayerWrapper.playToken(MSDLToken.TAP_LOW_EMPHASIS)
-                        scrollToPage(0)
-                    },
-                    currentOffset = pagerState.currentPage + pagerState.currentPageOffsetFraction,
-                    page = 0,
-                )
-                Chip(
-                    label = stringResource(id = R.string.custom),
-                    onClick = {
-                        mMSDLPlayerWrapper.playToken(MSDLToken.TAP_LOW_EMPHASIS)
-                        scrollToPage(1)
-                    },
-                    currentOffset = pagerState.currentPage + pagerState.currentPageOffsetFraction,
-                    page = 1,
-                )
+                listOf(presetsLabel, customLabel).forEachIndexed { index, tabLabel ->
+                    val selected = pagerState.currentPage == index
+                    SegmentedButton(
+                        selected = selected,
+                        onClick = {
+                            mMSDLPlayerWrapper.playToken(MSDLToken.TAP_LOW_EMPHASIS)
+                            scrollToPage(index)
+                        },
+                        shape = SegmentedButtonDefaults.itemShape(index = index, count = 2),
+                        label = { Text(text = tabLabel) },
+                    )
+                }
             }
             HorizontalPager(
                 state = pagerState,

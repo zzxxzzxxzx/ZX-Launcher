@@ -33,7 +33,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Build
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Science
@@ -66,6 +68,7 @@ import app.lawnchair.preferences.observeAsState
 import app.lawnchair.preferences.preferenceManager
 import app.lawnchair.preferences2.preferenceManager2
 import app.lawnchair.ui.OverflowMenuGrouped
+import app.lawnchair.ui.preferences.LocalIsExpandedScreen
 import app.lawnchair.ui.preferences.LocalNavController
 import app.lawnchair.ui.preferences.components.controls.PreferenceCategory
 import app.lawnchair.ui.preferences.components.controls.WarningPreference
@@ -100,6 +103,7 @@ import com.zzxxzzxxzx.zxlauncher.ui.m3.M3GroupDivider
 import com.zzxxzzxxzx.zxlauncher.ui.m3.M3PreferenceGroup
 import com.zzxxzzxxzx.zxlauncher.ui.m3.M3PreferenceItem
 import com.zzxxzzxxzx.zxlauncher.ui.m3.M3SettingsColumnScreen
+import com.zzxxzzxxzx.zxlauncher.ui.m3.M3TonalIconContainer
 
 @Composable
 fun PreferencesDashboard(
@@ -172,6 +176,18 @@ fun PreferencesDashboard(
         }
 
         val deckLayout = prefs2.deckLayout.getAdapter()
+        val isExpandedScreen = LocalIsExpandedScreen.current
+        val trailingChevron: (@Composable () -> Unit)? = if (!isExpandedScreen) {
+            {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        } else {
+            null
+        }
         M3PreferenceGroup {
             // 1. Home Screen
             M3PreferenceItem(
@@ -179,6 +195,7 @@ fun PreferencesDashboard(
                 summary = stringResource(R.string.home_screen_description),
                 iconRes = R.drawable.ic_home_screen,
                 selected = currentRoute is HomeScreen,
+                trailingContent = trailingChevron,
                 onClick = { onNavigate(HomeScreen) },
             )
 
@@ -192,6 +209,7 @@ fun PreferencesDashboard(
                     summary = stringResource(R.string.app_drawer_description),
                     iconRes = R.drawable.ic_apps,
                     selected = currentRoute is AppDrawer,
+                    trailingContent = trailingChevron,
                     onClick = { onNavigate(AppDrawer) },
                 )
             }
@@ -203,6 +221,7 @@ fun PreferencesDashboard(
                 summary = stringResource(R.string.general_description),
                 iconRes = R.drawable.ic_general,
                 selected = currentRoute is General,
+                trailingContent = trailingChevron,
                 onClick = { onNavigate(General) },
             )
 
@@ -213,6 +232,7 @@ fun PreferencesDashboard(
                 summary = stringResource(R.string.privacy_security_description),
                 iconRes = R.drawable.ic_lock,
                 selected = currentRoute is PrivacySecurity,
+                trailingContent = trailingChevron,
                 onClick = { onNavigate(PrivacySecurity) },
             )
 
@@ -223,6 +243,7 @@ fun PreferencesDashboard(
                 summary = stringResource(R.string.zx_tools_description),
                 iconRes = R.drawable.ic_lightbulb,
                 selected = currentRoute is ZxTools,
+                trailingContent = trailingChevron,
                 onClick = { onNavigate(ZxTools) },
             )
 
@@ -233,6 +254,7 @@ fun PreferencesDashboard(
                 summary = stringResource(R.string.gestures_description),
                 iconRes = R.drawable.ic_gestures,
                 selected = currentRoute is Gestures,
+                trailingContent = trailingChevron,
                 onClick = { onNavigate(Gestures) },
             )
 
@@ -243,6 +265,7 @@ fun PreferencesDashboard(
                 summary = stringResource(R.string.backup_and_restore_description),
                 iconRes = R.drawable.backup_restore,
                 selected = currentRoute is BackupAndRestore,
+                trailingContent = trailingChevron,
                 onClick = { onNavigate(BackupAndRestore) },
             )
 
@@ -253,6 +276,7 @@ fun PreferencesDashboard(
                 summary = aboutDescrption,
                 iconRes = R.drawable.ic_about,
                 selected = currentRoute is About,
+                trailingContent = trailingChevron,
                 onClick = { onNavigate(About) },
             )
         }
@@ -357,11 +381,13 @@ fun PreferencesDebugWarning(
     WarningPreference(
         // Don't move to strings.xml, no need to translate this warning
         text = "You are using a development build, which may contain bugs and broken features. Use at your own risk!",
-        modifier = modifier.padding(horizontal = 16.dp),
+        modifier = modifier,
         standalone = true,
         colors = ListItemDefaults.segmentedColors(
             containerColor = MaterialTheme.colorScheme.errorContainer,
         ),
+        iconTint = MaterialTheme.colorScheme.onErrorContainer,
+        textColor = MaterialTheme.colorScheme.onErrorContainer,
     )
 }
 
@@ -372,12 +398,17 @@ fun PreferencesSetDefaultLauncherWarning(
     val context = LocalContext.current
     val mMSDLPlayerWrapper = MSDLPlayerWrapper.INSTANCE.get(context)
     Surface(
-        modifier = modifier.padding(horizontal = 16.dp),
-        shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surfaceVariant,
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(24.dp),
+        color = MaterialTheme.colorScheme.secondaryContainer,
+        border = highContrastBorderStroke(),
     ) {
         PreferenceTemplate(
             modifier = Modifier,
+            colors = ListItemDefaults.segmentedColors(
+                containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                disabledContainerColor = MaterialTheme.colorScheme.secondaryContainer,
+            ),
             onClick = {
                 mMSDLPlayerWrapper.playToken(MSDLToken.TAP_MEDIUM_EMPHASIS)
                 Intent(Settings.ACTION_HOME_SETTINGS)
@@ -389,15 +420,14 @@ fun PreferencesSetDefaultLauncherWarning(
                 ProvideDescriptionTextStyle {
                     Text(
                         text = stringResource(id = R.string.set_default_launcher_tip),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer,
                     )
                 }
             },
             startWidget = {
-                Icon(
-                    imageVector = Icons.Rounded.TipsAndUpdates,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    contentDescription = null,
+                M3TonalIconContainer(
+                    icon = Icons.Rounded.TipsAndUpdates,
+                    emphasized = true,
                 )
             },
         )
