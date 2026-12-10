@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="https://github.com/zzxxzzxxzx/ZX-Launcher/releases">
-    <img src="https://img.shields.io/badge/Version-v16.4.2%20Stable-1E90FF?style=for-the-badge" alt="Version v16.4.2 Stable" />
+    <img src="https://img.shields.io/badge/Version-v16.4.3%20Pre--release-F59E0B?style=for-the-badge" alt="Version v16.4.3 Pre-release" />
   </a>
   <img src="https://img.shields.io/badge/Android-8.0%2B%20(API%2026%2B)-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android 8.0+" />
   <img src="https://img.shields.io/badge/Base-Lawnchair%2016--dev-0B0F19?style=for-the-badge" alt="Lawnchair 16-dev" />
@@ -21,7 +21,7 @@
 </p>
 
 <p align="center">
-  <a href="#whats-new-in-v1642--มีอะไรใหม่ใน-v1642">What's New</a> •
+  <a href="#whats-new-in-v1643--มีอะไรใหม่ใน-v1643">What's New</a> •
   <a href="#highlights--features--จุดเด่นและฟีเจอร์หลัก">Features</a> •
   <a href="#installation--permissions--การติดตั้งและการขอสิทธิ์">Installation &amp; Permissions</a> •
   <a href="#building-from-source--การคอมไพล์จากซอร์สโค้ด">Build</a> •
@@ -30,8 +30,9 @@
 
 ---
 
-## What's New in v16.4.2 / มีอะไรใหม่ใน v16.4.2
+## What's New in v16.4.3 / มีอะไรใหม่ใน v16.4.3
 
+- **100% Unified M3 Tonal Icons Across All Settings:** Enforced `40.dp` circular Material 3 Tonal Icon Containers with automatic fallback icons and semantic Material Rounded icons across **every** main and sub-settings screen (both ZX Launcher features and legacy Lawnchair preferences) for consistent `72.dp` text alignment throughout the app, plus latest upstream `LawnchairLauncher:16-dev` sync.
 - **100% Material Design 3 (Material You / M3 Expressive) UI/UX Overhaul:** Unified M3 design system across **both custom features and all legacy Lawnchair Settings screens & base preference components** (`PreferenceGroup` `24.dp` expressive tonal cards without heavy dividers, 40dp Tonal Icon Containers, M3 Switches with thumb checkmarks, M3 Sliders with capsule value badges, `SingleChoiceSegmentedButtonRow` for Theme & Color tabs, M3 Selectable Surfaces for Accent Swatches / Icon Packs / Fonts / Icon Shapes, capsule Search Bar with live filtering in Gesture App Picker & Settings Search, `28.dp` `ModalBottomSheet`/`AlertDialog` styling, Hero Card About page, and responsive `840dp` tablet/landscape centering).
 - **Universal Background Blur & Adaptive Text Contrast:** Hardware-accelerated `RenderEffect` blur across Home Screen, App Drawer, Folders, and Smart App Vault, plus **Smart Night Dimming**, **Auto-Dim in Dark Mode**, automatic **Adaptive Text Contrast**, and a real-time **Live Preview**.
 - **Ultra-Smooth Edge Glow (7 Styles):** 600ms/800ms Cubic Ease-In-Out lifecycle, new **Corner Prism Bloom** & **Side Wave Breathe** styles, seamless periodic cosine-blended **Aurora Sweep**, Gaussian-falloff **Dual Comet Trail**, and **Dual-Layer Bloom** synced to physical screen corners.

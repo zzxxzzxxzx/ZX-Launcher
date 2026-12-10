@@ -2,6 +2,13 @@
 
 All notable changes to **ZX Launcher** are listed here.
 
+## [16.4.3] - 2026-12-10
+### Improved
+- **100% Unified M3 Tonal Icon Containers Across Every Settings Screen**:
+  - Enforced `40.dp` circular Material 3 Tonal Icon Containers (`secondaryContainer` / `onSecondaryContainer`) with automatic fallback icons across all base preference components (`PreferenceTemplate`, `M3PreferenceItem`, `M3SwitchPreference`, `MainSwitchPreference`, `SwitchPreference`, `FlagSwitchPreference`, `TwoTargetSwitchPreference`, `SliderPreference`, `ClickablePreference`, `ListPreference`, `TextPreference`, `NavigationActionPreference`, `FontPreference`, `ColorPreference`, `GestureHandlerPreference`, `OverlayHandlerPreference`) so every settings row aligns cleanly at `72.dp` from the start edge.
+  - Added semantic Material Rounded icons to every preference row across all main and sub-settings screens (**Appearance & Effects**, **Home Screen**, **Dock**, **App Drawer**, **Folders**, **Gestures**, **Search**, **Smartspace**, **Quickstep**, **Predictions**, **Icon Settings**, **Home Screen Grid**, **App Lock**, **App Drawer Folders & Tabs**, **Adaptive Layout**, **Auto Backup**, **Media & Notification Vault**, **Hidden Space**, **Effects**, **Experimental Features**, and **Debug Menu**).
+- **Upstream Sync**: Merged latest `LawnchairLauncher:16-dev` Quickstep and compatibility updates.
+
 ## [16.4.2] - 2026-12-10
 ### Added
 - **Reusable Material Design 3 Design System (`com.zzxxzzxxzx.zxlauncher.ui.m3.*`)**:
