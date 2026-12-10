@@ -1,0 +1,190 @@
+# Changelog
+
+All notable changes to **ZX Launcher** are listed here.
+
+## [16.4.3] - 2026-12-10
+### Improved
+- **100% Unified M3 Tonal Icon Containers Across Every Settings Screen**:
+  - Enforced `40.dp` circular Material 3 Tonal Icon Containers (`secondaryContainer` / `onSecondaryContainer`) with automatic fallback icons across all base preference components (`PreferenceTemplate`, `M3PreferenceItem`, `M3SwitchPreference`, `MainSwitchPreference`, `SwitchPreference`, `FlagSwitchPreference`, `TwoTargetSwitchPreference`, `SliderPreference`, `ClickablePreference`, `ListPreference`, `TextPreference`, `NavigationActionPreference`, `FontPreference`, `ColorPreference`, `GestureHandlerPreference`, `OverlayHandlerPreference`) so every settings row aligns cleanly at `72.dp` from the start edge.
+  - Added semantic Material Rounded icons to every preference row across all main and sub-settings screens (**Appearance & Effects**, **Home Screen**, **Dock**, **App Drawer**, **Folders**, **Gestures**, **Search**, **Smartspace**, **Quickstep**, **Predictions**, **Icon Settings**, **Home Screen Grid**, **App Lock**, **App Drawer Folders & Tabs**, **Auto Backup**, **Media & Notification Vault**, **Hidden Space**, **Effects**, **Experimental Features**, and **Debug Menu**).
+- **Streamlined Edge Glow (3 Core Styles + Safe Fallback)**:
+  - Focused Edge Glow on its 3 signature styles: **Ambient Bloom** (default), **Aurora Sweep**, and **Ripple Pulse**, removing extra styles (*Dual Comet Trail*, *Top & Bottom Horizon Glow*, *Corner Prism Bloom*, and *Side Wave Breathe*) for lighter rendering and cleaner settings.
+  - Added safe deserialization fallback (`EdgeGlowStyleSerializer` & `ShakeActionTypeSerializer`) so any previously saved removed style automatically falls back to **Ambient Bloom** without crashing.
+- **Upstream Sync**: Merged latest `LawnchairLauncher:16-dev` Quickstep and compatibility updates.
+
+### Removed
+- **Adaptive Landscape Grid**: Removed custom landscape/large-screen grid overrides and the App Drawer Landscape Navigation Rail to restore standard Lawnchair 16 rotation and layout behavior cleanly.
+- **Circle to Search / Digital Assistant**: Removed `VoiceInteractionService`, `ZxAssistActivity`, `BIND_VOICE_INTERACTION` declarations, Gesture/Shake actions, and related settings/strings.
+- **Background Blur & Contrast**: Removed `UniversalBlurController`, `AdaptiveTextContrastEngine`, Night Dimming, Live Blur Preview, and related settings/strings so Home Screen, App Drawer, Folders, and Smart App Vault use standard Lawnchair 16 rendering and text contrast.
+
+## [16.4.2] - 2026-12-10
+### Added
+- **Reusable Material Design 3 Design System (`com.zzxxzzxxzx.zxlauncher.ui.m3.*`)**:
+  - Added `M3SettingsScaffold`, `M3SettingsColumnScreen`, and `M3SettingsLazyColumnScreen` with edge-to-edge `LargeTopAppBar`/`TopAppBar` (`exitUntilCollapsedScrollBehavior`), `WindowInsets.safeDrawing`, `surfaceContainerLowest` surface, and centered responsive layout (`widthIn(max = 840.dp)`) for landscape phones, foldables, and tablets.
+  - Added `M3PreferenceGroup` (`24.dp` expressive tonal cards), `M3PreferenceItem` (`40.dp` Tonal Icon Containers), `M3Switch` (thumb checkmark icon + haptics), `M3SegmentedSelector` (`SingleChoiceSegmentedButtonRow`), `M3FilterChipSelector`, `M3SliderControl` (capsule value badge), and `M3CapsuleSearchBar`.
+
+### Improved
+- **100% Material Design 3 (Material You / M3 Expressive) UI/UX Overhaul**:
+  - Upgraded the **Settings Dashboard** (8 categories with tonal icon containers and capsule search bar), **Settings Search** (M3 result cards with category Breadcrumb Badges), **About** (Material You Expressive `primaryContainer` Hero Card with `AssistChip` version badge and grouped links/licenses), and **Crash Catcher** (Material 3 `errorContainer`/`onErrorContainer` styling).
+  - Standardized all feature sub-screens and floating tools (**Edge Glow**, **Universal Blur**, **Protected Apps** with 4-way status FilterChips & per-app `ModalBottomSheet`, **Hidden Space** PIN/Decoy `ModalBottomSheet`, **Notification Vault**, **App Drawer Custom Tabs** with Top/Bottom segmented selector & M3 cards, **Adaptive Landscape Grid**, **Layout Profiles**, **Backup & Restore**, **Widgets**, **RAM Booster**, **Smart App Vault**, **Edge Sidebar**, **Tools & Digital Wellbeing**, and **Circle to Search**) to M3 components and `MaterialTheme.colorScheme.*` tokens with zero hardcoded UI colors.
+  - **Legacy Lawnchair Preference Components & Screens Upgraded to Material 3**:
+    - Upgraded `PreferenceGroup`, `PreferenceGroupItem`, `PreferenceTemplate`, `PreferenceScaffold`, `TopBar`, `PreferenceLayout`, `PreferenceSearchScaffold`, `TwoTabPreferenceLayout`, and `DividerColumn` to M3 Expressive `24.dp` tonal cards (`surfaceContainerLow`), `16.dp` group spacing, edge-to-edge `LargeTopAppBar`/`TopAppBar`, centered `840.dp` adaptive width, and removed heavy legacy dividers.
+    - Upgraded `SwitchPreference`, `TwoTargetSwitchPreference`, and `MainSwitchPreference` to standard M3 `Switch` (with `Icons.Rounded.Check` thumb icon when checked), `SliderPreference` to full-height M3 `Slider` with capsule value badge (`surfaceContainerHighest`) and optional reset button, `ListPreference`/`GestureHandlerPreference`/`OverlayHandlerPreference` to M3 `ModalBottomSheet` (`28.dp` top radius, drag handle, `surfaceContainerLow`, selectable highlight rows), `NavigationActionPreference`/`ClickablePreference`/`PreferenceCategory` with trailing chevrons, and all `AlertDialog`s to `28.dp` `surfaceContainerHigh`.
+    - Harmonized **Theme Selection** (`SingleChoiceSegmentedButtonRow` with Light/Dark/System icons), **Accent Color & Swatch Picker** (segmented tabs & M3 `2.dp` `primary` selectable surfaces), **Icon Pack & Icon Shape Pickers**, **Font Selection**, **Gesture App Picker** (upgraded with M3 capsule `PreferenceSearchScaffold` live filtering), and **Settings Dashboard** warning banners.
+  - Added R8/ProGuard keep rules for `com.zzxxzzxxzx.zxlauncher.ui.m3.**` in `proguard.pro` and `proguard.flags` and synced English/Thai localizations.
+
+## [16.4.1] - 2026-12-10
+### Added
+- **2 New Edge Glow Styles (Now 7 Styles Total)**:
+  - **Corner Prism Bloom (แสงมุมจอสี่ทิศ)**: Multi-layer radial prism blooms (`RadialGradient` + `BlurMaskFilter` + `BlendMode.SCREEN`/`PLUS`) radiating from all 4 hardware rounded corners (`WindowInsets.getRoundedCorner()`) with smooth Cubic Ease-In-Out clockwise expansion and color rotation, keeping edge midpoints clear.
+  - **Side Wave Breathe (คลื่นแสงหายใจข้างจอ)**: Soft feathered light waves strictly along the left and right edges (leaving top and bottom clean) using Organic Sine Wave interpolation so left and right focal brightness glide in opposing vertical directions with silky fading tails.
+
+### Improved
+- **Edge Glow Settings & Live Preview**:
+  - Synchronized both new styles in the Settings **Live Preview** across all color modes (System Dynamic, 6 Presets, Custom Solid, and Custom Gradient) with localized descriptions for every style in English and Thai (`res/values-th/strings.xml`).
+  - Hardened R8/ProGuard enum keep rules for `com.zzxxzzxxzx.zxlauncher.effects.*` in `proguard.pro` and `proguard.flags`.
+
+## [16.4.0] - 2026-12-10
+### Added
+- **Universal Background Blur & Adaptive Text Contrast Engine**:
+  - New centralized `UniversalBlurController` under **Appearance & Effects → Background Blur & Contrast** using hardware-accelerated `RenderEffect.createBlurEffect(..., Shader.TileMode.CLAMP)` (Android 12+) with **Cubic Ease-In-Out** interpolation tied to App Drawer swipe progress, Folder transitions, and Smart App Vault Glassmorphism.
+  - Per-context blur sliders for **Home Screen (0–100%)**, **App Drawer (0–100%)**, and **Folders & Smart App Vault (0–100%)**, plus **Smart Night Dimming (0–70%)** with an OLED anti-banding dithered scrim and **Auto-Dim in Dark Mode** toggle.
+  - **Adaptive Text Contrast Engine** observing `WallpaperManager.OnColorsChangedListener` to compute net post-blur/post-dim luminance and automatically switch app labels, clock, and drawer/folder text between bright white and deep ink with a **Dynamic Soft Text Scrim**.
+  - Interactive **Live Blur & Contrast Preview** card at the top of the settings page with user wallpaper preview (plus scenic palette fallback), simulated clock/app icons/folders, and **Home Screen / App Drawer / Folder / Night Mode** mode switcher.
+  - Zero-Idle-Drain lifecycle: releases `RenderEffect`, window blur, animators, and wallpaper listeners immediately on `ON_PAUSE`, `ACTION_SCREEN_OFF`, or when **Smart Battery Saver** is active.
+- **Upgraded In-App Updater & APK Signature Verification**:
+  - Automatic update importance badges (*Recommended Update*, *Important Fix*, *Pre-release*), APK file size & localized release date metadata, and structured **Added / Improved / Fixed** release notes inside the About page.
+  - Pre-install **APK Integrity & Signature Verification** via `PackageManager.getPackageArchiveInfo()` and SHA-256 `MessageDigest`—verifying package ID (`com.zzxxzzxxzx.zxlauncher`), version code, and signing certificate match before displaying a **"Verified"** badge and launching installation (automatically deleting corrupted or mismatched files).
+- **Permission & Privacy Audit**:
+  - New on-demand **Permission & Privacy Audit** tool under **Privacy & Security** that scans installed apps via `PackageManager` (with zero background drain) and groups apps granted sensitive permissions: **Location (GPS)**, **Camera**, **Microphone**, **Contacts**, and **Install Unknown Apps**.
+  - Includes one-tap **Add to Protected Apps** (immediately locks & hides the app) and **Manage Permissions** (opens Android App Info directly) shortcuts for every listed app.
+- **Adaptive Landscape & Large-Screen Mode**:
+  - New **Adaptive Landscape Grid** settings under **Home Screen** allowing independent columns, rows, dock icon counts, and icon sizes for **Portrait** vs. **Landscape / Tablets / External Displays (`600dp+`)**, with automatic orientation switching that respects `WindowInsets` and Display Cutouts.
+  - Automatic **Landscape Navigation Rail** in the App Drawer that moves Custom Tabs to a Material 3 side rail in landscape mode to maximize vertical app grid space without overlapping the status bar.
+- **Web App Shortcuts & Quick Pinning**:
+  - New **Web Apps** tab and **Pin as Web App** quick action on saved links inside **Smart App Vault** (and directly from **Tools & Digital Wellbeing**).
+  - Customize shortcut label, URL, auto-fetched site Favicon or preset icon/background color, and opening mode (**Custom Tabs**, **System Default**, or a specific installed browser).
+  - Pin directly to the Home Screen via `ShortcutManagerCompat.requestPinShortcut()` (with graceful fallback guidance) and organize Web Apps inside **App Drawer Custom Tabs** to launch alongside regular apps.
+
+### Improved
+- **Ultra-Smooth Edge Glow Upgrade (All 5 Styles)**:
+  - Wrapped every Edge Glow style in a seamless **600ms Cubic Ease-In** fade-in and **800ms Cubic Ease-Out** fade-out lifecycle envelope.
+  - **Aurora Sweep**: Upgraded to a C1-continuous periodic cosine-blended `SweepGradient` ring so the `360° → 0°` wrap is completely seamless with zero visible seam line.
+  - **Dual Comet Trail**: Added 14-segment **Multi-Stop Gaussian Alpha Falloff** (`0.0 → 0.25 → 0.85 → 1.0 → 0.85 → 0.25 → 0.0`), constant arc-length velocity via `PathMeasure` across straight edges and physical 4-corner radii (`WindowInsets.getRoundedCorner()`), and a soft radial head flare.
+  - **Ambient Bloom, Top & Bottom Horizon Glow & Ripple Pulse**: Upgraded to **Dual-Layer Bloom** (crisp luminous core + wide atmospheric aura) with organic harmonic sine & damped-spring wave modulation, synchronized with the Settings live preview.
+- **Accessibility & TalkBack Polish**:
+  - Audited and refined `contentDescription` and TalkBack semantics across all 9 Native Widgets and Settings screens (eliminating duplicate announcements and adding clear action labels).
+  - Added system **High Contrast** border enhancement (`AccessibilityUtils`) and **FontScale** responsive layouts so action buttons stack cleanly at large text sizes.
+
+### Removed
+- **Expanded Folder Mode (2x2 / 3x3)**: Removed the expanded 2x2 and 3x3 Home Screen folder grid overlay and related storage/settings to keep the Home Screen clean, simple, and stable (standard Lawnchair 16 folders and **Auto-Group Apps to Folder** remain intact).
+
+## [16.3.0] - 2026-12-10
+### Added
+- **Material 3 Expressive Motion & Haptics**:
+  - New centralized `ZXHaptics` and `ZXMotionSpecs` utilities with Android 14–17 standard haptic constants (`CLOCK_TICK`, `CONTEXT_CLICK`, `CONFIRM`, `REJECT`, `GESTURE_START`, `GESTURE_END`) and Material 3 Expressive spring physics, controlled by a toggle in **Appearance & Effects**.
+  - Sliding spring pill indicator (`dampingRatio = 0.75f`, `StiffnessMediumLow`) with press scale (`0.96f`) and tick haptics in App Drawer Custom Tabs.
+  - Responsive touch-expanding Edge Sidebar handle, spring-animated Quick Launch Pad with icon-scrub haptics, swipe-to-delete spring rows in Smart App Vault & Notification Vault, wrong-PIN horizontal shake spring in Hidden Space, and tactile ripple + instant haptic pulse on the Quick Toggles Widget.
+- **Unified Protected Apps Hub**: LineageOS-inspired **Protected Apps** screen under **Privacy & Security** (behind Biometric/PIN verification) to configure **Require Authentication**, **Hide from Drawer & Search**, and **Hide & Archive Notifications** per app in one place, with direct shortcuts to **Notification Vault** and **Secret Code & Decoy Mode**.
+- **Hide Drawer Search Bar**: New **Hide Search Bar** toggle in **App Drawer** settings with smooth animated transitions and automatic `paddingTop` / `WindowInsets` recalculation for `AllAppsRecyclerView` and Custom Tabs without status-bar overlap.
+- **Smart Battery Saver Mode**: Automatic power-saving mode under **Tools & Digital Wellbeing** that activates below 20% battery or when system Battery Saver (`PowerManager.isPowerSaveMode`) is active—pausing Edge Glow and switching all 9 widgets to **Screen-On Only** refresh until charging or battery ≥ 20%.
+- **Reorganized 8-Category Settings**: Streamlined the Settings dashboard into 8 clear sections (**Home Screen**, **App Drawer**, **Appearance & Effects**, **Privacy & Security**, **Tools & Digital Wellbeing**, **Gestures & Actions**, **Backup & Restore**, and **About**) with concise, user-friendly English and Thai descriptions.
+
+### Improved
+- **Zero-Idle-Drain Battery & Power Optimization**:
+  - **Shake to Action**: Switched accelerometer polling to `SENSOR_DELAY_NORMAL`, cached config in memory, and added `ACTION_SCREEN_OFF` auto-unregister for zero background sensor drain.
+  - **Edge Glow**: Dynamically attaches the overlay only while animating and immediately detaches & releases its GPU hardware layer on completion, pause, or screen off.
+  - **Widget & Background Jobs**: Removed `ACTION_BATTERY_CHANGED` background wakeups in favor of `ACTION_SCREEN_ON`-only Smart updates, enforced `setRequiresBatteryNotLow(true)` and Battery Saver checks across Widget, Updater, and Auto-Backup jobs, and automatically cancels widget jobs when no widgets are placed.
+  - **RAM & Storage Booster**: Eliminated the 1.5s background polling loop in favor of on-demand status capture with a manual refresh button.
+  - **Notification Service**: Disabled `ZXNotificationService` by default in `AndroidManifest.xml` and dynamically toggles component state only when Notification Vault is enabled.
+- **Cleaner Feature Naming**: Removed redundant "ZX" prefixes from all feature names, widgets, and settings entries (keeping "ZX Launcher" only for app branding and About), and updated both English and Thai translations.
+- **Stability & R8 Hardening**: Added `runCatching` guards around overlay attachment, activity launches, and lifecycle callbacks, plus `@Keep` and ProGuard rules for all custom activities, services, motion, and power utilities.
+
+### Removed
+- **Floating Mini-Player / Now Playing Pill**: Removed the floating media capsule overlay, `MediaSessionManager` listeners, Smart App Vault embed, and related settings/strings to eliminate unnecessary background media/notification wakeups.
+
+## [16.2.0] - 2026-12-08
+### Added
+- **App Usage Insights & Weekly Report**: 7-day screen time bar chart (`Canvas` themed with `MaterialTheme.colorScheme`), top 5 most-used apps of the week, and daily screen unlock/wakeup counts powered by `UsageStatsManager`.
+- **Auto-Backup Scheduler**: Automatic daily or weekly `.zxbackup` snapshots saved to `Downloads` (`ZXLauncher_AutoBackup_YYYYMMDD.zxbackup`) with automatic retention of the 3 latest auto-backups, last backup status, and a one-tap **Back Up Now** button in Backup & Restore Settings.
+- **Circle to Search & Digital Assistant**:
+  - New **Circle to Search** action with automatic fallback to Google Lens / Google Search, available in Home button tap, Launcher Gestures, and Shake to Action.
+  - Registered `VoiceInteractionService`, `VoiceInteractionSessionService`, and Assist Activity so ZX Launcher can be selected as Android's Default Digital Assistant for long-press Home from any screen.
+  - Dedicated **Circle to Search** settings page under **Gestures & Actions**.
+- **Layout Profiles**: Save and switch between multiple home screen layout profiles.
+- **Notification Vault**: Searchable notification history vault for locked and Focus Mode apps (disabled by default until explicitly enabled).
+- **Hidden Space & Decoy Mode**: Biometric and Master/Decoy PIN protected hidden app space accessible via secret search code or Edge Sidebar shortcut.
+- **Edge Sidebar & Quick Launch Pad**: Customizable edge handle with quick-launch app pad.
+- **Smart Folders & Home Auto-Grouper**: Automatic home screen app grouping and smart folder support.
+
+### Improved
+- Removed the upstream Lawnchair 16 promotional announcement banner from the top of the main Settings dashboard for a cleaner UI.
+- Added complete English and Thai translations (`res/values-th/strings.xml`) and R8/ProGuard keep rules for all new services, widgets, and serialization models.
+
+## [16.1.2] - 2026-12-07
+### Fixed
+- Synchronized build version metadata in `build.gradle` so in-app version display and GitHub Releases match properly.
+
+## [16.1.1] - 2026-12-07
+### Added
+- **ZX Edge Glow 2.0 (5 Styles & Custom Colors)**:
+  - True edge-to-edge rendering beneath the Status Bar and Navigation Bar with 4-corner hardware rounded corner matching on Android 12+.
+  - Multi-layer Ambient Bloom with soft `BlurMaskFilter`, `BlendMode.SCREEN`/`PLUS` blending, and smooth ease-in-out fade transitions.
+  - 5 glow styles: **Ambient Bloom**, **Aurora Sweep**, **Dual Comet Trail**, **Top & Bottom Horizon Glow**, and **Ripple Pulse**.
+  - 6 built-in color presets (*Cyber Blue*, *Neon Aurora*, *Sunset Gold*, *Emerald Mist*, *Sakura Glow*, *RGB Rainbow*) plus **Custom Solid** and **Custom 2–3 Stop Gradient** color editors with live preview.
+- **App Drawer Custom Tab Reordering**: Move custom category tabs up or down in Settings with real-time syncing to the App Drawer tab bar while keeping the **"All"** tab pinned at the top.
+
+### Improved
+- Added complete English and Thai translations for all new Edge Glow styles, presets, color controls, and tab reordering actions.
+- Hardened R8/ProGuard keep rules for `com.zzxxzzxxzx.zxlauncher.effects.*` serialization models.
+
+## [16.1.0] - 2026-12-07
+### Added
+- **Full Backup & Restore**: `.zxbackup` now saves and restores App Drawer Custom Tabs and Biometric App Lock lists, with a preview summary before restoring.
+- **Auto-Categorize Tabs**: One-tap button in Custom Tabs settings to automatically sort your apps into categories (Games, Social, Media, Productivity, etc.).
+- **Home Layout Lock & Auto-Pack**: Shows a reminder when trying to move locked icons, plus a one-tap **Auto-Pack Icons** button to remove empty gaps on your home screen.
+- **App Usage Timer & Focus Mode**: Track daily app screen time, set per-app limits, and block distracting apps with optional biometric unlock.
+- **RAM & Storage Quick Booster**: Check live RAM, storage, and battery status, and clear background apps in one tap.
+- **Smart App Vault**: Quick pop-up sheet for clipboard history, saved links, quick notes, and to-do lists.
+- **Edge Glow & Charging Aura**: Smooth neon edge glow animation when charging or unlocking your phone, with customizable style and speed.
+- **Shake to Action**: Shake your phone on the home screen to toggle the flashlight, open the camera, lock the screen, or jump to the first page.
+
+### Improved
+- Updated Thai translations for all new features.
+- Simplified and improved documentation and app stability.
+
+## [16.0.6] - 2026-12-05
+### Fixed
+- Fixed App Drawer custom tab bar overlapping the top or bottom row of app icons.
+
+### Added
+- Added Thai translations for ZX widgets, App Lock, Custom Tabs, and Crash Catcher.
+
+## [16.0.5] - 2026-12-05
+### Added
+- **Crash Catcher**: Shows a helpful recovery screen with copyable logs and a quick restart button if the launcher crashes.
+
+### Fixed
+- Fixed layout glitches and stability issues when switching App Drawer custom tabs.
+
+## [16.0.4] - 2026-12-05
+### Added
+- **ZX Minimal Glance Widget**: Clean clock, date, and battery widget with customizable opacity.
+- **Biometric App Lock**: Lock selected apps with fingerprint/face unlock, auto re-lock timer, and hidden notification previews.
+- **App Drawer Custom Tabs & Sky Blue Fast Scroller**: Group apps into custom tabs (top or bottom) with a Sky Blue fast scroller.
+
+### Fixed
+- Fixed crashes when switching custom tabs in the App Drawer.
+
+## [16.0.3] - 2026-12-04
+### Added
+- **Backup & Restore (`.zxbackup`)**: Export and import your launcher layout and settings with a preview before restoring.
+- Automated signed APK builds on GitHub Releases.
+
+### Changed
+- Simplified the About screen with app version info and GitHub link.
+
+## [16.0.0 - 16.0.2] - 2026-12-04
+### Changed
+- Initial release of **ZX Launcher**, forked from Lawnchair 16.
+- Updated app name, ZX logo, and blue theme identity.

@@ -30,8 +30,11 @@
 - **XML & Format Safety:** Properly escape apostrophes/quotes (`\'`, `\"`, `&amp;`) and verify that all format specifiers (`%1$s`, `%d`, `%s`) match identically between `values` and `values-th`.
 
 ## 6. Agent Execution & Verification Workflow
-- **Execute Immediately (No Upfront Plan Approval Needed):** Start inspecting relevant files and writing/modifying code immediately without waiting for plan confirmation. Complete all required file creations and edits in a single pass.
-- **Ask Only for Critical or High-Risk Changes:** Only stop to ask the user when encountering critical or high-risk decisions (e.g., needing to touch AOSP base code in `src/`/`quickstep/`, modify `build.gradle`, alter `AppDatabase` schemas, or risk breaking existing features).
+- **Always Execute Immediately (Zero Unnecessary Stops):** On every request, inspect relevant files and implement/modify code right away in a single pass. **Do NOT** stop to present a plan for approval, **do NOT** ask "should I proceed?", and **do NOT** pause between steps unless strictly blocked.
+- **Ask Only When Strictly Necessary:** Make reasonable, idiomatic technical decisions on your own instead of asking minor preference questions. Only stop to ask the user when:
+  - A requirement is genuinely ambiguous with multiple conflicting interpretations that cannot be safely inferred.
+  - A critical or high-risk boundary must be crossed (e.g., touching AOSP base code in `src/`/`quickstep/`, modifying `build.gradle`, altering `AppDatabase` schemas, destructive git/file operations, or risking breaking existing features).
+  - External input/credentials are missing, or choosing Release vs. Pre-release during a release (see Section 7).
 - **Concise Completion Summary:** When finished, provide a short summary listing created/modified files and key points to test.
 - **Skip Heavy Local Release Builds:** Do not run full release APK builds locally. Verify Kotlin/XML syntax and ProGuard rules cleanly so the user can push changes to trigger GitHub Actions CI/CD builds.
 

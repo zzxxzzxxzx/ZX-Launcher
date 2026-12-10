@@ -68,6 +68,8 @@ import com.zzxxzzxxzx.zxlauncher.ui.m3.M3GroupDivider
 import com.zzxxzzxxzx.zxlauncher.ui.m3.M3PreferenceGroup
 import com.zzxxzzxxzx.zxlauncher.ui.m3.M3PreferenceItem
 import com.zzxxzzxxzx.zxlauncher.ui.m3.M3SettingsLazyColumnScreen
+import com.zzxxzzxxzx.zxlauncher.updater.VersionChangelogBottomSheet
+import com.zzxxzzxxzx.zxlauncher.updater.VersionChangelogProvider
 import com.zzxxzzxxzx.zxlauncher.updater.ZxUpdaterSection
 import kotlinx.coroutines.launch
 
@@ -83,9 +85,33 @@ fun About(
 
     val sheetState = rememberModalBottomSheetState(true)
     var openBottomSheet by remember { mutableStateOf(false) }
+    val versionChangelogSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    var showVersionChangelogSheet by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
     val prefs: PreferenceManager = PreferenceManager.getInstance(context)
+    val currentChangelogVersion = BuildConfig.VERSION_DISPLAY_NAME.ifBlank { BuildConfig.VERSION_NAME }
+    val versionChangelogEntry = remember(context, currentChangelogVersion) {
+        VersionChangelogProvider.getChangelogForVersion(
+            context = context,
+            targetVersion = currentChangelogVersion,
+        )
+    }
+
+    if (showVersionChangelogSheet) {
+        VersionChangelogBottomSheet(
+            versionDisplay = currentChangelogVersion,
+            entry = versionChangelogEntry,
+            sheetState = versionChangelogSheetState,
+            onDismiss = {
+                scope.launch {
+                    versionChangelogSheetState.hide()
+                }.invokeOnCompletion {
+                    showVersionChangelogSheet = false
+                }
+            },
+        )
+    }
 
     if (openBottomSheet) {
         val updateState = uiState.updateState
@@ -155,7 +181,7 @@ fun About(
                         textAlign = TextAlign.Center,
                     )
                     AssistChip(
-                        onClick = {},
+                        onClick = { showVersionChangelogSheet = true },
                         label = {
                             Text(
                                 text = versionDisplay,
@@ -163,10 +189,10 @@ fun About(
                                 fontWeight = FontWeight.Medium,
                             )
                         },
-                        leadingIcon = {
+                        trailingIcon = {
                             Icon(
                                 imageVector = Icons.Rounded.Info,
-                                contentDescription = null,
+                                contentDescription = stringResource(id = R.string.zx_changelog_tap_version_hint),
                                 modifier = Modifier.size(AssistChipDefaults.IconSize),
                             )
                         },
@@ -174,9 +200,15 @@ fun About(
                         colors = AssistChipDefaults.assistChipColors(
                             containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
                             labelColor = MaterialTheme.colorScheme.onSurface,
-                            leadingIconContentColor = MaterialTheme.colorScheme.primary,
+                            trailingIconContentColor = MaterialTheme.colorScheme.primary,
                         ),
                         border = null,
+                    )
+                    Text(
+                        text = stringResource(id = R.string.zx_changelog_tap_version_hint),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.78f),
+                        textAlign = TextAlign.Center,
                     )
                 }
             }
