@@ -165,9 +165,7 @@ class UniversalBlurBackdropView @JvmOverloads constructor(
             if (target == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
             runCatching {
                 if (radiusPx <= 0.5f) {
-                    if (target.renderEffect != null) {
-                        target.setRenderEffect(null)
-                    }
+                    target.setRenderEffect(null)
                 } else {
                     val clampedRadius = radiusPx.coerceIn(0.5f, 120f)
                     target.setRenderEffect(

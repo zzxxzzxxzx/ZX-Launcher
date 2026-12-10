@@ -17,6 +17,7 @@ import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.TextView
 import androidx.annotation.Keep
+import java.util.function.Consumer
 import androidx.core.content.ContextCompat
 import app.lawnchair.LawnchairLauncher
 import com.android.launcher3.AbstractFloatingView
@@ -63,10 +64,12 @@ class UniversalBlurController(
     private var lastAppliedWorkspaceBlurPx: Float = -1f
     private var lastAppliedContrast: AdaptiveContrastStyle? = null
 
-    private val drawerProgressAnimFloat = AnimatedFloat {
-        drawerSwipeProgress = it.coerceIn(0f, 1f)
-        applyCurrentVisualState(updateTextContrast = true)
-    }
+    private val drawerProgressAnimFloat: AnimatedFloat = AnimatedFloat(
+        Consumer<Float> { value ->
+            drawerSwipeProgress = value.coerceIn(0f, 1f)
+            applyCurrentVisualState(updateTextContrast = true)
+        },
+    )
 
     private val screenOffReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
