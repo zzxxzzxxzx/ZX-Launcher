@@ -655,6 +655,12 @@
     <string name="zx_updater_notes_added">ฟีเจอร์ใหม่</string>
     <string name="zx_updater_notes_improved">ปรับปรุง</string>
     <string name="zx_updater_notes_fixed">แก้ไขบั๊ก</string>
+    <string name="zx_changelog_notes_removed">นำออก</string>
+    <string name="zx_changelog_sheet_title">มีอะไรใหม่ในเวอร์ชันนี้</string>
+    <string name="zx_changelog_app_version_format">%1$s %2$s</string>
+    <string name="zx_changelog_tap_version_hint">แตะเพื่อดูรายการอัปเดต</string>
+    <string name="zx_changelog_updated_date">อัปเดตเมื่อ: %1$s</string>
+    <string name="zx_changelog_fallback_notice">แสดงบันทึกล่าสุด (v%1$s)</string>
     <string name="zx_updater_verifying_label">กำลังตรวจสอบความสมบูรณ์และลายเซ็นไฟล์ APK…</string>
     <string name="zx_updater_verifying_short">กำลังตรวจสอบ…</string>
     <string name="zx_updater_verified_badge">ยืนยันแล้ว</string>
@@ -702,4 +708,28 @@
     <string name="zx_widget_a11y_toggle_bluetooth">เปิดการตั้งค่าบลูทูธ</string>
     <string name="zx_widget_a11y_toggle_sound">เปิดการตั้งค่าเสียง</string>
     <string name="zx_widget_a11y_toggle_settings">เปิดการตั้งค่าลอนเชอร์</string>
+
+    <!-- Floating Dock & Multi-Page Dock -->
+    <string name="zx_dock_style_title">รูปแบบแถบ Dock</string>
+    <string name="zx_dock_style_subtitle">สลับระหว่างโหมดดั้งเดิมและแถบ Dock ลอยตัวแบบแคปซูลพร้อมหลายหน้า</string>
+    <string name="zx_dock_style_mode_section">โหมดแถบ Dock</string>
+    <string name="zx_dock_style_classic">โหมดดั้งเดิม</string>
+    <string name="zx_dock_style_floating">โหมดลอยตัว</string>
+    <string name="zx_dock_style_classic_desc">แสดงแถบ Dock ตามรูปแบบมาตรฐานเดิม ไอคอนบน Hotseat เดิมทั้งหมดจะอยู่ครบไม่สูญหาย</string>
+    <string name="zx_dock_style_floating_desc">แถบ Dock ทรงแคปซูลลอยตัว พื้นหลังกึ่งโปร่งแสงขอบบาง 1dp ปรับสีตามธีมระบบ รองรับการปัดหลายหน้า</string>
+    <string name="zx_dock_style_appearance_section">รูปลักษณ์แถบ Dock ลอยตัว</string>
+    <string name="zx_dock_page_count_title">จำนวนหน้า Dock</string>
+    <string name="zx_dock_bg_opacity_title">ความโปร่งแสงพื้นหลัง</string>
+    <string name="zx_dock_corner_radius_title">ความโค้งมุมแคปซูล</string>
+    <string name="zx_dock_extra_pages_section">หน้าเสริมของแถบ Dock</string>
+    <string name="zx_dock_extra_pages_desc">หน้าที่ 1 ผูกกับแถบ Hotseat หลักโดยตรง ปัดซ้าย–ขวาบนแถบ Dock เพื่อใช้งานหน้าที่ 2 และ 3</string>
+    <string name="zx_dock_page_title">หน้าที่ %1$d</string>
+    <string name="zx_dock_extra_page_empty">ยังไม่ได้เพิ่มทางลัดแอป</string>
+    <string name="zx_dock_extra_page_empty_locked">หน้าที่ %1$d (ล็อกผังหน้าจอ)</string>
+    <string name="zx_dock_add_app">เพิ่มทางลัดแอป</string>
+    <string name="zx_dock_add_app_to_page">เพิ่มแอปใน Dock หน้าที่ %1$d</string>
+    <string name="zx_dock_remove_app">ลบออกจากแถบ Dock</string>
+    <string name="zx_dock_move_left">ย้ายไปทางซ้าย</string>
+    <string name="zx_dock_move_right">ย้ายไปทางขวา</string>
+    <string name="zx_dock_work_profile_tag">งาน</string>
 </resources>

@@ -228,6 +228,11 @@ data object HomeScreenPopupEditor : PreferenceRoute, PreferenceDeepLink {
 
 // Dock section routes
 @Serializable
+data object DockStyle : PreferenceRoute, PreferenceDeepLink {
+    override val deepLink = "$URI/dock-style"
+}
+
+@Serializable
 data object DockSearchProvider : PreferenceRoute, PreferenceDeepLink {
     override val deepLink = "$URI/dock-search-provider"
 }

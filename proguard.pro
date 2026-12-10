@@ -90,9 +90,12 @@
 -keep class * extends android.app.job.JobService { *; }
 -keep class * extends android.appwidget.AppWidgetProvider { *; }
 
-# ZX Launcher In-App GitHub Updater
+# ZX Launcher In-App GitHub Updater & Offline Version Changelog
 -keep class com.zzxxzzxxzx.zxlauncher.updater.** { *; }
 -keepclassmembers class com.zzxxzzxxzx.zxlauncher.updater.** { *; }
+-keep class com.zzxxzzxxzx.zxlauncher.updater.VersionChangelogProvider { *; }
+-keep class com.zzxxzzxxzx.zxlauncher.updater.VersionChangelogEntry { *; }
+-keep class com.zzxxzzxxzx.zxlauncher.updater.ChangelogSections { *; }
 
 # ZX Launcher Phase 1: Backup, Auto-Categorize Tabs, Home Auto-Pack
 -keep class com.zzxxzzxxzx.zxlauncher.backup.** { *; }
@@ -143,3 +146,13 @@
 
 # Keep Material 3 UI design system components
 -keep class com.zzxxzzxxzx.zxlauncher.ui.m3.** { *; }
+
+# Floating Dock & Multi-Page Dock
+-keep class com.zzxxzzxxzx.zxlauncher.dock.** { *; }
+-keepclassmembers class com.zzxxzzxxzx.zxlauncher.dock.** { *; }
+-keepclassmembers enum com.zzxxzzxxzx.zxlauncher.dock.** {
+    public static **[] values();
+    public static ** valueOf(java.lang.String);
+}
+-keep class com.zzxxzzxxzx.zxlauncher.dock.*$$serializer { *; }
+-keep class com.zzxxzzxxzx.zxlauncher.dock.*$Companion { *; }

@@ -68,8 +68,8 @@ class EdgeSidebarController(
         if (handleView != null) return
         val dragLayer = launcher.dragLayer ?: return
         runCatching {
-            val view = EdgeSidebarHandleView(launcher) {
-                QuickLaunchPadActivity.launch(launcher)
+            val view = EdgeSidebarHandleView(launcher) { velocityPxPerSec ->
+                QuickLaunchPadActivity.launch(launcher, velocityPxPerSec)
             }
             val lp = buildLayoutParams(config)
             dragLayer.addView(view, lp)

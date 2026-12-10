@@ -49,6 +49,7 @@ import app.lawnchair.ui.preferences.navigation.AppWellbeing
 import app.lawnchair.ui.preferences.navigation.BackupAndRestore
 import app.lawnchair.ui.preferences.navigation.CreateBackup
 import app.lawnchair.ui.preferences.navigation.Dock
+import app.lawnchair.ui.preferences.navigation.DockStyle
 import app.lawnchair.ui.preferences.navigation.EdgeSidebarSettings
 import app.lawnchair.ui.preferences.navigation.ExperimentalFeatures
 import app.lawnchair.ui.preferences.navigation.Folders
@@ -131,6 +132,14 @@ private val SETTINGS_SEARCH_ENTRIES: List<SettingsSearchEntry> = listOf(
         categoryRes = R.string.home_screen_label,
         keywords = "dock hotseat bottom bar search bar แถบ dock ด้านล่าง ช่องค้นหา",
         route = Dock,
+    ),
+    SettingsSearchEntry(
+        id = "dock_style",
+        titleRes = R.string.zx_dock_style_title,
+        subtitleRes = R.string.zx_dock_style_subtitle,
+        categoryRes = R.string.home_screen_label,
+        keywords = "dock style floating pill classic multi page multi-page opacity corner radius hotseat รูปแบบแถบ dock ลอยตัว แคปซูล หลายหน้า ความโปร่งแสง ความโค้งมุม ดั้งเดิม",
+        route = DockStyle,
     ),
     SettingsSearchEntry(
         id = "folders",

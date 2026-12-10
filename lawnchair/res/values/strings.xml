@@ -1716,6 +1716,12 @@
     <string name="zx_updater_notes_added">Added</string>
     <string name="zx_updater_notes_improved">Improved</string>
     <string name="zx_updater_notes_fixed">Fixed</string>
+    <string name="zx_changelog_notes_removed">Removed</string>
+    <string name="zx_changelog_sheet_title">What\'s new in this version</string>
+    <string name="zx_changelog_app_version_format">%1$s %2$s</string>
+    <string name="zx_changelog_tap_version_hint">Tap to view what\'s new</string>
+    <string name="zx_changelog_updated_date">Updated: %1$s</string>
+    <string name="zx_changelog_fallback_notice">Showing latest release notes (v%1$s)</string>
     <string name="zx_updater_verifying_label">Verifying APK integrity and signature…</string>
     <string name="zx_updater_verifying_short">Verifying…</string>
     <string name="zx_updater_verified_badge">Verified</string>
@@ -1763,4 +1769,28 @@
     <string name="zx_widget_a11y_toggle_bluetooth">Open Bluetooth settings</string>
     <string name="zx_widget_a11y_toggle_sound">Open Sound settings</string>
     <string name="zx_widget_a11y_toggle_settings">Open Launcher settings</string>
+
+    <!-- Floating Dock & Multi-Page Dock -->
+    <string name="zx_dock_style_title">Dock Style</string>
+    <string name="zx_dock_style_subtitle">Switch between Classic Dock and Floating Pill Dock with multiple pages</string>
+    <string name="zx_dock_style_mode_section">Dock Mode</string>
+    <string name="zx_dock_style_classic">Classic</string>
+    <string name="zx_dock_style_floating">Floating Pill</string>
+    <string name="zx_dock_style_classic_desc">Standard bottom dock layout. All original Hotseat icons remain intact.</string>
+    <string name="zx_dock_style_floating_desc">Floating capsule dock with translucent Material You background, 1dp border, and optional extra swipe pages.</string>
+    <string name="zx_dock_style_appearance_section">Floating Dock Appearance</string>
+    <string name="zx_dock_page_count_title">Dock Pages</string>
+    <string name="zx_dock_bg_opacity_title">Background Opacity</string>
+    <string name="zx_dock_corner_radius_title">Capsule Corner Radius</string>
+    <string name="zx_dock_extra_pages_section">Extra Dock Pages</string>
+    <string name="zx_dock_extra_pages_desc">Page 1 uses your main Hotseat icons. Swipe left or right on the floating dock to access Pages 2 and 3.</string>
+    <string name="zx_dock_page_title">Page %1$d</string>
+    <string name="zx_dock_extra_page_empty">No shortcuts added yet</string>
+    <string name="zx_dock_extra_page_empty_locked">Page %1$d (Layout Locked)</string>
+    <string name="zx_dock_add_app">Add app shortcut</string>
+    <string name="zx_dock_add_app_to_page">Add app to Dock Page %1$d</string>
+    <string name="zx_dock_remove_app">Remove from Dock</string>
+    <string name="zx_dock_move_left">Move Left</string>
+    <string name="zx_dock_move_right">Move Right</string>
+    <string name="zx_dock_work_profile_tag">Work</string>
 </resources>

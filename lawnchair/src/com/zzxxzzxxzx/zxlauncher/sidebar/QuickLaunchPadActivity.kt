@@ -6,31 +6,35 @@ import android.content.Intent
 import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CameraManager
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.annotation.Keep
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutLinearInEasing
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.layout.boundsInParent
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXHaptics
 import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXMotionSpecs
@@ -74,11 +78,15 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlin.math.abs
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -109,29 +117,55 @@ class QuickLaunchPadActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        disableSystemTransition()
         EdgeSidebarStorage.ensureLoaded(this)
         HiddenSpaceStorage.ensureLoaded(this)
+        val initialVelocityPx = intent?.getFloatExtra(EXTRA_INITIAL_VELOCITY_PX_PER_SEC, 0f) ?: 0f
 
         setContent {
             LawnchairTheme {
-                QuickLaunchPadOverlay(onDismiss = { finish() })
+                QuickLaunchPadOverlay(
+                    initialSwipeVelocityPxPerSec = initialVelocityPx,
+                    onDismissComplete = {
+                        finish()
+                        disableSystemTransition()
+                    },
+                )
             }
         }
     }
 
+    private fun disableSystemTransition() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            overrideActivityTransition(OVERRIDE_TRANSITION_OPEN, 0, 0)
+            overrideActivityTransition(OVERRIDE_TRANSITION_CLOSE, 0, 0)
+        } else {
+            @Suppress("DEPRECATION")
+            overridePendingTransition(0, 0)
+        }
+    }
+
     companion object {
+        private const val EXTRA_INITIAL_VELOCITY_PX_PER_SEC = "zx_sidebar_initial_velocity_px"
+
         @Volatile
         private var torchEnabled: Boolean = false
 
         @JvmStatic
-        fun launch(context: Context) {
+        @JvmOverloads
+        fun launch(context: Context, initialVelocityPxPerSec: Float = 0f) {
             runCatching {
                 val intent = Intent(context, QuickLaunchPadActivity::class.java).apply {
+                    putExtra(EXTRA_INITIAL_VELOCITY_PX_PER_SEC, initialVelocityPxPerSec)
                     if (context !is Activity) {
                         addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                     }
                 }
                 context.startActivity(intent)
+                if (context is Activity && Build.VERSION.SDK_INT < Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                    @Suppress("DEPRECATION")
+                    context.overridePendingTransition(0, 0)
+                }
             }
         }
 
@@ -160,12 +194,19 @@ class QuickLaunchPadActivity : ComponentActivity() {
     }
 }
 
+private const val STAGGER_STEP_MS = 30L
+private const val ITEM_INITIAL_SCALE = 0.85f
+private const val ITEM_CLOSE_DURATION_MS = 100
+
 @Composable
 private fun QuickLaunchPadOverlay(
-    onDismiss: () -> Unit,
+    initialSwipeVelocityPxPerSec: Float,
+    onDismissComplete: () -> Unit,
 ) {
     val context = LocalContext.current
     val view = LocalView.current
+    val density = LocalDensity.current
+    val scope = rememberCoroutineScope()
     val expressiveEnabled = rememberExpressiveMotionEnabled()
     val config by EdgeSidebarStorage.state.collectAsState()
     val hiddenConfig by HiddenSpaceStorage.state.collectAsState()
@@ -176,11 +217,58 @@ private fun QuickLaunchPadOverlay(
     }
     var torchOn by remember { mutableStateOf(QuickLaunchPadActivity.isTorchOn()) }
     var panelVisible by remember { mutableStateOf(false) }
+    var isDismissing by remember { mutableStateOf(false) }
     val appBounds = remember { mutableStateMapOf<String, Rect>() }
     var lastHoveredPkg by remember { mutableStateOf<String?>(null) }
 
-    LaunchedEffect(Unit) {
+    val isLeft = config.side == EdgeSidebarSide.LEFT
+    val travelDistancePx = with(density) { 264.dp.toPx() }
+    val closedOffsetPx = if (isLeft) -travelDistancePx else travelDistancePx
+    val drawerOffsetX = remember(isLeft) { Animatable(closedOffsetPx) }
+
+    val drawerSpringSpec = remember {
+        spring<Float>(
+            dampingRatio = Spring.DampingRatioLowBouncy,
+            stiffness = Spring.StiffnessMediumLow,
+        )
+    }
+
+    fun dismissWithSpring(exitVelocityPxPerSec: Float = 0f) {
+        if (isDismissing) return
+        isDismissing = true
+        panelVisible = false
+        scope.launch {
+            if (expressiveEnabled) {
+                drawerOffsetX.animateTo(
+                    targetValue = closedOffsetPx,
+                    animationSpec = drawerSpringSpec,
+                    initialVelocity = exitVelocityPxPerSec,
+                )
+            } else {
+                drawerOffsetX.snapTo(closedOffsetPx)
+            }
+            onDismissComplete()
+        }
+    }
+
+    BackHandler(enabled = !isDismissing) {
+        dismissWithSpring()
+    }
+
+    LaunchedEffect(isLeft) {
         panelVisible = true
+        if (expressiveEnabled) {
+            // Convert inward swipe speed into signed velocity toward 0f
+            val clampedSpeed = initialSwipeVelocityPxPerSec.coerceIn(0f, 5500f)
+            val signedInitialVelocity = if (isLeft) clampedSpeed else -clampedSpeed
+            drawerOffsetX.animateTo(
+                targetValue = 0f,
+                animationSpec = drawerSpringSpec,
+                initialVelocity = signedInitialVelocity,
+            )
+        } else {
+            drawerOffsetX.snapTo(0f)
+        }
     }
 
     DisposableEffect(context) {
@@ -201,17 +289,14 @@ private fun QuickLaunchPadOverlay(
         }
     }
 
-    val panelAlignment = if (config.side == EdgeSidebarSide.LEFT) {
+    val panelAlignment = if (isLeft) {
         Alignment.CenterStart
     } else {
         Alignment.CenterEnd
     }
 
-    val scrimAlpha by animateFloatAsState(
-        targetValue = if (panelVisible) 0.28f else 0f,
-        animationSpec = ZXMotionSpecs.effectsSpec(expressiveEnabled),
-        label = "quick_launch_scrim_alpha",
-    )
+    val openProgress = (1f - (abs(drawerOffsetX.value) / travelDistancePx)).coerceIn(0f, 1f)
+    val scrimAlpha = 0.30f * openProgress
 
     val parentLayoutDirection = LocalLayoutDirection.current
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
@@ -222,41 +307,71 @@ private fun QuickLaunchPadOverlay(
             .clickable(
                 indication = null,
                 interactionSource = remember { MutableInteractionSource() },
-                onClick = onDismiss,
+                onClick = { dismissWithSpring() },
             )
             .systemBarsPadding()
             .padding(horizontal = 12.dp, vertical = 20.dp),
         contentAlignment = panelAlignment,
     ) {
         CompositionLocalProvider(LocalLayoutDirection provides parentLayoutDirection) {
-        AnimatedVisibility(
-            visible = panelVisible,
-            enter = slideInHorizontally(
-                animationSpec = ZXMotionSpecs.spatialSpec(expressiveEnabled),
-                initialOffsetX = { fullWidth ->
-                    if (config.side == EdgeSidebarSide.LEFT) -fullWidth / 2 else fullWidth / 2
-                },
-            ) + scaleIn(
-                initialScale = 0.88f,
-                animationSpec = ZXMotionSpecs.spatialSpec(expressiveEnabled),
-            ) + fadeIn(
-                animationSpec = ZXMotionSpecs.effectsSpec(expressiveEnabled),
-            ),
-            exit = slideOutHorizontally(
-                animationSpec = ZXMotionSpecs.effectsSpec(expressiveEnabled),
-                targetOffsetX = { fullWidth ->
-                    if (config.side == EdgeSidebarSide.LEFT) -fullWidth / 2 else fullWidth / 2
-                },
-            ) + scaleOut(
-                targetScale = 0.92f,
-                animationSpec = ZXMotionSpecs.effectsSpec(expressiveEnabled),
-            ) + fadeOut(
-                animationSpec = ZXMotionSpecs.effectsSpec(expressiveEnabled),
-            ),
-        ) {
         Surface(
             modifier = Modifier
                 .width(232.dp)
+                .graphicsLayer {
+                    translationX = drawerOffsetX.value
+                    alpha = (0.25f + 0.75f * openProgress).coerceIn(0f, 1f)
+                }
+                .pointerInput(isLeft, expressiveEnabled) {
+                    val velocityTracker = VelocityTracker()
+                    detectHorizontalDragGestures(
+                        onDragStart = {
+                            velocityTracker.resetTracking()
+                        },
+                        onHorizontalDrag = { change, dragAmount ->
+                            change.consume()
+                            velocityTracker.addPosition(change.uptimeMillis, change.position)
+                            val nextOffset = if (isLeft) {
+                                (drawerOffsetX.value + dragAmount).coerceIn(closedOffsetPx, 18f)
+                            } else {
+                                (drawerOffsetX.value + dragAmount).coerceIn(-18f, closedOffsetPx)
+                            }
+                            scope.launch {
+                                drawerOffsetX.snapTo(nextOffset)
+                            }
+                        },
+                        onDragEnd = {
+                            val vx = velocityTracker.calculateVelocity().x
+                            val outwardDistance = if (isLeft) -drawerOffsetX.value else drawerOffsetX.value
+                            val outwardVelocity = if (isLeft) -vx else vx
+                            val shouldDismiss = outwardDistance > travelDistancePx * 0.32f || outwardVelocity > 900f
+                            if (shouldDismiss) {
+                                ZXHaptics.gestureEnd(view)
+                                dismissWithSpring(exitVelocityPxPerSec = vx)
+                            } else {
+                                scope.launch {
+                                    if (expressiveEnabled) {
+                                        drawerOffsetX.animateTo(
+                                            targetValue = 0f,
+                                            animationSpec = drawerSpringSpec,
+                                            initialVelocity = vx,
+                                        )
+                                    } else {
+                                        drawerOffsetX.snapTo(0f)
+                                    }
+                                }
+                            }
+                        },
+                        onDragCancel = {
+                            scope.launch {
+                                if (expressiveEnabled) {
+                                    drawerOffsetX.animateTo(0f, animationSpec = drawerSpringSpec)
+                                } else {
+                                    drawerOffsetX.snapTo(0f)
+                                }
+                            }
+                        },
+                    )
+                }
                 .clickable(
                     indication = null,
                     interactionSource = remember { MutableInteractionSource() },
@@ -284,7 +399,7 @@ private fun QuickLaunchPadOverlay(
                     modifier = Modifier.padding(horizontal = 4.dp),
                 )
 
-                // Favorite apps (2-column grid, up to 8 apps) with scrub haptic feedback
+                // Favorite apps (2-column grid, up to 8 apps) with staggered entrance & scrub haptic feedback
                 if (favoriteApps.isNotEmpty()) {
                     val rows = favoriteApps.chunked(2)
                     Column(
@@ -310,42 +425,50 @@ private fun QuickLaunchPadOverlay(
                         },
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        rows.forEach { rowApps ->
+                        rows.forEachIndexed { rowIndex, rowApps ->
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
-                                rowApps.forEach { app ->
-                                    SidebarAppButton(
-                                        app = app,
-                                        modifier = Modifier
-                                            .weight(1f)
-                                            .onGloballyPositioned { coords ->
-                                                val parentPos = coords.parentLayoutCoordinates?.positionInParent()
-                                                val b = coords.boundsInParent()
-                                                val offsetY = parentPos?.y ?: 0f
-                                                val offsetX = parentPos?.x ?: 0f
-                                                appBounds[app.packageName] = Rect(
-                                                    left = b.left + offsetX,
-                                                    top = b.top + offsetY,
-                                                    right = b.right + offsetX,
-                                                    bottom = b.bottom + offsetY,
-                                                )
-                                            },
-                                        onClick = {
-                                            ZXHaptics.clockTick(view)
-                                            val appContext = context.applicationContext
-                                            AppLockManager.launchWithAppLock(appContext, app.packageName) {
-                                                val launchIntent = appContext.packageManager
-                                                    .getLaunchIntentForPackage(app.packageName)
-                                                if (launchIntent != null) {
-                                                    launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                                                    runCatching { appContext.startActivity(launchIntent) }
+                                rowApps.forEachIndexed { colIndex, app ->
+                                    val staggerIndex = rowIndex * 2 + colIndex
+                                    StaggeredPadItem(
+                                        visible = panelVisible,
+                                        staggerIndex = staggerIndex,
+                                        expressiveEnabled = expressiveEnabled,
+                                        modifier = Modifier.weight(1f),
+                                    ) {
+                                        SidebarAppButton(
+                                            app = app,
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .onGloballyPositioned { coords ->
+                                                    val parentPos = coords.parentLayoutCoordinates?.positionInParent()
+                                                    val b = coords.boundsInParent()
+                                                    val offsetY = parentPos?.y ?: 0f
+                                                    val offsetX = parentPos?.x ?: 0f
+                                                    appBounds[app.packageName] = Rect(
+                                                        left = b.left + offsetX,
+                                                        top = b.top + offsetY,
+                                                        right = b.right + offsetX,
+                                                        bottom = b.bottom + offsetY,
+                                                    )
+                                                },
+                                            onClick = {
+                                                ZXHaptics.clockTick(view)
+                                                val appContext = context.applicationContext
+                                                AppLockManager.launchWithAppLock(appContext, app.packageName) {
+                                                    val launchIntent = appContext.packageManager
+                                                        .getLaunchIntentForPackage(app.packageName)
+                                                    if (launchIntent != null) {
+                                                        launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                                        runCatching { appContext.startActivity(launchIntent) }
+                                                    }
                                                 }
-                                            }
-                                            onDismiss()
-                                        },
-                                    )
+                                                dismissWithSpring()
+                                            },
+                                        )
+                                    }
                                 }
                                 if (rowApps.size == 1) {
                                     Spacer(modifier = Modifier.weight(1f))
@@ -364,92 +487,195 @@ private fun QuickLaunchPadOverlay(
                     modifier = Modifier.padding(horizontal = 4.dp),
                 )
 
-                // Quick action shortcuts (2x2 grid)
+                val shortcutBaseIndex = favoriteApps.size.coerceAtMost(8)
+
+                // Quick action shortcuts (2x2 grid) with staggered entrance
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    SidebarQuickActionTile(
-                        icon = Icons.Rounded.Inventory2,
-                        label = stringResource(R.string.zx_sidebar_action_smart_vault),
-                        active = false,
+                    StaggeredPadItem(
+                        visible = panelVisible,
+                        staggerIndex = shortcutBaseIndex,
+                        expressiveEnabled = expressiveEnabled,
                         modifier = Modifier.weight(1f),
-                        onClick = {
-                            SmartVaultActivity.launch(context)
-                            onDismiss()
-                        },
-                    )
-                    SidebarQuickActionTile(
-                        icon = Icons.Rounded.Memory,
-                        label = stringResource(R.string.zx_sidebar_action_ram_booster),
-                        active = false,
+                    ) {
+                        SidebarQuickActionTile(
+                            icon = Icons.Rounded.Inventory2,
+                            label = stringResource(R.string.zx_sidebar_action_smart_vault),
+                            active = false,
+                            modifier = Modifier.fillMaxWidth(),
+                            onClick = {
+                                SmartVaultActivity.launch(context)
+                                dismissWithSpring()
+                            },
+                        )
+                    }
+                    StaggeredPadItem(
+                        visible = panelVisible,
+                        staggerIndex = shortcutBaseIndex + 1,
+                        expressiveEnabled = expressiveEnabled,
                         modifier = Modifier.weight(1f),
-                        onClick = {
-                            RamBoosterActivity.launch(context)
-                            onDismiss()
-                        },
-                    )
+                    ) {
+                        SidebarQuickActionTile(
+                            icon = Icons.Rounded.Memory,
+                            label = stringResource(R.string.zx_sidebar_action_ram_booster),
+                            active = false,
+                            modifier = Modifier.fillMaxWidth(),
+                            onClick = {
+                                RamBoosterActivity.launch(context)
+                                dismissWithSpring()
+                            },
+                        )
+                    }
                 }
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    SidebarQuickActionTile(
-                        icon = if (torchOn) Icons.Rounded.FlashlightOn else Icons.Rounded.FlashlightOff,
-                        label = stringResource(R.string.zx_sidebar_action_flashlight),
-                        active = torchOn,
+                    StaggeredPadItem(
+                        visible = panelVisible,
+                        staggerIndex = shortcutBaseIndex + 2,
+                        expressiveEnabled = expressiveEnabled,
                         modifier = Modifier.weight(1f),
-                        onClick = {
-                            val result = QuickLaunchPadActivity.toggleFlashlight(context)
-                            if (result == null) {
-                                Toast.makeText(
-                                    context,
-                                    R.string.zx_sidebar_flashlight_unavailable,
-                                    Toast.LENGTH_SHORT,
-                                ).show()
-                            } else {
-                                torchOn = result
-                            }
-                        },
-                    )
-                    SidebarQuickActionTile(
-                        icon = Icons.Rounded.Notifications,
-                        label = stringResource(R.string.zx_sidebar_action_notif_vault),
-                        active = false,
+                    ) {
+                        SidebarQuickActionTile(
+                            icon = if (torchOn) Icons.Rounded.FlashlightOn else Icons.Rounded.FlashlightOff,
+                            label = stringResource(R.string.zx_sidebar_action_flashlight),
+                            active = torchOn,
+                            modifier = Modifier.fillMaxWidth(),
+                            onClick = {
+                                val result = QuickLaunchPadActivity.toggleFlashlight(context)
+                                if (result == null) {
+                                    Toast.makeText(
+                                        context,
+                                        R.string.zx_sidebar_flashlight_unavailable,
+                                        Toast.LENGTH_SHORT,
+                                    ).show()
+                                } else {
+                                    torchOn = result
+                                }
+                            },
+                        )
+                    }
+                    StaggeredPadItem(
+                        visible = panelVisible,
+                        staggerIndex = shortcutBaseIndex + 3,
+                        expressiveEnabled = expressiveEnabled,
                         modifier = Modifier.weight(1f),
-                        onClick = {
-                            val deepLink = Intent(
-                                Intent.ACTION_VIEW,
-                                Uri.parse("zxlauncher://settings/notification-vault"),
-                            ).apply {
-                                setPackage(context.packageName)
-                                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                            }
-                            runCatching { context.startActivity(deepLink) }
-                            onDismiss()
-                        },
-                    )
+                    ) {
+                        SidebarQuickActionTile(
+                            icon = Icons.Rounded.Notifications,
+                            label = stringResource(R.string.zx_sidebar_action_notif_vault),
+                            active = false,
+                            modifier = Modifier.fillMaxWidth(),
+                            onClick = {
+                                val deepLink = Intent(
+                                    Intent.ACTION_VIEW,
+                                    Uri.parse("zxlauncher://settings/notification-vault"),
+                                ).apply {
+                                    setPackage(context.packageName)
+                                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                }
+                                runCatching { context.startActivity(deepLink) }
+                                dismissWithSpring()
+                            },
+                        )
+                    }
                 }
 
                 // Optional Hidden Space shortcut when enabled in Hidden Space settings
                 if (hiddenConfig.enabled && hiddenConfig.accessByEdgeShortcut) {
-                    SidebarQuickActionTile(
-                        icon = Icons.Rounded.Lock,
-                        label = stringResource(R.string.zx_hidden_space_title),
-                        active = false,
+                    StaggeredPadItem(
+                        visible = panelVisible,
+                        staggerIndex = shortcutBaseIndex + 4,
+                        expressiveEnabled = expressiveEnabled,
                         modifier = Modifier.fillMaxWidth(),
-                        onClick = {
-                            HiddenSpaceActivity.launch(context)
-                            onDismiss()
-                        },
-                    )
+                    ) {
+                        SidebarQuickActionTile(
+                            icon = Icons.Rounded.Lock,
+                            label = stringResource(R.string.zx_hidden_space_title),
+                            active = false,
+                            modifier = Modifier.fillMaxWidth(),
+                            onClick = {
+                                HiddenSpaceActivity.launch(context)
+                                dismissWithSpring()
+                            },
+                        )
+                    }
                 }
             }
         }
         }
+    }
+    }
+}
+
+@Composable
+private fun StaggeredPadItem(
+    visible: Boolean,
+    staggerIndex: Int,
+    expressiveEnabled: Boolean,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    val scale = remember { Animatable(if (expressiveEnabled) ITEM_INITIAL_SCALE else 1f) }
+    val alpha = remember { Animatable(if (expressiveEnabled) 0f else 1f) }
+
+    LaunchedEffect(visible, expressiveEnabled) {
+        if (!expressiveEnabled) {
+            scale.snapTo(if (visible) 1f else ITEM_INITIAL_SCALE)
+            alpha.snapTo(if (visible) 1f else 0f)
+            return@LaunchedEffect
+        }
+        if (visible) {
+            delay(staggerIndex * STAGGER_STEP_MS)
+            launch {
+                scale.animateTo(
+                    targetValue = 1f,
+                    animationSpec = spring(
+                        dampingRatio = Spring.DampingRatioLowBouncy,
+                        stiffness = Spring.StiffnessMediumLow,
+                    ),
+                )
+            }
+            launch {
+                alpha.animateTo(
+                    targetValue = 1f,
+                    animationSpec = tween(durationMillis = 170),
+                )
+            }
+        } else {
+            launch {
+                scale.animateTo(
+                    targetValue = ITEM_INITIAL_SCALE,
+                    animationSpec = tween(
+                        durationMillis = ITEM_CLOSE_DURATION_MS,
+                        easing = FastOutLinearInEasing,
+                    ),
+                )
+            }
+            launch {
+                alpha.animateTo(
+                    targetValue = 0f,
+                    animationSpec = tween(
+                        durationMillis = ITEM_CLOSE_DURATION_MS,
+                        easing = FastOutLinearInEasing,
+                    ),
+                )
+            }
         }
     }
+
+    Box(
+        modifier = modifier.graphicsLayer {
+            scaleX = scale.value
+            scaleY = scale.value
+            this.alpha = alpha.value
+        },
+    ) {
+        content()
     }
 }
 

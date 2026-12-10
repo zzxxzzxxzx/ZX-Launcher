@@ -88,6 +88,8 @@ import com.android.systemui.plugins.shared.LauncherOverlayManager
 import com.android.systemui.shared.system.QuickStepContract
 import com.kieronquinn.app.smartspacer.sdk.client.SmartspacerClient
 import com.patrykmichalik.opto.core.onEach
+import com.zzxxzzxxzx.zxlauncher.dock.FloatingDockController
+import com.zzxxzzxxzx.zxlauncher.dock.FloatingDockTouchController
 import com.zzxxzzxxzx.zxlauncher.effects.EdgeGlowController
 import com.zzxxzzxxzx.zxlauncher.effects.ShakeActionController
 import com.zzxxzzxxzx.zxlauncher.privacy.HiddenSpaceStorage
@@ -163,6 +165,7 @@ class LawnchairLauncher : QuickstepLauncher() {
     private val edgeGlowController by unsafeLazy { EdgeGlowController(this) }
     private val shakeActionController by unsafeLazy { ShakeActionController(this) }
     private val edgeSidebarController by unsafeLazy { EdgeSidebarController(this) }
+    private val floatingDockController by unsafeLazy { FloatingDockController(this) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         layoutInflater.factory2 = LawnchairLayoutFactory(this)
@@ -259,6 +262,7 @@ class LawnchairLauncher : QuickstepLauncher() {
         reloadIconsIfNeeded()
 
         AppDatabase.INSTANCE.get(this).checkpointSync()
+        floatingDockController.onCreate()
     }
 
     override fun onNewIntent(intent: Intent?) {
@@ -316,8 +320,9 @@ class LawnchairLauncher : QuickstepLauncher() {
     }
 
     override fun createTouchControllers(): Array<TouchController> {
+        val floatingDockTouchController = FloatingDockTouchController(this, floatingDockController)
         val verticalSwipeController = VerticalSwipeTouchController(this, gestureController)
-        return arrayOf<TouchController>(verticalSwipeController) + super.createTouchControllers()
+        return arrayOf<TouchController>(floatingDockTouchController, verticalSwipeController) + super.createTouchControllers()
     }
 
     override fun handleHomeTap() {
@@ -483,6 +488,7 @@ class LawnchairLauncher : QuickstepLauncher() {
         edgeGlowController.onResume()
         shakeActionController.onResume()
         edgeSidebarController.onResume()
+        floatingDockController.onResume()
 
         dragLayer.viewTreeObserver.addOnDrawListener(
             object : ViewTreeObserver.OnDrawListener {
@@ -513,6 +519,7 @@ class LawnchairLauncher : QuickstepLauncher() {
         edgeGlowController.onPause()
         shakeActionController.onPause()
         edgeSidebarController.onPause()
+        floatingDockController.onPause()
         super.onPause()
     }
 
@@ -525,6 +532,7 @@ class LawnchairLauncher : QuickstepLauncher() {
         edgeGlowController.onDestroy()
         shakeActionController.onDestroy()
         edgeSidebarController.onDestroy()
+        floatingDockController.onDestroy()
         super.onDestroy()
         // Only actually closes if required, safe to call if not enabled
         SmartspacerClient.close()

@@ -8,6 +8,7 @@ import app.lawnchair.backup.LawnchairBackup
 import app.lawnchair.preferences2.PreferenceManager2
 import com.android.launcher3.BuildConfig
 import com.android.launcher3.LauncherAppState
+import com.zzxxzzxxzx.zxlauncher.dock.DockStylePreferences
 import java.io.InputStream
 import kotlinx.coroutines.flow.first
 import kotlinx.serialization.encodeToString
@@ -52,6 +53,10 @@ object ZxBackupManager {
             null
         }
 
+        val dockStyleBackup = runCatching {
+            DockStylePreferences.exportBackupPayload(context)
+        }.getOrNull()
+
         return ZxBackupMetadata(
             formatVersion = ZxBackupMetadata.CURRENT_FORMAT_VERSION,
             appVersionName = BuildConfig.VERSION_NAME,
@@ -61,6 +66,7 @@ object ZxBackupManager {
             gridRows = idp.numRows,
             drawerTabs = drawerTabsBackup,
             appLock = appLockBackup,
+            dockStyle = dockStyleBackup,
         )
     }
 
@@ -97,6 +103,12 @@ object ZxBackupManager {
                 prefs2.appLockTimeoutMs.set(lockData.timeoutMs)
                 prefs2.appLockHideFromSearch.set(lockData.hideFromSearch)
                 prefs2.appLockHideNotifications.set(lockData.hideNotifications)
+            }
+        }
+
+        metadata.dockStyle?.let { dockPayload ->
+            runCatching {
+                DockStylePreferences.importBackupPayload(context, dockPayload)
             }
         }
     }

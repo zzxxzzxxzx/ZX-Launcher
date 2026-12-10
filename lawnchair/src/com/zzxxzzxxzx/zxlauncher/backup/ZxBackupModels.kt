@@ -3,6 +3,7 @@ package com.zzxxzzxxzx.zxlauncher.backup
 import androidx.annotation.Keep
 import app.lawnchair.allapps.tabs.DrawerTab
 import app.lawnchair.allapps.tabs.DrawerTabPosition
+import com.zzxxzzxxzx.zxlauncher.dock.DockBackupPayload
 import kotlinx.serialization.Serializable
 
 @Keep
@@ -39,6 +40,7 @@ data class ZxBackupMetadata(
     val gridRows: Int = 0,
     val drawerTabs: ZxDrawerTabsBackup? = null,
     val appLock: ZxAppLockBackup? = null,
+    val dockStyle: DockBackupPayload? = null,
 ) {
     @Keep
     companion object {

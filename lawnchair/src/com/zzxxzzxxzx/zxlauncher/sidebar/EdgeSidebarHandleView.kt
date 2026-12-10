@@ -11,7 +11,9 @@ import android.graphics.RectF
 import android.os.Build
 import android.util.TypedValue
 import android.view.MotionEvent
+import android.view.VelocityTracker
 import android.view.View
+import android.view.animation.DecelerateInterpolator
 import android.view.animation.OvershootInterpolator
 import androidx.annotation.Keep
 import androidx.core.content.ContextCompat
@@ -22,12 +24,13 @@ import kotlin.math.abs
 
 /**
  * Subtle translucent Edge Handle attached to the left or right edge of the Home Screen.
- * Swiping inward from the edge (or tapping the handle) triggers the Quick Launch Pad.
+ * Expands and brightens proportionally as the user drags inward, fires threshold haptic feedback,
+ * passes swipe velocity to the Quick Launch Pad, and gently fades when idle.
  */
 @Keep
 class EdgeSidebarHandleView(
     context: Context,
-    private val onTriggerOpen: () -> Unit,
+    private val onTriggerOpen: (velocityPxPerSec: Float) -> Unit,
 ) : View(context) {
 
     private var side: EdgeSidebarSide = EdgeSidebarSide.RIGHT
@@ -36,8 +39,19 @@ class EdgeSidebarHandleView(
     private var downX = 0f
     private var downY = 0f
     private var triggered = false
+    private var isTouching = false
     private var touchExpandFraction = 0f
+    private var dragProgress = 0f
+    private var idleAlphaMultiplier = 1f
     private var expandAnimator: ValueAnimator? = null
+    private var idleFadeAnimator: ValueAnimator? = null
+    private var velocityTracker: VelocityTracker? = null
+
+    private val idleFadeRunnable = Runnable {
+        if (!isTouching && visibility == VISIBLE) {
+            animateIdleAlpha(IDLE_ALPHA_MULTIPLIER)
+        }
+    }
 
     private val pillPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -63,6 +77,7 @@ class EdgeSidebarHandleView(
             EdgeSidebarConfig.MAX_OPACITY,
         )
         applySystemColors()
+        wakeFromIdleAndReschedule()
         invalidate()
     }
 
@@ -97,6 +112,13 @@ class EdgeSidebarHandleView(
         strokePaint.alpha = (handleOpacity * 160).toInt().coerceIn(25, 180)
     }
 
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        if (visibility == VISIBLE) {
+            wakeFromIdleAndReschedule()
+        }
+    }
+
     override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
         super.onLayout(changed, left, top, right, bottom)
         updateSystemGestureExclusionRects()
@@ -105,6 +127,38 @@ class EdgeSidebarHandleView(
     override fun onVisibilityChanged(changedView: View, visibility: Int) {
         super.onVisibilityChanged(changedView, visibility)
         updateSystemGestureExclusionRects()
+        if (visibility == VISIBLE) {
+            wakeFromIdleAndReschedule()
+        } else {
+            removeCallbacks(idleFadeRunnable)
+            idleFadeAnimator?.cancel()
+        }
+    }
+
+    private fun wakeFromIdleAndReschedule() {
+        removeCallbacks(idleFadeRunnable)
+        animateIdleAlpha(1f)
+        if (!isTouching && visibility == VISIBLE) {
+            postDelayed(idleFadeRunnable, IDLE_FADE_DELAY_MS)
+        }
+    }
+
+    private fun animateIdleAlpha(target: Float) {
+        idleFadeAnimator?.cancel()
+        if (!ZXMotionPreferences.isEnabled(context)) {
+            idleAlphaMultiplier = target
+            invalidate()
+            return
+        }
+        idleFadeAnimator = ValueAnimator.ofFloat(idleAlphaMultiplier, target).apply {
+            duration = if (target < idleAlphaMultiplier) IDLE_FADE_OUT_MS else IDLE_WAKE_MS
+            interpolator = DecelerateInterpolator()
+            addUpdateListener { anim ->
+                idleAlphaMultiplier = (anim.animatedValue as Float).coerceIn(0.2f, 1f)
+                invalidate()
+            }
+            start()
+        }
     }
 
     private fun updateSystemGestureExclusionRects() {
@@ -126,41 +180,62 @@ class EdgeSidebarHandleView(
         expandAnimator?.cancel()
         if (!ZXMotionPreferences.isEnabled(context)) {
             touchExpandFraction = target
+            if (!expanded) dragProgress = 0f
             invalidate()
             return
         }
+        val startDrag = dragProgress
         expandAnimator = ValueAnimator.ofFloat(touchExpandFraction, target).apply {
-            duration = if (expanded) 220L else 280L
-            interpolator = OvershootInterpolator(if (expanded) 1.8f else 1.2f)
+            duration = if (expanded) 200L else 260L
+            interpolator = OvershootInterpolator(if (expanded) 1.6f else 1.1f)
             addUpdateListener { anim ->
-                touchExpandFraction = (anim.animatedValue as Float).coerceIn(0f, 1.25f)
+                val value = (anim.animatedValue as Float).coerceIn(0f, 1.25f)
+                touchExpandFraction = value
+                if (!expanded) {
+                    dragProgress = startDrag * (1f - anim.animatedFraction).coerceIn(0f, 1f)
+                }
                 invalidate()
             }
             start()
         }
     }
 
+    private fun recycleVelocityTracker() {
+        velocityTracker?.recycle()
+        velocityTracker = null
+    }
+
     override fun onDetachedFromWindow() {
+        removeCallbacks(idleFadeRunnable)
         expandAnimator?.cancel()
         expandAnimator = null
+        idleFadeAnimator?.cancel()
+        idleFadeAnimator = null
+        recycleVelocityTracker()
         super.onDetachedFromWindow()
     }
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
+        val combinedExpand = maxOf(touchExpandFraction, dragProgress).coerceIn(0f, 1.35f)
         val baseWidth = dp(5f)
-        val extraWidth = dp(3.5f) * touchExpandFraction
+        val extraWidth = dp(4f) * combinedExpand
         val barWidth = baseWidth + extraWidth
-        val barHeight = height * (0.62f + 0.14f * touchExpandFraction).coerceAtMost(0.84f)
+        val barHeight = height * (0.60f + 0.18f * combinedExpand).coerceAtMost(0.88f)
         val top = (height - barHeight) / 2f
-        val edgeMargin = dp(3f) - dp(1f) * touchExpandFraction.coerceIn(0f, 1f)
+        val baseMargin = dp(3f)
+        val inwardPullPx = dp(4f) * dragProgress.coerceIn(0f, 1.2f)
+        val edgeMargin = (baseMargin - dp(1f) * touchExpandFraction.coerceIn(0f, 1f) + inwardPullPx)
+            .coerceIn(dp(1.5f), (width - barWidth - dp(1f)).coerceAtLeast(dp(1.5f)))
         val left = if (side == EdgeSidebarSide.LEFT) edgeMargin else width - barWidth - edgeMargin
         pillRect.set(left, top, left + barWidth, top + barHeight)
         val radius = barWidth / 2f
-        val dynamicAlpha = ((handleOpacity + 0.28f * touchExpandFraction.coerceIn(0f, 1f)) * 255)
-            .toInt()
-            .coerceIn(40, 255)
-        pillPaint.alpha = dynamicAlpha
+
+        val restingOpacity = handleOpacity * idleAlphaMultiplier
+        val brightenedOpacity = (restingOpacity + 0.36f * combinedExpand.coerceIn(0f, 1f)).coerceIn(0.15f, 1f)
+        pillPaint.alpha = (brightenedOpacity * 255).toInt().coerceIn(32, 255)
+        strokePaint.alpha = (brightenedOpacity * 190).toInt().coerceIn(20, 220)
+
         canvas.drawRoundRect(pillRect, radius, radius, pillPaint)
         canvas.drawRoundRect(pillRect, radius, radius, strokePaint)
     }
@@ -172,30 +247,41 @@ class EdgeSidebarHandleView(
                 downX = event.x
                 downY = event.y
                 triggered = false
+                isTouching = true
+                dragProgress = 0f
+                removeCallbacks(idleFadeRunnable)
+                animateIdleAlpha(1f)
+                recycleVelocityTracker()
+                velocityTracker = VelocityTracker.obtain().apply { addMovement(event) }
                 parent?.requestDisallowInterceptTouchEvent(true)
                 ZXHaptics.gestureStart(this)
                 animateExpand(true)
                 return true
             }
             MotionEvent.ACTION_MOVE -> {
+                velocityTracker?.addMovement(event)
                 if (!triggered) {
                     val dx = event.x - downX
                     val dy = abs(event.y - downY)
-                    val swipedInward = if (side == EdgeSidebarSide.LEFT) {
-                        dx >= swipeThresholdPx
-                    } else {
-                        dx <= -swipeThresholdPx
-                    }
-                    if (swipedInward && abs(dx) > dy) {
+                    val inwardDx = if (side == EdgeSidebarSide.LEFT) dx else -dx
+                    dragProgress = (inwardDx / swipeThresholdPx).coerceIn(0f, 1.35f)
+                    invalidate()
+
+                    if (inwardDx >= swipeThresholdPx && abs(dx) > dy) {
                         triggered = true
-                        ZXHaptics.gestureEnd(this)
+                        velocityTracker?.computeCurrentVelocity(1000, MAX_FLING_VELOCITY_PX)
+                        val vx = velocityTracker?.xVelocity ?: 0f
+                        val inwardVelocity = (if (side == EdgeSidebarSide.LEFT) vx else -vx)
+                            .coerceAtLeast(0f)
+                        ZXHaptics.confirm(this)
                         animateExpand(false)
-                        onTriggerOpen()
+                        onTriggerOpen(inwardVelocity)
                     }
                 }
                 return true
             }
             MotionEvent.ACTION_UP -> {
+                isTouching = false
                 parent?.requestDisallowInterceptTouchEvent(false)
                 animateExpand(false)
                 if (!triggered) {
@@ -203,14 +289,19 @@ class EdgeSidebarHandleView(
                     val dy = abs(event.y - downY)
                     if (dx <= tapSlopPx && dy <= tapSlopPx) {
                         ZXHaptics.gestureEnd(this)
-                        onTriggerOpen()
+                        onTriggerOpen(0f)
                     }
                 }
+                recycleVelocityTracker()
+                postDelayed(idleFadeRunnable, IDLE_FADE_DELAY_MS)
                 return true
             }
             MotionEvent.ACTION_CANCEL -> {
+                isTouching = false
                 parent?.requestDisallowInterceptTouchEvent(false)
                 animateExpand(false)
+                recycleVelocityTracker()
+                postDelayed(idleFadeRunnable, IDLE_FADE_DELAY_MS)
                 return true
             }
         }
@@ -223,4 +314,12 @@ class EdgeSidebarHandleView(
             value,
             resources.displayMetrics,
         )
+
+    companion object {
+        private const val IDLE_FADE_DELAY_MS = 2800L
+        private const val IDLE_FADE_OUT_MS = 450L
+        private const val IDLE_WAKE_MS = 140L
+        private const val IDLE_ALPHA_MULTIPLIER = 0.45f
+        private const val MAX_FLING_VELOCITY_PX = 8000f
+    }
 }

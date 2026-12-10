@@ -62,6 +62,7 @@ import app.lawnchair.ui.preferences.destinations.icons.IconPackPreferences
 import app.lawnchair.ui.preferences.destinations.icons.ThemedIconsPreferences
 import com.android.launcher3.util.ComponentKey
 import com.zzxxzzxxzx.zxlauncher.backup.LayoutProfilesScreen
+import com.zzxxzzxxzx.zxlauncher.dock.DockStyleSettingsScreen
 import com.zzxxzzxxzx.zxlauncher.effects.ZxEffectsPreferences
 import com.zzxxzzxxzx.zxlauncher.media_notify.MediaNotifySettingsScreen
 import com.zzxxzzxxzx.zxlauncher.media_notify.NotificationVaultScreen
@@ -175,6 +176,9 @@ fun PreferenceNavigation(
         composable<Dock>(
             deepLinks = getDeepLink(Dock),
         ) { DockPreferences() }
+        composable<DockStyle>(
+            deepLinks = getDeepLink(DockStyle),
+        ) { DockStyleSettingsScreen() }
         composable<DockSearchProvider>(
             deepLinks = getDeepLink(DockSearchProvider),
         ) { SearchProviderPreferences() }

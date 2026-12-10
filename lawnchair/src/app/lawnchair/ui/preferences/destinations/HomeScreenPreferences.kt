@@ -31,6 +31,7 @@ import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.Dashboard
 import androidx.compose.material.icons.rounded.DeleteSweep
 import androidx.compose.material.icons.rounded.Dock
+import androidx.compose.material.icons.rounded.ViewCarousel
 import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.FormatColorText
 import androidx.compose.material.icons.rounded.FormatSize
@@ -83,6 +84,7 @@ import app.lawnchair.ui.preferences.components.layout.ExpandAndShrink
 import app.lawnchair.ui.preferences.components.layout.PreferenceGroup
 import app.lawnchair.ui.preferences.components.layout.PreferenceLayout
 import app.lawnchair.ui.preferences.navigation.Dock
+import app.lawnchair.ui.preferences.navigation.DockStyle
 import app.lawnchair.ui.preferences.navigation.Folders
 import app.lawnchair.ui.preferences.navigation.HomeScreenGrid
 import app.lawnchair.ui.preferences.navigation.LayoutProfiles
@@ -142,6 +144,12 @@ fun HomeScreenPreferences(
                 destination = Dock,
                 subtitle = stringResource(id = R.string.dock_description),
                 icon = Icons.Rounded.Dock,
+            )
+            NavigationActionPreference(
+                label = stringResource(id = R.string.zx_dock_style_title),
+                destination = DockStyle,
+                subtitle = stringResource(id = R.string.zx_dock_style_subtitle),
+                icon = Icons.Rounded.ViewCarousel,
             )
             NavigationActionPreference(
                 label = stringResource(id = R.string.folders_label),
