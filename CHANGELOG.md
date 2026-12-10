@@ -2,6 +2,41 @@
 
 All notable changes to **ZX Launcher** are listed here.
 
+## [16.4.0] - 2026-12-10
+### Added
+- **Universal Background Blur & Adaptive Text Contrast Engine**:
+  - New centralized `UniversalBlurController` under **Appearance & Effects → Background Blur & Contrast** using hardware-accelerated `RenderEffect.createBlurEffect(..., Shader.TileMode.CLAMP)` (Android 12+) with **Cubic Ease-In-Out** interpolation tied to App Drawer swipe progress, Folder transitions, and Smart App Vault Glassmorphism.
+  - Per-context blur sliders for **Home Screen (0–100%)**, **App Drawer (0–100%)**, and **Folders & Smart App Vault (0–100%)**, plus **Smart Night Dimming (0–70%)** with an OLED anti-banding dithered scrim and **Auto-Dim in Dark Mode** toggle.
+  - **Adaptive Text Contrast Engine** observing `WallpaperManager.OnColorsChangedListener` to compute net post-blur/post-dim luminance and automatically switch app labels, clock, and drawer/folder text between bright white and deep ink with a **Dynamic Soft Text Scrim**.
+  - Interactive **Live Blur & Contrast Preview** card at the top of the settings page with user wallpaper preview (plus scenic palette fallback), simulated clock/app icons/folders, and **Home Screen / App Drawer / Folder / Night Mode** mode switcher.
+  - Zero-Idle-Drain lifecycle: releases `RenderEffect`, window blur, animators, and wallpaper listeners immediately on `ON_PAUSE`, `ACTION_SCREEN_OFF`, or when **Smart Battery Saver** is active.
+- **Upgraded In-App Updater & APK Signature Verification**:
+  - Automatic update importance badges (*Recommended Update*, *Important Fix*, *Pre-release*), APK file size & localized release date metadata, and structured **Added / Improved / Fixed** release notes inside the About page.
+  - Pre-install **APK Integrity & Signature Verification** via `PackageManager.getPackageArchiveInfo()` and SHA-256 `MessageDigest`—verifying package ID (`com.zzxxzzxxzx.zxlauncher`), version code, and signing certificate match before displaying a **"Verified"** badge and launching installation (automatically deleting corrupted or mismatched files).
+- **Permission & Privacy Audit**:
+  - New on-demand **Permission & Privacy Audit** tool under **Privacy & Security** that scans installed apps via `PackageManager` (with zero background drain) and groups apps granted sensitive permissions: **Location (GPS)**, **Camera**, **Microphone**, **Contacts**, and **Install Unknown Apps**.
+  - Includes one-tap **Add to Protected Apps** (immediately locks & hides the app) and **Manage Permissions** (opens Android App Info directly) shortcuts for every listed app.
+- **Adaptive Landscape & Large-Screen Mode**:
+  - New **Adaptive Landscape Grid** settings under **Home Screen** allowing independent columns, rows, dock icon counts, and icon sizes for **Portrait** vs. **Landscape / Tablets / External Displays (`600dp+`)**, with automatic orientation switching that respects `WindowInsets` and Display Cutouts.
+  - Automatic **Landscape Navigation Rail** in the App Drawer that moves Custom Tabs to a Material 3 side rail in landscape mode to maximize vertical app grid space without overlapping the status bar.
+- **Web App Shortcuts & Quick Pinning**:
+  - New **Web Apps** tab and **Pin as Web App** quick action on saved links inside **Smart App Vault** (and directly from **Tools & Digital Wellbeing**).
+  - Customize shortcut label, URL, auto-fetched site Favicon or preset icon/background color, and opening mode (**Custom Tabs**, **System Default**, or a specific installed browser).
+  - Pin directly to the Home Screen via `ShortcutManagerCompat.requestPinShortcut()` (with graceful fallback guidance) and organize Web Apps inside **App Drawer Custom Tabs** to launch alongside regular apps.
+
+### Improved
+- **Ultra-Smooth Edge Glow Upgrade (All 5 Styles)**:
+  - Wrapped every Edge Glow style in a seamless **600ms Cubic Ease-In** fade-in and **800ms Cubic Ease-Out** fade-out lifecycle envelope.
+  - **Aurora Sweep**: Upgraded to a C1-continuous periodic cosine-blended `SweepGradient` ring so the `360° → 0°` wrap is completely seamless with zero visible seam line.
+  - **Dual Comet Trail**: Added 14-segment **Multi-Stop Gaussian Alpha Falloff** (`0.0 → 0.25 → 0.85 → 1.0 → 0.85 → 0.25 → 0.0`), constant arc-length velocity via `PathMeasure` across straight edges and physical 4-corner radii (`WindowInsets.getRoundedCorner()`), and a soft radial head flare.
+  - **Ambient Bloom, Top & Bottom Horizon Glow & Ripple Pulse**: Upgraded to **Dual-Layer Bloom** (crisp luminous core + wide atmospheric aura) with organic harmonic sine & damped-spring wave modulation, synchronized with the Settings live preview.
+- **Accessibility & TalkBack Polish**:
+  - Audited and refined `contentDescription` and TalkBack semantics across all 9 Native Widgets and Settings screens (eliminating duplicate announcements and adding clear action labels).
+  - Added system **High Contrast** border enhancement (`AccessibilityUtils`) and **FontScale** responsive layouts so action buttons stack cleanly at large text sizes.
+
+### Removed
+- **Expanded Folder Mode (2x2 / 3x3)**: Removed the expanded 2x2 and 3x3 Home Screen folder grid overlay and related storage/settings to keep the Home Screen clean, simple, and stable (standard Lawnchair 16 folders and **Auto-Group Apps to Folder** remain intact).
+
 ## [16.3.0] - 2026-12-10
 ### Added
 - **Material 3 Expressive Motion & Haptics**:
@@ -24,7 +59,6 @@ All notable changes to **ZX Launcher** are listed here.
 - **Stability & R8 Hardening**: Added `runCatching` guards around overlay attachment, activity launches, and lifecycle callbacks, plus `@Keep` and ProGuard rules for all custom activities, services, motion, and power utilities.
 
 ### Removed
-- **Expanded Folder Mode (2x2 / 3x3)**: Removed the expanded 2x2 and 3x3 Home Screen folder grid overlay and related storage/settings to keep the Home Screen clean, simple, and stable (standard Lawnchair 16 folders and **Auto-Group Apps to Folder** remain intact).
 - **Floating Mini-Player / Now Playing Pill**: Removed the floating media capsule overlay, `MediaSessionManager` listeners, Smart App Vault embed, and related settings/strings to eliminate unnecessary background media/notification wakeups.
 
 ## [16.2.0] - 2026-12-08

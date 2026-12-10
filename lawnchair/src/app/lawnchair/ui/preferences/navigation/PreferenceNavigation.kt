@@ -61,12 +61,15 @@ import app.lawnchair.ui.preferences.destinations.icons.AdvancedIconPreferences
 import app.lawnchair.ui.preferences.destinations.icons.IconPackPreferences
 import app.lawnchair.ui.preferences.destinations.icons.ThemedIconsPreferences
 import com.android.launcher3.util.ComponentKey
+import com.zzxxzzxxzx.zxlauncher.adaptive.AdaptiveLayoutSettingsScreen
 import com.zzxxzzxxzx.zxlauncher.assistant.CircleToSearchSettingsScreen
 import com.zzxxzzxxzx.zxlauncher.backup.LayoutProfilesScreen
 import com.zzxxzzxxzx.zxlauncher.effects.ZxEffectsPreferences
+import com.zzxxzzxxzx.zxlauncher.effects.blur.UniversalBlurSettingsScreen
 import com.zzxxzzxxzx.zxlauncher.media_notify.MediaNotifySettingsScreen
 import com.zzxxzzxxzx.zxlauncher.media_notify.NotificationVaultScreen
 import com.zzxxzzxxzx.zxlauncher.privacy.HiddenSpaceSettingsScreen
+import com.zzxxzzxxzx.zxlauncher.privacy.PermissionAuditScreen
 import com.zzxxzzxxzx.zxlauncher.privacy.PrivacySecurityPreferences
 import com.zzxxzzxxzx.zxlauncher.privacy.ProtectedAppsScreen
 import com.zzxxzzxxzx.zxlauncher.settings.SettingsSearchScreen
@@ -168,6 +171,9 @@ fun PreferenceNavigation(
         composable<HomeScreenGrid>(
             deepLinks = getDeepLink(HomeScreenGrid),
         ) { HomeScreenGridPreferences() }
+        composable<AdaptiveLayoutSettings>(
+            deepLinks = getDeepLink(AdaptiveLayoutSettings),
+        ) { AdaptiveLayoutSettingsScreen() }
         composable<HomeScreenPopupEditor>(
             deepLinks = getDeepLink(HomeScreenPopupEditor),
         ) { LauncherPopupPreference() }
@@ -211,6 +217,10 @@ fun PreferenceNavigation(
         composable<ZxEffects>(
             deepLinks = getDeepLink(ZxEffects),
         ) { ZxEffectsPreferences(showEdgeGlow = true, showShakeAction = false) }
+
+        composable<UniversalBlurSettings>(
+            deepLinks = getDeepLink(UniversalBlurSettings),
+        ) { UniversalBlurSettingsScreen() }
 
         composable<ShakeActionSettings>(
             deepLinks = getDeepLink(ShakeActionSettings),
@@ -335,6 +345,10 @@ fun PreferenceNavigation(
         composable<ProtectedApps>(
             deepLinks = getDeepLink(ProtectedApps),
         ) { ProtectedAppsScreen() }
+
+        composable<PermissionAudit>(
+            deepLinks = getDeepLink(PermissionAudit),
+        ) { PermissionAuditScreen() }
 
         restoreBackupGraph()
         restoreNovaBackupGraph()

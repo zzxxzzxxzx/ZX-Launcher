@@ -55,6 +55,11 @@ data object HomeScreen : PreferenceRootRoute, PreferenceDeepLink {
 }
 
 @Serializable
+data object AdaptiveLayoutSettings : PreferenceRoute, PreferenceDeepLink {
+    override val deepLink = "$URI/adaptive-layout"
+}
+
+@Serializable
 data object Dock : PreferenceRootRoute, PreferenceDeepLink {
     override val deepLink = "$URI/dock"
 }
@@ -133,6 +138,11 @@ data object ZxEffects : PreferenceRoute, PreferenceDeepLink {
 }
 
 @Serializable
+data object UniversalBlurSettings : PreferenceRoute, PreferenceDeepLink {
+    override val deepLink = "$URI/universal-blur"
+}
+
+@Serializable
 data object ShakeActionSettings : PreferenceRoute, PreferenceDeepLink {
     override val deepLink = "$URI/shake-action"
 }
@@ -160,6 +170,11 @@ data object HiddenSpaceSettings : PreferenceRoute, PreferenceDeepLink {
 @Serializable
 data object ProtectedApps : PreferenceRoute, PreferenceDeepLink {
     override val deepLink = "$URI/protected-apps"
+}
+
+@Serializable
+data object PermissionAudit : PreferenceRoute, PreferenceDeepLink {
+    override val deepLink = "$URI/permission-audit"
 }
 
 @Serializable

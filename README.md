@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Version-v16.3.0%20Stable-1E90FF?style=for-the-badge" alt="Version v16.3.0 Stable" />
+  <img src="https://img.shields.io/badge/Version-v16.4.0%20Stable-1E90FF?style=for-the-badge" alt="Version v16.4.0 Stable" />
   <img src="https://img.shields.io/badge/Android-8.0%2B%20(API%2026%2B)-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android 8.0+" />
   <img src="https://img.shields.io/badge/Base-Lawnchair%2016--dev-0B0F19?style=for-the-badge" alt="Lawnchair 16-dev" />
   <img src="https://img.shields.io/badge/License-Apache%202.0-blue?style=for-the-badge" alt="Apache 2.0" />
@@ -39,6 +39,7 @@ Built-in, lightweight widgets with configurable transparency and JobScheduler up
 9. **System Monitor** — แสดงสถานะทรัพยากรเครื่องบนหน้าโฮม
 
 ### 3. Privacy & Digital Wellbeing / ความเป็นส่วนตัวและสุขภาพดิจิทัล
+- **Permission & Privacy Audit:** On-demand scanner (zero background drain) grouping installed apps granted sensitive permissions (**Location**, **Camera**, **Microphone**, **Contacts**, and **Install Unknown Apps**) with one-tap **Add to Protected Apps** and **Manage Permissions** shortcuts.
 - **Unified Protected Apps Hub:** Biometric/PIN-gated LineageOS-inspired hub combining **Require Authentication (App Lock)**, **Hide from Drawer & Search (Hidden Space)**, and **Hide & Archive Notifications (Notification Vault)** per app in one screen, with direct access to **Secret Code & Decoy Mode** and **Notification Vault**.
 - **Biometric App Lock:** Lock selected apps with fingerprint, face, or device PIN/pattern, with configurable re-lock timeout, search hiding, and notification suppression.
 - **Hidden Space & Decoy Mode:** Hide sensitive apps from App Drawer, Custom Tabs, Predictions, and Search, unlock via Secret Code / Edge Sidebar / Biometrics, and set an optional Decoy PIN that opens a separate decoy app space.
@@ -47,6 +48,7 @@ Built-in, lightweight widgets with configurable transparency and JobScheduler up
 - **ล็อกแอป พื้นที่ลับ คลังแจ้งเตือน และสุขภาพดิจิทัล:** ปกป้องแอปส่วนตัวด้วยพื้นที่ลับพร้อมรหัสหลอก เก็บประวัติแจ้งเตือนแอปที่ล็อก และดูกราฟเวลาใช้งานย้อนหลัง 7 วันพร้อมตั้งโควต้ารายวันและโหมดโฟกัส
 
 ### 4. Smart Organization & Workspace / จัดระเบียบหน้าจอและลิ้นชักแอปอัจฉริยะ
+- **Adaptive Landscape & Large-Screen Mode:** Configure independent Home Screen grid columns, rows, dock icons, and icon sizes for **Portrait** vs. **Landscape / Tablets / External Displays**, plus an automatic **Landscape Navigation Rail** for App Drawer Custom Tabs that respects `WindowInsets` and Display Cutouts.
 - **Auto-Group Apps to Folder:** Automatically group standalone Home Screen apps into categorized folders without duplicates, while keeping standard Lawnchair 16 folders clean and stable.
 - **App Drawer Custom Tabs, Reordering, Hide Search Bar & Smart Auto-Categorize:** Organize apps into custom top/bottom tabs with an Expressive Spring sliding pill indicator, optionally hide the top App Drawer Search Bar with automatic `WindowInsets` adjustment, reorder custom tabs freely while keeping **All** pinned first, or auto-categorize all installed apps in one tap using Android's `ApplicationInfo.category` (Games, Social, Video/Audio, Productivity, etc.).
 - **Desktop Layout Lock & Auto-Pack Icons:** Prevent accidental icon dragging or widget removal with toast feedback, and auto-pack Home Screen icons to remove empty gaps while preserving widgets.
@@ -55,18 +57,20 @@ Built-in, lightweight widgets with configurable transparency and JobScheduler up
 ### 5. Productivity & Performance Tools / เครื่องมือเพิ่มประสิทธิภาพและการทำงานด่วน
 - **Edge Sidebar & Quick Launch Pad:** Translucent edge handle on the Home Screen (with Android back-gesture exclusion handling) opening a floating Quick Launch Pad for favorite apps, Flashlight, Smart Vault, RAM Booster, and Notification Vault.
 - **RAM & Storage Booster:** Compact pop-up dashboard showing on-demand RAM usage, free internal storage, and battery temperature (`ActivityManager.MemoryInfo` & `BatteryManager`) with one-tap background process cleanup and zero polling drain.
-- **Smart App Vault (Clipboard History, Quick Notes & Notification Vault):** Floating Material 3 bottom sheet for recent clipboard items (skipping sensitive passwords/OTPs on Android 13+), pinned links, quick notes/to-dos, and Notification Vault.
+- **Smart App Vault & Web App Shortcuts (Clipboard History, Web Apps, Quick Notes & Notification Vault):** Floating Material 3 bottom sheet for recent clipboard items (skipping sensitive passwords/OTPs on Android 13+), one-tap **Pin as Web App** with auto Favicon fetching, custom icon/color, Custom Tabs or browser selection, Home Screen pinning (`ShortcutManagerCompat`), App Drawer Custom Tab integration, quick notes/to-dos, and Notification Vault.
 
 ### 6. Signature Effects, Expressive Motion & Smart Power / ลูกเล่นแสง แอนิเมชัน และประหยัดพลังงานอัจฉริยะ
+- **Universal Background Blur & Adaptive Text Contrast:** Hardware-accelerated `RenderEffect` (`TileMode.CLAMP`) blur with Cubic Ease-In-Out swipe interpolation across **Home Screen**, **App Drawer**, **Folders**, and **Smart App Vault**, OLED anti-banding **Smart Night Dimming** with **Auto-Dim in Dark Mode**, automatic **Adaptive Text Contrast + Dynamic Soft Text Scrim** via `WallpaperManager.OnColorsChangedListener`, and a real-time **Live Blur & Contrast Preview** in **Appearance & Effects**.
 - **Material 3 Expressive Motion & Haptics:** Fluid spring physics (`ZXMotionSpecs`) and Android 14–17 standard tactile haptics (`ZXHaptics`) across App Drawer Custom Tabs, Edge Sidebar & Quick Launch Pad, Smart App Vault, Notification Vault, Hidden Space / App Lock, and Quick Toggles Widget—respecting system vibration settings and toggleable in **Appearance & Effects**.
-- **Smart Battery Saver Mode:** Automatically pauses Edge Glow and shifts all 9 Native Widgets to **Screen-On Only** refresh below 20% battery or when system Battery Saver is active, restoring normal schedules automatically when charging or ≥ 20%.
-- **Edge Glow & Charging Aura:** True edge-to-edge multi-layer ambient bloom matching physical 4-corner screen radii, with 5 glow styles (*Ambient Bloom*, *Aurora Sweep*, *Dual Comet Trail*, *Horizon Glow*, *Ripple Pulse*), 6 color presets, System Dynamic color, and Custom Solid / 2–3 Stop Gradient picker—attaches only while animating and releases GPU memory immediately on completion, pause, or screen off.
+- **Smart Battery Saver Mode:** Automatically pauses Edge Glow, Universal Blur, and shifts all 9 Native Widgets to **Screen-On Only** refresh below 20% battery or when system Battery Saver is active, restoring normal schedules automatically when charging or ≥ 20%.
+- **Ultra-Smooth Edge Glow (5 Styles):** True edge-to-edge Dual-Layer Bloom matching physical 4-corner screen radii with a 600ms Cubic Ease-In / 800ms Cubic Ease-Out envelope, seamless periodic cosine-blended **Aurora Sweep** (zero `360°→0°` seam), constant-velocity multi-stop Gaussian **Dual Comet Trail**, organic sine/spring **Ambient Bloom**, **Top & Bottom Horizon Glow**, and **Ripple Pulse**, plus 6 presets, System Dynamic color, Custom Solid / 2–3 Stop Gradient picker, and synchronized Live Preview.
 - **Shake to Action:** Battery-safe accelerometer shake detection active strictly while on the Home Screen (`onResume`/`onPause`/`ACTION_SCREEN_OFF`) to trigger **Flashlight (`CameraManager.setTorchMode`)**, **Camera**, **Lock Screen**, **Jump to First Home Page**, or **Circle to Search**, with adjustable sensitivity.
 - **Circle to Search & Digital Assistant:** Trigger Circle to Search (with automatic fallback to Google Lens / Google Search) from Home button tap, Launcher Gestures, Shake to Action, or long-press Home from any screen when ZX Launcher is set as Android's Default Digital Assistant.
 
 ### 7. Backup, Reliability & Updates / ระบบสำรองข้อมูล ความเสถียร และการอัปเดต
 - **`.zxbackup` Backup, Layout Profiles & Auto-Backup Scheduler:** Export and restore Home layout, Dock, Preferences, App Drawer Custom Tabs, Biometric App Lock, and ZX feature configs, switch between saved **Home Layout Profiles**, and schedule automatic daily or weekly backups to `Downloads` (`ZXLauncher_AutoBackup_YYYYMMDD.zxbackup`) retaining the 3 latest snapshots.
-- **In-App Settings Search & GitHub Updater:** Search all launcher settings in English or Thai, and check/download official releases directly from GitHub Releases inside Settings.
+- **In-App Settings Search, GitHub Updater & APK Verification:** Search all launcher settings in English or Thai, view categorized release notes with importance badges, release date, and APK size, and automatically verify downloaded APK integrity & signing certificates (SHA-256) before installation.
+- **Accessibility & TalkBack Support:** Meaningful TalkBack labels across all 9 Native Widgets and Settings screens, plus responsive `FontScale` layouts and High Contrast outline adaptation.
 - **Crash Catcher:** Built-in `CrashActivity` that captures stack traces for easy copying and one-tap launcher recovery.
 
 ---

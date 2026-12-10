@@ -32,6 +32,7 @@ import app.lawnchair.ui.preferences.components.layout.PreferenceGroup
 import app.lawnchair.ui.preferences.components.layout.PreferenceSearchScaffold
 import app.lawnchair.ui.preferences.navigation.About
 import app.lawnchair.ui.preferences.navigation.AboutLicenses
+import app.lawnchair.ui.preferences.navigation.AdaptiveLayoutSettings
 import app.lawnchair.ui.preferences.navigation.AppDrawer
 import app.lawnchair.ui.preferences.navigation.AppDrawerFolder
 import app.lawnchair.ui.preferences.navigation.AppDrawerHiddenApps
@@ -57,6 +58,7 @@ import app.lawnchair.ui.preferences.navigation.HomeScreenPopupEditor
 import app.lawnchair.ui.preferences.navigation.LayoutProfiles
 import app.lawnchair.ui.preferences.navigation.MediaNotifySettings
 import app.lawnchair.ui.preferences.navigation.NotificationVault
+import app.lawnchair.ui.preferences.navigation.PermissionAudit
 import app.lawnchair.ui.preferences.navigation.PreferenceRoute
 import app.lawnchair.ui.preferences.navigation.PrivacySecurity
 import app.lawnchair.ui.preferences.navigation.ProtectedApps
@@ -64,6 +66,7 @@ import app.lawnchair.ui.preferences.navigation.Quickstep
 import app.lawnchair.ui.preferences.navigation.Search
 import app.lawnchair.ui.preferences.navigation.ShakeActionSettings
 import app.lawnchair.ui.preferences.navigation.Smartspace
+import app.lawnchair.ui.preferences.navigation.UniversalBlurSettings
 import app.lawnchair.ui.preferences.navigation.WeeklyUsageReport
 import app.lawnchair.ui.preferences.navigation.Widgets
 import app.lawnchair.ui.preferences.navigation.ZxEffects
@@ -100,6 +103,14 @@ private val SETTINGS_SEARCH_ENTRIES: List<SettingsSearchEntry> = listOf(
         categoryRes = R.string.home_screen_label,
         keywords = "grid columns rows icon size layout กริด คอลัมน์ แถว ขนาดไอคอน",
         route = HomeScreenGrid,
+    ),
+    SettingsSearchEntry(
+        id = "adaptive_landscape_grid",
+        titleRes = R.string.adaptive_layout_title,
+        subtitleRes = R.string.adaptive_layout_subtitle_disabled,
+        categoryRes = R.string.home_screen_label,
+        keywords = "adaptive landscape tablet large screen rotation navigation rail grid แนวนอน จอใหญ่ แท็บเล็ต หมุนหน้าจอ แถบด้านข้าง",
+        route = AdaptiveLayoutSettings,
     ),
     SettingsSearchEntry(
         id = "home_popup",
@@ -202,6 +213,14 @@ private val SETTINGS_SEARCH_ENTRIES: List<SettingsSearchEntry> = listOf(
         route = General,
     ),
     SettingsSearchEntry(
+        id = "universal_blur",
+        titleRes = R.string.universal_blur_title,
+        subtitleRes = R.string.universal_blur_summary,
+        categoryRes = R.string.general_label,
+        keywords = "blur background glassmorphism dim dimming dark mode adaptive contrast text shadow scrim wallpaper เบลอ พื้นหลัง ลดแสง โหมดมืด สีตัวหนังสือ อ่านง่าย วอลเปเปอร์",
+        route = UniversalBlurSettings,
+    ),
+    SettingsSearchEntry(
         id = "edge_glow",
         titleRes = R.string.zx_edge_glow_section,
         subtitleRes = R.string.zx_edge_glow_summary,
@@ -250,6 +269,14 @@ private val SETTINGS_SEARCH_ENTRIES: List<SettingsSearchEntry> = listOf(
         categoryRes = R.string.privacy_security_label,
         keywords = "protected apps lock hide archive notifications lineage security พื้นที่ปกป้องแอป ล็อกแอป ซ่อนแอป ซ่อนการแจ้งเตือน ความปลอดภัย",
         route = ProtectedApps,
+    ),
+    SettingsSearchEntry(
+        id = "permission_audit",
+        titleRes = R.string.privacy_audit_title,
+        subtitleRes = R.string.privacy_audit_description,
+        categoryRes = R.string.privacy_security_label,
+        keywords = "permission privacy audit location gps camera microphone contacts install unknown apps scan ตรวจสอบสิทธิ์ ความเป็นส่วนตัว ตำแหน่ง กล้อง ไมโครโฟน รายชื่อติดต่อ ติดตั้งแอปภายนอก",
+        route = PermissionAudit,
     ),
     SettingsSearchEntry(
         id = "app_lock",
@@ -340,6 +367,16 @@ private val SETTINGS_SEARCH_ENTRIES: List<SettingsSearchEntry> = listOf(
         categoryRes = R.string.zx_tools_label,
         keywords = "smart app vault clipboard notes todo links คลิปบอร์ด โน้ต บันทึก ลิงก์",
         customAction = { ctx -> SmartVaultActivity.launch(ctx) },
+    ),
+    SettingsSearchEntry(
+        id = "web_app_shortcuts",
+        titleRes = R.string.webapp_settings_title,
+        subtitleRes = R.string.webapp_settings_description,
+        categoryRes = R.string.zx_tools_label,
+        keywords = "web app shortcut pin url favicon custom tabs browser เว็บแอป ทางลัด ปักหมุด ลิงก์ เบราว์เซอร์",
+        customAction = { ctx ->
+            SmartVaultActivity.launch(ctx, initialTab = SmartVaultActivity.TAB_WEB_APPS)
+        },
     ),
     SettingsSearchEntry(
         id = "edge_sidebar",

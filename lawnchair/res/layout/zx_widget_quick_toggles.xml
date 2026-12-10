@@ -28,6 +28,7 @@
             android:layout_marginHorizontal="4dp"
             android:layout_weight="1"
             android:background="@drawable/zx_widget_chip_ripple"
+            android:contentDescription="@string/zx_widget_a11y_toggle_wifi"
             android:gravity="center"
             android:orientation="vertical"
             android:padding="6dp">
@@ -35,7 +36,8 @@
             <ImageView
                 android:layout_width="22dp"
                 android:layout_height="22dp"
-                android:contentDescription="@string/zx_widget_toggle_wifi"
+                android:contentDescription="@null"
+                android:importantForAccessibility="no"
                 android:src="@drawable/ic_zx_wifi" />
 
             <TextView
@@ -56,6 +58,7 @@
             android:layout_marginHorizontal="4dp"
             android:layout_weight="1"
             android:background="@drawable/zx_widget_chip_ripple"
+            android:contentDescription="@string/zx_widget_a11y_toggle_bluetooth"
             android:gravity="center"
             android:orientation="vertical"
             android:padding="6dp">
@@ -63,7 +66,8 @@
             <ImageView
                 android:layout_width="22dp"
                 android:layout_height="22dp"
-                android:contentDescription="@string/zx_widget_toggle_bluetooth"
+                android:contentDescription="@null"
+                android:importantForAccessibility="no"
                 android:src="@drawable/ic_zx_bluetooth" />
 
             <TextView
@@ -84,6 +88,7 @@
             android:layout_marginHorizontal="4dp"
             android:layout_weight="1"
             android:background="@drawable/zx_widget_chip_ripple"
+            android:contentDescription="@string/zx_widget_a11y_toggle_sound"
             android:gravity="center"
             android:orientation="vertical"
             android:padding="6dp">
@@ -91,7 +96,8 @@
             <ImageView
                 android:layout_width="22dp"
                 android:layout_height="22dp"
-                android:contentDescription="@string/zx_widget_toggle_sound"
+                android:contentDescription="@null"
+                android:importantForAccessibility="no"
                 android:src="@drawable/ic_zx_sound" />
 
             <TextView
@@ -112,6 +118,7 @@
             android:layout_marginHorizontal="4dp"
             android:layout_weight="1"
             android:background="@drawable/zx_widget_chip_ripple"
+            android:contentDescription="@string/zx_widget_a11y_toggle_settings"
             android:gravity="center"
             android:orientation="vertical"
             android:padding="6dp">
@@ -119,7 +126,8 @@
             <ImageView
                 android:layout_width="22dp"
                 android:layout_height="22dp"
-                android:contentDescription="@string/zx_widget_toggle_launcher_settings"
+                android:contentDescription="@null"
+                android:importantForAccessibility="no"
                 android:src="@drawable/ic_zx_settings" />
 
             <TextView

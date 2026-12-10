@@ -30,7 +30,9 @@
 - **XML & Format Safety:** Properly escape apostrophes/quotes (`\'`, `\"`, `&amp;`) and verify that all format specifiers (`%1$s`, `%d`, `%s`) match identically between `values` and `values-th`.
 
 ## 6. Agent Execution & Verification Workflow
-- **Plan First, Code After Approval:** Before modifying or creating files, inspect the relevant existing files and present a concise file-change plan for user confirmation.
+- **Execute Immediately (No Upfront Plan Approval Needed):** Start inspecting relevant files and writing/modifying code immediately without waiting for plan confirmation. Complete all required file creations and edits in a single pass.
+- **Ask Only for Critical or High-Risk Changes:** Only stop to ask the user when encountering critical or high-risk decisions (e.g., needing to touch AOSP base code in `src/`/`quickstep/`, modify `build.gradle`, alter `AppDatabase` schemas, or risk breaking existing features).
+- **Concise Completion Summary:** When finished, provide a short summary listing created/modified files and key points to test.
 - **Skip Heavy Local Release Builds:** Do not run full release APK builds locally. Verify Kotlin/XML syntax and ProGuard rules cleanly so the user can push changes to trigger GitHub Actions CI/CD builds.
 
 ## 7. Release & Version Updates

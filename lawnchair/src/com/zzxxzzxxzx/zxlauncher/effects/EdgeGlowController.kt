@@ -8,6 +8,7 @@ import android.content.IntentFilter
 import android.os.PowerManager
 import android.os.SystemClock
 import android.view.ViewGroup
+import androidx.annotation.Keep
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import app.lawnchair.LawnchairLauncher
@@ -20,6 +21,7 @@ import com.zzxxzzxxzx.zxlauncher.tools.power.SmartBatterySaverManager
  * The overlay view is attached ONLY while an animation is actively playing and detached
  * immediately when finished, paused, stopped, or when the screen turns off (zero idle GPU/RAM drain).
  */
+@Keep
 class EdgeGlowController(
     private val launcher: LawnchairLauncher,
 ) {

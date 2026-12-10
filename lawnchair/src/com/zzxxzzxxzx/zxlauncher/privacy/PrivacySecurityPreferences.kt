@@ -18,6 +18,7 @@ import app.lawnchair.ui.preferences.navigation.AppLock
 import app.lawnchair.ui.preferences.navigation.HiddenSpaceSettings
 import app.lawnchair.ui.preferences.navigation.MediaNotifySettings
 import app.lawnchair.ui.preferences.navigation.NotificationVault
+import app.lawnchair.ui.preferences.navigation.PermissionAudit
 import app.lawnchair.ui.preferences.navigation.ProtectedApps
 import com.android.launcher3.R
 import com.zzxxzzxxzx.zxlauncher.media_notify.MediaNotifyStorage
@@ -74,6 +75,11 @@ fun PrivacySecurityPreferences(
                 label = stringResource(id = R.string.protected_apps_secret_decoy_title),
                 destination = HiddenSpaceSettings,
                 subtitle = stringResource(id = R.string.zx_hidden_space_description),
+            )
+            NavigationActionPreference(
+                label = stringResource(id = R.string.privacy_audit_title),
+                destination = PermissionAudit,
+                subtitle = stringResource(id = R.string.privacy_audit_description),
             )
         }
 

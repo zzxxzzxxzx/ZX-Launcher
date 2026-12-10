@@ -181,6 +181,18 @@
             android:theme="@style/Theme.Transparent" />
 
         <activity
+            android:name="com.zzxxzzxxzx.zxlauncher.webapps.WebAppLauncherActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:noHistory="true"
+            android:theme="@android:style/Theme.NoDisplay">
+            <intent-filter>
+                <action android:name="com.zzxxzzxxzx.zxlauncher.action.LAUNCH_WEB_APP" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
+        <activity
             android:name="com.zzxxzzxxzx.zxlauncher.sidebar.QuickLaunchPadActivity"
             android:excludeFromRecents="true"
             android:exported="false"

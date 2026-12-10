@@ -92,6 +92,13 @@ fun ZxToolsPreferences(
                 onClick = { SmartVaultActivity.launch(context) },
             )
             ClickablePreference(
+                label = stringResource(R.string.webapp_settings_title),
+                subtitle = stringResource(R.string.webapp_settings_description),
+                onClick = {
+                    SmartVaultActivity.launch(context, initialTab = SmartVaultActivity.TAB_WEB_APPS)
+                },
+            )
+            ClickablePreference(
                 label = stringResource(R.string.zx_sidebar_title),
                 subtitle = stringResource(R.string.zx_sidebar_description),
                 onClick = { navController.navigate(EdgeSidebarSettings) },

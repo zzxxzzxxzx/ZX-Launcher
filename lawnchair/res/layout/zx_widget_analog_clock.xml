@@ -17,6 +17,7 @@
         android:id="@+id/zx_analog_click_target"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:contentDescription="@string/zx_widget_a11y_analog_clock"
         android:padding="12dp">
 
         <AnalogClock
@@ -24,6 +25,7 @@
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:layout_gravity="center"
+            android:contentDescription="@string/zx_widget_a11y_analog_clock"
             android:dial="@drawable/zx_analog_dial"
             android:hand_hour="@drawable/zx_analog_hour_hand"
             android:hand_minute="@drawable/zx_analog_minute_hand" />

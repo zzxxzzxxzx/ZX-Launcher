@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.ExpandLess
@@ -67,6 +68,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -87,6 +89,7 @@ import app.lawnchair.ui.preferences.navigation.NotificationVault
 import com.android.launcher3.R
 import com.zzxxzzxxzx.zxlauncher.media_notify.MediaNotifyStorage
 import com.zzxxzzxxzx.zxlauncher.media_notify.ZXNotificationService
+import com.zzxxzzxxzx.zxlauncher.ui.accessibility.highContrastBorderStroke
 import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXHaptics
 import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXMotionSpecs
 import com.zzxxzzxxzx.zxlauncher.ui.motion.rememberExpressiveMotionEnabled
@@ -554,6 +557,7 @@ private fun ProtectedAppCard(
         } else {
             MaterialTheme.colorScheme.surfaceColorAtElevation(1.dp)
         },
+        border = highContrastBorderStroke(),
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
             Row(
@@ -645,7 +649,14 @@ private fun ProtectedAppCard(
 
                 Icon(
                     imageVector = if (isExpanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
-                    contentDescription = null,
+                    contentDescription = stringResource(
+                        id = if (isExpanded) {
+                            R.string.privacy_audit_collapse_category
+                        } else {
+                            R.string.privacy_audit_expand_category
+                        },
+                        app.label,
+                    ),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
@@ -702,14 +713,18 @@ private fun ProtectionLevelRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable { onCheckedChange(!checked) }
+            .toggleable(
+                value = checked,
+                role = Role.Checkbox,
+                onValueChange = onCheckedChange,
+            )
             .padding(horizontal = 14.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Checkbox(
             checked = checked,
-            onCheckedChange = onCheckedChange,
+            onCheckedChange = null,
         )
         Column(modifier = Modifier.weight(1f)) {
             Text(

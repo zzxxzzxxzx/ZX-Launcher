@@ -107,7 +107,7 @@ object ApkDownloadInstaller {
             }
 
             onProgress(1f, downloadedBytes, contentLength.coerceAtLeast(downloadedBytes))
-            DownloadState.Downloaded(file = finalFile, release = release)
+            DownloadState.Verifying(file = finalFile, release = release)
         } catch (e: CancellationException) {
             tempFile.delete()
             throw e

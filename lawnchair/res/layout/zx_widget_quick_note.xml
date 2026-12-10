@@ -18,6 +18,7 @@
         android:id="@+id/zx_quick_note_target"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:contentDescription="@string/zx_widget_quick_note_edit"
         android:orientation="vertical"
         android:paddingHorizontal="16dp"
         android:paddingVertical="14dp">

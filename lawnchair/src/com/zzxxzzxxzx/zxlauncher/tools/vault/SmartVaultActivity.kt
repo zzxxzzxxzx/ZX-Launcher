@@ -14,7 +14,9 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -35,10 +37,13 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.AddToHomeScreen
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.ContentPaste
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.DeleteSweep
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Link
 import androidx.compose.material.icons.rounded.NoteAlt
 import androidx.compose.material.icons.rounded.Notifications
@@ -75,6 +80,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
@@ -84,23 +92,42 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.lawnchair.ui.theme.LawnchairTheme
 import com.android.launcher3.R
+import com.zzxxzzxxzx.zxlauncher.effects.blur.UniversalBlurController
 import com.zzxxzzxxzx.zxlauncher.media_notify.NotificationVaultContent
 import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXHaptics
 import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXMotionSpecs
 import com.zzxxzzxxzx.zxlauncher.ui.motion.rememberExpressiveMotionEnabled
+import com.zzxxzzxxzx.zxlauncher.webapps.PinShortcutResult
+import com.zzxxzzxxzx.zxlauncher.webapps.WebAppEditorDialog
+import com.zzxxzzxxzx.zxlauncher.webapps.WebAppIconHelper
+import com.zzxxzzxxzx.zxlauncher.webapps.WebAppPinManager
+import com.zzxxzzxxzx.zxlauncher.webapps.WebAppRepository
+import com.zzxxzzxxzx.zxlauncher.webapps.WebAppShortcut
 
 @Keep
 class SmartVaultActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        UniversalBlurController.applyGlassmorphismToActivityWindow(this)
         SmartVaultRepository.ensureLoaded(this)
+        WebAppRepository.ensureLoaded(this)
+        val initialTab = intent?.getIntExtra(EXTRA_INITIAL_TAB, TAB_CLIPBOARD)
+            ?.coerceIn(TAB_CLIPBOARD, TAB_NOTIFICATIONS) ?: TAB_CLIPBOARD
 
         setContent {
             LawnchairTheme {
-                SmartVaultBottomSheet(onDismiss = { finish() })
+                SmartVaultBottomSheet(
+                    initialTab = initialTab,
+                    onDismiss = { finish() },
+                )
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        UniversalBlurController.applyGlassmorphismToActivityWindow(this)
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
@@ -111,10 +138,17 @@ class SmartVaultActivity : ComponentActivity() {
     }
 
     companion object {
+        const val EXTRA_INITIAL_TAB = "extra_initial_tab"
+        const val TAB_CLIPBOARD = 0
+        const val TAB_WEB_APPS = 1
+        const val TAB_NOTES = 2
+        const val TAB_NOTIFICATIONS = 3
+
         @JvmStatic
-        fun launch(context: Context) {
+        fun launch(context: Context, initialTab: Int = TAB_CLIPBOARD) {
             runCatching {
                 val intent = Intent(context, SmartVaultActivity::class.java).apply {
+                    putExtra(EXTRA_INITIAL_TAB, initialTab)
                     if (context !is Activity) {
                         addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                     }
@@ -128,6 +162,7 @@ class SmartVaultActivity : ComponentActivity() {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun SmartVaultBottomSheet(
+    initialTab: Int = SmartVaultActivity.TAB_CLIPBOARD,
     onDismiss: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -135,10 +170,14 @@ private fun SmartVaultBottomSheet(
     val expressiveEnabled = rememberExpressiveMotionEnabled()
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val vaultData by SmartVaultRepository.data.collectAsState()
-    var selectedTab by rememberSaveable { mutableIntStateOf(0) }
+    val webApps by WebAppRepository.shortcuts.collectAsState()
+    var selectedTab by rememberSaveable { mutableIntStateOf(initialTab) }
+    var editingWebApp by remember { mutableStateOf<WebAppShortcut?>(null) }
+    var creatingWebAppUrl by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(Unit) {
         SmartVaultRepository.ensureLoaded(context)
+        WebAppRepository.ensureLoaded(context)
         ZXHaptics.gestureStart(view)
     }
 
@@ -198,30 +237,39 @@ private fun SmartVaultBottomSheet(
                 containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
             ) {
                 Tab(
-                    selected = selectedTab == 0,
+                    selected = selectedTab == SmartVaultActivity.TAB_CLIPBOARD,
                     onClick = {
-                        if (selectedTab != 0) ZXHaptics.clockTick(view)
-                        selectedTab = 0
+                        if (selectedTab != SmartVaultActivity.TAB_CLIPBOARD) ZXHaptics.clockTick(view)
+                        selectedTab = SmartVaultActivity.TAB_CLIPBOARD
                     },
-                    text = { Text(stringResource(R.string.zx_vault_tab_clipboard)) },
+                    text = { Text(stringResource(R.string.zx_vault_tab_clipboard), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     icon = { Icon(Icons.Rounded.ContentPaste, contentDescription = null) },
                 )
                 Tab(
-                    selected = selectedTab == 1,
+                    selected = selectedTab == SmartVaultActivity.TAB_WEB_APPS,
                     onClick = {
-                        if (selectedTab != 1) ZXHaptics.clockTick(view)
-                        selectedTab = 1
+                        if (selectedTab != SmartVaultActivity.TAB_WEB_APPS) ZXHaptics.clockTick(view)
+                        selectedTab = SmartVaultActivity.TAB_WEB_APPS
                     },
-                    text = { Text(stringResource(R.string.zx_vault_tab_notes)) },
+                    text = { Text(stringResource(R.string.webapp_vault_tab_title), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    icon = { Icon(Icons.Rounded.Language, contentDescription = null) },
+                )
+                Tab(
+                    selected = selectedTab == SmartVaultActivity.TAB_NOTES,
+                    onClick = {
+                        if (selectedTab != SmartVaultActivity.TAB_NOTES) ZXHaptics.clockTick(view)
+                        selectedTab = SmartVaultActivity.TAB_NOTES
+                    },
+                    text = { Text(stringResource(R.string.zx_vault_tab_notes), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     icon = { Icon(Icons.Rounded.NoteAlt, contentDescription = null) },
                 )
                 Tab(
-                    selected = selectedTab == 2,
+                    selected = selectedTab == SmartVaultActivity.TAB_NOTIFICATIONS,
                     onClick = {
-                        if (selectedTab != 2) ZXHaptics.clockTick(view)
-                        selectedTab = 2
+                        if (selectedTab != SmartVaultActivity.TAB_NOTIFICATIONS) ZXHaptics.clockTick(view)
+                        selectedTab = SmartVaultActivity.TAB_NOTIFICATIONS
                     },
-                    text = { Text(stringResource(R.string.zx_vault_tab_notifications)) },
+                    text = { Text(stringResource(R.string.zx_vault_tab_notifications), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                     icon = { Icon(Icons.Rounded.Notifications, contentDescription = null) },
                 )
             }
@@ -243,7 +291,7 @@ private fun SmartVaultBottomSheet(
                 label = "smart_vault_tab_content",
             ) { tabIndex ->
             when (tabIndex) {
-                0 -> ClipboardHistoryTab(
+                SmartVaultActivity.TAB_CLIPBOARD -> ClipboardHistoryTab(
                     entries = vaultData.clipboardHistory,
                     onCaptureClipboard = {
                         val added = SmartVaultRepository.captureCurrentClipboard(context)
@@ -266,6 +314,11 @@ private fun SmartVaultBottomSheet(
                         ZXHaptics.contextClick(view)
                         SmartVaultRepository.openUrl(context, it.text)
                     },
+                    onPinAsWebApp = {
+                        ZXHaptics.contextClick(view)
+                        editingWebApp = null
+                        creatingWebAppUrl = it.text
+                    },
                     onTogglePin = {
                         ZXHaptics.contextClick(view)
                         SmartVaultRepository.togglePinClipboard(context, it.id)
@@ -275,7 +328,39 @@ private fun SmartVaultBottomSheet(
                         SmartVaultRepository.deleteClipboardEntry(context, it.id)
                     },
                 )
-                1 -> QuickNotesTab(
+                SmartVaultActivity.TAB_WEB_APPS -> WebAppsTab(
+                    shortcuts = webApps,
+                    onCreateNew = {
+                        ZXHaptics.clockTick(view)
+                        editingWebApp = null
+                        creatingWebAppUrl = ""
+                    },
+                    onOpen = { shortcut, toolbarColor ->
+                        ZXHaptics.contextClick(view)
+                        if (!WebAppPinManager.openWebApp(context, shortcut, toolbarColor)) {
+                            Toast.makeText(context, R.string.webapp_open_failed, Toast.LENGTH_SHORT).show()
+                        }
+                    },
+                    onPinToHome = { shortcut, fallbackColor ->
+                        val result = WebAppPinManager.pinToHomeScreen(context, shortcut, fallbackColor)
+                        if (result == PinShortcutResult.REQUESTED) {
+                            ZXHaptics.confirm(view)
+                            Toast.makeText(context, R.string.webapp_pin_requested_toast, Toast.LENGTH_SHORT).show()
+                        } else {
+                            Toast.makeText(context, R.string.webapp_pin_fallback_message, Toast.LENGTH_LONG).show()
+                        }
+                    },
+                    onEdit = { shortcut ->
+                        ZXHaptics.clockTick(view)
+                        creatingWebAppUrl = null
+                        editingWebApp = shortcut
+                    },
+                    onDelete = { shortcut ->
+                        ZXHaptics.contextClick(view)
+                        WebAppRepository.delete(context, shortcut.id)
+                    },
+                )
+                SmartVaultActivity.TAB_NOTES -> QuickNotesTab(
                     notes = vaultData.quickNotes,
                     onAddNote = { content, isTodo ->
                         ZXHaptics.confirm(view)
@@ -311,6 +396,17 @@ private fun SmartVaultBottomSheet(
             }
         }
     }
+
+    if (editingWebApp != null || creatingWebAppUrl != null) {
+        WebAppEditorDialog(
+            initialShortcut = editingWebApp,
+            prefillUrl = creatingWebAppUrl.orEmpty(),
+            onDismiss = {
+                editingWebApp = null
+                creatingWebAppUrl = null
+            },
+        )
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -321,6 +417,7 @@ private fun ClipboardHistoryTab(
     onCopy: (ClipboardEntry) -> Unit,
     onShare: (ClipboardEntry) -> Unit,
     onOpenUrl: (ClipboardEntry) -> Unit,
+    onPinAsWebApp: (ClipboardEntry) -> Unit,
     onTogglePin: (ClipboardEntry) -> Unit,
     onDelete: (ClipboardEntry) -> Unit,
 ) {
@@ -440,6 +537,14 @@ private fun ClipboardHistoryTab(
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
                                 if (entry.isUrl) {
+                                    IconButton(onClick = { onPinAsWebApp(entry) }) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.AddToHomeScreen,
+                                            contentDescription = stringResource(R.string.webapp_pin_as_webapp),
+                                            tint = MaterialTheme.colorScheme.primary,
+                                            modifier = Modifier.size(18.dp),
+                                        )
+                                    }
                                     IconButton(onClick = { onOpenUrl(entry) }) {
                                         Icon(
                                             imageVector = Icons.Rounded.OpenInNew,
@@ -655,6 +760,199 @@ private fun QuickNotesTab(
                             }
                         }
                     }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun WebAppsTab(
+    shortcuts: List<WebAppShortcut>,
+    onCreateNew: () -> Unit,
+    onOpen: (WebAppShortcut, Int) -> Unit,
+    onPinToHome: (WebAppShortcut, Int) -> Unit,
+    onEdit: (WebAppShortcut) -> Unit,
+    onDelete: (WebAppShortcut) -> Unit,
+) {
+    val primaryColor = MaterialTheme.colorScheme.primary
+    val onPrimaryColor = MaterialTheme.colorScheme.onPrimary
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        FilledTonalButton(
+            onClick = onCreateNew,
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(14.dp),
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.Add,
+                contentDescription = null,
+                modifier = Modifier
+                    .padding(end = 8.dp)
+                    .size(18.dp),
+            )
+            Text(stringResource(R.string.webapp_create_button))
+        }
+
+        if (shortcuts.isEmpty()) {
+            EmptyVaultMessage(text = stringResource(R.string.webapp_list_empty))
+        } else {
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = 360.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                contentPadding = PaddingValues(bottom = 8.dp),
+            ) {
+                items(shortcuts, key = { it.id }) { shortcut ->
+                    val expressiveEnabled = rememberExpressiveMotionEnabled()
+                    val dismissState = rememberSwipeToDismissBoxState(
+                        confirmValueChange = { value ->
+                            if (value == SwipeToDismissBoxValue.EndToStart) {
+                                onDelete(shortcut)
+                                true
+                            } else {
+                                false
+                            }
+                        },
+                    )
+                    val bitmap = remember(shortcut.faviconBase64) {
+                        WebAppIconHelper.decodeFaviconBitmap(shortcut.faviconBase64)
+                    }
+                    val bgColor = if (shortcut.backgroundColorArgb != 0L) {
+                        Color(shortcut.backgroundColorArgb)
+                    } else {
+                        primaryColor
+                    }
+
+                    SwipeToDismissBox(
+                        state = dismissState,
+                        enableDismissFromStartToEnd = false,
+                        modifier = Modifier.animateItem(
+                            placementSpec = ZXMotionSpecs.spatialSpec(expressiveEnabled),
+                        ),
+                        backgroundContent = {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .clip(RoundedCornerShape(16.dp))
+                                    .background(MaterialTheme.colorScheme.errorContainer)
+                                    .padding(horizontal = 20.dp),
+                                contentAlignment = Alignment.CenterEnd,
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Delete,
+                                    contentDescription = stringResource(R.string.zx_vault_delete),
+                                    tint = MaterialTheme.colorScheme.onErrorContainer,
+                                )
+                            }
+                        },
+                    ) {
+                        Surface(
+                            shape = RoundedCornerShape(16.dp),
+                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(16.dp))
+                                .clickable { onOpen(shortcut, primaryColor.toArgb()) },
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(40.dp)
+                                        .clip(RoundedCornerShape(12.dp))
+                                        .background(bgColor),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    if (bitmap != null) {
+                                        Box(
+                                            modifier = Modifier
+                                                .size(26.dp)
+                                                .clip(RoundedCornerShape(7.dp))
+                                                .background(Color.White)
+                                                .padding(3.dp),
+                                            contentAlignment = Alignment.Center,
+                                        ) {
+                                            Image(
+                                                bitmap = bitmap.asImageBitmap(),
+                                                contentDescription = shortcut.label,
+                                                modifier = Modifier.size(20.dp),
+                                            )
+                                        }
+                                    } else {
+                                        Icon(
+                                            imageVector = WebAppIconHelper.presetImageVector(shortcut.iconPresetId),
+                                            contentDescription = shortcut.label,
+                                            tint = onPrimaryColor,
+                                            modifier = Modifier.size(20.dp),
+                                        )
+                                    }
+                                }
+
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = shortcut.label,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                    Text(
+                                        text = shortcut.url,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                }
+
+                                IconButton(
+                                    onClick = { onPinToHome(shortcut, primaryColor.toArgb()) },
+                                    modifier = Modifier.size(36.dp),
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.AddToHomeScreen,
+                                        contentDescription = stringResource(R.string.webapp_pin_as_webapp),
+                                        tint = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.size(18.dp),
+                                    )
+                                }
+                                IconButton(
+                                    onClick = { onEdit(shortcut) },
+                                    modifier = Modifier.size(36.dp),
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Edit,
+                                        contentDescription = stringResource(R.string.webapp_edit_title),
+                                        modifier = Modifier.size(18.dp),
+                                    )
+                                }
+                                IconButton(
+                                    onClick = { onDelete(shortcut) },
+                                    modifier = Modifier.size(36.dp),
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Delete,
+                                        contentDescription = stringResource(R.string.zx_vault_delete),
+                                        modifier = Modifier.size(18.dp),
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
             }

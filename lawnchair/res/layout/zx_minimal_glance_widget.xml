@@ -35,6 +35,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
+                android:contentDescription="@string/zx_widget_a11y_open_calendar"
                 android:ellipsize="end"
                 android:format12Hour="EEE, d MMM"
                 android:format24Hour="EEE, d MMM"
@@ -57,7 +58,8 @@
                     android:id="@+id/zx_glance_battery_icon"
                     android:layout_width="16dp"
                     android:layout_height="16dp"
-                    android:contentDescription="@string/zx_minimal_glance_battery_desc"
+                    android:contentDescription="@null"
+                    android:importantForAccessibility="no"
                     android:src="@drawable/ic_zx_battery" />
 
                 <TextView
@@ -87,6 +89,7 @@
             android:id="@+id/zx_glance_clock"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:contentDescription="@string/zx_widget_a11y_open_clock"
             android:ellipsize="end"
             android:fontFamily="sans-serif-light"
             android:format12Hour="hh:mm"

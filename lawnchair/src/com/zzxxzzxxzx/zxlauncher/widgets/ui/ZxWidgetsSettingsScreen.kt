@@ -1,13 +1,13 @@
 package com.zzxxzzxxzx.zxlauncher.widgets.ui
 
 import android.widget.Toast
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
@@ -20,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import app.lawnchair.ui.preferences.LocalIsExpandedScreen
 import app.lawnchair.ui.preferences.components.controls.ClickablePreference
@@ -57,23 +58,22 @@ fun ZxWidgetsSettingsScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clickable {
-                            scope.launch {
-                                ZxWidgetPreferences.setGlobalRefreshInterval(context, option)
-                                WidgetUpdateScheduler.sync(context)
-                            }
-                        }
+                        .selectable(
+                            selected = selectedInterval == option,
+                            role = Role.RadioButton,
+                            onClick = {
+                                scope.launch {
+                                    ZxWidgetPreferences.setGlobalRefreshInterval(context, option)
+                                    WidgetUpdateScheduler.sync(context)
+                                }
+                            },
+                        )
                         .padding(horizontal = 16.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     RadioButton(
                         selected = selectedInterval == option,
-                        onClick = {
-                            scope.launch {
-                                ZxWidgetPreferences.setGlobalRefreshInterval(context, option)
-                                WidgetUpdateScheduler.sync(context)
-                            }
-                        },
+                        onClick = null,
                     )
                     Spacer(modifier = Modifier.width(8.dp))
                     Column(modifier = Modifier.weight(1f)) {

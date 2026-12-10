@@ -631,4 +631,141 @@
     <string name="smart_battery_saver_title">โหมดประหยัดพลังงานอัจฉริยะ</string>
     <string name="smart_battery_saver_description">ระงับแสงขอบจอชั่วคราวและปรับวิดเจ็ตทั้ง 9 แบบให้อัปเดตเฉพาะตอนเปิดหน้าจออัตโนมัติเมื่อแบตเตอรี่ต่ำกว่า 20% หรือเปิดโหมดประหยัดแบตเตอรี่</string>
     <string name="smart_battery_saver_active_desc">กำลังทำงาน — ระงับแสงขอบจอและปรับวิดเจ็ตให้อัปเดตเฉพาะตอนเปิดหน้าจอจนกว่าจะชาร์จหรือแบตเตอรี่ ≥ 20%</string>
+
+    <!-- Adaptive Landscape & Large-Screen Mode -->
+    <string name="adaptive_layout_title">ผังหน้าจอแยกตามแนวหมุน</string>
+    <string name="adaptive_layout_subtitle_enabled">ผังแนวนอน %1$d×%2$d</string>
+    <string name="adaptive_layout_subtitle_disabled">ตั้งค่าจำนวนกริดและขนาดไอคอนแยกสำหรับแนวนอนและจอใหญ่</string>
+    <string name="adaptive_layout_status_landscape_active">กำลังใช้ผังแนวนอนและจอใหญ่</string>
+    <string name="adaptive_layout_status_portrait_active">กำลังใช้ผังแนวตั้ง</string>
+    <string name="adaptive_layout_status_summary">แนวตั้ง %1$d×%2$d  •  แนวนอน %3$d×%4$d</string>
+    <string name="adaptive_layout_enable_title">เปิดใช้ผังหน้าจอแยกตามแนวหมุน</string>
+    <string name="adaptive_layout_enable_description">สลับจำนวนคอลัมน์ แถว และขนาดไอคอนอัตโนมัติเมื่อหมุนเป็นแนวนอนหรือใช้งานบนหน้าจอใหญ่</string>
+    <string name="adaptive_layout_large_screen_title">ใช้งานกับแท็บเล็ตและจอนอก</string>
+    <string name="adaptive_layout_large_screen_description">เปิดใช้ผังหน้าจอขยายอัตโนมัติเมื่อแสดงผลบนแท็บเล็ตหรือจอภายนอก (600dp ขึ้นไป)</string>
+    <string name="adaptive_layout_nav_rail_title">แถบนำทางด้านข้างในลิ้นชักแอป</string>
+    <string name="adaptive_layout_nav_rail_description">ย้ายแท็บหมวดหมู่ในลิ้นชักแอปไปแสดงเป็นแถบด้านข้างอัตโนมัติเมื่อหมุนแนวนอน เพื่อเพิ่มพื้นที่แสดงไอคอนในแนวตั้ง</string>
+    <string name="adaptive_layout_landscape_section">แนวนอน / แท็บเล็ต / จอนอก</string>
+    <string name="adaptive_layout_portrait_section">แนวตั้ง</string>
+    <string name="adaptive_layout_applied_toast">บันทึกและใช้การตั้งค่าผังหน้าจอเรียบร้อยแล้ว</string>
+
+    <!-- Web App Shortcuts & Quick Pinning -->
+    <string name="webapp_settings_title">ทางลัดเว็บแอป</string>
+    <string name="webapp_settings_description">สร้าง ปรับแต่ง และปักหมุดลิงก์เว็บลงหน้าจอหลักหรือแท็บหมวดหมู่ในลิ้นชักแอป</string>
+    <string name="webapp_vault_tab_title">เว็บแอป</string>
+    <string name="webapp_create_title">สร้างทางลัดเว็บแอป</string>
+    <string name="webapp_edit_title">แก้ไขทางลัดเว็บแอป</string>
+    <string name="webapp_create_button">สร้างทางลัดเว็บแอปใหม่</string>
+    <string name="webapp_list_empty">ยังไม่มีทางลัดเว็บแอป กดสร้างด้านบนหรือกดปักหมุดจากลิงก์ในประวัติคลิปบอร์ดได้ทันที</string>
+    <string name="webapp_pin_as_webapp">ปักหมุดเป็นเว็บแอป</string>
+    <string name="webapp_url_label">ลิงก์เว็บไซต์ (URL)</string>
+    <string name="webapp_label_title">ชื่อทางลัด</string>
+    <string name="webapp_label_hint">เช่น ข่าว, งาน, เมล</string>
+    <string name="webapp_icon_section">รูปแบบไอคอน</string>
+    <string name="webapp_color_section">สีพื้นหลัง</string>
+    <string name="webapp_browser_section">เปิดด้วย</string>
+    <string name="webapp_browser_custom_tabs">Custom Tabs</string>
+    <string name="webapp_browser_default">ค่าเริ่มต้นของระบบ</string>
+    <string name="webapp_drawer_tabs_section">แสดงในแท็บหมวดหมู่ลิ้นชักแอป</string>
+    <string name="webapp_drawer_strip_title">เว็บแอป</string>
+    <string name="webapp_fetch_favicon">ดึงไอคอนเว็บ</string>
+    <string name="webapp_use_preset_icon">ใช้ไอคอนระบบ</string>
+    <string name="webapp_favicon_not_found">ไม่สามารถดึงไอคอนของเว็บไซต์ได้ จะใช้ไอคอนมาตรฐานแทน</string>
+    <string name="webapp_save_and_pin">บันทึกและปักหมุดลงหน้าโฮม</string>
+    <string name="webapp_save_only">บันทึก</string>
+    <string name="webapp_pin_requested_toast">ส่งทางลัดเว็บแอปไปยังหน้าจอหลักแล้ว</string>
+    <string name="webapp_pin_fallback_title">ไม่สามารถปักหมุดลงหน้าโฮมได้อัตโนมัติ</string>
+    <string name="webapp_pin_fallback_message">บันทึกเว็บแอปของคุณเรียบร้อยแล้ว หากระบบไม่อนุญาตให้ปักหมุดโดยตรง โปรดตรวจสอบว่าไม่ได้ล็อกผังหน้าจอและตั้งเป็นหน้าจอหลักเริ่มต้น หรือเปิดใช้งานได้ทันทีจากคลังข้อมูลอัจฉริยะและแท็บหมวดหมู่ในลิ้นชักแอป</string>
+    <string name="webapp_open_failed">ไม่สามารถเปิดลิงก์เว็บไซต์นี้ได้</string>
+
+    <!-- In-App Updater Phase 2 (Importance Badges, Structured Release Notes & APK Verification) -->
+    <string name="zx_updater_status_up_to_date_cd">แอปเป็นเวอร์ชันล่าสุดแล้ว</string>
+    <string name="zx_updater_badge_recommended">แนะนำให้อัปเดต</string>
+    <string name="zx_updater_badge_critical_fix">แก้ไขบั๊กสำคัญ</string>
+    <string name="zx_updater_release_date">วันที่ปล่อย: %1$s</string>
+    <string name="zx_updater_notes_added">ฟีเจอร์ใหม่</string>
+    <string name="zx_updater_notes_improved">ปรับปรุง</string>
+    <string name="zx_updater_notes_fixed">แก้ไขบั๊ก</string>
+    <string name="zx_updater_verifying_label">กำลังตรวจสอบความสมบูรณ์และลายเซ็นไฟล์ APK…</string>
+    <string name="zx_updater_verifying_short">กำลังตรวจสอบ…</string>
+    <string name="zx_updater_verified_badge">ยืนยันแล้ว</string>
+    <string name="zx_updater_verified_status">ตรวจสอบความถูกต้องของไฟล์สำเร็จ (Verified)</string>
+    <string name="zx_updater_verified_sha256">SHA-256: %1$s</string>
+    <string name="zx_updater_verify_error_package_mismatch">ตรวจสอบไม่ผ่าน: ชื่อแพ็กเกจไฟล์ APK ไม่ตรงกัน ลบไฟล์ทิ้งเพื่อความปลอดภัยแล้ว</string>
+    <string name="zx_updater_verify_error_signature">ตรวจสอบไม่ผ่าน: ไม่พบลายเซ็นหรือลายเซ็นไฟล์ APK ไม่ตรงกัน ลบไฟล์ทิ้งเพื่อความปลอดภัยแล้ว</string>
+    <string name="zx_updater_verify_error_version">ตรวจสอบไม่ผ่าน: เลขเวอร์ชันไฟล์ APK ไม่ถูกต้องหรือเก่ากว่าเวอร์ชันที่ติดตั้ง ลบไฟล์ทิ้งเพื่อความปลอดภัยแล้ว</string>
+    <string name="zx_updater_verify_error_corrupt">ตรวจสอบไม่ผ่าน: ไฟล์ APK เสียหายหรือไม่สามารถอ่านได้ ลบไฟล์ทิ้งเพื่อความปลอดภัยแล้ว</string>
+
+    <!-- Permission & Privacy Audit -->
+    <string name="privacy_audit_title">ตรวจสอบสิทธิ์และความเป็นส่วนตัว</string>
+    <string name="privacy_audit_description">สแกนแอปที่ได้รับสิทธิ์เข้าถึงข้อมูลสำคัญ เช่น ตำแหน่งที่ตั้ง กล้อง ไมโครโฟน รายชื่อติดต่อ และการติดตั้งแอปภายนอก</string>
+    <string name="privacy_audit_rescan">สแกนอีกครั้ง</string>
+    <string name="privacy_audit_summary_title">สแกนสิทธิ์แอปแบบทันที</string>
+    <string name="privacy_audit_summary_stats">พบ %1$d แอปที่มีสิทธิ์สำคัญ จากทั้งหมด %2$d แอปที่สแกน</string>
+    <string name="privacy_audit_scanning">กำลังสแกนแอปที่ติดตั้งในเครื่อง…</string>
+    <string name="privacy_audit_include_system_apps">รวมแอประบบ</string>
+    <string name="privacy_audit_app_count">%1$d แอป</string>
+    <string name="privacy_audit_expand_category">ขยาย %1$s</string>
+    <string name="privacy_audit_collapse_category">ย่อ %1$s</string>
+    <string name="privacy_audit_category_empty">ไม่พบแอปที่ได้รับสิทธิ์ในหมวดหมู่นี้</string>
+    <string name="privacy_audit_add_to_protected">ส่งเข้าพื้นที่ปกป้องแอป</string>
+    <string name="privacy_audit_already_protected">ปกป้องแล้ว</string>
+    <string name="privacy_audit_added_to_protected_toast">เพิ่ม %1$s เข้าพื้นที่ปกป้องแอปแล้ว</string>
+    <string name="privacy_audit_manage_permissions">จัดการสิทธิ์</string>
+    <string name="privacy_audit_cat_location">ตำแหน่งที่ตั้ง (GPS)</string>
+    <string name="privacy_audit_cat_location_desc">แอปที่ได้รับอนุญาตให้เข้าถึงตำแหน่งที่ตั้ง</string>
+    <string name="privacy_audit_cat_camera">กล้อง</string>
+    <string name="privacy_audit_cat_camera_desc">แอปที่ได้รับอนุญาตให้ถ่ายภาพและวิดีโอ</string>
+    <string name="privacy_audit_cat_microphone">ไมโครโฟน</string>
+    <string name="privacy_audit_cat_microphone_desc">แอปที่ได้รับอนุญาตให้บันทึกเสียง</string>
+    <string name="privacy_audit_cat_contacts">รายชื่อติดต่อ</string>
+    <string name="privacy_audit_cat_contacts_desc">แอปที่ได้รับอนุญาตให้อ่านหรือแก้ไขรายชื่อติดต่อ</string>
+    <string name="privacy_audit_cat_install_unknown">สิทธิ์ติดตั้งแอปภายนอก</string>
+    <string name="privacy_audit_cat_install_unknown_desc">แอปที่ได้รับอนุญาตให้ติดตั้งไฟล์ APK จากภายนอก</string>
+
+    <!-- Widget Accessibility (TalkBack) -->
+    <string name="zx_widget_a11y_open_calendar">เปิดปฏิทิน</string>
+    <string name="zx_widget_a11y_open_clock">เปิดนาฬิกาและนาฬิกาปลุก</string>
+    <string name="zx_widget_a11y_analog_clock">นาฬิกาเข็ม แตะเพื่อเปิดแอปนาฬิกา</string>
+    <string name="zx_widget_a11y_battery_gauge">สถานะแบตเตอรี่ แตะเพื่อเปิดการตั้งค่าแบตเตอรี่</string>
+    <string name="zx_widget_a11y_system_monitor">ตรวจสอบระบบ: แบตเตอรี่ แรม และพื้นที่จัดเก็บ</string>
+    <string name="zx_widget_a11y_toggle_wifi">เปิดการตั้งค่า Wi-Fi</string>
+    <string name="zx_widget_a11y_toggle_bluetooth">เปิดการตั้งค่าบลูทูธ</string>
+    <string name="zx_widget_a11y_toggle_sound">เปิดการตั้งค่าเสียง</string>
+    <string name="zx_widget_a11y_toggle_settings">เปิดการตั้งค่าลอนเชอร์</string>
+
+    <!-- Universal Background Blur & Adaptive Text Contrast -->
+    <string name="universal_blur_title">ความเบลอพื้นหลังและสีข้อความ</string>
+    <string name="universal_blur_summary">ปรับความเบลอพื้นหลังแบบเนียนสมูท ลดแสงอัตโนมัติ และปรับสีตัวหนังสือให้อ่านง่ายตลอดเวลา</string>
+    <string name="universal_blur_preview_section">พรีวิวความเบลอและสีตัวหนังสือเรียลไทม์</string>
+    <string name="universal_blur_master_section">ทั่วไป</string>
+    <string name="universal_blur_enable_title">เปิดใช้งานระบบเบลอพื้นหลังแบบยูนิเวอร์แซล</string>
+    <string name="universal_blur_enable_desc">เบลอและลดแสงพื้นหลังอย่างนุ่มนวลทั้งหน้าหลัก หน้ารวมแอป โฟลเดอร์ และคลังข้อมูลอัจฉริยะ (หยุดทันทีเมื่อปิดจอหรือเปิดประหยัดแบต)</string>
+    <string name="universal_blur_adaptive_text_title">ปรับสีตัวหนังสือและเงาขอบอัตโนมัติ</string>
+    <string name="universal_blur_adaptive_text_desc">สลับสีชื่อแอป นาฬิกา และข้อความเป็นสีขาวหรือสีเข้มพร้อมเงาขอบบางๆ อัตโนมัติตามความสว่างหลังเบลอและลดแสง</string>
+    <string name="universal_blur_profiles_section">ระดับความเบลอแยกตามหน้า</string>
+    <string name="universal_blur_home_title">ความเบลอหน้าจอหลัก</string>
+    <string name="universal_blur_home_desc">ปรับความเบลอภาพพื้นหลังบนหน้าจอหลัก</string>
+    <string name="universal_blur_drawer_title">ความเบลอหน้ารวมแอป</string>
+    <string name="universal_blur_drawer_desc">ไล่ระดับความเบลออัตโนมัติอย่างนุ่มนวลตามระยะปัดนิ้วเปิดหน้ารวมแอป</string>
+    <string name="universal_blur_folder_vault_title">ความเบลอโฟลเดอร์และคลังข้อมูลอัจฉริยะ</string>
+    <string name="universal_blur_folder_vault_desc">เบลอฉากหลังสไตล์ Glassmorphism เมื่อเปิดโฟลเดอร์หรือแผงเครื่องมือ</string>
+    <string name="universal_blur_dimming_section">ลดแสงวอลเปเปอร์อัตโนมัติ</string>
+    <string name="universal_blur_night_dim_title">ระดับความมืดพื้นหลัง</string>
+    <string name="universal_blur_night_dim_desc">ลดความสว่างวอลเปเปอร์พร้อมชั้นกันรอยชั้นสีสำหรับจอ OLED (0–70%)</string>
+    <string name="universal_blur_auto_dim_dark_title">ลดแสงอัตโนมัติในโหมดมืด</string>
+    <string name="universal_blur_auto_dim_dark_desc">ลดความสว่างพื้นหลังอัตโนมัติเฉพาะเมื่อระบบเปิดใช้งานโหมดมืด</string>
+    <string name="universal_blur_preview_date_sample">พฤหัสบดี 10 ธ.ค.</string>
+    <string name="universal_blur_preview_app_camera">กล้อง</string>
+    <string name="universal_blur_preview_app_photos">รูปภาพ</string>
+    <string name="universal_blur_preview_app_messages">ข้อความ</string>
+    <string name="universal_blur_preview_app_music">เพลง</string>
+    <string name="universal_blur_preview_search_apps">ค้นหาแอป…</string>
+    <string name="universal_blur_preview_folder_name">แอปประจำวัน</string>
+    <string name="universal_blur_mode_home">หน้าหลัก</string>
+    <string name="universal_blur_mode_drawer">หน้ารวมแอป</string>
+    <string name="universal_blur_mode_folder">โฟลเดอร์</string>
+    <string name="universal_blur_mode_night">โหมดกลางคืน</string>
+    <string name="universal_blur_contrast_light_text">ตัวอักษรสีสว่าง</string>
+    <string name="universal_blur_contrast_dark_text">ตัวอักษรสีเข้ม</string>
 </resources>

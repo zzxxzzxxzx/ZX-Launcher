@@ -18,6 +18,7 @@
         android:id="@+id/zx_calendar_card_target"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:contentDescription="@string/zx_widget_a11y_open_calendar"
         android:gravity="center_vertical"
         android:orientation="vertical"
         android:paddingHorizontal="18dp"

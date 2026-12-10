@@ -32,6 +32,8 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -64,6 +66,7 @@ import app.lawnchair.util.appsState
 import com.android.launcher3.R
 import com.zzxxzzxxzx.zxlauncher.tabs.AppDrawerAutoCategorizer
 import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXHaptics
+import com.zzxxzzxxzx.zxlauncher.webapps.WebAppRepository
 import java.util.UUID
 import kotlinx.coroutines.launch
 
@@ -393,14 +396,30 @@ fun SelectAppsForDrawerTab(
     modifier: Modifier = Modifier,
 ) {
     val prefs2 = preferenceManager2()
+    val context = LocalContext.current
     val tabsAdapter = prefs2.appDrawerTabs.getAdapter()
     val tabs = tabsAdapter.state.value
     val tab = tabs.firstOrNull { it.id == tabId }
+
+    LaunchedEffect(Unit) {
+        WebAppRepository.ensureLoaded(context)
+    }
+    val allWebApps by WebAppRepository.shortcuts.collectAsState()
 
     val apps by appsState()
     var searchQuery by remember { mutableStateOf("") }
 
     val selectedPackages = tab?.packageNames ?: emptySet()
+    val filteredWebApps = remember(allWebApps, searchQuery) {
+        if (searchQuery.isBlank()) {
+            allWebApps
+        } else {
+            allWebApps.filter {
+                it.label.contains(searchQuery, ignoreCase = true) ||
+                    it.url.contains(searchQuery, ignoreCase = true)
+            }
+        }
+    }
     val filteredApps = remember(apps, searchQuery) {
         if (searchQuery.isBlank()) {
             apps
@@ -484,9 +503,50 @@ fun SelectAppsForDrawerTab(
                 }
             }
 
+            if (filteredWebApps.isNotEmpty() && tab != null) {
+                preferenceGroupItems(
+                    items = filteredWebApps,
+                    isFirstChild = true,
+                    heading = { stringResource(R.string.webapp_drawer_strip_title) },
+                ) { _, webApp ->
+                    val checked = tab.id in webApp.drawerTabIds
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        ClickablePreference(
+                            label = webApp.label,
+                            subtitle = webApp.url,
+                            modifier = Modifier.weight(1f),
+                            onClick = {
+                                WebAppRepository.setTabMembership(
+                                    context = context,
+                                    shortcutId = webApp.id,
+                                    tabId = tab.id,
+                                    included = !checked,
+                                )
+                            },
+                        )
+                        Checkbox(
+                            checked = checked,
+                            onCheckedChange = { next ->
+                                WebAppRepository.setTabMembership(
+                                    context = context,
+                                    shortcutId = webApp.id,
+                                    tabId = tab.id,
+                                    included = next,
+                                )
+                            },
+                        )
+                    }
+                }
+            }
+
             preferenceGroupItems(
                 items = filteredApps,
-                isFirstChild = true,
+                isFirstChild = filteredWebApps.isEmpty(),
             ) { _, app ->
                 val pkg = app.key.componentName.packageName
                 val checked = pkg in selectedPackages

@@ -14,6 +14,7 @@ import com.android.launcher3.dagger.LauncherAppComponent
 import com.android.launcher3.dagger.LauncherAppSingleton
 import com.android.launcher3.util.DaggerSingletonObject
 import com.android.launcher3.util.SafeCloseable
+import com.zzxxzzxxzx.zxlauncher.adaptive.AdaptiveLayoutStorage
 import javax.inject.Inject
 
 @LauncherAppSingleton
@@ -33,7 +34,17 @@ class DeviceProfileOverrides @Inject constructor(
             gridInfo to option.name
         }
 
-    fun getGridInfo() = DBGridInfo(prefs)
+    fun getGridInfo(): DBGridInfo {
+        if (AdaptiveLayoutStorage.isAdaptiveGridActive(context)) {
+            val adaptive = AdaptiveLayoutStorage.ensureLoaded(context)
+            return DBGridInfo(
+                numHotseatColumns = adaptive.landscapeHotseatColumns,
+                numRows = adaptive.landscapeRows,
+                numColumns = adaptive.landscapeColumns,
+            )
+        }
+        return DBGridInfo(prefs)
+    }
 
     fun getGridInfo(gridName: String) = predefinedGrids
         .first { it.second == gridName }
@@ -60,6 +71,7 @@ class DeviceProfileOverrides @Inject constructor(
         deviceType: Int,
         previewOverrides: PreviewOverrides? = null,
     ) = Options(
+        context = context,
         prefs = prefs,
         prefs2 = preferenceManager2,
         defaultGrid = defaultGrid,
@@ -97,6 +109,7 @@ class DeviceProfileOverrides @Inject constructor(
         val numFolderColumns: Int,
 
         val iconSizeFactor: Float,
+        val landscapeIconSizeFactor: Float = iconSizeFactor,
         val allAppsIconSizeFactor: Float,
         val allAppsIconTextSizeFactor: Float,
 
@@ -111,6 +124,7 @@ class DeviceProfileOverrides @Inject constructor(
         val foldableDatabaseAllAppsColumns: Int = -1,
     ) {
         constructor(
+            context: Context,
             prefs: PreferenceManager,
             prefs2: PreferenceManager2,
             defaultGrid: InvariantDeviceProfile.GridOption,
@@ -122,6 +136,10 @@ class DeviceProfileOverrides @Inject constructor(
             numFolderColumns = prefs2.folderColumns.firstCached(gridOption = defaultGrid),
 
             iconSizeFactor = prefs2.homeIconSizeFactor.firstCached(),
+            landscapeIconSizeFactor = run {
+                val adaptive = AdaptiveLayoutStorage.ensureLoaded(context)
+                if (adaptive.enabled) adaptive.landscapeIconSizeFactor else prefs2.homeIconSizeFactor.firstCached()
+            },
             allAppsIconSizeFactor = prefs2.drawerIconSizeFactor.firstCached(),
             allAppsIconTextSizeFactor =
             if (prefs2.showIconLabelsInDrawer.firstCached()) {
@@ -182,9 +200,9 @@ class DeviceProfileOverrides @Inject constructor(
 
             // apply icon and text size
             idp.iconSize[INDEX_DEFAULT] *= iconSizeFactor
-            idp.iconSize[INDEX_LANDSCAPE] *= iconSizeFactor
+            idp.iconSize[INDEX_LANDSCAPE] *= landscapeIconSizeFactor
             idp.iconSize[INDEX_TWO_PANEL_PORTRAIT] *= iconSizeFactor
-            idp.iconSize[INDEX_TWO_PANEL_LANDSCAPE] *= iconSizeFactor
+            idp.iconSize[INDEX_TWO_PANEL_LANDSCAPE] *= landscapeIconSizeFactor
 
             idp.allAppsIconSize[INDEX_DEFAULT] *= allAppsIconSizeFactor
             idp.allAppsIconSize[INDEX_LANDSCAPE] *= allAppsIconSizeFactor

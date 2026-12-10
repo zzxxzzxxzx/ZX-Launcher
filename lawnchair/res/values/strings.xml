@@ -1692,4 +1692,141 @@
     <string name="smart_battery_saver_title">Smart Battery Saver</string>
     <string name="smart_battery_saver_description">Automatically pause Edge Glow and switch all 9 widgets to Screen-On Only below 20% battery or in system Battery Saver</string>
     <string name="smart_battery_saver_active_desc">Active — Edge Glow paused and widgets set to Screen-On Only until charging or ≥ 20% battery</string>
+
+    <!-- Adaptive Landscape & Large-Screen Mode -->
+    <string name="adaptive_layout_title">Adaptive Landscape Grid</string>
+    <string name="adaptive_layout_subtitle_enabled">Landscape grid %1$d×%2$d</string>
+    <string name="adaptive_layout_subtitle_disabled">Use separate grid and icon sizes for landscape &amp; large screens</string>
+    <string name="adaptive_layout_status_landscape_active">Landscape &amp; Large-Screen layout active</string>
+    <string name="adaptive_layout_status_portrait_active">Portrait layout active</string>
+    <string name="adaptive_layout_status_summary">Portrait %1$d×%2$d  •  Landscape %3$d×%4$d</string>
+    <string name="adaptive_layout_enable_title">Enable Adaptive Landscape Grid</string>
+    <string name="adaptive_layout_enable_description">Automatically switch grid columns, rows, and icon size when rotating to landscape or using a large screen</string>
+    <string name="adaptive_layout_large_screen_title">Apply on Tablets &amp; External Displays</string>
+    <string name="adaptive_layout_large_screen_description">Also activate the expanded layout on tablets and external displays (600dp+)</string>
+    <string name="adaptive_layout_nav_rail_title">Landscape Navigation Rail</string>
+    <string name="adaptive_layout_nav_rail_description">Move App Drawer Custom Tabs to a side navigation rail in landscape mode to maximize vertical app space</string>
+    <string name="adaptive_layout_landscape_section">Landscape &amp; Large Screen</string>
+    <string name="adaptive_layout_portrait_section">Portrait</string>
+    <string name="adaptive_layout_applied_toast">Adaptive layout settings applied</string>
+
+    <!-- Web App Shortcuts & Quick Pinning -->
+    <string name="webapp_settings_title">Web App Shortcuts</string>
+    <string name="webapp_settings_description">Create, customize, and pin web links to your Home Screen or App Drawer tabs</string>
+    <string name="webapp_vault_tab_title">Web Apps</string>
+    <string name="webapp_create_title">Create Web App</string>
+    <string name="webapp_edit_title">Edit Web App</string>
+    <string name="webapp_create_button">Create New Web App Shortcut</string>
+    <string name="webapp_list_empty">No Web App shortcuts yet. Create one above or pin any link from Clipboard History.</string>
+    <string name="webapp_pin_as_webapp">Pin as Web App</string>
+    <string name="webapp_url_label">Website URL</string>
+    <string name="webapp_label_title">Shortcut Name</string>
+    <string name="webapp_label_hint">e.g. News, Dashboard, Mail</string>
+    <string name="webapp_icon_section">Icon Style</string>
+    <string name="webapp_color_section">Background Color</string>
+    <string name="webapp_browser_section">Open With</string>
+    <string name="webapp_browser_custom_tabs">Custom Tabs</string>
+    <string name="webapp_browser_default">System Default</string>
+    <string name="webapp_drawer_tabs_section">Show in App Drawer Tabs</string>
+    <string name="webapp_drawer_strip_title">Web Apps</string>
+    <string name="webapp_fetch_favicon">Fetch Favicon</string>
+    <string name="webapp_use_preset_icon">Use Icon</string>
+    <string name="webapp_favicon_not_found">Could not fetch site icon. Using preset icon instead.</string>
+    <string name="webapp_save_and_pin">Save &amp; Pin to Home Screen</string>
+    <string name="webapp_save_only">Save</string>
+    <string name="webapp_pin_requested_toast">Web App shortcut sent to Home Screen</string>
+    <string name="webapp_pin_fallback_title">Home Screen Pinning Unavailable</string>
+    <string name="webapp_pin_fallback_message">Your Web App was saved! If the system did not allow pinning directly, make sure your launcher is unlocked and set as the default Home app, or access it anytime from Smart App Vault and App Drawer Custom Tabs.</string>
+    <string name="webapp_open_failed">Unable to open this web link</string>
+
+    <!-- In-App Updater Phase 2 (Importance Badges, Structured Release Notes & APK Verification) -->
+    <string name="zx_updater_status_up_to_date_cd">App is up to date</string>
+    <string name="zx_updater_badge_recommended">Recommended Update</string>
+    <string name="zx_updater_badge_critical_fix">Important Fix</string>
+    <string name="zx_updater_release_date">Released: %1$s</string>
+    <string name="zx_updater_notes_added">Added</string>
+    <string name="zx_updater_notes_improved">Improved</string>
+    <string name="zx_updater_notes_fixed">Fixed</string>
+    <string name="zx_updater_verifying_label">Verifying APK integrity and signature…</string>
+    <string name="zx_updater_verifying_short">Verifying…</string>
+    <string name="zx_updater_verified_badge">Verified</string>
+    <string name="zx_updater_verified_status">File verified successfully (Verified)</string>
+    <string name="zx_updater_verified_sha256">SHA-256: %1$s</string>
+    <string name="zx_updater_verify_error_package_mismatch">Verification failed: APK package ID does not match. File deleted for safety.</string>
+    <string name="zx_updater_verify_error_signature">Verification failed: APK signing certificate is missing or does not match. File deleted for safety.</string>
+    <string name="zx_updater_verify_error_version">Verification failed: APK version is invalid or older than installed version. File deleted for safety.</string>
+    <string name="zx_updater_verify_error_corrupt">Verification failed: Downloaded APK is corrupted or unreadable. File deleted for safety.</string>
+
+    <!-- Permission & Privacy Audit -->
+    <string name="privacy_audit_title">Permission &amp; Privacy Audit</string>
+    <string name="privacy_audit_description">Scan installed apps with sensitive permissions such as Location, Camera, Microphone, Contacts, and Unknown App Installs</string>
+    <string name="privacy_audit_rescan">Scan again</string>
+    <string name="privacy_audit_summary_title">On-Demand Privacy Scan</string>
+    <string name="privacy_audit_summary_stats">%1$d apps with sensitive permissions out of %2$d scanned apps</string>
+    <string name="privacy_audit_scanning">Scanning installed apps…</string>
+    <string name="privacy_audit_include_system_apps">Include system apps</string>
+    <string name="privacy_audit_app_count">%1$d apps</string>
+    <string name="privacy_audit_expand_category">Expand %1$s</string>
+    <string name="privacy_audit_collapse_category">Collapse %1$s</string>
+    <string name="privacy_audit_category_empty">No apps found with this permission.</string>
+    <string name="privacy_audit_add_to_protected">Add to Protected Apps</string>
+    <string name="privacy_audit_already_protected">Protected</string>
+    <string name="privacy_audit_added_to_protected_toast">Added %1$s to Protected Apps</string>
+    <string name="privacy_audit_manage_permissions">Manage Permissions</string>
+    <string name="privacy_audit_cat_location">Location (GPS)</string>
+    <string name="privacy_audit_cat_location_desc">Apps allowed to access precise or approximate location</string>
+    <string name="privacy_audit_cat_camera">Camera</string>
+    <string name="privacy_audit_cat_camera_desc">Apps allowed to capture photos and video</string>
+    <string name="privacy_audit_cat_microphone">Microphone</string>
+    <string name="privacy_audit_cat_microphone_desc">Apps allowed to record audio</string>
+    <string name="privacy_audit_cat_contacts">Contacts</string>
+    <string name="privacy_audit_cat_contacts_desc">Apps allowed to read or modify your contacts</string>
+    <string name="privacy_audit_cat_install_unknown">Install Unknown Apps</string>
+    <string name="privacy_audit_cat_install_unknown_desc">Apps allowed to install external APK packages</string>
+
+    <!-- Widget Accessibility (TalkBack) -->
+    <string name="zx_widget_a11y_open_calendar">Open Calendar</string>
+    <string name="zx_widget_a11y_open_clock">Open Clock and Alarms</string>
+    <string name="zx_widget_a11y_analog_clock">Analog Clock, tap to open Clock</string>
+    <string name="zx_widget_a11y_battery_gauge">Battery status, tap to open battery settings</string>
+    <string name="zx_widget_a11y_system_monitor">System Monitor: Battery, RAM, and Storage</string>
+    <string name="zx_widget_a11y_toggle_wifi">Open Wi-Fi settings</string>
+    <string name="zx_widget_a11y_toggle_bluetooth">Open Bluetooth settings</string>
+    <string name="zx_widget_a11y_toggle_sound">Open Sound settings</string>
+    <string name="zx_widget_a11y_toggle_settings">Open Launcher settings</string>
+
+    <!-- Universal Background Blur & Adaptive Text Contrast -->
+    <string name="universal_blur_title">Background Blur &amp; Contrast</string>
+    <string name="universal_blur_summary">Ultra-smooth background blur, night dimming, and auto-readable text</string>
+    <string name="universal_blur_preview_section">Live Blur &amp; Contrast Preview</string>
+    <string name="universal_blur_master_section">General</string>
+    <string name="universal_blur_enable_title">Enable Universal Background Blur</string>
+    <string name="universal_blur_enable_desc">Hardware-accelerated smooth blur and dimming across Home, Drawer, Folders, and Smart App Vault (pauses on screen off &amp; Battery Saver)</string>
+    <string name="universal_blur_adaptive_text_title">Adaptive Text Contrast &amp; Soft Scrim</string>
+    <string name="universal_blur_adaptive_text_desc">Automatically switches app labels, clock, and drawer text between light and dark with a subtle soft shadow based on post-blur brightness</string>
+    <string name="universal_blur_profiles_section">Per-Context Blur Profiles</string>
+    <string name="universal_blur_home_title">Home Screen Blur</string>
+    <string name="universal_blur_home_desc">Background wallpaper blur intensity on the Home Screen</string>
+    <string name="universal_blur_drawer_title">App Drawer Blur</string>
+    <string name="universal_blur_drawer_desc">Smoothly interpolates while swiping open the App Drawer</string>
+    <string name="universal_blur_folder_vault_title">Folders &amp; Smart App Vault Blur</string>
+    <string name="universal_blur_folder_vault_desc">Glassmorphism backdrop blur behind Folders and Smart App Vault</string>
+    <string name="universal_blur_dimming_section">Smart Night Dimming</string>
+    <string name="universal_blur_night_dim_title">Wallpaper Dimming</string>
+    <string name="universal_blur_night_dim_desc">Anti-banding dithered dimming scrim to reduce glare on dark/OLED screens (0–70%)</string>
+    <string name="universal_blur_auto_dim_dark_title">Auto-Dim in Dark Mode</string>
+    <string name="universal_blur_auto_dim_dark_desc">Apply wallpaper dimming automatically only when system Dark Mode is enabled</string>
+    <string name="universal_blur_preview_date_sample">Thursday, Dec 10</string>
+    <string name="universal_blur_preview_app_camera">Camera</string>
+    <string name="universal_blur_preview_app_photos">Photos</string>
+    <string name="universal_blur_preview_app_messages">Messages</string>
+    <string name="universal_blur_preview_app_music">Music</string>
+    <string name="universal_blur_preview_search_apps">Search apps…</string>
+    <string name="universal_blur_preview_folder_name">Essentials</string>
+    <string name="universal_blur_mode_home">Home Screen</string>
+    <string name="universal_blur_mode_drawer">App Drawer</string>
+    <string name="universal_blur_mode_folder">Folder</string>
+    <string name="universal_blur_mode_night">Night Mode</string>
+    <string name="universal_blur_contrast_light_text">Light Text</string>
+    <string name="universal_blur_contrast_dark_text">Dark Text</string>
 </resources>

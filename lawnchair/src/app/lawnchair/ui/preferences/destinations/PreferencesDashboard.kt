@@ -56,6 +56,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.core.content.getSystemService
 import app.lawnchair.LawnchairApp
@@ -94,6 +95,7 @@ import com.android.launcher3.BuildConfig
 import com.android.launcher3.R
 import com.android.launcher3.util.MSDLPlayerWrapper
 import com.google.android.msdl.data.model.MSDLToken
+import com.zzxxzzxxzx.zxlauncher.ui.accessibility.highContrastBorderStroke
 
 @Composable
 fun PreferencesDashboard(
@@ -135,7 +137,7 @@ fun PreferencesDashboard(
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp)
                 .clip(CircleShape)
-                .clickable {
+                .clickable(role = Role.Button) {
                     runCatching {
                         navController.navigate(SettingsSearch) {
                             launchSingleTop = true
@@ -144,6 +146,7 @@ fun PreferencesDashboard(
                 },
             shape = CircleShape,
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            border = highContrastBorderStroke(),
         ) {
             Row(
                 modifier = Modifier
@@ -154,7 +157,7 @@ fun PreferencesDashboard(
             ) {
                 Icon(
                     imageVector = Icons.Rounded.Search,
-                    contentDescription = stringResource(R.string.settings_search_placeholder),
+                    contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Text(

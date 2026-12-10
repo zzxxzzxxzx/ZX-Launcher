@@ -18,6 +18,7 @@
         android:id="@+id/zx_battery_gauge_target"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:contentDescription="@string/zx_widget_a11y_battery_gauge"
         android:gravity="center_vertical"
         android:orientation="vertical"
         android:paddingHorizontal="14dp"
@@ -33,7 +34,8 @@
                 android:id="@+id/zx_battery_gauge_icon"
                 android:layout_width="18dp"
                 android:layout_height="18dp"
-                android:contentDescription="@string/zx_widget_sysmon_battery"
+                android:contentDescription="@null"
+                android:importantForAccessibility="no"
                 android:src="@drawable/ic_zx_battery" />
 
             <TextView
