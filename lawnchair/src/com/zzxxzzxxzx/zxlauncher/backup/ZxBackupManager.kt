@@ -8,7 +8,6 @@ import app.lawnchair.backup.LawnchairBackup
 import app.lawnchair.preferences2.PreferenceManager2
 import com.android.launcher3.BuildConfig
 import com.android.launcher3.LauncherAppState
-import com.zzxxzzxxzx.zxlauncher.smartfolder.SmartFolderStorage
 import java.io.InputStream
 import kotlinx.coroutines.flow.first
 import kotlinx.serialization.encodeToString
@@ -62,7 +61,6 @@ object ZxBackupManager {
             gridRows = idp.numRows,
             drawerTabs = drawerTabsBackup,
             appLock = appLockBackup,
-            smartFolders = SmartFolderStorage.exportAll(context),
         )
     }
 
@@ -101,10 +99,6 @@ object ZxBackupManager {
                 prefs2.appLockHideNotifications.set(lockData.hideNotifications)
             }
         }
-    }
-
-    fun restoreSmartFolders(context: Context, metadata: ZxBackupMetadata?) {
-        SmartFolderStorage.restoreAll(context, metadata?.smartFolders)
     }
 
     fun resolveDisplayName(context: Context, uri: Uri): String? {

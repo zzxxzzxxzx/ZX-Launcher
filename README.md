@@ -47,10 +47,10 @@ Built-in, lightweight widgets with configurable transparency and JobScheduler up
 - **ล็อกแอป พื้นที่ลับ คลังแจ้งเตือน และสุขภาพดิจิทัล:** ปกป้องแอปส่วนตัวด้วยพื้นที่ลับพร้อมรหัสหลอก เก็บประวัติแจ้งเตือนแอปที่ล็อก และดูกราฟเวลาใช้งานย้อนหลัง 7 วันพร้อมตั้งโควต้ารายวันและโหมดโฟกัส
 
 ### 4. Smart Organization & Workspace / จัดระเบียบหน้าจอและลิ้นชักแอปอัจฉริยะ
-- **Smart Folders (2x2 / 3x3 Expanded Grid) & Auto-Group:** Expand Home Screen folders into direct-launch 2x2 or 3x3 grids, or automatically group standalone Home Screen apps into category folders without duplicates.
+- **Auto-Group Apps to Folder:** Automatically group standalone Home Screen apps into categorized folders without duplicates, while keeping standard Lawnchair 16 folders clean and stable.
 - **App Drawer Custom Tabs, Reordering, Hide Search Bar & Smart Auto-Categorize:** Organize apps into custom top/bottom tabs with an Expressive Spring sliding pill indicator, optionally hide the top App Drawer Search Bar with automatic `WindowInsets` adjustment, reorder custom tabs freely while keeping **All** pinned first, or auto-categorize all installed apps in one tap using Android's `ApplicationInfo.category` (Games, Social, Video/Audio, Productivity, etc.).
-- **Desktop Layout Lock & Auto-Pack Icons:** Prevent accidental icon dragging or widget removal with toast feedback, and auto-pack Home Screen icons to remove empty gaps while preserving widgets and Smart Folders.
-- **จัดหมวดหมู่แอปอัตโนมัติ โฟลเดอร์อัจฉริยะ & ล็อกผังหน้าจอ:** ขยายโฟลเดอร์เป็นตาราง 2x2/3x3 กดเปิดแอปได้ทันที แยกแท็บแอปอัตโนมัติในคลิกเดียว พร้อมสวิตช์ล็อกผังหน้าโฮมและปุ่มจัดเรียงไอคอนชิดขอบ
+- **Desktop Layout Lock & Auto-Pack Icons:** Prevent accidental icon dragging or widget removal with toast feedback, and auto-pack Home Screen icons to remove empty gaps while preserving widgets.
+- **จัดหมวดหมู่แอปอัตโนมัติ รวมกลุ่มลงโฟลเดอร์ & ล็อกผังหน้าจอ:** รวมกลุ่มไอคอนแอปบนหน้าโฮมลงโฟลเดอร์ตามหมวดหมู่อัตโนมัติ แยกแท็บแอปอัตโนมัติในคลิกเดียว พร้อมสวิตช์ล็อกผังหน้าโฮมและปุ่มจัดเรียงไอคอนชิดขอบ
 
 ### 5. Productivity & Performance Tools / เครื่องมือเพิ่มประสิทธิภาพและการทำงานด่วน
 - **Edge Sidebar & Quick Launch Pad:** Translucent edge handle on the Home Screen (with Android back-gesture exclusion handling) opening a floating Quick Launch Pad for favorite apps, Flashlight, Smart Vault, RAM Booster, and Notification Vault.
@@ -65,7 +65,7 @@ Built-in, lightweight widgets with configurable transparency and JobScheduler up
 - **Circle to Search & Digital Assistant:** Trigger Circle to Search (with automatic fallback to Google Lens / Google Search) from Home button tap, Launcher Gestures, Shake to Action, or long-press Home from any screen when ZX Launcher is set as Android's Default Digital Assistant.
 
 ### 7. Backup, Reliability & Updates / ระบบสำรองข้อมูล ความเสถียร และการอัปเดต
-- **`.zxbackup` Backup, Layout Profiles & Auto-Backup Scheduler:** Export and restore Home layout, Dock, Preferences, App Drawer Custom Tabs, Biometric App Lock, Smart Folders, and ZX feature configs, switch between saved **Home Layout Profiles**, and schedule automatic daily or weekly backups to `Downloads` (`ZXLauncher_AutoBackup_YYYYMMDD.zxbackup`) retaining the 3 latest snapshots.
+- **`.zxbackup` Backup, Layout Profiles & Auto-Backup Scheduler:** Export and restore Home layout, Dock, Preferences, App Drawer Custom Tabs, Biometric App Lock, and ZX feature configs, switch between saved **Home Layout Profiles**, and schedule automatic daily or weekly backups to `Downloads` (`ZXLauncher_AutoBackup_YYYYMMDD.zxbackup`) retaining the 3 latest snapshots.
 - **In-App Settings Search & GitHub Updater:** Search all launcher settings in English or Thai, and check/download official releases directly from GitHub Releases inside Settings.
 - **Crash Catcher:** Built-in `CrashActivity` that captures stack traces for easy copying and one-tap launcher recovery.
 

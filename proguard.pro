@@ -101,8 +101,6 @@
 -keep class com.zzxxzzxxzx.zxlauncher.effects.*$Companion { *; }
 -keep class com.zzxxzzxxzx.zxlauncher.smartfolder.** { *; }
 -keepclassmembers class com.zzxxzzxxzx.zxlauncher.smartfolder.** { *; }
--keep class com.zzxxzzxxzx.zxlauncher.smartfolder.*$$serializer { *; }
--keep class com.zzxxzzxxzx.zxlauncher.smartfolder.*$Companion { *; }
 -keep class com.zzxxzzxxzx.zxlauncher.media_notify.** { *; }
 -keepclassmembers class com.zzxxzzxxzx.zxlauncher.media_notify.** { *; }
 -keep class com.zzxxzzxxzx.zxlauncher.media_notify.*$$serializer { *; }

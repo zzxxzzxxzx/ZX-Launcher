@@ -8,11 +8,9 @@ import android.widget.Button
 import android.widget.TextView
 import app.lawnchair.font.FontManager
 import com.android.launcher3.BubbleTextView
-import com.android.launcher3.folder.FolderIcon
 import com.android.launcher3.popup.PopupContainerWithArrow
 import com.android.launcher3.util.SafeCloseable
 import com.android.launcher3.views.DoubleShadowBubbleTextView
-import com.zzxxzzxxzx.zxlauncher.smartfolder.ZxSmartFolderIcon
 import com.zzxxzzxxzx.zxlauncher.workspace.ZxPopupContainerWithArrow
 
 class LawnchairLayoutFactory(context: Context) :
@@ -25,7 +23,6 @@ class LawnchairLayoutFactory(context: Context) :
         "TextView" to ::TextView,
         BubbleTextView::class.java.name to ::BubbleTextView,
         DoubleShadowBubbleTextView::class.java.name to ::DoubleShadowBubbleTextView,
-        FolderIcon::class.java.name to ::ZxSmartFolderIcon,
         PopupContainerWithArrow::class.java.name to { ctx, attrs -> ZxPopupContainerWithArrow<LawnchairLauncher>(ctx, attrs) },
     )
 

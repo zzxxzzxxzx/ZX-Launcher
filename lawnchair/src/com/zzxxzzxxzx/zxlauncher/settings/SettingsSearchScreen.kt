@@ -90,7 +90,7 @@ private val SETTINGS_SEARCH_ENTRIES: List<SettingsSearchEntry> = listOf(
         titleRes = R.string.home_screen_label,
         subtitleRes = R.string.home_screen_description,
         categoryRes = R.string.home_screen_label,
-        keywords = "home screen desktop layout lock auto pack auto group smart folder หน้าจอหลัก ล็อกผังหน้าจอ จัดเรียงไอคอน จัดกลุ่ม โฟลเดอร์อัจฉริยะ",
+        keywords = "home screen desktop layout lock auto pack auto group folder หน้าจอหลัก ล็อกผังหน้าจอ จัดเรียงไอคอน จัดกลุ่ม โฟลเดอร์",
         route = HomeScreen,
     ),
     SettingsSearchEntry(
@@ -122,7 +122,7 @@ private val SETTINGS_SEARCH_ENTRIES: List<SettingsSearchEntry> = listOf(
         titleRes = R.string.folders_label,
         subtitleRes = R.string.folders_description,
         categoryRes = R.string.home_screen_label,
-        keywords = "folders smart folder 2x2 3x3 expanded grid โฟลเดอร์ โฟลเดอร์อัจฉริยะ ขยาย",
+        keywords = "folders โฟลเดอร์",
         route = Folders,
     ),
     SettingsSearchEntry(

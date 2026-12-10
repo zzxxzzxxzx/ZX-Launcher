@@ -102,7 +102,6 @@ class LawnchairBackup(
 
             val dbController = ModelDbController(context)
             RestoreDbTask.performRestore(context, dbController)
-            ZxBackupManager.restoreSmartFolders(context, zxMetadata)
         } else if (restoreDrawerTabs || restoreAppLock) {
             zxMetadata?.let { metadata ->
                 ZxBackupManager.restoreExtrasToPreferences(

@@ -9,7 +9,6 @@ import com.android.launcher3.LauncherSettings
 import com.android.launcher3.Workspace
 import com.android.launcher3.celllayout.CellPosMapper
 import com.android.launcher3.model.data.ItemInfo
-import com.zzxxzzxxzx.zxlauncher.smartfolder.SmartFolderStorage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -24,7 +23,7 @@ object HomeAutoPacker {
 
     /**
      * Packs 1x1 home screen icons and normal folders toward the top-left of each page
-     * to eliminate empty gaps while preserving widgets, Smartspace, and 2x2/3x3 Smart Folders.
+     * to eliminate empty gaps while preserving widgets and Smartspace.
      * Pre-plans every cell atomically per screen so icons can never collide or be lost.
      */
     suspend fun autoPackHomeScreen(context: Context): AutoPackResult =
@@ -64,17 +63,7 @@ object HomeAutoPacker {
                 val occupied = Array(rows) { BooleanArray(columns) }
 
                 val effectiveSpans = items.associateWith { item ->
-                    val spanX = if (item.itemType == LauncherSettings.Favorites.ITEM_TYPE_FOLDER) {
-                        maxOf(item.spanX, SmartFolderStorage.getMode(context, item.id).span)
-                    } else {
-                        item.spanX.coerceAtLeast(1)
-                    }
-                    val spanY = if (item.itemType == LauncherSettings.Favorites.ITEM_TYPE_FOLDER) {
-                        maxOf(item.spanY, SmartFolderStorage.getMode(context, item.id).span)
-                    } else {
-                        item.spanY.coerceAtLeast(1)
-                    }
-                    spanX to spanY
+                    item.spanX.coerceAtLeast(1) to item.spanY.coerceAtLeast(1)
                 }
 
                 val (fixedItems, packableItems) = items.partition { item ->
@@ -94,7 +83,7 @@ object HomeAutoPacker {
                     }
                 }
 
-                // Mark all cells occupied by widgets and multi-cell items (including 2x2/3x3 Smart Folders).
+                // Mark all cells occupied by widgets and multi-cell items.
                 for (fixed in fixedItems) {
                     val (spanX, spanY) = effectiveSpans.getValue(fixed)
                     val startX = fixed.cellX.coerceIn(0, columns - 1)

@@ -24,6 +24,7 @@ All notable changes to **ZX Launcher** are listed here.
 - **Stability & R8 Hardening**: Added `runCatching` guards around overlay attachment, activity launches, and lifecycle callbacks, plus `@Keep` and ProGuard rules for all custom activities, services, motion, and power utilities.
 
 ### Removed
+- **Expanded Folder Mode (2x2 / 3x3)**: Removed the expanded 2x2 and 3x3 Home Screen folder grid overlay and related storage/settings to keep the Home Screen clean, simple, and stable (standard Lawnchair 16 folders and **Auto-Group Apps to Folder** remain intact).
 - **Floating Mini-Player / Now Playing Pill**: Removed the floating media capsule overlay, `MediaSessionManager` listeners, Smart App Vault embed, and related settings/strings to eliminate unnecessary background media/notification wakeups.
 
 ## [16.2.0] - 2026-12-08

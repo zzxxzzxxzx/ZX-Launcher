@@ -398,12 +398,7 @@
     <string name="zx_shake_flashlight_unavailable">ไม่สามารถใช้งานไฟฉายได้</string>
     <string name="zx_shake_camera_unavailable">ไม่พบแอปกล้องถ่ายรูป</string>
 
-    <!-- ZX Smart Folder & Home Auto-Group -->
-    <string name="zx_smart_folder_expand_all">เปิดโฟลเดอร์ทั้งหมด</string>
-    <string name="zx_smart_folder_mode_normal">โฟลเดอร์ปกติ (1x1)</string>
-    <string name="zx_smart_folder_mode_2x2">โฟลเดอร์ขยาย (2x2)</string>
-    <string name="zx_smart_folder_mode_3x3">โฟลเดอร์ขยาย (3x3)</string>
-    <string name="zx_smart_folder_no_space">พื้นที่ว่างบนหน้านี้ไม่พอสำหรับขยายโฟลเดอร์</string>
+    <!-- ZX Home Auto-Group -->
     <string name="zx_smart_folder_auto_group_label">รวมกลุ่มแอปลงโฟลเดอร์อัตโนมัติ (Auto-Group on Home)</string>
     <string name="zx_smart_folder_auto_group_desc">จัดกลุ่มไอคอนแอปบนหน้าจอหลักลงโฟลเดอร์ตามหมวดหมู่ให้อัตโนมัติ</string>
     <string name="zx_smart_folder_auto_group_confirm">ต้องการรวมกลุ่มแอปเดี่ยวบนหน้าจอหลักลงโฟลเดอร์ตามหมวดหมู่หรือไม่? วิดเจ็ตและโฟลเดอร์เดิมจะไม่ถูกเปลี่ยนแปลง</string>

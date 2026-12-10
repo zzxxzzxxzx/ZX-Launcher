@@ -1464,12 +1464,7 @@
     <string name="zx_shake_flashlight_unavailable">Flashlight is not available</string>
     <string name="zx_shake_camera_unavailable">Camera app not found</string>
 
-    <!-- ZX Smart Folder & Home Auto-Group -->
-    <string name="zx_smart_folder_expand_all">Open folder</string>
-    <string name="zx_smart_folder_mode_normal">Normal folder (1x1)</string>
-    <string name="zx_smart_folder_mode_2x2">Expanded folder (2x2)</string>
-    <string name="zx_smart_folder_mode_3x3">Expanded folder (3x3)</string>
-    <string name="zx_smart_folder_no_space">Not enough empty space on this page to expand the folder</string>
+    <!-- ZX Home Auto-Group -->
     <string name="zx_smart_folder_auto_group_label">Auto-group apps into folders</string>
     <string name="zx_smart_folder_auto_group_desc">Automatically group Home Screen app icons into categorized folders</string>
     <string name="zx_smart_folder_auto_group_confirm">Group standalone Home Screen apps into folders by category? Widgets and existing folders will not be affected.</string>
