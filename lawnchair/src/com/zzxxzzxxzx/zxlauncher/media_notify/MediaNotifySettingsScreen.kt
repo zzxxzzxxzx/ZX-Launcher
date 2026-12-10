@@ -154,7 +154,7 @@ private fun NotificationAccessStatusCard(
 
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(24.dp),
         color = containerColor,
     ) {
         Column(

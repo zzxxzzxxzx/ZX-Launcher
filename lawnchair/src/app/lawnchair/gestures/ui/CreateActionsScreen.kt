@@ -9,9 +9,7 @@ import androidx.compose.ui.res.stringResource
 import app.lawnchair.gestures.config.GestureHandlerConfig
 import app.lawnchair.gestures.config.GestureHandlerOption
 import app.lawnchair.gestures.config.buildConfigFrom
-import app.lawnchair.gestures.config.filterGestureHandlerOptions
-import app.lawnchair.preferences.getAdapter
-import app.lawnchair.preferences2.preferenceManager2
+import app.lawnchair.gestures.config.gestureHandlerOptions
 import app.lawnchair.ui.preferences.components.controls.ClickablePreference
 import app.lawnchair.ui.preferences.components.layout.PreferenceLayoutLazyColumn
 import app.lawnchair.ui.preferences.components.layout.preferenceGroupItems
@@ -26,9 +24,7 @@ fun CreateActionsScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
-    val prefs2 = preferenceManager2()
-    val newOptions =
-        filterGestureHandlerOptions(deckLayoutEnabled = prefs2.deckLayout.getAdapter().state.value)
+    val newOptions = gestureHandlerOptions
 
     fun onClick(option: GestureHandlerOption) {
         scope.launch {

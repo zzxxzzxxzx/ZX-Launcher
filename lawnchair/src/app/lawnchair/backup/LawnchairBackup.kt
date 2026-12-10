@@ -24,7 +24,6 @@ import com.android.launcher3.provider.RestoreDbTask
 import com.google.protobuf.Timestamp
 import com.zzxxzzxxzx.zxlauncher.backup.ZxBackupManager
 import com.zzxxzzxxzx.zxlauncher.backup.ZxBackupMetadata
-import com.zzxxzzxxzx.zxlauncher.dock.DockStylePreferences
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
@@ -103,12 +102,6 @@ class LawnchairBackup(
 
             val dbController = ModelDbController(context)
             RestoreDbTask.performRestore(context, dbController)
-
-            zxMetadata?.dockStyle?.let { dockPayload ->
-                runCatching {
-                    DockStylePreferences.importBackupPayload(context, dockPayload)
-                }
-            }
         } else if (restoreDrawerTabs || restoreAppLock) {
             zxMetadata?.let { metadata ->
                 ZxBackupManager.restoreExtrasToPreferences(
@@ -193,10 +186,6 @@ class LawnchairBackup(
                 put(
                     "${ZX_DATASTORE_ZIP_PREFIX}$ZX_WIDGET_DATASTORE_FILE_NAME",
                     File(context.filesDir, "datastore/$ZX_WIDGET_DATASTORE_FILE_NAME"),
-                )
-                put(
-                    "${ZX_DATASTORE_ZIP_PREFIX}${DockStylePreferences.DATASTORE_FILE_NAME}",
-                    File(context.filesDir, "datastore/${DockStylePreferences.DATASTORE_FILE_NAME}"),
                 )
             }
         }

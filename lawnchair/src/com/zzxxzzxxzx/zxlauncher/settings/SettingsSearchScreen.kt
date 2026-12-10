@@ -49,7 +49,6 @@ import app.lawnchair.ui.preferences.navigation.AppWellbeing
 import app.lawnchair.ui.preferences.navigation.BackupAndRestore
 import app.lawnchair.ui.preferences.navigation.CreateBackup
 import app.lawnchair.ui.preferences.navigation.Dock
-import app.lawnchair.ui.preferences.navigation.DockStyle
 import app.lawnchair.ui.preferences.navigation.EdgeSidebarSettings
 import app.lawnchair.ui.preferences.navigation.ExperimentalFeatures
 import app.lawnchair.ui.preferences.navigation.Folders
@@ -134,14 +133,6 @@ private val SETTINGS_SEARCH_ENTRIES: List<SettingsSearchEntry> = listOf(
         route = Dock,
     ),
     SettingsSearchEntry(
-        id = "dock_style",
-        titleRes = R.string.zx_dock_style_title,
-        subtitleRes = R.string.zx_dock_style_subtitle,
-        categoryRes = R.string.home_screen_label,
-        keywords = "dock style floating pill classic multi page multi-page opacity corner radius hotseat รูปแบบแถบ dock ลอยตัว แคปซูล หลายหน้า ความโปร่งแสง ความโค้งมุม ดั้งเดิม",
-        route = DockStyle,
-    ),
-    SettingsSearchEntry(
         id = "folders",
         titleRes = R.string.folders_label,
         subtitleRes = R.string.folders_description,
@@ -172,15 +163,7 @@ private val SETTINGS_SEARCH_ENTRIES: List<SettingsSearchEntry> = listOf(
         titleRes = R.string.app_drawer_label,
         subtitleRes = R.string.app_drawer_description,
         categoryRes = R.string.app_drawer_label,
-        keywords = "app drawer scroll bar fast scroller search bar hide search bar opacity columns หน้ารวมแอป แถบเลื่อน ช่องค้นหา ซ่อนแถบค้นหา คอลัมน์",
-        route = AppDrawer,
-    ),
-    SettingsSearchEntry(
-        id = "hide_drawer_search_bar",
-        titleRes = R.string.hide_drawer_search_bar_title,
-        subtitleRes = R.string.hide_drawer_search_bar_description,
-        categoryRes = R.string.app_drawer_label,
-        keywords = "hide search bar app drawer top bar clean spacious trebuchet ซ่อนแถบค้นหา ช่องค้นหา หน้ารวมแอป",
+        keywords = "app drawer scroll bar fast scroller search bar opacity columns หน้ารวมแอป แถบเลื่อน ช่องค้นหา คอลัมน์",
         route = AppDrawer,
     ),
     SettingsSearchEntry(
@@ -537,8 +520,8 @@ fun SettingsSearchScreen(
             if (filteredItems.isEmpty()) {
                 Box(
                     modifier = Modifier
-                        .fillMaxSize()
                         .widthIn(max = M3SettingsMaxWidth)
+                        .fillMaxSize()
                         .padding(innerPadding)
                         .padding(horizontal = 24.dp),
                     contentAlignment = Alignment.Center,
@@ -566,15 +549,15 @@ fun SettingsSearchScreen(
             } else {
                 LazyColumn(
                     modifier = Modifier
-                        .fillMaxSize()
-                        .widthIn(max = M3SettingsMaxWidth),
+                        .widthIn(max = M3SettingsMaxWidth)
+                        .fillMaxSize(),
                     contentPadding = PaddingValues(
                         start = 16.dp,
                         end = 16.dp,
-                        top = innerPadding.calculateTopPadding() + 4.dp,
+                        top = innerPadding.calculateTopPadding() + 8.dp,
                         bottom = innerPadding.calculateBottomPadding() + 24.dp,
                     ),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
                     item(key = "results_group") {
                         M3PreferenceGroup {

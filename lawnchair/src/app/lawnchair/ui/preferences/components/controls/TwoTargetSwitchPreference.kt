@@ -112,7 +112,7 @@ fun TwoTargetSwitchPreference(
                 }
                 Switch(
                     modifier = Modifier
-                        .padding(start = 12.dp),
+                        .padding(start = if (onClick != null) 12.dp else 0.dp),
                     checked = checked,
                     onCheckedChange = wrappedOnCheckedChange,
                     enabled = switchEnabled,

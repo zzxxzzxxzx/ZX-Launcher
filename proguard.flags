@@ -156,13 +156,3 @@
 
 # Keep Material 3 UI design system components
 -keep class com.zzxxzzxxzx.zxlauncher.ui.m3.** { *; }
-
-# Floating Dock & Multi-Page Dock
--keep class com.zzxxzzxxzx.zxlauncher.dock.** { *; }
--keepclassmembers class com.zzxxzzxxzx.zxlauncher.dock.** { *; }
--keepclassmembers enum com.zzxxzzxxzx.zxlauncher.dock.** {
-    public static **[] values();
-    public static ** valueOf(java.lang.String);
-}
--keep class com.zzxxzzxxzx.zxlauncher.dock.*$$serializer { *; }
--keep class com.zzxxzzxxzx.zxlauncher.dock.*$Companion { *; }

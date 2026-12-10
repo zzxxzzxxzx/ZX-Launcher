@@ -4,6 +4,7 @@ import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -32,6 +33,7 @@ import app.lawnchair.ui.util.preview.PreferenceGroupPreviewContainer
 import app.lawnchair.ui.util.preview.PreviewLawnchair
 import com.android.launcher3.util.MSDLPlayerWrapper
 import com.google.android.msdl.data.model.MSDLToken
+import com.zzxxzzxxzx.zxlauncher.ui.m3.M3SettingsTokens
 import com.zzxxzzxxzx.zxlauncher.ui.m3.M3TonalIconContainer
 
 /**
@@ -82,7 +84,11 @@ fun MainSwitchPreference(
     ExpandAndShrink(description != null) {
         if (description != null) {
             Row(
-                modifier = Modifier.padding(start = 32.dp, end = 32.dp, bottom = 16.dp),
+                modifier = Modifier.padding(
+                    start = M3SettingsTokens.ScreenHorizontalPadding + M3SettingsTokens.CategoryHeaderStartInset,
+                    end = M3SettingsTokens.ScreenHorizontalPadding + M3SettingsTokens.CategoryHeaderStartInset,
+                    top = M3SettingsTokens.CategoryHeaderBottomSpacing,
+                ),
             ) {
                 Text(
                     text = description,
@@ -123,14 +129,15 @@ fun MainSwitchPreference(
         modifier.padding(horizontal = contentPadding),
     ) {
         SegmentedListItem(
+            modifier = Modifier.defaultMinSize(minHeight = M3SettingsTokens.RowMinHeight),
             onClick = { wrappedOnCheckedChange(!checked) },
             selected = checked,
             shapes = ListItemDefaults.shapes().copy(
-                shape = RoundedCornerShape(24.dp),
-                selectedShape = RoundedCornerShape(24.dp),
-                pressedShape = RoundedCornerShape(28.dp),
-                focusedShape = RoundedCornerShape(24.dp),
-                hoveredShape = RoundedCornerShape(24.dp),
+                shape = RoundedCornerShape(M3SettingsTokens.CardCornerRadius),
+                selectedShape = RoundedCornerShape(M3SettingsTokens.CardCornerRadius),
+                pressedShape = RoundedCornerShape(M3SettingsTokens.CardCornerRadius),
+                focusedShape = RoundedCornerShape(M3SettingsTokens.CardCornerRadius),
+                hoveredShape = RoundedCornerShape(M3SettingsTokens.CardCornerRadius),
             ),
             enabled = enabled,
             leadingContent = {

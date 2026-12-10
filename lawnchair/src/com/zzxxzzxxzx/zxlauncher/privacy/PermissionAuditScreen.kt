@@ -144,7 +144,7 @@ fun PermissionAuditScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             // Summary header card
             AuditSummaryCard(
@@ -215,8 +215,6 @@ fun PermissionAuditScreen(
                     )
                 }
             }
-
-            Spacer(modifier = Modifier.height(16.dp))
         }
     }
 }

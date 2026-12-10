@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -21,9 +23,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.dp
 import app.lawnchair.ui.util.addIf
 import com.zzxxzzxxzx.zxlauncher.ui.m3.M3SettingsMaxWidth
+import com.zzxxzzxxzx.zxlauncher.ui.m3.M3SettingsTokens
 import kotlinx.coroutines.awaitCancellation
 
 @Composable
@@ -46,15 +50,18 @@ fun PreferenceColumn(
                 verticalArrangement = verticalArrangement,
                 horizontalAlignment = horizontalAlignment,
                 modifier = Modifier
-                    .fillMaxWidth()
                     .widthIn(max = M3SettingsMaxWidth)
+                    .fillMaxWidth()
                     .fillMaxHeight()
                     .addIf(scrollState != null) {
                         this
                             .verticalScroll(scrollState!!)
                     }
                     .padding(contentPadding)
-                    .padding(top = 8.dp, bottom = 16.dp),
+                    .padding(
+                        top = M3SettingsTokens.ContentTopPadding,
+                        bottom = M3SettingsTokens.ContentBottomPadding,
+                    ),
                 content = content,
             )
         }
@@ -77,6 +84,17 @@ fun PreferenceLazyColumn(
             }
         }
     }
+    val layoutDirection = LocalLayoutDirection.current
+    val effectiveContentPadding = if (isChild) {
+        contentPadding
+    } else {
+        PaddingValues(
+            start = contentPadding.calculateStartPadding(layoutDirection),
+            end = contentPadding.calculateEndPadding(layoutDirection),
+            top = contentPadding.calculateTopPadding() + M3SettingsTokens.ContentTopPadding,
+            bottom = contentPadding.calculateBottomPadding() + M3SettingsTokens.ContentBottomPadding,
+        )
+    }
     NestedScrollStretch(
         modifier = modifier,
     ) {
@@ -86,12 +104,12 @@ fun PreferenceLazyColumn(
         ) {
             LazyColumn(
                 modifier = Modifier
-                    .fillMaxWidth()
                     .widthIn(max = M3SettingsMaxWidth)
+                    .fillMaxWidth()
                     .addIf(!isChild) {
                         fillMaxHeight()
                     },
-                contentPadding = contentPadding,
+                contentPadding = effectiveContentPadding,
                 state = state,
                 content = content,
             )

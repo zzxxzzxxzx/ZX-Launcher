@@ -62,7 +62,6 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.findViewTreeLifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.GridLayoutManager
-import app.lawnchair.allapps.AllAppsSearchInput
 import app.lawnchair.allapps.LawnchairAlphabeticalAppsList
 import app.lawnchair.allapps.tabs.DrawerTab
 import app.lawnchair.allapps.tabs.DrawerTabPosition
@@ -94,9 +93,6 @@ class SearchContainerView @JvmOverloads constructor(
     private var tabObserverJob: Job? = null
     private var webAppsObserverJob: Job? = null
     private var showScrollbarJob: Job? = null
-    private var hideSearchBarJob: Job? = null
-    private var searchBarHiddenByPref: Boolean = false
-    private var hasInitializedSearchBarPref: Boolean = false
     private var mainRecyclerView: AllAppsRecyclerView? = null
     private var lastTopInset: Int = 0
     private var lastBottomInset: Int = 0
@@ -166,22 +162,6 @@ class SearchContainerView @JvmOverloads constructor(
                 setShowFastScroller(show)
             }
             .launchIn(lifecycleOwner.lifecycleScope)
-
-        hideSearchBarJob?.cancel()
-        hideSearchBarJob = prefs2.hideAppDrawerSearchBar.get()
-            .catch { throwable ->
-                Log.e(TAG, "Error observing hideAppDrawerSearchBar preference", throwable)
-            }
-            .onEach { hidden ->
-                val animate = hasInitializedSearchBarPref && searchBarHiddenByPref != hidden
-                searchBarHiddenByPref = hidden
-                hasInitializedSearchBarPref = true
-                (mSearchContainer as? AllAppsSearchInput)?.setSearchBarHidden(hidden, animate)
-                latestTabState?.let { state ->
-                    applyTabBarLayout(state)
-                } ?: applySearchBarHiddenFallbackPadding()
-            }
-            .launchIn(lifecycleOwner.lifecycleScope)
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
@@ -200,8 +180,6 @@ class SearchContainerView @JvmOverloads constructor(
         webAppsObserverJob = null
         showScrollbarJob?.cancel()
         showScrollbarJob = null
-        hideSearchBarJob?.cancel()
-        hideSearchBarJob = null
         super.onDetachedFromWindow()
     }
 
@@ -395,19 +373,6 @@ class SearchContainerView @JvmOverloads constructor(
         ViewCompat.requestApplyInsets(this)
     }
 
-    private fun applySearchBarHiddenFallbackPadding() {
-        val isOnSheet = runCatching { mActivityContext.deviceProfile.shouldShowAllAppsOnSheet() }.getOrDefault(false)
-        if (searchBarHiddenByPref && !isOnSheet) {
-            val effectiveTopInset = maxOf(lastTopInset, topInset)
-            val statusBarClearance = (effectiveTopInset - paddingTop).coerceAtLeast(0)
-            setExtraRecyclerPadding(topExtra = statusBarClearance, bottomExtra = 0)
-            syncHeaderAndScrollerTopOffset(statusBarClearance)
-        } else {
-            setExtraRecyclerPadding(topExtra = 0, bottomExtra = 0)
-            syncHeaderAndScrollerTopOffset(0)
-        }
-    }
-
     private fun applyTabBarLayout(state: TabBarState) {
         val bar = tabBarView ?: return
         val visible = state.enabled && state.tabs.isNotEmpty()
@@ -429,10 +394,10 @@ class SearchContainerView @JvmOverloads constructor(
             0
         }
 
-        val searchBarEffectivelyHidden = isSearchBarHidden() || searchBarHiddenByPref
+        val searchBarHidden = isSearchBarHidden()
         val isOnSheet = runCatching { mActivityContext.deviceProfile.shouldShowAllAppsOnSheet() }.getOrDefault(false)
         if (!visible) {
-            if (searchBarEffectivelyHidden && !isOnSheet) {
+            if (searchBarHidden && !isOnSheet) {
                 val effectiveTopInset = maxOf(lastTopInset, topInset)
                 val statusBarClearance = (effectiveTopInset - paddingTop).coerceAtLeast(0)
                 setExtraRecyclerPadding(topExtra = statusBarClearance, bottomExtra = 0)
@@ -444,7 +409,7 @@ class SearchContainerView @JvmOverloads constructor(
             return
         }
 
-        val searchAtTop = !searchBarEffectivelyHidden &&
+        val searchAtTop = !searchBarHidden &&
             !isSearchBarFloating() &&
             mSearchContainer != null &&
             mSearchContainer.visibility == View.VISIBLE &&
@@ -465,12 +430,12 @@ class SearchContainerView @JvmOverloads constructor(
         val targetBottomMargin: Int
         if (isBottom) {
             val effectiveBottomInset = maxOf(lastBottomInset, bottomInset, navBarScrimHeight)
-            val floatingSearchOffset = if (isSearchBarFloating() && !searchBarEffectivelyHidden) {
+            val floatingSearchOffset = if (isSearchBarFloating() && !searchBarHidden) {
                 mSearchContainer?.height ?: 0
             } else {
                 0
             }
-            val topClearance = if (searchBarEffectivelyHidden && !isOnSheet) {
+            val topClearance = if (searchBarHidden && !isOnSheet) {
                 (maxOf(lastTopInset, topInset) - paddingTop).coerceAtLeast(0)
             } else {
                 0
@@ -541,7 +506,7 @@ class SearchContainerView @JvmOverloads constructor(
 
         if (strip != null && showWebAppsStrip) {
             val stripTopOffset = when {
-                isBottom -> if (searchAtTop) 0 else if (searchBarEffectivelyHidden && !isOnSheet) {
+                isBottom -> if (searchAtTop) 0 else if (searchBarHidden && !isOnSheet) {
                     (maxOf(lastTopInset, topInset) - paddingTop).coerceAtLeast(0)
                 } else {
                     0
@@ -567,7 +532,7 @@ class SearchContainerView @JvmOverloads constructor(
         if (searchAtTop && mSearchContainer != null && indexOfChild(mSearchContainer) != childCount - 1) {
             mSearchContainer.bringToFront()
         }
-        val topHeaderOffset = (if (visible && !isBottom) tabBarHeightPx else 0) + webAppsStripHeightPx
+        val topHeaderOffset = (if (visible && !isBottom) tabBarHeightPx + (if (!searchAtTopPortrait && !isOnSheet) targetTopMargin else 0) else 0) + webAppsStripHeightPx
         syncHeaderAndScrollerTopOffset(topHeaderOffset)
     }
 

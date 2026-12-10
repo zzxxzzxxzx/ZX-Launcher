@@ -168,7 +168,7 @@ private fun SliderPreference(
                     text = label,
                     modifier = Modifier
                         .weight(1f)
-                        .padding(end = 8.dp),
+                        .padding(end = 12.dp),
                 )
                 val snappedValue = snapSliderValue(valueRange.start, sliderValue, step)
                 val formattedValue = if (showAsPercentage) {
@@ -259,7 +259,9 @@ private fun SliderPreference(
                 onValueChangeFinished = { onValueChangeFinished(sliderValue) },
                 valueRange = valueRange,
                 steps = getSteps(valueRange, step),
-                modifier = Modifier.padding(top = 4.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 4.dp),
                 enabled = enabled,
             )
         },

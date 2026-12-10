@@ -18,16 +18,6 @@ val gestureHandlerOptions = listOf(
     GestureHandlerOption.OpenRamBooster,
 )
 
-private val optionsDisabledInDeckLayout = setOf(
-    GestureHandlerOption.OpenAppDrawer,
-    GestureHandlerOption.OpenAppSearch,
-)
-
-fun filterGestureHandlerOptions(deckLayoutEnabled: Boolean): List<GestureHandlerOption> {
-    if (!deckLayoutEnabled) return gestureHandlerOptions
-    return gestureHandlerOptions.filterNot { it in optionsDisabledInDeckLayout }
-}
-
 suspend fun GestureHandlerOption.buildConfigFrom(context: Context): GestureHandlerConfig? {
     val activity = context as? Activity ?: return null
     return buildConfig(activity)

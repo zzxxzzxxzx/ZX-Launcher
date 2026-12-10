@@ -34,6 +34,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zzxxzzxxzx.zxlauncher.ui.accessibility.highContrastBorderStroke
+import com.zzxxzzxxzx.zxlauncher.ui.m3.M3SettingsTokens
 
 @Composable
 fun PreferenceGroup(
@@ -55,16 +56,28 @@ fun PreferenceGroup(
         Surface(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp),
-            shape = RoundedCornerShape(24.dp),
+                .padding(horizontal = M3SettingsTokens.ScreenHorizontalPadding),
+            shape = RoundedCornerShape(M3SettingsTokens.CardCornerRadius),
             color = MaterialTheme.colorScheme.surfaceContainerLow,
             border = border,
         ) {
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(itemSpacing),
-            ) {
-                content()
+            if (itemSpacing > 0.dp) {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(itemSpacing),
+                ) {
+                    content()
+                }
+            } else {
+                DividerColumn(
+                    modifier = Modifier.fillMaxWidth(),
+                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f),
+                    thickness = 1.dp,
+                    startIndent = M3SettingsTokens.DividerStartInset,
+                    endIndent = M3SettingsTokens.DividerEndInset,
+                ) {
+                    content()
+                }
             }
         }
         PreferenceGroupDescription(description = description, showDescription = showDescription)
@@ -84,7 +97,11 @@ fun PreferenceGroupHeading(
             color = MaterialTheme.colorScheme.primary,
             modifier = modifier
                 .fillMaxWidth()
-                .padding(start = 28.dp, end = 28.dp, bottom = 8.dp)
+                .padding(
+                    start = M3SettingsTokens.ScreenHorizontalPadding + M3SettingsTokens.CategoryHeaderStartInset,
+                    end = M3SettingsTokens.ScreenHorizontalPadding + M3SettingsTokens.CategoryHeaderStartInset,
+                    bottom = M3SettingsTokens.CategoryHeaderBottomSpacing,
+                )
                 .semantics { this.heading() },
         )
     }
@@ -101,7 +118,13 @@ fun PreferenceGroupDescription(
             modifier = modifier,
             visible = showDescription,
         ) {
-            Row(modifier = Modifier.padding(start = 28.dp, end = 28.dp, top = 8.dp)) {
+            Row(
+                modifier = Modifier.padding(
+                    start = M3SettingsTokens.ScreenHorizontalPadding + M3SettingsTokens.CategoryHeaderStartInset,
+                    end = M3SettingsTokens.ScreenHorizontalPadding + M3SettingsTokens.CategoryHeaderStartInset,
+                    top = M3SettingsTokens.CategoryHeaderBottomSpacing,
+                ),
+            ) {
                 Text(
                     text = it,
                     style = MaterialTheme.typography.bodyMedium,

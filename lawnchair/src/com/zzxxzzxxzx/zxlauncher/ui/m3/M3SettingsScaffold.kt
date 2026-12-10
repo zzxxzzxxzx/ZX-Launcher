@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -36,6 +38,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -47,6 +50,29 @@ import app.lawnchair.ui.preferences.LocalIsExpandedScreen
  * on landscape phones, foldables, and tablets.
  */
 val M3SettingsMaxWidth: Dp = 840.dp
+
+/**
+ * Unified Spacing & Layout Token System for all Settings and sub-screens.
+ */
+@Keep
+object M3SettingsTokens {
+    val ScreenHorizontalPadding: Dp = 16.dp
+    val GroupVerticalSpacing: Dp = 16.dp
+    val CategoryHeaderStartInset: Dp = 8.dp
+    val CategoryHeaderBottomSpacing: Dp = 8.dp
+    val CardCornerRadius: Dp = 24.dp
+    val RowHorizontalPadding: Dp = 16.dp
+    val RowVerticalPadding: Dp = 14.dp
+    val RowMinHeight: Dp = 64.dp
+    val IconContainerSize: Dp = 40.dp
+    val IconToTextSpacing: Dp = 16.dp
+    val TitleToSummarySpacing: Dp = 2.dp
+    val TextToTrailingSpacing: Dp = 12.dp
+    val DividerStartInset: Dp = 72.dp
+    val DividerEndInset: Dp = 16.dp
+    val ContentTopPadding: Dp = 8.dp
+    val ContentBottomPadding: Dp = 24.dp
+}
 
 /**
  * Standard Material 3 Edge-to-Edge Settings Scaffold.
@@ -153,8 +179,8 @@ fun M3SettingsScaffold(
         ) {
             Box(
                 modifier = Modifier
-                    .fillMaxSize()
-                    .widthIn(max = M3SettingsMaxWidth),
+                    .widthIn(max = M3SettingsMaxWidth)
+                    .fillMaxSize(),
             ) {
                 content(innerPadding)
             }
@@ -175,7 +201,7 @@ fun M3SettingsColumnScreen(
     useLargeTopAppBar: Boolean = !LocalIsExpandedScreen.current,
     onBackClick: (() -> Unit)? = null,
     scrollState: ScrollState = rememberScrollState(),
-    verticalArrangement: Arrangement.Vertical = Arrangement.spacedBy(16.dp),
+    verticalArrangement: Arrangement.Vertical = Arrangement.spacedBy(M3SettingsTokens.GroupVerticalSpacing),
     actions: @Composable RowScope.() -> Unit = {},
     bottomBar: @Composable () -> Unit = {},
     floatingActionButton: @Composable () -> Unit = {},
@@ -196,8 +222,11 @@ fun M3SettingsColumnScreen(
                 .fillMaxSize()
                 .verticalScroll(scrollState)
                 .padding(innerPadding)
-                .padding(horizontal = 16.dp)
-                .padding(top = 8.dp, bottom = 24.dp),
+                .padding(horizontal = M3SettingsTokens.ScreenHorizontalPadding)
+                .padding(
+                    top = M3SettingsTokens.ContentTopPadding,
+                    bottom = M3SettingsTokens.ContentBottomPadding,
+                ),
             verticalArrangement = verticalArrangement,
             content = content,
         )
@@ -217,7 +246,7 @@ fun M3SettingsLazyColumnScreen(
     useLargeTopAppBar: Boolean = !LocalIsExpandedScreen.current,
     onBackClick: (() -> Unit)? = null,
     state: LazyListState = rememberLazyListState(),
-    verticalArrangement: Arrangement.Vertical = Arrangement.spacedBy(16.dp),
+    verticalArrangement: Arrangement.Vertical = Arrangement.spacedBy(M3SettingsTokens.GroupVerticalSpacing),
     actions: @Composable RowScope.() -> Unit = {},
     bottomBar: @Composable () -> Unit = {},
     floatingActionButton: @Composable () -> Unit = {},
@@ -233,14 +262,15 @@ fun M3SettingsLazyColumnScreen(
         bottomBar = bottomBar,
         floatingActionButton = floatingActionButton,
     ) { innerPadding ->
+        val layoutDirection = LocalLayoutDirection.current
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             state = state,
             contentPadding = PaddingValues(
-                start = 16.dp,
-                end = 16.dp,
-                top = innerPadding.calculateTopPadding() + 8.dp,
-                bottom = innerPadding.calculateBottomPadding() + 24.dp,
+                start = innerPadding.calculateStartPadding(layoutDirection) + M3SettingsTokens.ScreenHorizontalPadding,
+                end = innerPadding.calculateEndPadding(layoutDirection) + M3SettingsTokens.ScreenHorizontalPadding,
+                top = innerPadding.calculateTopPadding() + M3SettingsTokens.ContentTopPadding,
+                bottom = innerPadding.calculateBottomPadding() + M3SettingsTokens.ContentBottomPadding,
             ),
             verticalArrangement = verticalArrangement,
             content = content,

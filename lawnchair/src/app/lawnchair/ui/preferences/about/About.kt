@@ -148,7 +148,7 @@ fun About(
         item(key = "hero_card") {
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(28.dp),
+                shape = RoundedCornerShape(24.dp),
                 color = MaterialTheme.colorScheme.primaryContainer,
             ) {
                 Column(

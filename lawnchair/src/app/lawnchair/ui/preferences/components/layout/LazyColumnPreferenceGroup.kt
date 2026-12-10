@@ -31,6 +31,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import app.lawnchair.ui.theme.preferenceGroupColor
+import com.zzxxzzxxzx.zxlauncher.ui.m3.M3SettingsTokens
 
 fun LazyListScope.preferenceGroupItems(
     count: Int,
@@ -56,9 +57,12 @@ fun LazyListScope.preferenceGroupItems(
             Column {
                 if (showDividers && it > 0) {
                     HorizontalDivider(
-                        modifier = Modifier.padding(horizontal = 16.dp),
+                        modifier = Modifier.padding(
+                            start = M3SettingsTokens.DividerStartInset,
+                            end = M3SettingsTokens.DividerEndInset,
+                        ),
                         thickness = 1.dp,
-                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f),
+                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f),
                     )
                 }
                 itemContent(it)

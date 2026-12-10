@@ -31,7 +31,6 @@ import androidx.compose.material.icons.rounded.DarkMode
 import androidx.compose.material.icons.rounded.Dashboard
 import androidx.compose.material.icons.rounded.DeleteSweep
 import androidx.compose.material.icons.rounded.Dock
-import androidx.compose.material.icons.rounded.ViewCarousel
 import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.FormatColorText
 import androidx.compose.material.icons.rounded.FormatSize
@@ -73,7 +72,6 @@ import app.lawnchair.theme.color.ColorMode
 import app.lawnchair.ui.preferences.LocalIsExpandedScreen
 import app.lawnchair.ui.preferences.components.FeedPreference
 import app.lawnchair.ui.preferences.components.GestureHandlerPreference
-import app.lawnchair.ui.preferences.components.HomeLayoutSettings
 import app.lawnchair.ui.preferences.components.NavigationActionPreference
 import app.lawnchair.ui.preferences.components.OverlayHandlerPreference
 import app.lawnchair.ui.preferences.components.controls.ClickablePreference
@@ -84,7 +82,6 @@ import app.lawnchair.ui.preferences.components.layout.ExpandAndShrink
 import app.lawnchair.ui.preferences.components.layout.PreferenceGroup
 import app.lawnchair.ui.preferences.components.layout.PreferenceLayout
 import app.lawnchair.ui.preferences.navigation.Dock
-import app.lawnchair.ui.preferences.navigation.DockStyle
 import app.lawnchair.ui.preferences.navigation.Folders
 import app.lawnchair.ui.preferences.navigation.HomeScreenGrid
 import app.lawnchair.ui.preferences.navigation.LayoutProfiles
@@ -132,11 +129,6 @@ fun HomeScreenPreferences(
         modifier = modifier,
     ) {
         val lockHomeScreenAdapter = prefs2.lockHomeScreen.getAdapter()
-        val showDeckLayout = prefs2.showDeckLayout.getAdapter().state.value
-
-        if (showDeckLayout) {
-            HomeLayoutSettings()
-        }
 
         PreferenceGroup(heading = stringResource(id = R.string.home_screen_components_section)) {
             NavigationActionPreference(
@@ -144,12 +136,6 @@ fun HomeScreenPreferences(
                 destination = Dock,
                 subtitle = stringResource(id = R.string.dock_description),
                 icon = Icons.Rounded.Dock,
-            )
-            NavigationActionPreference(
-                label = stringResource(id = R.string.zx_dock_style_title),
-                destination = DockStyle,
-                subtitle = stringResource(id = R.string.zx_dock_style_subtitle),
-                icon = Icons.Rounded.ViewCarousel,
             )
             NavigationActionPreference(
                 label = stringResource(id = R.string.folders_label),
@@ -179,17 +165,14 @@ fun HomeScreenPreferences(
 
         PreferenceGroup(heading = stringResource(id = R.string.general_label)) {
             val addIconToHomeAdapter = prefs.addIconToHome.getAdapter()
-            val isDeckLayoutAdapter = prefs2.deckLayout.getAdapter()
-            ExpandAndShrink(visible = !isDeckLayoutAdapter.state.value) {
-                SwitchPreference(
-                    checked = (!lockHomeScreenAdapter.state.value && addIconToHomeAdapter.state.value) || isDeckLayoutAdapter.state.value,
-                    onCheckedChange = addIconToHomeAdapter::onChange,
-                    label = stringResource(id = R.string.auto_add_shortcuts_label),
-                    description = if (lockHomeScreenAdapter.state.value) stringResource(id = R.string.home_screen_locked) else null,
-                    enabled = lockHomeScreenAdapter.state.value.not(),
-                    icon = Icons.Rounded.AddToHomeScreen,
-                )
-            }
+            SwitchPreference(
+                checked = !lockHomeScreenAdapter.state.value && addIconToHomeAdapter.state.value,
+                onCheckedChange = addIconToHomeAdapter::onChange,
+                label = stringResource(id = R.string.auto_add_shortcuts_label),
+                description = if (lockHomeScreenAdapter.state.value) stringResource(id = R.string.home_screen_locked) else null,
+                enabled = lockHomeScreenAdapter.state.value.not(),
+                icon = Icons.Rounded.AddToHomeScreen,
+            )
             GestureHandlerPreference(
                 adapter = prefs2.doubleTapGestureHandler.getAdapter(),
                 label = stringResource(id = R.string.gesture_double_tap),

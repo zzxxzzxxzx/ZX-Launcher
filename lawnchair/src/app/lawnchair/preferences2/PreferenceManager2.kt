@@ -845,15 +845,11 @@ class PreferenceManager2 @Inject constructor(
         onSet = { reloadHelper.recreate() },
     )
 
+    // Retained solely for upstream AOSP `src/` compile compatibility (Deck layout removed).
     val deckLayout = preference(
         key = booleanPreferencesKey(name = "enable_lawn_deck"),
         defaultValue = false,
         onSet = { reloadHelper.reloadIcons() },
-    )
-
-    val showDeckLayout = preference(
-        key = booleanPreferencesKey(name = "show_deck_layout"),
-        defaultValue = false,
     )
 
     val enableLabelInDock = preference(

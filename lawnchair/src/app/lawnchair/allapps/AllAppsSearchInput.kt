@@ -18,8 +18,6 @@ import android.view.View
 import android.view.ViewTreeObserver
 import android.view.ViewTreeObserver.OnGlobalFocusChangeListener
 import android.view.animation.DecelerateInterpolator
-import android.view.animation.OvershootInterpolator
-import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.TextView
 import androidx.compose.animation.core.animateIntAsState
@@ -75,7 +73,6 @@ import com.android.launcher3.util.Themes
 import com.android.systemui.shared.system.BlurUtils
 import com.zzxxzzxxzx.zxlauncher.privacy.HiddenSpaceActivity
 import com.zzxxzzxxzx.zxlauncher.privacy.HiddenSpaceStorage
-import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXMotionPreferences
 import java.util.Locale
 import kotlin.math.max
 import kotlinx.coroutines.launch
@@ -128,8 +125,6 @@ class AllAppsSearchInput(context: Context, attrs: AttributeSet?) :
     private var initialPaddingRight: Int = 0
     private var paddingAnimator: ValueAnimator? = null
     private var hideSearchBar = false
-    private var savedExpandedHeight: Int = ViewGroup.LayoutParams.WRAP_CONTENT
-    private val lastInsetsRect = Rect()
 
     override fun onFinishInflate() {
         super.onFinishInflate()
@@ -350,78 +345,11 @@ class AllAppsSearchInput(context: Context, attrs: AttributeSet?) :
             },
         )
 
-        savedExpandedHeight = layoutParams?.height?.takeIf { it != 0 }
-            ?: ViewGroup.LayoutParams.WRAP_CONTENT
         hideSearchBar = prefs2.hideAppDrawerSearchBar.firstCached()
         if (hideSearchBar) {
             // GONE so top margin/height do not reserve empty space above the app list.
             isGone = true
             layoutParams.height = 0
-        }
-    }
-
-    /**
-     * Dynamically toggles visibility of the App Drawer search bar with smooth expressive motion
-     * and clean height/margin recalculation so no empty gap remains at the top.
-     */
-    fun setSearchBarHidden(hidden: Boolean, animate: Boolean) {
-        if (hideSearchBar == hidden && ((hidden && isGone) || (!hidden && isVisible))) {
-            return
-        }
-        hideSearchBar = hidden
-        animate().cancel()
-        val useExpressive = animate && ZXMotionPreferences.isEnabled(context)
-
-        if (hidden) {
-            runCatching { resetSearch() }
-            val finalizeHide = {
-                alpha = 0f
-                scaleY = 1f
-                translationY = 0f
-                isGone = true
-                layoutParams?.let { lp ->
-                    lp.height = 0
-                    (lp as? MarginLayoutParams)?.topMargin = 0
-                    layoutParams = lp
-                }
-                requestLayout()
-            }
-            if (useExpressive && isVisible) {
-                animate()
-                    .alpha(0f)
-                    .scaleY(0.86f)
-                    .translationY(-12f * resources.displayMetrics.density)
-                    .setDuration(200L)
-                    .setInterpolator(FastOutSlowInInterpolator())
-                    .withEndAction { finalizeHide() }
-                    .start()
-            } else {
-                finalizeHide()
-            }
-        } else {
-            layoutParams?.let { lp ->
-                lp.height = savedExpandedHeight
-                layoutParams = lp
-            }
-            setInsets(lastInsetsRect)
-            isVisible = true
-            if (useExpressive) {
-                alpha = 0f
-                scaleY = 0.88f
-                translationY = -12f * resources.displayMetrics.density
-                animate()
-                    .alpha(1f)
-                    .scaleY(1f)
-                    .translationY(0f)
-                    .setDuration(280L)
-                    .setInterpolator(OvershootInterpolator(0.85f))
-                    .start()
-            } else {
-                alpha = 1f
-                scaleY = 1f
-                translationY = 0f
-            }
-            requestLayout()
         }
     }
 
@@ -609,7 +537,6 @@ class AllAppsSearchInput(context: Context, attrs: AttributeSet?) :
     }
 
     override fun setInsets(insets: Rect) {
-        lastInsetsRect.set(insets)
         (layoutParams as MarginLayoutParams).apply {
             topMargin = when {
                 hideSearchBar -> 0

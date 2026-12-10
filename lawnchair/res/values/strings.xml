@@ -138,8 +138,6 @@
 
     <string name="wallpapers">Wallpapers</string>
 
-    <string name="caddy_beta">Caddy (beta)</string>
-    <string name="caddy">Caddy</string>
 
     <string name="app_drawer_folder">App drawer folders</string>
     <string name="selected_apps">Selected apps</string>
@@ -259,8 +257,6 @@
     <string name="always_reload_icons_description">Avoid caching to reload icons immediately when theme or accent color changes</string>
     <string name="always_reload_icons_warning">This will cause icons to refresh regularly, impacting performance. Turn off if the icon pack doesn\'t update regularly.</string>
 
-    <string name="show_deck_layout">Deck layout</string>
-    <string name="show_deck_layout_description">Show a layout option to hide the app drawer and automatically add new apps to the home screen</string>
 
     <string name="material_expressive_label">Material 3 Expressive</string>
     <string name="material_expressive_description">Enable Material 3 Expressive changes in the workspace</string>
@@ -748,9 +744,6 @@
     <string name="wallpaper_background_blur">Blur intensity</string>
     <string name="wallpaper_background_blur_factor">Factor threshold</string>
 
-    <string name="home_lawn_deck_label">Deck</string>
-    <string name="home_lawn_deck_label_beta">Deck (Beta)</string>
-    <string name="home_lawn_deck_description">Effortlessly access your apps with Deck, a drawerless experience designed for simplicity and seamless organization</string>
 
     <string name="auto_add_shortcuts_label">Add new apps to home screen</string>
 
@@ -1671,8 +1664,6 @@
     <string name="zx_notif_vault_description">Read archived notifications from protected and Focus Mode apps</string>
 
     <!-- App Drawer Hide Search Bar -->
-    <string name="hide_drawer_search_bar_title">Hide Search Bar</string>
-    <string name="hide_drawer_search_bar_description">Hide the top search bar in the App Drawer for a cleaner, more spacious app list</string>
 
     <!-- Smart Battery Saver -->
     <string name="smart_battery_saver_title">Smart Battery Saver</string>
@@ -1769,34 +1760,4 @@
     <string name="zx_widget_a11y_toggle_bluetooth">Open Bluetooth settings</string>
     <string name="zx_widget_a11y_toggle_sound">Open Sound settings</string>
     <string name="zx_widget_a11y_toggle_settings">Open Launcher settings</string>
-
-    <!-- Floating Dock & Multi-Page Dock -->
-    <string name="zx_dock_style_title">Dock Style</string>
-    <string name="zx_dock_style_subtitle">Switch between Classic Dock and Floating Pill Dock with multiple pages</string>
-    <string name="zx_dock_style_mode_section">Dock Mode</string>
-    <string name="zx_dock_style_classic">Classic</string>
-    <string name="zx_dock_style_floating">Floating Pill</string>
-    <string name="zx_dock_style_classic_desc">Standard bottom dock layout. All original Hotseat icons remain intact.</string>
-    <string name="zx_dock_style_floating_desc">Floating capsule dock with translucent Material You background, 1dp border, and optional extra swipe pages.</string>
-    <string name="zx_dock_style_appearance_section">Floating Dock Appearance</string>
-    <string name="zx_dock_page_count_title">Dock Pages</string>
-    <string name="zx_dock_bg_opacity_title">Background Opacity</string>
-    <string name="zx_dock_corner_radius_title">Capsule Corner Radius</string>
-    <string name="zx_dock_extra_pages_section">Extra Dock Pages</string>
-    <string name="zx_dock_extra_pages_desc">Page 1 uses your main Hotseat icons. Swipe left or right on the floating dock to access Pages 2 and 3.</string>
-    <string name="zx_dock_page_title">Page %1$d</string>
-    <string name="zx_dock_extra_page_empty">No shortcuts added yet</string>
-    <string name="zx_dock_extra_page_empty_locked">Page %1$d (Layout Locked)</string>
-    <string name="zx_dock_add_app">Add app shortcut</string>
-    <string name="zx_dock_add_app_to_page">Add app to Dock Page %1$d</string>
-    <string name="zx_dock_remove_app">Remove from Dock</string>
-    <string name="zx_dock_move_left">Move Left</string>
-    <string name="zx_dock_move_right">Move Right</string>
-    <string name="zx_dock_work_profile_tag">Work</string>
-    <string name="zx_dock_replace_app">Replace App</string>
-    <string name="zx_dock_replace_app_title">Replace %1$s</string>
-    <string name="zx_dock_lock_app">Lock App</string>
-    <string name="zx_dock_unlock_app">Unlock App</string>
-    <string name="zx_dock_app_locked_toast">Locked %1$s</string>
-    <string name="zx_dock_app_unlocked_toast">Unlocked %1$s</string>
 </resources>

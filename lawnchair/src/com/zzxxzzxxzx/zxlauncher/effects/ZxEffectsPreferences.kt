@@ -231,7 +231,7 @@ fun ZxEffectsPreferences(
                     }
                 }
 
-                M3GroupDivider()
+                M3GroupDivider(insetStart = 16.dp)
                 EffectSliderRow(
                     title = stringResource(R.string.zx_edge_glow_thickness_label),
                     valueLabel = stringResource(
@@ -245,6 +245,7 @@ fun ZxEffectsPreferences(
                     },
                 )
 
+                M3GroupDivider(insetStart = 16.dp)
                 EffectSliderRow(
                     title = stringResource(R.string.zx_edge_glow_speed_label),
                     valueLabel = String.format("%.1fx", edgeGlow.speedMultiplier),
@@ -255,6 +256,7 @@ fun ZxEffectsPreferences(
                     },
                 )
 
+                M3GroupDivider(insetStart = 16.dp)
                 EffectSliderRow(
                     title = stringResource(R.string.zx_edge_glow_duration_label),
                     valueLabel = stringResource(
@@ -652,7 +654,7 @@ private fun EdgeGlowPreviewCard(
 
     Card(
         modifier = modifier.height(136.dp),
-        shape = RoundedCornerShape(28.dp),
+        shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
         ),
@@ -660,7 +662,7 @@ private fun EdgeGlowPreviewCard(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .clip(RoundedCornerShape(28.dp)),
+                .clip(RoundedCornerShape(24.dp)),
             contentAlignment = Alignment.Center,
         ) {
             if (config.enabled) {

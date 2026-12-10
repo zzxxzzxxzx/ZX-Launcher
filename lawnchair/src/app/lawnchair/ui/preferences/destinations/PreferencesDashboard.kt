@@ -73,7 +73,6 @@ import app.lawnchair.ui.preferences.LocalNavController
 import app.lawnchair.ui.preferences.components.controls.PreferenceCategory
 import app.lawnchair.ui.preferences.components.controls.WarningPreference
 import app.lawnchair.ui.preferences.components.layout.ClickableIcon
-import app.lawnchair.ui.preferences.components.layout.ExpandAndShrink
 import app.lawnchair.ui.preferences.components.layout.PreferenceGroup
 import app.lawnchair.ui.preferences.components.layout.PreferenceLayout
 import app.lawnchair.ui.preferences.components.layout.PreferenceTemplate
@@ -175,7 +174,6 @@ fun PreferencesDashboard(
             }
         }
 
-        val deckLayout = prefs2.deckLayout.getAdapter()
         val isExpandedScreen = LocalIsExpandedScreen.current
         val trailingChevron: (@Composable () -> Unit)? = if (!isExpandedScreen) {
             {
@@ -200,19 +198,15 @@ fun PreferencesDashboard(
             )
 
             // 2. App Drawer
-            ExpandAndShrink(
-                visible = !deckLayout.state.value,
-            ) {
-                M3GroupDivider(insetStart = 72.dp)
-                M3PreferenceItem(
-                    title = stringResource(R.string.app_drawer_label),
-                    summary = stringResource(R.string.app_drawer_description),
-                    iconRes = R.drawable.ic_apps,
-                    selected = currentRoute is AppDrawer,
-                    trailingContent = trailingChevron,
-                    onClick = { onNavigate(AppDrawer) },
-                )
-            }
+            M3GroupDivider(insetStart = 72.dp)
+            M3PreferenceItem(
+                title = stringResource(R.string.app_drawer_label),
+                summary = stringResource(R.string.app_drawer_description),
+                iconRes = R.drawable.ic_apps,
+                selected = currentRoute is AppDrawer,
+                trailingContent = trailingChevron,
+                onClick = { onNavigate(AppDrawer) },
+            )
 
             // 3. Appearance & Effects
             M3GroupDivider(insetStart = 72.dp)

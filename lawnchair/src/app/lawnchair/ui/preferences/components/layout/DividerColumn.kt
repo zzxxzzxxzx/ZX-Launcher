@@ -46,26 +46,30 @@ fun DividerColumn(
         }
 
         val width = constraints.maxWidth
-        val dividersHeight = thicknessPx.roundToInt() * (placeables.size - 1)
+        val visibleCount = placeables.count { it.height > 0 }
+        val dividerCount = (visibleCount - 1 - dividersToSkip).coerceAtLeast(0)
+        val dividersHeight = thicknessPx.roundToInt() * dividerCount
         val height = placeables.sumOf { it.height } + dividersHeight
 
         layout(width, height) {
             val dividerPositions = mutableListOf<Int>()
             // Track the y co-ord we have placed children up to
             var yPosition = 0
+            var visibleIndex = 0
 
             // Place children in the parent layout
-            placeables.forEachIndexed { index, placeable ->
-                if (index > dividersToSkip) {
-                    dividerPositions.add(yPosition)
-                    yPosition += thicknessPx.roundToInt()
+            placeables.forEach { placeable ->
+                if (placeable.height > 0) {
+                    if (visibleIndex > dividersToSkip) {
+                        dividerPositions.add(yPosition)
+                        yPosition += thicknessPx.roundToInt()
+                    }
+                    placeable.placeRelative(x = 0, y = yPosition)
+                    yPosition += placeable.height
+                    visibleIndex++
+                } else {
+                    placeable.placeRelative(x = 0, y = yPosition)
                 }
-
-                // Position item on the screen
-                placeable.placeRelative(x = 0, y = yPosition)
-
-                // Record the y co-ord placed up to
-                yPosition += placeable.height
             }
 
             state.dividerPositions = dividerPositions

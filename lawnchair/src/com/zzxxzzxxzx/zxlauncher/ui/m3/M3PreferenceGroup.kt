@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -57,7 +58,7 @@ fun M3PreferenceGroup(
     heading: String? = null,
     description: String? = null,
     containerColor: Color = MaterialTheme.colorScheme.surfaceContainerLow,
-    shape: Shape = RoundedCornerShape(24.dp),
+    shape: Shape = RoundedCornerShape(M3SettingsTokens.CardCornerRadius),
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val border = highContrastBorderStroke()
@@ -71,7 +72,11 @@ fun M3PreferenceGroup(
                 fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier
-                    .padding(start = 12.dp, end = 12.dp, bottom = 8.dp)
+                    .padding(
+                        start = M3SettingsTokens.CategoryHeaderStartInset,
+                        end = M3SettingsTokens.CategoryHeaderStartInset,
+                        bottom = M3SettingsTokens.CategoryHeaderBottomSpacing,
+                    )
                     .semantics { heading() },
             )
         }
@@ -93,7 +98,11 @@ fun M3PreferenceGroup(
                 text = description,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(start = 12.dp, end = 12.dp, top = 8.dp),
+                modifier = Modifier.padding(
+                    start = M3SettingsTokens.CategoryHeaderStartInset,
+                    end = M3SettingsTokens.CategoryHeaderStartInset,
+                    top = M3SettingsTokens.CategoryHeaderBottomSpacing,
+                ),
             )
         }
     }
@@ -217,10 +226,14 @@ fun M3PreferenceItem(
     Row(
         modifier = modifier
             .fillMaxWidth()
+            .defaultMinSize(minHeight = M3SettingsTokens.RowMinHeight)
             .background(rowBg)
             .then(clickableModifier)
             .alpha(if (enabled) 1f else 0.45f)
-            .padding(horizontal = 16.dp, vertical = 14.dp),
+            .padding(
+                horizontal = M3SettingsTokens.RowHorizontalPadding,
+                vertical = M3SettingsTokens.RowVerticalPadding,
+            ),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         when {
@@ -294,10 +307,13 @@ fun M3PreferenceItem(
 @Composable
 fun M3GroupDivider(
     modifier: Modifier = Modifier,
-    insetStart: Dp = 16.dp,
+    insetStart: Dp = M3SettingsTokens.DividerStartInset,
 ) {
     HorizontalDivider(
-        modifier = modifier.padding(start = insetStart, end = 16.dp),
+        modifier = modifier.padding(
+            start = insetStart,
+            end = M3SettingsTokens.DividerEndInset,
+        ),
         thickness = 1.dp,
         color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f),
     )
