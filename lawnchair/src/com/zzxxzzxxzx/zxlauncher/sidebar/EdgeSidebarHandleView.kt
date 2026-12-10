@@ -18,6 +18,7 @@ import android.view.animation.OvershootInterpolator
 import androidx.annotation.Keep
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
+import com.zzxxzzxxzx.zxlauncher.tools.power.SmartBatterySaverManager
 import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXHaptics
 import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXMotionPreferences
 import kotlin.math.abs
@@ -143,9 +144,23 @@ class EdgeSidebarHandleView(
         }
     }
 
+    fun stopAnimationsImmediately() {
+        removeCallbacks(idleFadeRunnable)
+        expandAnimator?.cancel()
+        expandAnimator = null
+        idleFadeAnimator?.cancel()
+        idleFadeAnimator = null
+        recycleVelocityTracker()
+        isTouching = false
+        touchExpandFraction = 0f
+        dragProgress = 0f
+        invalidate()
+    }
+
     private fun animateIdleAlpha(target: Float) {
         idleFadeAnimator?.cancel()
-        if (!ZXMotionPreferences.isEnabled(context)) {
+        val lowPower = SmartBatterySaverManager.isPowerSavingActive(context)
+        if (!ZXMotionPreferences.isEnabled(context) || lowPower) {
             idleAlphaMultiplier = target
             invalidate()
             return
@@ -178,7 +193,8 @@ class EdgeSidebarHandleView(
     private fun animateExpand(expanded: Boolean) {
         val target = if (expanded) 1f else 0f
         expandAnimator?.cancel()
-        if (!ZXMotionPreferences.isEnabled(context)) {
+        val lowPower = SmartBatterySaverManager.isPowerSavingActive(context)
+        if (!ZXMotionPreferences.isEnabled(context) || lowPower) {
             touchExpandFraction = target
             if (!expanded) dragProgress = 0f
             invalidate()

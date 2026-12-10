@@ -2,6 +2,21 @@
 
 All notable changes to **ZX Launcher** are listed here.
 
+## [16.4.4] - 2026-12-10
+### Added
+- **Floating Pill Dock & Multi-Page Dock (`com.zzxxzzxxzx.zxlauncher.dock.*`)**:
+  - Added **Dock Style** settings under **Home Screen** (and indexed in **Settings Search**) to switch seamlessly between **Classic Dock** (default, 100% native Hotseat preserved) and **Floating Pill Dock** (translucent capsule with `1dp` `outlineVariant` border, `16dp` side margins, automatic `WindowInsets.navigationBars` bottom spacing, and Material You dynamic colors).
+  - Added M3 controls for **Dock Pages (1–3)** (`SingleChoiceSegmentedButtonRow`), **Background Opacity (0%–100%)**, and **Corner Radius (16dp–36dp)** with a live preview card and minimal page indicator dots synced to `MaterialTheme.colorScheme.primary`.
+  - Page 1 binds directly to the native `Hotseat`, while Pages 2 & 3 store shortcuts independently in DataStore JSON without altering `AppDatabase`.
+  - Full ecosystem integration: horizontal swipe strictly scoped to dock bounds (never blocking Workspace swipes or Swipe Up to All Apps), automatic Workspace bottom padding & Page Indicator offset recalculation, Biometric **App Lock** on launch, automatic non-destructive **Hidden Space** filtering, long-press management menu (**Replace App**, **Move Left/Right**, **Lock/Unlock App**, **Remove**) respecting **Home Layout Lock**, and full `.zxbackup` & **Layout Profiles** support.
+
+### Improved
+- **Edge Sidebar Smooth Animations & System Integration (`com.zzxxzzxxzx.zxlauncher.sidebar.*`)**:
+  - Upgraded Quick Launch Pad open/close transitions to velocity-aware spring physics (`DampingRatioLowBouncy`, `StiffnessMediumLow`) with smooth scrim fade and staggered icon/shortcut entrance (`Scale 0.85f -> 1f` + `Fade 0f -> 1f`, `30ms` step) with fast collapse on close.
+  - Upgraded Edge Handle micro-interactions (proportional drag expansion/brightening, threshold Haptic Feedback honoring settings, gentle idle fade) and `WindowInsets`-aware vertical positioning to avoid conflicting with Android's System Back Gesture.
+  - Fixed Z-Index ordering so **Edge Glow** always renders behind the **Edge Sidebar Handle**.
+  - Added **Smart Battery Saver** & Zero-Idle-Drain integration: automatically simplifies staggered animations to a lightweight Simple Fade in low-power mode and immediately stops all animations on `ACTION_SCREEN_OFF` or `ON_PAUSE`.
+
 ## [16.4.3] - 2026-12-10
 ### Improved
 - **100% Unified M3 Tonal Icon Containers Across Every Settings Screen**:

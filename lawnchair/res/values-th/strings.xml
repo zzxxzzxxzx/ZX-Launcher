@@ -732,4 +732,10 @@
     <string name="zx_dock_move_left">ย้ายไปทางซ้าย</string>
     <string name="zx_dock_move_right">ย้ายไปทางขวา</string>
     <string name="zx_dock_work_profile_tag">งาน</string>
+    <string name="zx_dock_replace_app">เปลี่ยนแอป</string>
+    <string name="zx_dock_replace_app_title">เปลี่ยนแอป %1$s</string>
+    <string name="zx_dock_lock_app">ล็อกแอป</string>
+    <string name="zx_dock_unlock_app">ปลดล็อกแอป</string>
+    <string name="zx_dock_app_locked_toast">ล็อก %1$s แล้ว</string>
+    <string name="zx_dock_app_unlocked_toast">ปลดล็อก %1$s แล้ว</string>
 </resources>

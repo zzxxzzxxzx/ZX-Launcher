@@ -236,6 +236,20 @@ object VersionChangelogProvider {
 
     private val thaiCuratedEntries: List<VersionChangelogEntry> = listOf(
         VersionChangelogEntry(
+            version = "16.4.4",
+            releaseDate = "2026-12-10",
+            sections = ChangelogSections(
+                added = listOf(
+                    "ระบบ Floating Pill Dock และ Multi-Page Dock (1–3 หน้า) พร้อมสวิตช์สลับโหมดดั้งเดิม/ลอยตัวในหมวดหน้าจอหลัก ปรับความโปร่งแสง (0%–100%) และความโค้งมุมแคปซูล (16dp–36dp) ได้อิสระ",
+                    "รองรับการคำนวณระยะขอบล่างของ Workspace และ Page Indicator อัตโนมัติ, กรองแอปจาก Hidden Space แบบไม่ลบข้อมูล, ผ่านระบบล็อกแอปด้วยไบโอเมตริกซ์, เมนูกดค้างเปลี่ยน/สลับ/ลบ/ล็อกแอป และสำรองร่วมกับไฟล์ .zxbackup และ Layout Profiles",
+                ),
+                improved = listOf(
+                    "อัปเกรดแอนิเมชัน Edge Sidebar เป็น Velocity-Aware Spring Slide พร้อม Staggered Entrance ของไอคอนและเครื่องมือด่วน รวมถึง Haptic Feedback และ Micro-Interaction ของแถบดึงขอบจอ",
+                    "จัดลำดับ Z-Index ให้ Edge Glow อยู่ด้านหลังแถบดึงขอบจออย่างกลมกลืน รองรับ Smart Battery Saver (ลดเป็น Simple Fade) และหยุดแอนิเมชันทันทีเมื่อจอดับหรือออกจาก Launcher",
+                ),
+            ),
+        ),
+        VersionChangelogEntry(
             version = "16.4.3",
             releaseDate = "2026-12-10",
             sections = ChangelogSections(
@@ -298,6 +312,20 @@ object VersionChangelogProvider {
     )
 
     private val englishFallbackEntries: List<VersionChangelogEntry> = listOf(
+        VersionChangelogEntry(
+            version = "16.4.4",
+            releaseDate = "2026-12-10",
+            sections = ChangelogSections(
+                added = listOf(
+                    "Floating Pill Dock & Multi-Page Dock (1–3 pages) with Classic/Floating mode switch, opacity (0%–100%), corner radius (16dp–36dp), and live preview.",
+                    "Automatic Workspace bottom padding & Page Indicator offset, Biometric App Lock, non-destructive Hidden Space filtering, long-press Replace/Swap/Lock/Remove actions honoring Home Layout Lock, and .zxbackup / Layout Profiles support.",
+                ),
+                improved = listOf(
+                    "Upgraded Edge Sidebar with velocity-aware spring slide, staggered icon & quick-tool entrance, proportional drag micro-interaction, and Haptic Feedback.",
+                    "Fixed Edge Glow Z-Index behind the Edge Handle, added Smart Battery Saver Simple Fade mode, and immediate animation stop on ACTION_SCREEN_OFF / ON_PAUSE.",
+                ),
+            ),
+        ),
         VersionChangelogEntry(
             version = "16.4.3",
             releaseDate = "2026-12-10",

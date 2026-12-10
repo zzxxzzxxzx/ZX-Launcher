@@ -1,8 +1,10 @@
 package com.zzxxzzxxzx.zxlauncher.sidebar
 
 import android.app.Activity
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CameraManager
 import android.net.Uri
@@ -98,6 +100,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import androidx.core.graphics.drawable.toBitmap
 import app.lawnchair.applock.AppLockManager
 import app.lawnchair.ui.theme.LawnchairTheme
@@ -106,6 +109,7 @@ import com.zzxxzzxxzx.zxlauncher.privacy.HiddenSpaceActivity
 import com.zzxxzzxxzx.zxlauncher.privacy.HiddenSpaceStorage
 import com.zzxxzzxxzx.zxlauncher.privacy.InstalledAppItem
 import com.zzxxzzxxzx.zxlauncher.tools.booster.RamBoosterActivity
+import com.zzxxzzxxzx.zxlauncher.tools.power.SmartBatterySaverManager
 import com.zzxxzzxxzx.zxlauncher.tools.vault.SmartVaultActivity
 
 /**
@@ -115,11 +119,23 @@ import com.zzxxzzxxzx.zxlauncher.tools.vault.SmartVaultActivity
 @Keep
 class QuickLaunchPadActivity : ComponentActivity() {
 
+    private var screenOffReceiverRegistered = false
+    private val screenOffReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            if (intent?.action == Intent.ACTION_SCREEN_OFF && !isFinishing) {
+                finish()
+                disableSystemTransition()
+            }
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         disableSystemTransition()
         EdgeSidebarStorage.ensureLoaded(this)
         HiddenSpaceStorage.ensureLoaded(this)
+        SmartBatterySaverManager.initialize(this)
+        registerScreenOffReceiver()
         val initialVelocityPx = intent?.getFloatExtra(EXTRA_INITIAL_VELOCITY_PX_PER_SEC, 0f) ?: 0f
 
         setContent {
@@ -133,6 +149,39 @@ class QuickLaunchPadActivity : ComponentActivity() {
                 )
             }
         }
+    }
+
+    override fun onPause() {
+        super.onPause()
+        // Stop animations and dismiss cleanly when leaving the Launcher / turning off screen
+        if (!isFinishing) {
+            finish()
+            disableSystemTransition()
+        }
+    }
+
+    override fun onDestroy() {
+        unregisterScreenOffReceiver()
+        super.onDestroy()
+    }
+
+    private fun registerScreenOffReceiver() {
+        if (screenOffReceiverRegistered) return
+        runCatching {
+            ContextCompat.registerReceiver(
+                this,
+                screenOffReceiver,
+                IntentFilter(Intent.ACTION_SCREEN_OFF),
+                ContextCompat.RECEIVER_NOT_EXPORTED,
+            )
+            screenOffReceiverRegistered = true
+        }
+    }
+
+    private fun unregisterScreenOffReceiver() {
+        if (!screenOffReceiverRegistered) return
+        runCatching { unregisterReceiver(screenOffReceiver) }
+        screenOffReceiverRegistered = false
     }
 
     private fun disableSystemTransition() {
@@ -208,6 +257,11 @@ private fun QuickLaunchPadOverlay(
     val density = LocalDensity.current
     val scope = rememberCoroutineScope()
     val expressiveEnabled = rememberExpressiveMotionEnabled()
+    val batterySavingFlow by SmartBatterySaverManager.isSavingActive.collectAsState()
+    val isLowPowerMode = remember(batterySavingFlow) {
+        batterySavingFlow || SmartBatterySaverManager.isPowerSavingActive(context)
+    }
+    val useFullSpringMotion = expressiveEnabled && !isLowPowerMode
     val config by EdgeSidebarStorage.state.collectAsState()
     val hiddenConfig by HiddenSpaceStorage.state.collectAsState()
     val favoriteApps by produceState(initialValue = emptyList<InstalledAppItem>(), config.favoritePackages, hiddenConfig) {
@@ -224,7 +278,8 @@ private fun QuickLaunchPadOverlay(
     val isLeft = config.side == EdgeSidebarSide.LEFT
     val travelDistancePx = with(density) { 264.dp.toPx() }
     val closedOffsetPx = if (isLeft) -travelDistancePx else travelDistancePx
-    val drawerOffsetX = remember(isLeft) { Animatable(closedOffsetPx) }
+    val drawerOffsetX = remember(isLeft) { Animatable(if (isLowPowerMode) 0f else closedOffsetPx) }
+    val simpleFadeAlpha = remember { Animatable(0f) }
 
     val drawerSpringSpec = remember {
         spring<Float>(
@@ -238,11 +293,16 @@ private fun QuickLaunchPadOverlay(
         isDismissing = true
         panelVisible = false
         scope.launch {
-            if (expressiveEnabled) {
+            if (useFullSpringMotion) {
                 drawerOffsetX.animateTo(
                     targetValue = closedOffsetPx,
                     animationSpec = drawerSpringSpec,
                     initialVelocity = exitVelocityPxPerSec,
+                )
+            } else if (isLowPowerMode) {
+                simpleFadeAlpha.animateTo(
+                    targetValue = 0f,
+                    animationSpec = tween(durationMillis = 100),
                 )
             } else {
                 drawerOffsetX.snapTo(closedOffsetPx)
@@ -255,9 +315,10 @@ private fun QuickLaunchPadOverlay(
         dismissWithSpring()
     }
 
-    LaunchedEffect(isLeft) {
+    LaunchedEffect(isLeft, useFullSpringMotion, isLowPowerMode) {
         panelVisible = true
-        if (expressiveEnabled) {
+        if (useFullSpringMotion) {
+            simpleFadeAlpha.snapTo(1f)
             // Convert inward swipe speed into signed velocity toward 0f
             val clampedSpeed = initialSwipeVelocityPxPerSec.coerceIn(0f, 5500f)
             val signedInitialVelocity = if (isLeft) clampedSpeed else -clampedSpeed
@@ -266,8 +327,15 @@ private fun QuickLaunchPadOverlay(
                 animationSpec = drawerSpringSpec,
                 initialVelocity = signedInitialVelocity,
             )
+        } else if (isLowPowerMode) {
+            drawerOffsetX.snapTo(0f)
+            simpleFadeAlpha.animateTo(
+                targetValue = 1f,
+                animationSpec = tween(durationMillis = 140),
+            )
         } else {
             drawerOffsetX.snapTo(0f)
+            simpleFadeAlpha.snapTo(1f)
         }
     }
 
@@ -295,7 +363,11 @@ private fun QuickLaunchPadOverlay(
         Alignment.CenterEnd
     }
 
-    val openProgress = (1f - (abs(drawerOffsetX.value) / travelDistancePx)).coerceIn(0f, 1f)
+    val openProgress = if (isLowPowerMode) {
+        simpleFadeAlpha.value.coerceIn(0f, 1f)
+    } else {
+        (1f - (abs(drawerOffsetX.value) / travelDistancePx)).coerceIn(0f, 1f)
+    }
     val scrimAlpha = 0.30f * openProgress
 
     val parentLayoutDirection = LocalLayoutDirection.current
@@ -319,9 +391,13 @@ private fun QuickLaunchPadOverlay(
                 .width(232.dp)
                 .graphicsLayer {
                     translationX = drawerOffsetX.value
-                    alpha = (0.25f + 0.75f * openProgress).coerceIn(0f, 1f)
+                    alpha = if (isLowPowerMode) {
+                        simpleFadeAlpha.value.coerceIn(0f, 1f)
+                    } else {
+                        (0.25f + 0.75f * openProgress).coerceIn(0f, 1f)
+                    }
                 }
-                .pointerInput(isLeft, expressiveEnabled) {
+                .pointerInput(isLeft, useFullSpringMotion) {
                     val velocityTracker = VelocityTracker()
                     detectHorizontalDragGestures(
                         onDragStart = {
@@ -349,7 +425,7 @@ private fun QuickLaunchPadOverlay(
                                 dismissWithSpring(exitVelocityPxPerSec = vx)
                             } else {
                                 scope.launch {
-                                    if (expressiveEnabled) {
+                                    if (useFullSpringMotion) {
                                         drawerOffsetX.animateTo(
                                             targetValue = 0f,
                                             animationSpec = drawerSpringSpec,
@@ -363,7 +439,7 @@ private fun QuickLaunchPadOverlay(
                         },
                         onDragCancel = {
                             scope.launch {
-                                if (expressiveEnabled) {
+                                if (useFullSpringMotion) {
                                     drawerOffsetX.animateTo(0f, animationSpec = drawerSpringSpec)
                                 } else {
                                     drawerOffsetX.snapTo(0f)
@@ -436,6 +512,7 @@ private fun QuickLaunchPadOverlay(
                                         visible = panelVisible,
                                         staggerIndex = staggerIndex,
                                         expressiveEnabled = expressiveEnabled,
+                                        lowPowerMode = isLowPowerMode,
                                         modifier = Modifier.weight(1f),
                                     ) {
                                         SidebarAppButton(
@@ -498,6 +575,7 @@ private fun QuickLaunchPadOverlay(
                         visible = panelVisible,
                         staggerIndex = shortcutBaseIndex,
                         expressiveEnabled = expressiveEnabled,
+                        lowPowerMode = isLowPowerMode,
                         modifier = Modifier.weight(1f),
                     ) {
                         SidebarQuickActionTile(
@@ -515,6 +593,7 @@ private fun QuickLaunchPadOverlay(
                         visible = panelVisible,
                         staggerIndex = shortcutBaseIndex + 1,
                         expressiveEnabled = expressiveEnabled,
+                        lowPowerMode = isLowPowerMode,
                         modifier = Modifier.weight(1f),
                     ) {
                         SidebarQuickActionTile(
@@ -538,6 +617,7 @@ private fun QuickLaunchPadOverlay(
                         visible = panelVisible,
                         staggerIndex = shortcutBaseIndex + 2,
                         expressiveEnabled = expressiveEnabled,
+                        lowPowerMode = isLowPowerMode,
                         modifier = Modifier.weight(1f),
                     ) {
                         SidebarQuickActionTile(
@@ -563,6 +643,7 @@ private fun QuickLaunchPadOverlay(
                         visible = panelVisible,
                         staggerIndex = shortcutBaseIndex + 3,
                         expressiveEnabled = expressiveEnabled,
+                        lowPowerMode = isLowPowerMode,
                         modifier = Modifier.weight(1f),
                     ) {
                         SidebarQuickActionTile(
@@ -591,6 +672,7 @@ private fun QuickLaunchPadOverlay(
                         visible = panelVisible,
                         staggerIndex = shortcutBaseIndex + 4,
                         expressiveEnabled = expressiveEnabled,
+                        lowPowerMode = isLowPowerMode,
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         SidebarQuickActionTile(
@@ -617,13 +699,24 @@ private fun StaggeredPadItem(
     visible: Boolean,
     staggerIndex: Int,
     expressiveEnabled: Boolean,
+    lowPowerMode: Boolean = false,
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
-    val scale = remember { Animatable(if (expressiveEnabled) ITEM_INITIAL_SCALE else 1f) }
-    val alpha = remember { Animatable(if (expressiveEnabled) 0f else 1f) }
+    val useStaggeredScale = expressiveEnabled && !lowPowerMode
+    val scale = remember { Animatable(if (useStaggeredScale) ITEM_INITIAL_SCALE else 1f) }
+    val alpha = remember { Animatable(if (expressiveEnabled || lowPowerMode) 0f else 1f) }
 
-    LaunchedEffect(visible, expressiveEnabled) {
+    LaunchedEffect(visible, expressiveEnabled, lowPowerMode) {
+        if (lowPowerMode) {
+            // Smart Battery Saver: reduce staggered spring animation to a lightweight Simple Fade
+            scale.snapTo(1f)
+            alpha.animateTo(
+                targetValue = if (visible) 1f else 0f,
+                animationSpec = tween(durationMillis = if (visible) 140 else 90),
+            )
+            return@LaunchedEffect
+        }
         if (!expressiveEnabled) {
             scale.snapTo(if (visible) 1f else ITEM_INITIAL_SCALE)
             alpha.snapTo(if (visible) 1f else 0f)

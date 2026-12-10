@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="https://github.com/zzxxzzxxzx/ZX-Launcher/releases">
-    <img src="https://img.shields.io/badge/Version-v16.4.3%20Pre--release-F59E0B?style=for-the-badge" alt="Version v16.4.3 Pre-release" />
+    <img src="https://img.shields.io/badge/Version-v16.4.4%20Pre--release-F59E0B?style=for-the-badge" alt="Version v16.4.4 Pre-release" />
   </a>
   <img src="https://img.shields.io/badge/Android-8.0%2B%20(API%2026%2B)-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android 8.0+" />
   <img src="https://img.shields.io/badge/Base-Lawnchair%2016--dev-0B0F19?style=for-the-badge" alt="Lawnchair 16-dev" />
@@ -21,7 +21,7 @@
 </p>
 
 <p align="center">
-  <a href="#whats-new-in-v1643--มีอะไรใหม่ใน-v1643">What's New</a> •
+  <a href="#whats-new-in-v1644--มีอะไรใหม่ใน-v1644">What's New</a> •
   <a href="#highlights--features--จุดเด่นและฟีเจอร์หลัก">Features</a> •
   <a href="#installation--permissions--การติดตั้งและการขอสิทธิ์">Installation &amp; Permissions</a> •
   <a href="#building-from-source--การคอมไพล์จากซอร์สโค้ด">Build</a> •
@@ -30,8 +30,10 @@
 
 ---
 
-## What's New in v16.4.3 / มีอะไรใหม่ใน v16.4.3
+## What's New in v16.4.4 / มีอะไรใหม่ใน v16.4.4
 
+- **Floating Pill Dock & Multi-Page Dock (1–3 Pages):** Switch seamlessly between **Classic Dock** (default) and **Floating Pill Dock** under **Home Screen → Dock Style** with customizable page count (`1–3`), background opacity (`0%–100%`), corner radius (`16dp–36dp`), automatic Workspace bottom spacing, Biometric App Lock, non-destructive Hidden Space filtering, Home Layout Lock protection, long-press Replace/Swap/Lock/Remove actions, and `.zxbackup` / Layout Profiles support.
+- **Edge Sidebar Smooth Spring Animations & Smart Battery Saver:** Velocity-aware spring drawer slide, staggered icon & quick-tool entrance, proportional drag handle feedback with Haptics, proper Z-Index separation with Edge Glow, System Back Gesture safety, and automatic Simple Fade + instant animation stop on `ACTION_SCREEN_OFF` / `ON_PAUSE`.
 - **100% Unified M3 Tonal Icons Across All Settings:** Enforced `40.dp` circular Material 3 Tonal Icon Containers with automatic fallback icons and semantic Material Rounded icons across **every** main and sub-settings screen (both ZX Launcher features and legacy Lawnchair preferences) for consistent `72.dp` text alignment throughout the app, plus latest upstream `LawnchairLauncher:16-dev` sync.
 - **100% Material Design 3 (Material You / M3 Expressive) UI/UX Overhaul:** Unified M3 design system across **both custom features and all legacy Lawnchair Settings screens & base preference components** (`PreferenceGroup` `24.dp` expressive tonal cards without heavy dividers, 40dp Tonal Icon Containers, M3 Switches with thumb checkmarks, M3 Sliders with capsule value badges, `SingleChoiceSegmentedButtonRow` for Theme & Color tabs, M3 Selectable Surfaces for Accent Swatches / Icon Packs / Fonts / Icon Shapes, capsule Search Bar with live filtering in Gesture App Picker & Settings Search, `28.dp` `ModalBottomSheet`/`AlertDialog` styling, Hero Card About page, and responsive `840dp` tablet/landscape centering).
 - **Streamlined Ultra-Smooth Edge Glow (3 Core Styles):** Focused on **Ambient Bloom** (default), **Aurora Sweep**, and **Ripple Pulse** with 600ms/800ms Cubic Ease-In-Out lifecycle, Dual-Layer Bloom synced to physical screen corners, and automatic safe fallback to **Ambient Bloom** for legacy saved preferences.

@@ -13,6 +13,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import app.lawnchair.LawnchairLauncher
 import com.android.launcher3.views.BaseDragLayer
+import com.zzxxzzxxzx.zxlauncher.sidebar.EdgeSidebarHandleView
 import com.zzxxzzxxzx.zxlauncher.tools.power.SmartBatterySaverManager
 
 /**
@@ -122,7 +123,7 @@ class EdgeGlowController(
         if (!launcher.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) return
         if (runCatching { powerManager?.isInteractive == false }.getOrDefault(false)) return
         ensureOverlayAttached()
-        overlayView?.bringToFront()
+        positionOverlayBehindEdgeSidebar()
         overlayView?.playGlow(config) {
             detachOverlay()
         }
@@ -131,7 +132,10 @@ class EdgeGlowController(
     private fun ensureOverlayAttached() {
         if (overlayView != null) return
         val dragLayer = launcher.dragLayer ?: return
-        val view = EdgeGlowOverlayView(launcher)
+        val view = EdgeGlowOverlayView(launcher).apply {
+            elevation = 0f
+            translationZ = 0f
+        }
         val lp = BaseDragLayer.LayoutParams(
             ViewGroup.LayoutParams.MATCH_PARENT,
             ViewGroup.LayoutParams.MATCH_PARENT,
@@ -139,9 +143,39 @@ class EdgeGlowController(
             ignoreInsets = true
         }
         runCatching {
-            dragLayer.addView(view, lp)
+            val sidebarIdx = findEdgeSidebarIndex(dragLayer)
+            if (sidebarIdx >= 0) {
+                dragLayer.addView(view, sidebarIdx, lp)
+            } else {
+                dragLayer.addView(view, lp)
+            }
             overlayView = view
         }
+    }
+
+    private fun positionOverlayBehindEdgeSidebar() {
+        val dragLayer = launcher.dragLayer ?: return
+        val glow = overlayView ?: return
+        runCatching {
+            val sidebarView = (0 until dragLayer.childCount)
+                .map { dragLayer.getChildAt(it) }
+                .firstOrNull { it is EdgeSidebarHandleView }
+            if (sidebarView != null) {
+                glow.bringToFront()
+                sidebarView.bringToFront()
+            } else {
+                glow.bringToFront()
+            }
+        }
+    }
+
+    private fun findEdgeSidebarIndex(dragLayer: ViewGroup): Int {
+        for (i in 0 until dragLayer.childCount) {
+            if (dragLayer.getChildAt(i) is EdgeSidebarHandleView) {
+                return i
+            }
+        }
+        return -1
     }
 
     private fun detachOverlay() {

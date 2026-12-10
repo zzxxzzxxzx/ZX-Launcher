@@ -33,6 +33,7 @@ import androidx.compose.material.icons.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Dock
 import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -63,6 +64,7 @@ import app.lawnchair.preferences.getAdapter
 import app.lawnchair.preferences2.preferenceManager2
 import app.lawnchair.ui.preferences.LocalIsExpandedScreen
 import com.android.launcher3.R
+import com.zzxxzzxxzx.zxlauncher.privacy.HiddenSpaceStorage
 import com.zzxxzzxxzx.zxlauncher.ui.m3.M3GroupDivider
 import com.zzxxzzxxzx.zxlauncher.ui.m3.M3Option
 import com.zzxxzzxxzx.zxlauncher.ui.m3.M3PreferenceGroup
@@ -70,6 +72,7 @@ import com.zzxxzzxxzx.zxlauncher.ui.m3.M3PreferenceItem
 import com.zzxxzzxxzx.zxlauncher.ui.m3.M3SegmentedSelector
 import com.zzxxzzxxzx.zxlauncher.ui.m3.M3SettingsColumnScreen
 import com.zzxxzzxxzx.zxlauncher.ui.m3.M3SliderControl
+import com.zzxxzzxxzx.zxlauncher.ui.m3.M3TonalIconContainer
 import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -92,8 +95,10 @@ fun DockStyleSettingsScreen(
         .collectAsState(initial = DockStyleConfig())
     val extraPages by DockStylePreferences.observeExtraPages(context)
         .collectAsState(initial = DockExtraPagesState())
+    val hiddenConfig by HiddenSpaceStorage.state.collectAsState()
 
     var pickerPageIndex by remember { mutableStateOf<Int?>(null) }
+    var replaceTarget by remember { mutableStateOf<Pair<Int, DockShortcutItem>?>(null) }
 
     M3SettingsColumnScreen(
         title = stringResource(R.string.zx_dock_style_title),
@@ -185,9 +190,17 @@ fun DockStyleSettingsScreen(
                             if (pageIdx > 1) {
                                 M3GroupDivider()
                             }
+                            val visibleItems = remember(extraPages, pageIdx, hiddenConfig) {
+                                extraPages.itemsForPage(pageIdx).filterNot { item ->
+                                    HiddenSpaceStorage.isHiddenPackage(
+                                        context,
+                                        DockStylePreferences.extractPackageName(item),
+                                    )
+                                }
+                            }
                             ExtraDockPageEditorSection(
                                 pageIndex = pageIdx,
-                                items = extraPages.itemsForPage(pageIdx),
+                                items = visibleItems,
                                 maxSlots = maxSlots,
                                 isLayoutLocked = isLayoutLocked,
                                 onAddClick = {
@@ -197,22 +210,53 @@ fun DockStyleSettingsScreen(
                                         pickerPageIndex = pageIdx
                                     }
                                 },
+                                onReplaceClick = { item ->
+                                    if (isLayoutLocked) {
+                                        Toast.makeText(context, R.string.home_screen_locked_toast, Toast.LENGTH_SHORT).show()
+                                    } else {
+                                        replaceTarget = pageIdx to item
+                                    }
+                                },
                                 onMoveLeft = { itemIdx ->
-                                    if (!isLayoutLocked) {
-                                        scope.launch {
-                                            DockStylePreferences.swapShortcuts(context, pageIdx, itemIdx, itemIdx - 1)
+                                    if (isLayoutLocked) {
+                                        Toast.makeText(context, R.string.home_screen_locked_toast, Toast.LENGTH_SHORT).show()
+                                    } else {
+                                        val currentItem = visibleItems.getOrNull(itemIdx)
+                                        val prevItem = visibleItems.getOrNull(itemIdx - 1)
+                                        if (currentItem != null && prevItem != null) {
+                                            scope.launch {
+                                                DockStylePreferences.swapShortcutsById(
+                                                    context,
+                                                    pageIdx,
+                                                    currentItem.id,
+                                                    prevItem.id,
+                                                )
+                                            }
                                         }
                                     }
                                 },
                                 onMoveRight = { itemIdx ->
-                                    if (!isLayoutLocked) {
-                                        scope.launch {
-                                            DockStylePreferences.swapShortcuts(context, pageIdx, itemIdx, itemIdx + 1)
+                                    if (isLayoutLocked) {
+                                        Toast.makeText(context, R.string.home_screen_locked_toast, Toast.LENGTH_SHORT).show()
+                                    } else {
+                                        val currentItem = visibleItems.getOrNull(itemIdx)
+                                        val nextItem = visibleItems.getOrNull(itemIdx + 1)
+                                        if (currentItem != null && nextItem != null) {
+                                            scope.launch {
+                                                DockStylePreferences.swapShortcutsById(
+                                                    context,
+                                                    pageIdx,
+                                                    currentItem.id,
+                                                    nextItem.id,
+                                                )
+                                            }
                                         }
                                     }
                                 },
                                 onRemove = { shortcutId ->
-                                    if (!isLayoutLocked) {
+                                    if (isLayoutLocked) {
+                                        Toast.makeText(context, R.string.home_screen_locked_toast, Toast.LENGTH_SHORT).show()
+                                    } else {
                                         scope.launch {
                                             DockStylePreferences.removeShortcut(context, pageIdx, shortcutId)
                                         }
@@ -229,13 +273,32 @@ fun DockStyleSettingsScreen(
     val activePickerPage = pickerPageIndex
     if (activePickerPage != null) {
         DockAppPickerDialog(
-            pageIndex = activePickerPage,
+            title = stringResource(R.string.zx_dock_add_app_to_page, activePickerPage + 1),
             existingItems = extraPages.itemsForPage(activePickerPage),
             onDismiss = { pickerPageIndex = null },
             onSelect = { option ->
                 scope.launch {
                     DockStylePreferences.addShortcut(context, activePickerPage, option, maxSlots)
                     pickerPageIndex = null
+                }
+            },
+        )
+    }
+
+    val activeReplace = replaceTarget
+    if (activeReplace != null) {
+        val (pageIdx, targetItem) = activeReplace
+        DockAppPickerDialog(
+            title = stringResource(
+                R.string.zx_dock_replace_app_title,
+                targetItem.label.ifBlank { stringResource(R.string.zx_dock_page_title, pageIdx + 1) },
+            ),
+            existingItems = extraPages.itemsForPage(pageIdx).filterNot { it.id == targetItem.id },
+            onDismiss = { replaceTarget = null },
+            onSelect = { option ->
+                scope.launch {
+                    DockStylePreferences.replaceShortcut(context, pageIdx, targetItem.id, option)
+                    replaceTarget = null
                 }
             },
         )
@@ -352,10 +415,12 @@ private fun ExtraDockPageEditorSection(
     maxSlots: Int,
     isLayoutLocked: Boolean,
     onAddClick: () -> Unit,
+    onReplaceClick: (DockShortcutItem) -> Unit,
     onMoveLeft: (Int) -> Unit,
     onMoveRight: (Int) -> Unit,
     onRemove: (String) -> Unit,
 ) {
+    val context = LocalContext.current
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -388,14 +453,40 @@ private fun ExtraDockPageEditorSection(
             )
         } else {
             items.forEachIndexed { idx, shortcut ->
+                val resolvedBitmap by produceState<androidx.compose.ui.graphics.ImageBitmap?>(
+                    initialValue = null,
+                    shortcut.id,
+                    shortcut.componentName,
+                ) {
+                    value = withContext(Dispatchers.IO) {
+                        val resolved = DockStylePreferences.resolveShortcut(context, shortcut)
+                        runCatching { resolved.icon?.toBitmap(80, 80)?.asImageBitmap() }.getOrNull()
+                    }
+                }
+
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(14.dp))
+                        .clip(RoundedCornerShape(16.dp))
                         .background(MaterialTheme.colorScheme.surfaceContainer)
-                        .padding(horizontal = 12.dp, vertical = 6.dp),
+                        .padding(horizontal = 12.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
+                    if (resolvedBitmap != null) {
+                        Image(
+                            bitmap = resolvedBitmap!!,
+                            contentDescription = shortcut.label,
+                            modifier = Modifier
+                                .size(40.dp)
+                                .clip(CircleShape),
+                        )
+                    } else {
+                        M3TonalIconContainer(
+                            icon = Icons.Rounded.Apps,
+                            size = 40.dp,
+                        )
+                    }
                     Text(
                         text = shortcut.label.ifBlank { shortcut.componentName },
                         style = MaterialTheme.typography.bodyMedium,
@@ -405,6 +496,17 @@ private fun ExtraDockPageEditorSection(
                         modifier = Modifier.weight(1f),
                     )
                     if (!isLayoutLocked) {
+                        IconButton(
+                            onClick = { onReplaceClick(shortcut) },
+                            modifier = Modifier.size(32.dp),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.SwapHoriz,
+                                contentDescription = stringResource(R.string.zx_dock_replace_app),
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(18.dp),
+                            )
+                        }
                         if (idx > 0) {
                             IconButton(
                                 onClick = { onMoveLeft(idx) },
@@ -464,7 +566,7 @@ private fun ExtraDockPageEditorSection(
 
 @Composable
 private fun DockAppPickerDialog(
-    pageIndex: Int,
+    title: String,
     existingItems: List<DockShortcutItem>,
     onDismiss: () -> Unit,
     onSelect: (LaunchableDockAppOption) -> Unit,
@@ -484,7 +586,7 @@ private fun DockAppPickerDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.zx_dock_add_app_to_page, pageIndex + 1)) },
+        title = { Text(title) },
         text = {
             LazyColumn(
                 modifier = Modifier

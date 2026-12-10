@@ -17,6 +17,7 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import app.lawnchair.applock.AppLockManager
+import com.zzxxzzxxzx.zxlauncher.privacy.HiddenSpaceStorage
 import java.util.UUID
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -170,6 +171,69 @@ object DockStylePreferences {
         }
     }
 
+    suspend fun replaceShortcut(
+        context: Context,
+        pageIndex: Int,
+        shortcutId: String,
+        option: LaunchableDockAppOption,
+    ): Boolean {
+        if (pageIndex != 1 && pageIndex != 2) return false
+        var replaced = false
+        context.applicationContext.zxDockStyleDataStore.edit { prefs ->
+            val current = readExtraPagesFromPrefs(prefs)
+            val list = current.itemsForPage(pageIndex).toMutableList()
+            val idx = list.indexOfFirst { it.id == shortcutId }
+            if (idx !in list.indices) return@edit
+            val flattened = option.componentName.flattenToShortString()
+            val duplicateElsewhere = list.withIndex().any { (i, item) ->
+                i != idx && item.componentName == flattened && item.userSerialNumber == option.userSerialNumber
+            }
+            if (duplicateElsewhere) return@edit
+            list[idx] = DockShortcutItem(
+                id = shortcutId,
+                componentName = flattened,
+                intentUri = option.intentUri,
+                userSerialNumber = option.userSerialNumber,
+                label = option.label,
+            )
+            val updated = if (pageIndex == 1) {
+                current.copy(page2 = list)
+            } else {
+                current.copy(page3 = list)
+            }
+            prefs[KEY_EXTRA_PAGES_JSON] = json.encodeToString(updated)
+            replaced = true
+        }
+        return replaced
+    }
+
+    suspend fun swapShortcutsById(
+        context: Context,
+        pageIndex: Int,
+        firstId: String,
+        secondId: String,
+    ) {
+        if (pageIndex != 1 && pageIndex != 2 || firstId == secondId) return
+        context.applicationContext.zxDockStyleDataStore.edit { prefs ->
+            val current = readExtraPagesFromPrefs(prefs)
+            val list = current.itemsForPage(pageIndex).toMutableList()
+            val fromIndex = list.indexOfFirst { it.id == firstId }
+            val toIndex = list.indexOfFirst { it.id == secondId }
+            if (fromIndex !in list.indices || toIndex !in list.indices || fromIndex == toIndex) {
+                return@edit
+            }
+            val tmp = list[fromIndex]
+            list[fromIndex] = list[toIndex]
+            list[toIndex] = tmp
+            val updated = if (pageIndex == 1) {
+                current.copy(page2 = list)
+            } else {
+                current.copy(page3 = list)
+            }
+            prefs[KEY_EXTRA_PAGES_JSON] = json.encodeToString(updated)
+        }
+    }
+
     suspend fun swapShortcuts(context: Context, pageIndex: Int, fromIndex: Int, toIndex: Int) {
         if (pageIndex != 1 && pageIndex != 2) return
         context.applicationContext.zxDockStyleDataStore.edit { prefs ->
@@ -265,12 +329,17 @@ object DockStylePreferences {
         )
     }
 
+    fun extractPackageName(item: DockShortcutItem): String? {
+        val component = ComponentName.unflattenFromString(item.componentName)
+        return component?.packageName ?: runCatching {
+            Intent.parseUri(item.intentUri, Intent.URI_INTENT_SCHEME).`package`
+        }.getOrNull()
+    }
+
     fun launchShortcut(context: Context, item: DockShortcutItem) {
         val appContext = context.applicationContext
         val component = ComponentName.unflattenFromString(item.componentName)
-        val pkg = component?.packageName ?: runCatching {
-            Intent.parseUri(item.intentUri, Intent.URI_INTENT_SCHEME).`package`
-        }.getOrNull()
+        val pkg = extractPackageName(item)
 
         val doLaunch = {
             val userHandle = resolveUserHandle(appContext, item.userSerialNumber)
@@ -319,6 +388,7 @@ object DockStylePreferences {
             for (info in activities) {
                 val component = info.componentName
                 if (component.packageName == appContext.packageName) continue
+                if (HiddenSpaceStorage.isHiddenPackage(appContext, component.packageName)) continue
                 val launchIntent = Intent(Intent.ACTION_MAIN).apply {
                     addCategory(Intent.CATEGORY_LAUNCHER)
                     this.component = component

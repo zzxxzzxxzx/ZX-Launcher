@@ -41,8 +41,8 @@ data class DockStyleConfig(
         const val MAX_BG_OPACITY = 1f
         const val DEFAULT_BG_OPACITY = 0.78f
 
-        const val MIN_CORNER_RADIUS_DP = 12f
-        const val MAX_CORNER_RADIUS_DP = 40f
+        const val MIN_CORNER_RADIUS_DP = 16f
+        const val MAX_CORNER_RADIUS_DP = 36f
         const val DEFAULT_CORNER_RADIUS_DP = 28f
 
         const val MAX_ITEMS_PER_EXTRA_PAGE = 6

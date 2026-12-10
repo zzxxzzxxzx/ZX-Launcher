@@ -1793,4 +1793,10 @@
     <string name="zx_dock_move_left">Move Left</string>
     <string name="zx_dock_move_right">Move Right</string>
     <string name="zx_dock_work_profile_tag">Work</string>
+    <string name="zx_dock_replace_app">Replace App</string>
+    <string name="zx_dock_replace_app_title">Replace %1$s</string>
+    <string name="zx_dock_lock_app">Lock App</string>
+    <string name="zx_dock_unlock_app">Unlock App</string>
+    <string name="zx_dock_app_locked_toast">Locked %1$s</string>
+    <string name="zx_dock_app_unlocked_toast">Unlocked %1$s</string>
 </resources>

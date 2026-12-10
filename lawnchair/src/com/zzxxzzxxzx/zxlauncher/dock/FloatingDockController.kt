@@ -15,12 +15,15 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
 import app.lawnchair.LawnchairLauncher
+import app.lawnchair.applock.AppLockManager
 import app.lawnchair.preferences.PreferenceManager
 import app.lawnchair.preferences2.PreferenceManager2
 import com.android.launcher3.InsettableFrameLayout
 import com.android.launcher3.LauncherState
 import com.android.launcher3.R
 import com.android.launcher3.statemanager.StateManager
+import com.zzxxzzxxzx.zxlauncher.privacy.HiddenSpaceConfig
+import com.zzxxzzxxzx.zxlauncher.privacy.HiddenSpaceStorage
 import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXHaptics
 import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXMotionPreferences
 import kotlin.math.abs
@@ -28,6 +31,7 @@ import kotlin.math.roundToInt
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -53,14 +57,26 @@ class FloatingDockController(
         val visibility: Int,
     )
 
+    private data class WorkspaceSnapshot(
+        val paddingLeft: Int,
+        val paddingTop: Int,
+        val paddingRight: Int,
+        val paddingBottom: Int,
+        val clipToPadding: Boolean,
+        val pageIndicatorTranslationY: Float,
+    )
+
     private var config: DockStyleConfig = DockStyleConfig()
     private var extraPages: DockExtraPagesState = DockExtraPagesState()
+    private var visiblePage2: List<DockShortcutItem> = emptyList()
+    private var visiblePage3: List<DockShortcutItem> = emptyList()
     private var isLayoutLocked: Boolean = false
     private var showDockLabels: Boolean = false
     private var isHomeState: Boolean = true
     private var stateListenerRegistered: Boolean = false
 
     private var hotseatSnapshot: HotseatSnapshot? = null
+    private var workspaceSnapshot: WorkspaceSnapshot? = null
     private var backdropView: FloatingDockBackdropView? = null
     private var page2View: FloatingDockExtraPageView? = null
     private var page3View: FloatingDockExtraPageView? = null
@@ -75,8 +91,15 @@ class FloatingDockController(
 
     private val pillBoundsRect = RectF()
     private var layoutListenerAttached = false
+    private var dragLayerLayoutListenerAttached = false
 
     private val hotseatLayoutListener = View.OnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
+        if (config.mode == DockStyleMode.FLOATING) {
+            updateFloatingGeometry()
+        }
+    }
+
+    private val dragLayerLayoutListener = View.OnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
         if (config.mode == DockStyleMode.FLOATING) {
             updateFloatingGeometry()
         }
@@ -98,6 +121,7 @@ class FloatingDockController(
     }
 
     fun onCreate() {
+        HiddenSpaceStorage.ensureLoaded(launcher)
         val prefs2 = PreferenceManager2.getInstance(launcher)
         observeJob?.cancel()
         observeJob = launcher.lifecycleScope.launch {
@@ -106,8 +130,9 @@ class FloatingDockController(
                 DockStylePreferences.observeExtraPages(launcher),
                 prefs2.lockHomeScreen.get(),
                 prefs2.enableLabelInDock.get(),
-            ) { dockCfg, pages, locked, labels ->
-                QuadState(dockCfg, pages, locked, labels)
+                HiddenSpaceStorage.state,
+            ) { dockCfg, pages, locked, labels, hiddenCfg ->
+                PentaState(dockCfg, pages, locked, labels, hiddenCfg)
             }.collect { state ->
                 val modeChanged = config.mode != state.config.mode
                 config = state.config
@@ -249,9 +274,28 @@ class FloatingDockController(
             )
         }
 
+        if (workspaceSnapshot == null) {
+            val workspace = launcher.workspace
+            if (workspace != null) {
+                val pageIndicator = runCatching { workspace.pageIndicator as? View }.getOrNull()
+                workspaceSnapshot = WorkspaceSnapshot(
+                    paddingLeft = workspace.paddingLeft,
+                    paddingTop = workspace.paddingTop,
+                    paddingRight = workspace.paddingRight,
+                    paddingBottom = workspace.paddingBottom,
+                    clipToPadding = workspace.clipToPadding,
+                    pageIndicatorTranslationY = pageIndicator?.translationY ?: 0f,
+                )
+            }
+        }
+
         if (!layoutListenerAttached) {
             hotseat.addOnLayoutChangeListener(hotseatLayoutListener)
             layoutListenerAttached = true
+        }
+        if (!dragLayerLayoutListenerAttached) {
+            dragLayer.addOnLayoutChangeListener(dragLayerLayoutListener)
+            dragLayerLayoutListenerAttached = true
         }
 
         registerStateListener()
@@ -291,6 +335,11 @@ class FloatingDockController(
             hotseat.removeOnLayoutChangeListener(hotseatLayoutListener)
             layoutListenerAttached = false
         }
+        val dragLayer = launcher.dragLayer
+        if (dragLayer != null && dragLayerLayoutListenerAttached) {
+            dragLayer.removeOnLayoutChangeListener(dragLayerLayoutListener)
+            dragLayerLayoutListenerAttached = false
+        }
 
         val snap = hotseatSnapshot
         if (hotseat != null && snap != null) {
@@ -302,6 +351,18 @@ class FloatingDockController(
             hotseat.visibility = snap.visibility
         }
         hotseatSnapshot = null
+
+        val workspace = launcher.workspace
+        val wsSnap = workspaceSnapshot
+        if (workspace != null && wsSnap != null) {
+            workspace.clipToPadding = wsSnap.clipToPadding
+            workspace.setPadding(wsSnap.paddingLeft, wsSnap.paddingTop, wsSnap.paddingRight, wsSnap.paddingBottom)
+            val pageIndicator = runCatching { workspace.pageIndicator as? View }.getOrNull()
+            if (pageIndicator != null) {
+                pageIndicator.translationY = wsSnap.pageIndicatorTranslationY
+            }
+        }
+        workspaceSnapshot = null
 
         detachFloatingViews()
         pillBoundsRect.setEmpty()
@@ -464,6 +525,33 @@ class FloatingDockController(
             val desiredShiftY = (pillCenterY - hotseatVisualCenterY).coerceIn(-dp(36f), dp(12f))
             hotseat.translationY = desiredShiftY
         }
+
+        // Recalculate Workspace bottom padding & Page Indicator offset so the Floating Dock
+        // never overlaps the bottom row of Home Screen icons or the Workspace Page Indicator.
+        val workspace = launcher.workspace
+        val wsSnap = workspaceSnapshot
+        if (workspace != null && wsSnap != null && workspace.height > 0 && pillBoundsRect.top > 0f) {
+            val desiredWorkspaceBottom = (pillBoundsRect.top - dp(8f)).toInt()
+            val baselineContentBottom = workspace.bottom - wsSnap.paddingBottom
+            val extraBottomPadding = (baselineContentBottom - desiredWorkspaceBottom).coerceAtLeast(0)
+            val targetPaddingBottom = wsSnap.paddingBottom + extraBottomPadding
+            if (workspace.paddingBottom != targetPaddingBottom) {
+                workspace.clipToPadding = false
+                workspace.setPadding(
+                    wsSnap.paddingLeft,
+                    wsSnap.paddingTop,
+                    wsSnap.paddingRight,
+                    targetPaddingBottom,
+                )
+            }
+            val pageIndicator = runCatching { workspace.pageIndicator as? View }.getOrNull()
+            if (pageIndicator != null) {
+                val indicatorBaselineBottom = pageIndicator.bottom
+                val indicatorOverlap = (indicatorBaselineBottom - desiredWorkspaceBottom).coerceAtLeast(0)
+                val shiftUp = maxOf(extraBottomPadding, indicatorOverlap).toFloat()
+                pageIndicator.translationY = wsSnap.pageIndicatorTranslationY - shiftUp
+            }
+        }
     }
 
     private fun applyFloatingVisibilityAndTransforms() {
@@ -528,56 +616,102 @@ class FloatingDockController(
 
         bindExtraPagesJob?.cancel()
         bindExtraPagesJob = launcher.lifecycleScope.launch {
-            val (resolved2, resolved3) = withContext(Dispatchers.IO) {
-                val r2 = snapshotPages.page2.map { DockStylePreferences.resolveShortcut(launcher, it) }
-                val r3 = snapshotPages.page3.map { DockStylePreferences.resolveShortcut(launcher, it) }
-                r2 to r3
+            val (filtered2, filtered3, resolved2, resolved3) = withContext(Dispatchers.IO) {
+                val f2 = snapshotPages.page2.filterNot { item ->
+                    HiddenSpaceStorage.isHiddenPackage(launcher, DockStylePreferences.extractPackageName(item))
+                }
+                val f3 = snapshotPages.page3.filterNot { item ->
+                    HiddenSpaceStorage.isHiddenPackage(launcher, DockStylePreferences.extractPackageName(item))
+                }
+                val r2 = f2.map { DockStylePreferences.resolveShortcut(launcher, it) }
+                val r3 = f3.map { DockStylePreferences.resolveShortcut(launcher, it) }
+                FilteredResolvedPages(f2, f3, r2, r3)
             }
+            visiblePage2 = filtered2
+            visiblePage3 = filtered3
             page2View?.bind(resolved2, maxSlots, locked, labels, iconSizePx)
             page3View?.bind(resolved3, maxSlots, locked, labels, iconSizePx)
         }
     }
 
     private fun showShortcutActionDialog(pageIndex: Int, itemIndex: Int, item: DockShortcutItem) {
-        if (isLayoutLocked) {
-            Toast.makeText(launcher, R.string.home_screen_locked_toast, Toast.LENGTH_SHORT).show()
-            return
-        }
-
-        val currentList = extraPages.itemsForPage(pageIndex)
+        val visibleList = if (pageIndex == 1) visiblePage2 else visiblePage3
         val maxSlots = PreferenceManager.getInstance(launcher).hotseatColumns.get()
             .coerceIn(3, DockStyleConfig.MAX_ITEMS_PER_EXTRA_PAGE)
+        val pkg = DockStylePreferences.extractPackageName(item)
+        val isAppLocked = !pkg.isNullOrBlank() && AppLockManager.isAppLocked(launcher, pkg)
 
         val options = mutableListOf<Pair<String, () -> Unit>>()
+
+        options.add(
+            launcher.getString(R.string.zx_dock_replace_app) to {
+                if (isLayoutLocked) {
+                    Toast.makeText(launcher, R.string.home_screen_locked_toast, Toast.LENGTH_SHORT).show()
+                } else {
+                    showReplaceShortcutPickerDialog(pageIndex, item)
+                }
+            },
+        )
+
         if (itemIndex > 0) {
-            options.add(
-                launcher.getString(R.string.zx_dock_move_left) to {
-                    launcher.lifecycleScope.launch {
-                        DockStylePreferences.swapShortcuts(launcher, pageIndex, itemIndex, itemIndex - 1)
-                    }
-                },
-            )
+            val prevItem = visibleList.getOrNull(itemIndex - 1)
+            if (prevItem != null) {
+                options.add(
+                    launcher.getString(R.string.zx_dock_move_left) to {
+                        if (isLayoutLocked) {
+                            Toast.makeText(launcher, R.string.home_screen_locked_toast, Toast.LENGTH_SHORT).show()
+                        } else {
+                            launcher.lifecycleScope.launch {
+                                DockStylePreferences.swapShortcutsById(launcher, pageIndex, item.id, prevItem.id)
+                            }
+                        }
+                    },
+                )
+            }
         }
-        if (itemIndex < currentList.lastIndex) {
-            options.add(
-                launcher.getString(R.string.zx_dock_move_right) to {
-                    launcher.lifecycleScope.launch {
-                        DockStylePreferences.swapShortcuts(launcher, pageIndex, itemIndex, itemIndex + 1)
-                    }
-                },
-            )
+        if (itemIndex < visibleList.lastIndex) {
+            val nextItem = visibleList.getOrNull(itemIndex + 1)
+            if (nextItem != null) {
+                options.add(
+                    launcher.getString(R.string.zx_dock_move_right) to {
+                        if (isLayoutLocked) {
+                            Toast.makeText(launcher, R.string.home_screen_locked_toast, Toast.LENGTH_SHORT).show()
+                        } else {
+                            launcher.lifecycleScope.launch {
+                                DockStylePreferences.swapShortcutsById(launcher, pageIndex, item.id, nextItem.id)
+                            }
+                        }
+                    },
+                )
+            }
         }
-        if (currentList.size < maxSlots) {
+        if (visibleList.size < maxSlots) {
             options.add(
                 launcher.getString(R.string.zx_dock_add_app) to {
                     showAddShortcutPickerDialog(pageIndex)
                 },
             )
         }
+        if (!pkg.isNullOrBlank()) {
+            val lockLabel = if (isAppLocked) {
+                launcher.getString(R.string.zx_dock_unlock_app)
+            } else {
+                launcher.getString(R.string.zx_dock_lock_app)
+            }
+            options.add(
+                lockLabel to {
+                    toggleAppLockForPackage(pkg, item.label.ifBlank { pkg })
+                },
+            )
+        }
         options.add(
             launcher.getString(R.string.zx_dock_remove_app) to {
-                launcher.lifecycleScope.launch {
-                    DockStylePreferences.removeShortcut(launcher, pageIndex, item.id)
+                if (isLayoutLocked) {
+                    Toast.makeText(launcher, R.string.home_screen_locked_toast, Toast.LENGTH_SHORT).show()
+                } else {
+                    launcher.lifecycleScope.launch {
+                        DockStylePreferences.removeShortcut(launcher, pageIndex, item.id)
+                    }
                 }
             },
         )
@@ -590,6 +724,68 @@ class FloatingDockController(
             }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
+    }
+
+    private fun toggleAppLockForPackage(packageName: String, appLabel: String) {
+        launcher.lifecycleScope.launch {
+            val prefs2 = PreferenceManager2.getInstance(launcher)
+            val currentLocked = prefs2.lockedApps.get().first()
+            val willLock = packageName !in currentLocked
+            val updated = if (willLock) {
+                currentLocked + packageName
+            } else {
+                currentLocked - packageName
+            }
+            prefs2.lockedApps.set(updated)
+            if (willLock) {
+                AppLockManager.clearUnlocked(packageName)
+            }
+            val msgRes = if (willLock) {
+                R.string.zx_dock_app_locked_toast
+            } else {
+                R.string.zx_dock_app_unlocked_toast
+            }
+            Toast.makeText(launcher, launcher.getString(msgRes, appLabel), Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun showReplaceShortcutPickerDialog(pageIndex: Int, targetItem: DockShortcutItem) {
+        if (isLayoutLocked) {
+            Toast.makeText(launcher, R.string.home_screen_locked_toast, Toast.LENGTH_SHORT).show()
+            return
+        }
+
+        launcher.lifecycleScope.launch {
+            val allApps = withContext(Dispatchers.IO) {
+                DockStylePreferences.loadAllLaunchableApps(launcher)
+            }
+            if (launcher.isFinishing || launcher.isDestroyed) return@launch
+
+            val existing = extraPages.itemsForPage(pageIndex)
+                .filterNot { it.id == targetItem.id }
+                .map { it.componentName to it.userSerialNumber }
+                .toSet()
+            val available = allApps.filterNot {
+                (it.componentName.flattenToShortString() to it.userSerialNumber) in existing
+            }
+            if (available.isEmpty()) return@launch
+
+            val labels = available.map { opt ->
+                if (opt.isWorkProfile) "${opt.label} (${launcher.getString(R.string.zx_dock_work_profile_tag)})" else opt.label
+            }.toTypedArray()
+
+            activeDialog?.dismiss()
+            activeDialog = AlertDialog.Builder(launcher)
+                .setTitle(launcher.getString(R.string.zx_dock_replace_app_title, targetItem.label.ifBlank { launcher.getString(R.string.zx_dock_page_title, pageIndex + 1) }))
+                .setItems(labels) { _, which ->
+                    val chosen = available.getOrNull(which) ?: return@setItems
+                    launcher.lifecycleScope.launch {
+                        DockStylePreferences.replaceShortcut(launcher, pageIndex, targetItem.id, chosen)
+                    }
+                }
+                .setNegativeButton(android.R.string.cancel, null)
+                .show()
+        }
     }
 
     private fun showAddShortcutPickerDialog(pageIndex: Int) {
@@ -653,10 +849,18 @@ class FloatingDockController(
     private fun dp(value: Float): Float =
         TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, value, launcher.resources.displayMetrics)
 
-    private data class QuadState(
+    private data class PentaState(
         val config: DockStyleConfig,
         val pages: DockExtraPagesState,
         val locked: Boolean,
         val showLabels: Boolean,
+        val hiddenConfig: HiddenSpaceConfig,
+    )
+
+    private data class FilteredResolvedPages(
+        val filtered2: List<DockShortcutItem>,
+        val filtered3: List<DockShortcutItem>,
+        val resolved2: List<ResolvedDockShortcut>,
+        val resolved3: List<ResolvedDockShortcut>,
     )
 }
