@@ -178,7 +178,7 @@ fun WebAppEditorDialog(
                                 modifier = Modifier
                                     .size(36.dp)
                                     .clip(RoundedCornerShape(10.dp))
-                                    .background(Color.White)
+                                    .background(MaterialTheme.colorScheme.surfaceContainerLowest)
                                     .padding(4.dp),
                                 contentAlignment = Alignment.Center,
                             ) {
@@ -374,7 +374,7 @@ fun WebAppEditorDialog(
                                 Icon(
                                     imageVector = Icons.Rounded.Check,
                                     contentDescription = null,
-                                    tint = Color.White,
+                                    tint = onPrimaryColor,
                                     modifier = Modifier.size(18.dp),
                                 )
                             } else if (swatchArgb == 0L) {

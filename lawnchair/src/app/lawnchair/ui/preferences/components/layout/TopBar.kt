@@ -77,8 +77,9 @@ fun TopBar(
                 }
             },
             scrollBehavior = scrollBehavior,
-            colors = TopAppBarDefaults.topAppBarColors().copy(
-                scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            colors = TopAppBarDefaults.topAppBarColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+                scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
             ),
         )
     } else {
@@ -106,8 +107,9 @@ fun TopBar(
                 }
             },
             scrollBehavior = scrollBehavior,
-            colors = TopAppBarDefaults.topAppBarColors().copy(
-                scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+            colors = TopAppBarDefaults.topAppBarColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+                scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
             ),
         )
     }

@@ -75,9 +75,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.lawnchair.ui.preferences.LocalIsExpandedScreen
-import app.lawnchair.ui.preferences.components.layout.PreferenceGroup
-import app.lawnchair.ui.preferences.components.layout.PreferenceLayout
 import com.android.launcher3.R
+import com.zzxxzzxxzx.zxlauncher.ui.m3.M3FilterChipSelector
+import com.zzxxzzxxzx.zxlauncher.ui.m3.M3GroupDivider
+import com.zzxxzzxxzx.zxlauncher.ui.m3.M3Option
+import com.zzxxzzxxzx.zxlauncher.ui.m3.M3PreferenceGroup
+import com.zzxxzzxxzx.zxlauncher.ui.m3.M3SettingsColumnScreen
+import com.zzxxzzxxzx.zxlauncher.ui.m3.M3SliderControl
+import com.zzxxzzxxzx.zxlauncher.ui.m3.M3SwitchPreference
 import kotlin.math.PI
 import kotlin.math.max
 import kotlin.math.roundToInt
@@ -105,22 +110,20 @@ fun ZxEffectsPreferences(
         else -> stringResource(R.string.zx_effects_title)
     }
 
-    PreferenceLayout(
-        label = screenTitle,
-        isExpandedScreen = LocalIsExpandedScreen.current,
+    M3SettingsColumnScreen(
+        title = screenTitle,
+        backArrowVisible = !LocalIsExpandedScreen.current,
         modifier = modifier,
     ) {
         if (showEdgeGlow) {
-            PreferenceGroup(
-                heading = stringResource(R.string.zx_edge_glow_section),
-            ) {
             EdgeGlowPreviewCard(
                 config = edgeGlow,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                modifier = Modifier.fillMaxWidth(),
             )
 
+            M3PreferenceGroup(
+                heading = stringResource(R.string.zx_edge_glow_section),
+            ) {
             EffectSwitchRow(
                 title = stringResource(R.string.zx_edge_glow_enable_title),
                 subtitle = stringResource(R.string.zx_edge_glow_enable_desc),
@@ -131,6 +134,7 @@ fun ZxEffectsPreferences(
             )
 
             if (edgeGlow.enabled) {
+                M3GroupDivider()
                 EffectSwitchRow(
                     title = stringResource(R.string.zx_edge_glow_trigger_charging),
                     subtitle = stringResource(R.string.zx_edge_glow_trigger_charging_desc),
@@ -140,6 +144,7 @@ fun ZxEffectsPreferences(
                     },
                 )
 
+                M3GroupDivider()
                 EffectSwitchRow(
                     title = stringResource(R.string.zx_edge_glow_trigger_unlock),
                     subtitle = stringResource(R.string.zx_edge_glow_trigger_unlock_desc),
@@ -149,123 +154,93 @@ fun ZxEffectsPreferences(
                     },
                 )
 
+                M3GroupDivider()
                 // Glow Style selector (7 styles)
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 10.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Text(
-                        text = stringResource(R.string.zx_edge_glow_style_label),
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        val styleOptions = listOf(
-                            EdgeGlowStyle.AMBIENT_BLOOM to R.string.zx_edge_glow_style_ambient_bloom,
-                            EdgeGlowStyle.AURORA_SWEEP to R.string.zx_edge_glow_style_aurora_sweep,
-                            EdgeGlowStyle.DUAL_COMET_TRAIL to R.string.zx_edge_glow_style_dual_comet,
-                            EdgeGlowStyle.HORIZON_GLOW to R.string.zx_edge_glow_style_horizon_glow,
-                            EdgeGlowStyle.RIPPLE_PULSE to R.string.zx_edge_glow_style_ripple_pulse,
-                            EdgeGlowStyle.CORNER_PRISM_BLOOM to R.string.zx_edge_glow_style_corner_prism_bloom,
-                            EdgeGlowStyle.SIDE_WAVE_BREATHE to R.string.zx_edge_glow_style_side_wave_breathe,
-                        )
-                        styleOptions.forEach { (style, labelRes) ->
-                            FilterChip(
-                                selected = edgeGlow.style == style,
-                                onClick = {
-                                    ZxEffectsStorage.updateEdgeGlow(context) { it.copy(style = style) }
-                                },
-                                label = { Text(stringResource(labelRes)) },
-                            )
-                        }
-                    }
-                    val styleDescRes = when (edgeGlow.style) {
-                        EdgeGlowStyle.AMBIENT_BLOOM -> R.string.zx_edge_glow_style_ambient_bloom_desc
-                        EdgeGlowStyle.AURORA_SWEEP -> R.string.zx_edge_glow_style_aurora_sweep_desc
-                        EdgeGlowStyle.DUAL_COMET_TRAIL -> R.string.zx_edge_glow_style_dual_comet_desc
-                        EdgeGlowStyle.HORIZON_GLOW -> R.string.zx_edge_glow_style_horizon_glow_desc
-                        EdgeGlowStyle.RIPPLE_PULSE -> R.string.zx_edge_glow_style_ripple_pulse_desc
-                        EdgeGlowStyle.CORNER_PRISM_BLOOM -> R.string.zx_edge_glow_style_corner_prism_bloom_desc
-                        EdgeGlowStyle.SIDE_WAVE_BREATHE -> R.string.zx_edge_glow_style_side_wave_breathe_desc
-                    }
-                    Text(
-                        text = stringResource(styleDescRes),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                val styleDescRes = when (edgeGlow.style) {
+                    EdgeGlowStyle.AMBIENT_BLOOM -> R.string.zx_edge_glow_style_ambient_bloom_desc
+                    EdgeGlowStyle.AURORA_SWEEP -> R.string.zx_edge_glow_style_aurora_sweep_desc
+                    EdgeGlowStyle.DUAL_COMET_TRAIL -> R.string.zx_edge_glow_style_dual_comet_desc
+                    EdgeGlowStyle.HORIZON_GLOW -> R.string.zx_edge_glow_style_horizon_glow_desc
+                    EdgeGlowStyle.RIPPLE_PULSE -> R.string.zx_edge_glow_style_ripple_pulse_desc
+                    EdgeGlowStyle.CORNER_PRISM_BLOOM -> R.string.zx_edge_glow_style_corner_prism_bloom_desc
+                    EdgeGlowStyle.SIDE_WAVE_BREATHE -> R.string.zx_edge_glow_style_side_wave_breathe_desc
                 }
+                M3FilterChipSelector(
+                    title = stringResource(R.string.zx_edge_glow_style_label),
+                    summary = stringResource(styleDescRes),
+                    options = listOf(
+                        M3Option(EdgeGlowStyle.AMBIENT_BLOOM, stringResource(R.string.zx_edge_glow_style_ambient_bloom)),
+                        M3Option(EdgeGlowStyle.AURORA_SWEEP, stringResource(R.string.zx_edge_glow_style_aurora_sweep)),
+                        M3Option(EdgeGlowStyle.DUAL_COMET_TRAIL, stringResource(R.string.zx_edge_glow_style_dual_comet)),
+                        M3Option(EdgeGlowStyle.HORIZON_GLOW, stringResource(R.string.zx_edge_glow_style_horizon_glow)),
+                        M3Option(EdgeGlowStyle.RIPPLE_PULSE, stringResource(R.string.zx_edge_glow_style_ripple_pulse)),
+                        M3Option(EdgeGlowStyle.CORNER_PRISM_BLOOM, stringResource(R.string.zx_edge_glow_style_corner_prism_bloom)),
+                        M3Option(EdgeGlowStyle.SIDE_WAVE_BREATHE, stringResource(R.string.zx_edge_glow_style_side_wave_breathe)),
+                    ),
+                    selected = edgeGlow.style,
+                    onSelect = { style ->
+                        ZxEffectsStorage.updateEdgeGlow(context) { it.copy(style = style) }
+                    },
+                )
 
+                M3GroupDivider()
                 // Color Mode selector
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 10.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Text(
-                        text = stringResource(R.string.zx_edge_glow_color_mode_label),
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                M3FilterChipSelector(
+                    title = stringResource(R.string.zx_edge_glow_color_mode_label),
+                    options = listOf(
+                        M3Option(EdgeGlowColorMode.SYSTEM_DYNAMIC, stringResource(R.string.zx_edge_glow_color_mode_system)),
+                        M3Option(EdgeGlowColorMode.PRESET, stringResource(R.string.zx_edge_glow_color_mode_preset)),
+                        M3Option(EdgeGlowColorMode.CUSTOM_SOLID, stringResource(R.string.zx_edge_glow_color_mode_custom_solid)),
+                        M3Option(EdgeGlowColorMode.CUSTOM_GRADIENT, stringResource(R.string.zx_edge_glow_color_mode_custom_gradient)),
+                    ),
+                    selected = edgeGlow.colorMode,
+                    onSelect = { mode ->
+                        ZxEffectsStorage.updateEdgeGlow(context) { it.copy(colorMode = mode) }
+                    },
+                )
+
+                if (edgeGlow.colorMode != EdgeGlowColorMode.SYSTEM_DYNAMIC) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        val colorModeOptions = listOf(
-                            EdgeGlowColorMode.SYSTEM_DYNAMIC to R.string.zx_edge_glow_color_mode_system,
-                            EdgeGlowColorMode.PRESET to R.string.zx_edge_glow_color_mode_preset,
-                            EdgeGlowColorMode.CUSTOM_SOLID to R.string.zx_edge_glow_color_mode_custom_solid,
-                            EdgeGlowColorMode.CUSTOM_GRADIENT to R.string.zx_edge_glow_color_mode_custom_gradient,
-                        )
-                        colorModeOptions.forEach { (mode, labelRes) ->
-                            FilterChip(
-                                selected = edgeGlow.colorMode == mode,
-                                onClick = {
-                                    ZxEffectsStorage.updateEdgeGlow(context) { it.copy(colorMode = mode) }
-                                },
-                                label = { Text(stringResource(labelRes)) },
-                            )
+                        when (edgeGlow.colorMode) {
+                            EdgeGlowColorMode.PRESET -> {
+                                PresetColorSelector(
+                                    selected = edgeGlow.colorPreset,
+                                    onSelect = { preset ->
+                                        ZxEffectsStorage.updateEdgeGlow(context) { it.copy(colorPreset = preset) }
+                                    },
+                                )
+                            }
+                            EdgeGlowColorMode.CUSTOM_SOLID -> {
+                                ColorEditorPanel(
+                                    colorInt = edgeGlow.customSolidColor,
+                                    onColorChanged = { newColor ->
+                                        ZxEffectsStorage.updateEdgeGlow(context) {
+                                            it.copy(customSolidColor = newColor)
+                                        }
+                                    },
+                                )
+                            }
+                            EdgeGlowColorMode.CUSTOM_GRADIENT -> {
+                                CustomGradientEditor(
+                                    colors = edgeGlow.customGradientColors,
+                                    onColorsChanged = { updated ->
+                                        ZxEffectsStorage.updateEdgeGlow(context) {
+                                            it.copy(customGradientColors = updated)
+                                        }
+                                    },
+                                )
+                            }
+                            EdgeGlowColorMode.SYSTEM_DYNAMIC -> Unit
                         }
-                    }
-
-                    when (edgeGlow.colorMode) {
-                        EdgeGlowColorMode.PRESET -> {
-                            PresetColorSelector(
-                                selected = edgeGlow.colorPreset,
-                                onSelect = { preset ->
-                                    ZxEffectsStorage.updateEdgeGlow(context) { it.copy(colorPreset = preset) }
-                                },
-                            )
-                        }
-                        EdgeGlowColorMode.CUSTOM_SOLID -> {
-                            ColorEditorPanel(
-                                colorInt = edgeGlow.customSolidColor,
-                                onColorChanged = { newColor ->
-                                    ZxEffectsStorage.updateEdgeGlow(context) {
-                                        it.copy(customSolidColor = newColor)
-                                    }
-                                },
-                            )
-                        }
-                        EdgeGlowColorMode.CUSTOM_GRADIENT -> {
-                            CustomGradientEditor(
-                                colors = edgeGlow.customGradientColors,
-                                onColorsChanged = { updated ->
-                                    ZxEffectsStorage.updateEdgeGlow(context) {
-                                        it.copy(customGradientColors = updated)
-                                    }
-                                },
-                            )
-                        }
-                        EdgeGlowColorMode.SYSTEM_DYNAMIC -> Unit
                     }
                 }
 
+                M3GroupDivider()
                 EffectSliderRow(
                     title = stringResource(R.string.zx_edge_glow_thickness_label),
                     valueLabel = stringResource(
@@ -309,7 +284,7 @@ fun ZxEffectsPreferences(
         }
 
         if (showShakeAction) {
-            PreferenceGroup(
+            M3PreferenceGroup(
                 heading = stringResource(R.string.zx_shake_section),
             ) {
             EffectSwitchRow(
@@ -322,40 +297,23 @@ fun ZxEffectsPreferences(
             )
 
             if (shakeAction.enabled) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 10.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Text(
-                        text = stringResource(R.string.zx_shake_action_label),
-                        style = MaterialTheme.typography.titleSmall,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        val options = listOf(
-                            ShakeActionType.TOGGLE_FLASHLIGHT to R.string.zx_shake_action_flashlight,
-                            ShakeActionType.OPEN_CAMERA to R.string.zx_shake_action_camera,
-                            ShakeActionType.LOCK_SCREEN to R.string.zx_shake_action_lock_screen,
-                            ShakeActionType.GO_TO_FIRST_HOME to R.string.zx_shake_action_first_home,
-                            ShakeActionType.CIRCLE_TO_SEARCH to R.string.zx_shake_action_circle_to_search,
-                        )
-                        options.forEach { (type, labelRes) ->
-                            FilterChip(
-                                selected = shakeAction.action == type,
-                                onClick = {
-                                    ZxEffectsStorage.updateShakeAction(context) { it.copy(action = type) }
-                                },
-                                label = { Text(stringResource(labelRes)) },
-                            )
-                        }
-                    }
-                }
+                M3GroupDivider()
+                M3FilterChipSelector(
+                    title = stringResource(R.string.zx_shake_action_label),
+                    options = listOf(
+                        M3Option(ShakeActionType.TOGGLE_FLASHLIGHT, stringResource(R.string.zx_shake_action_flashlight)),
+                        M3Option(ShakeActionType.OPEN_CAMERA, stringResource(R.string.zx_shake_action_camera)),
+                        M3Option(ShakeActionType.LOCK_SCREEN, stringResource(R.string.zx_shake_action_lock_screen)),
+                        M3Option(ShakeActionType.GO_TO_FIRST_HOME, stringResource(R.string.zx_shake_action_first_home)),
+                        M3Option(ShakeActionType.CIRCLE_TO_SEARCH, stringResource(R.string.zx_shake_action_circle_to_search)),
+                    ),
+                    selected = shakeAction.action,
+                    onSelect = { type ->
+                        ZxEffectsStorage.updateShakeAction(context) { it.copy(action = type) }
+                    },
+                )
 
+                M3GroupDivider()
                 EffectSliderRow(
                     title = stringResource(R.string.zx_shake_sensitivity_label),
                     valueLabel = "${(shakeAction.sensitivity * 100).roundToInt()}%",
@@ -702,8 +660,8 @@ private fun EdgeGlowPreviewCard(
     }
 
     Card(
-        modifier = modifier.height(120.dp),
-        shape = RoundedCornerShape(24.dp),
+        modifier = modifier.height(136.dp),
+        shape = RoundedCornerShape(28.dp),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
         ),
@@ -711,7 +669,7 @@ private fun EdgeGlowPreviewCard(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .clip(RoundedCornerShape(24.dp)),
+                .clip(RoundedCornerShape(28.dp)),
             contentAlignment = Alignment.Center,
         ) {
             if (config.enabled) {
@@ -1137,30 +1095,12 @@ private fun EffectSwitchRow(
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit,
 ) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        Switch(
-            checked = checked,
-            onCheckedChange = onCheckedChange,
-        )
-    }
+    M3SwitchPreference(
+        title = title,
+        summary = subtitle,
+        checked = checked,
+        onCheckedChange = onCheckedChange,
+    )
 }
 
 @Composable
@@ -1172,32 +1112,12 @@ private fun EffectSliderRow(
     steps: Int = 0,
     onValueChange: (Float) -> Unit,
 ) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            Text(
-                text = valueLabel,
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary,
-            )
-        }
-        Slider(
-            value = value,
-            onValueChange = onValueChange,
-            valueRange = valueRange,
-            steps = steps,
-        )
-    }
+    M3SliderControl(
+        title = title,
+        value = value,
+        valueText = valueLabel,
+        valueRange = valueRange,
+        steps = steps,
+        onValueChange = onValueChange,
+    )
 }

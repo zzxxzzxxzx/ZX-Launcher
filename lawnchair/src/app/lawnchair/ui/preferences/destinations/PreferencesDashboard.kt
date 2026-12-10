@@ -96,6 +96,10 @@ import com.android.launcher3.R
 import com.android.launcher3.util.MSDLPlayerWrapper
 import com.google.android.msdl.data.model.MSDLToken
 import com.zzxxzzxxzx.zxlauncher.ui.accessibility.highContrastBorderStroke
+import com.zzxxzzxxzx.zxlauncher.ui.m3.M3GroupDivider
+import com.zzxxzzxxzx.zxlauncher.ui.m3.M3PreferenceGroup
+import com.zzxxzzxxzx.zxlauncher.ui.m3.M3PreferenceItem
+import com.zzxxzzxxzx.zxlauncher.ui.m3.M3SettingsColumnScreen
 
 @Composable
 fun PreferencesDashboard(
@@ -115,27 +119,26 @@ fun PreferencesDashboard(
         "${context.getString(R.string.derived_app_name)} ${BuildConfig.MAJOR_VERSION}"
     }
 
-    PreferenceLayout(
-        label = stringResource(id = R.string.settings),
+    M3SettingsColumnScreen(
+        title = stringResource(id = R.string.settings),
         modifier = modifier,
-        verticalArrangement = Arrangement.Top,
         backArrowVisible = false,
+        useLargeTopAppBar = true,
+        verticalArrangement = Arrangement.spacedBy(16.dp),
         actions = { PreferencesOverflowMenu(currentRoute = currentRoute, onNavigate = onNavigate) },
     ) {
         if (BuildConfig.APPLICATION_ID.contains("nightly") || BuildConfig.DEBUG) {
             PreferencesDebugWarning()
-            Spacer(modifier = Modifier.height(8.dp))
         }
 
         if (!context.isDefaultLauncher()) {
             PreferencesSetDefaultLauncherWarning()
-            Spacer(modifier = Modifier.height(8.dp))
         }
 
         Surface(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp)
+                .height(56.dp)
                 .clip(CircleShape)
                 .clickable(role = Role.Button) {
                     runCatching {
@@ -151,7 +154,7 @@ fun PreferencesDashboard(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                    .padding(horizontal = 18.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
@@ -167,84 +170,90 @@ fun PreferencesDashboard(
                 )
             }
         }
-        Spacer(modifier = Modifier.height(12.dp))
 
         val deckLayout = prefs2.deckLayout.getAdapter()
-        PreferenceGroup {
+        M3PreferenceGroup {
             // 1. Home Screen
-            PreferenceCategory(
-                label = stringResource(R.string.home_screen_label),
-                description = stringResource(R.string.home_screen_description),
-                iconResource = R.drawable.ic_home_screen,
-                onNavigate = { onNavigate(HomeScreen) },
-                isSelected = currentRoute is HomeScreen,
+            M3PreferenceItem(
+                title = stringResource(R.string.home_screen_label),
+                summary = stringResource(R.string.home_screen_description),
+                iconRes = R.drawable.ic_home_screen,
+                selected = currentRoute is HomeScreen,
+                onClick = { onNavigate(HomeScreen) },
             )
 
             // 2. App Drawer
             ExpandAndShrink(
                 visible = !deckLayout.state.value,
             ) {
-                PreferenceCategory(
-                    label = stringResource(R.string.app_drawer_label),
-                    description = stringResource(R.string.app_drawer_description),
-                    iconResource = R.drawable.ic_apps,
-                    onNavigate = { onNavigate(AppDrawer) },
-                    isSelected = currentRoute is AppDrawer,
+                M3GroupDivider(insetStart = 72.dp)
+                M3PreferenceItem(
+                    title = stringResource(R.string.app_drawer_label),
+                    summary = stringResource(R.string.app_drawer_description),
+                    iconRes = R.drawable.ic_apps,
+                    selected = currentRoute is AppDrawer,
+                    onClick = { onNavigate(AppDrawer) },
                 )
             }
 
             // 3. Appearance & Effects
-            PreferenceCategory(
-                label = stringResource(R.string.general_label),
-                description = stringResource(R.string.general_description),
-                iconResource = R.drawable.ic_general,
-                onNavigate = { onNavigate(General) },
-                isSelected = currentRoute is General,
+            M3GroupDivider(insetStart = 72.dp)
+            M3PreferenceItem(
+                title = stringResource(R.string.general_label),
+                summary = stringResource(R.string.general_description),
+                iconRes = R.drawable.ic_general,
+                selected = currentRoute is General,
+                onClick = { onNavigate(General) },
             )
 
             // 4. Privacy & Security
-            PreferenceCategory(
-                label = stringResource(R.string.privacy_security_label),
-                description = stringResource(R.string.privacy_security_description),
-                iconResource = R.drawable.ic_lock,
-                onNavigate = { onNavigate(PrivacySecurity) },
-                isSelected = currentRoute is PrivacySecurity,
+            M3GroupDivider(insetStart = 72.dp)
+            M3PreferenceItem(
+                title = stringResource(R.string.privacy_security_label),
+                summary = stringResource(R.string.privacy_security_description),
+                iconRes = R.drawable.ic_lock,
+                selected = currentRoute is PrivacySecurity,
+                onClick = { onNavigate(PrivacySecurity) },
             )
 
             // 5. Tools & Digital Wellbeing
-            PreferenceCategory(
-                label = stringResource(id = R.string.zx_tools_label),
-                description = stringResource(R.string.zx_tools_description),
-                iconResource = R.drawable.ic_lightbulb,
-                onNavigate = { onNavigate(ZxTools) },
-                isSelected = currentRoute is ZxTools,
+            M3GroupDivider(insetStart = 72.dp)
+            M3PreferenceItem(
+                title = stringResource(id = R.string.zx_tools_label),
+                summary = stringResource(R.string.zx_tools_description),
+                iconRes = R.drawable.ic_lightbulb,
+                selected = currentRoute is ZxTools,
+                onClick = { onNavigate(ZxTools) },
             )
 
             // 6. Gestures & Actions
-            PreferenceCategory(
-                label = stringResource(id = R.string.gestures_label),
-                description = stringResource(R.string.gestures_description),
-                iconResource = R.drawable.ic_gestures,
-                onNavigate = { onNavigate(Gestures) },
-                isSelected = currentRoute is Gestures,
+            M3GroupDivider(insetStart = 72.dp)
+            M3PreferenceItem(
+                title = stringResource(id = R.string.gestures_label),
+                summary = stringResource(R.string.gestures_description),
+                iconRes = R.drawable.ic_gestures,
+                selected = currentRoute is Gestures,
+                onClick = { onNavigate(Gestures) },
             )
 
             // 7. Backup & Restore
-            PreferenceCategory(
-                label = stringResource(R.string.backup_and_restore_label),
-                description = stringResource(R.string.backup_and_restore_description),
-                iconResource = R.drawable.backup_restore,
-                onNavigate = { onNavigate(BackupAndRestore) },
-                isSelected = currentRoute is BackupAndRestore,
+            M3GroupDivider(insetStart = 72.dp)
+            M3PreferenceItem(
+                title = stringResource(R.string.backup_and_restore_label),
+                summary = stringResource(R.string.backup_and_restore_description),
+                iconRes = R.drawable.backup_restore,
+                selected = currentRoute is BackupAndRestore,
+                onClick = { onNavigate(BackupAndRestore) },
             )
 
             // 8. About
-            PreferenceCategory(
-                label = stringResource(R.string.about_label),
-                description = aboutDescrption,
-                iconResource = R.drawable.ic_about,
-                onNavigate = { onNavigate(About) },
-                isSelected = currentRoute is About,
+            M3GroupDivider(insetStart = 72.dp)
+            M3PreferenceItem(
+                title = stringResource(R.string.about_label),
+                summary = aboutDescrption,
+                iconRes = R.drawable.ic_about,
+                selected = currentRoute is About,
+                onClick = { onNavigate(About) },
             )
         }
     }

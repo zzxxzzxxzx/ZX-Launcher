@@ -37,6 +37,7 @@ import app.lawnchair.ui.util.preview.PreviewLawnchair
 import com.android.launcher3.R
 import com.android.launcher3.util.MSDLPlayerWrapper
 import com.google.android.msdl.data.model.MSDLToken
+import com.zzxxzzxxzx.zxlauncher.ui.m3.M3TonalIconContainer
 
 @Composable
 fun PreferenceCategory(
@@ -61,17 +62,10 @@ fun PreferenceCategory(
             ),
         description = description?.let { { Text(text = description) } },
         startWidget = {
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier.size(32.dp),
-            ) {
-                Icon(
-                    painter = painterResource(id = iconResource),
-                    contentDescription = null,
-                    modifier = Modifier.size(24.dp),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+            M3TonalIconContainer(
+                iconRes = iconResource,
+                emphasized = isSelected,
+            )
         },
         onClick = {
             mMSDLPlayerWrapper.playToken(MSDLToken.TAP_LOW_EMPHASIS)

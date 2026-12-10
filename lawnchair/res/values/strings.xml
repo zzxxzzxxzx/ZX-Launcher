@@ -1679,8 +1679,11 @@
     <string name="protected_apps_secret_decoy_desc">Configure secret search code &amp; decoy PIN</string>
     <string name="protected_apps_lock_options_btn">App Lock Timeout &amp; Options</string>
     <string name="protected_apps_search_hint">Search installed apps…</string>
-    <string name="protected_apps_filter_all">All Apps</string>
+    <string name="protected_apps_filter_all">All</string>
     <string name="protected_apps_filter_protected">Protected Only</string>
+    <string name="protected_apps_filter_locked">Locked</string>
+    <string name="protected_apps_filter_hidden">Hidden</string>
+    <string name="protected_apps_filter_notif_hidden">Hidden Notifications</string>
     <string name="protected_apps_empty">No matching apps found</string>
     <string name="protected_apps_levels_active">%1$d protection levels active</string>
     <string name="protected_apps_not_protected">Not protected</string>

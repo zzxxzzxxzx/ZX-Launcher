@@ -10,9 +10,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
@@ -20,8 +22,11 @@ import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material.icons.rounded.Tab
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
@@ -65,6 +70,14 @@ import app.lawnchair.ui.preferences.navigation.AppDrawerTabApps
 import app.lawnchair.util.appsState
 import com.android.launcher3.R
 import com.zzxxzzxxzx.zxlauncher.tabs.AppDrawerAutoCategorizer
+import com.zzxxzzxxzx.zxlauncher.ui.m3.M3GroupDivider
+import com.zzxxzzxxzx.zxlauncher.ui.m3.M3Option
+import com.zzxxzzxxzx.zxlauncher.ui.m3.M3PreferenceGroup
+import com.zzxxzzxxzx.zxlauncher.ui.m3.M3PreferenceItem
+import com.zzxxzzxxzx.zxlauncher.ui.m3.M3SegmentedSelector
+import com.zzxxzzxxzx.zxlauncher.ui.m3.M3SettingsColumnScreen
+import com.zzxxzzxxzx.zxlauncher.ui.m3.M3SwitchPreference
+import com.zzxxzzxxzx.zxlauncher.ui.m3.M3TonalIconContainer
 import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXHaptics
 import com.zzxxzzxxzx.zxlauncher.webapps.WebAppRepository
 import java.util.UUID
@@ -100,44 +113,44 @@ fun AppDrawerTabsPreferences(
         )
     }
 
-    PreferenceLayout(
-        label = stringResource(R.string.app_drawer_tabs_label),
+    M3SettingsColumnScreen(
+        title = stringResource(R.string.app_drawer_tabs_label),
         backArrowVisible = !LocalIsExpandedScreen.current,
         modifier = modifier,
     ) {
-        PreferenceGroup {
-            SwitchPreference(
-                label = stringResource(R.string.app_drawer_tabs_enable_label),
-                description = stringResource(R.string.app_drawer_tabs_enable_description),
+        M3PreferenceGroup {
+            M3SwitchPreference(
+                title = stringResource(R.string.app_drawer_tabs_enable_label),
+                summary = stringResource(R.string.app_drawer_tabs_enable_description),
                 adapter = enabledAdapter,
             )
-            ListPreference(
-                adapter = positionAdapter,
-                entries = positionEntries,
-                label = stringResource(R.string.app_drawer_tabs_position_label),
+            M3GroupDivider()
+            M3SegmentedSelector(
+                title = stringResource(R.string.app_drawer_tabs_position_label),
+                options = listOf(
+                    M3Option(DrawerTabPosition.TOP, stringResource(R.string.app_drawer_tabs_position_top)),
+                    M3Option(DrawerTabPosition.BOTTOM, stringResource(R.string.app_drawer_tabs_position_bottom)),
+                ),
+                selected = positionAdapter.state.value,
+                onSelect = { positionAdapter.onChange(it) },
             )
         }
 
-        PreferenceGroup(heading = stringResource(R.string.app_drawer_tabs_label)) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(end = 16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                ClickablePreference(
-                    label = stringResource(R.string.app_drawer_tabs_all),
-                    subtitle = stringResource(R.string.app_drawer_tabs_all_pinned_desc),
-                    modifier = Modifier.weight(1f),
-                    onClick = {},
-                )
-                Icon(
-                    imageVector = Icons.Rounded.Lock,
-                    contentDescription = stringResource(R.string.app_drawer_tabs_all_pinned_desc),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
-                    modifier = Modifier.size(20.dp),
-                )
-            }
+        M3PreferenceGroup(heading = stringResource(R.string.app_drawer_tabs_label)) {
+            M3PreferenceItem(
+                title = stringResource(R.string.app_drawer_tabs_all),
+                summary = stringResource(R.string.app_drawer_tabs_all_pinned_desc),
+                icon = Icons.Rounded.Apps,
+                emphasizedIcon = true,
+                trailingContent = {
+                    Icon(
+                        imageVector = Icons.Rounded.Lock,
+                        contentDescription = stringResource(R.string.app_drawer_tabs_all_pinned_desc),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                        modifier = Modifier.size(20.dp),
+                    )
+                },
+            )
 
             val view = LocalView.current
             val tabs = tabsAdapter.state.value
@@ -153,76 +166,102 @@ fun AppDrawerTabsPreferences(
             }
 
             if (tabs.isEmpty()) {
+                M3GroupDivider()
                 Text(
                     text = stringResource(R.string.app_drawer_tabs_empty),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
                 )
             } else {
-                tabs.forEachIndexed { index, tab ->
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(end = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        ClickablePreference(
-                            label = tab.title,
-                            subtitle = resources.getQuantityString(
-                                R.plurals.apps_count,
-                                tab.packageNames.size,
-                                tab.packageNames.size,
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    tabs.forEachIndexed { index, tab ->
+                        Card(
+                            onClick = { navController.navigate(AppDrawerTabApps(tab.id)) },
+                            shape = RoundedCornerShape(20.dp),
+                            colors = CardDefaults.cardColors(
+                                containerColor = MaterialTheme.colorScheme.surfaceContainer,
                             ),
-                            modifier = Modifier.weight(1f),
-                            onClick = {
-                                navController.navigate(AppDrawerTabApps(tab.id))
-                            },
-                        )
-                        IconButton(
-                            onClick = { moveTab(index, index - 1) },
-                            enabled = index > 0,
-                            modifier = Modifier.size(36.dp),
+                            modifier = Modifier.fillMaxWidth(),
                         ) {
-                            Icon(
-                                imageVector = Icons.Rounded.KeyboardArrowUp,
-                                contentDescription = stringResource(R.string.app_drawer_tabs_move_up),
-                                modifier = Modifier.size(20.dp),
-                            )
-                        }
-                        IconButton(
-                            onClick = { moveTab(index, index + 1) },
-                            enabled = index < tabs.lastIndex,
-                            modifier = Modifier.size(36.dp),
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.KeyboardArrowDown,
-                                contentDescription = stringResource(R.string.app_drawer_tabs_move_down),
-                                modifier = Modifier.size(20.dp),
-                            )
-                        }
-                        IconButton(
-                            onClick = { renamingTab = tab },
-                            modifier = Modifier.size(36.dp),
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.Edit,
-                                contentDescription = stringResource(R.string.app_drawer_tabs_rename),
-                                modifier = Modifier.size(20.dp),
-                            )
-                        }
-                        IconButton(
-                            onClick = {
-                                ZXHaptics.contextClick(view)
-                                tabsAdapter.onChange(tabs.filterNot { it.id == tab.id })
-                            },
-                            modifier = Modifier.size(36.dp),
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.Delete,
-                                contentDescription = stringResource(R.string.app_drawer_tabs_delete),
-                                modifier = Modifier.size(20.dp),
-                            )
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                M3TonalIconContainer(
+                                    icon = Icons.Rounded.Tab,
+                                    size = 36.dp,
+                                )
+                                Spacer(modifier = Modifier.width(12.dp))
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = tab.title,
+                                        style = MaterialTheme.typography.titleMedium,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                    )
+                                    Text(
+                                        text = resources.getQuantityString(
+                                            R.plurals.apps_count,
+                                            tab.packageNames.size,
+                                            tab.packageNames.size,
+                                        ),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                                IconButton(
+                                    onClick = { moveTab(index, index - 1) },
+                                    enabled = index > 0,
+                                    modifier = Modifier.size(36.dp),
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.KeyboardArrowUp,
+                                        contentDescription = stringResource(R.string.app_drawer_tabs_move_up),
+                                        modifier = Modifier.size(20.dp),
+                                    )
+                                }
+                                IconButton(
+                                    onClick = { moveTab(index, index + 1) },
+                                    enabled = index < tabs.lastIndex,
+                                    modifier = Modifier.size(36.dp),
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.KeyboardArrowDown,
+                                        contentDescription = stringResource(R.string.app_drawer_tabs_move_down),
+                                        modifier = Modifier.size(20.dp),
+                                    )
+                                }
+                                IconButton(
+                                    onClick = { renamingTab = tab },
+                                    modifier = Modifier.size(36.dp),
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Edit,
+                                        contentDescription = stringResource(R.string.app_drawer_tabs_rename),
+                                        modifier = Modifier.size(20.dp),
+                                    )
+                                }
+                                IconButton(
+                                    onClick = {
+                                        ZXHaptics.contextClick(view)
+                                        tabsAdapter.onChange(tabs.filterNot { it.id == tab.id })
+                                    },
+                                    modifier = Modifier.size(36.dp),
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Delete,
+                                        contentDescription = stringResource(R.string.app_drawer_tabs_delete),
+                                        modifier = Modifier.size(20.dp),
+                                    )
+                                }
+                            }
                         }
                     }
                 }
@@ -232,8 +271,8 @@ fun AppDrawerTabsPreferences(
                 onClick = { showAddDialog = true },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
-                shape = RoundedCornerShape(12.dp),
+                    .padding(horizontal = 16.dp, vertical = 10.dp),
+                shape = CircleShape,
             ) {
                 Icon(
                     imageVector = Icons.Rounded.Add,
@@ -248,8 +287,8 @@ fun AppDrawerTabsPreferences(
                 enabled = !isAutoCategorizing,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
-                shape = RoundedCornerShape(12.dp),
+                    .padding(start = 16.dp, end = 16.dp, bottom = 14.dp),
+                shape = CircleShape,
             ) {
                 if (isAutoCategorizing) {
                     CircularProgressIndicator(

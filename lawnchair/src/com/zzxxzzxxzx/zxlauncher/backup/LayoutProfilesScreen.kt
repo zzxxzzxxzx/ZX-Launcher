@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.CheckCircle
@@ -47,10 +49,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.lawnchair.ui.preferences.LocalIsExpandedScreen
-import app.lawnchair.ui.preferences.components.layout.PreferenceGroup
-import app.lawnchair.ui.preferences.components.layout.PreferenceLayout
 import app.lawnchair.util.restartLauncher
 import com.android.launcher3.R
+import com.zzxxzzxxzx.zxlauncher.ui.m3.M3PreferenceGroup
+import com.zzxxzzxxzx.zxlauncher.ui.m3.M3SettingsColumnScreen
 import java.text.DateFormat
 import java.util.Date
 import kotlinx.coroutines.launch
@@ -76,18 +78,18 @@ fun LayoutProfilesScreen(
         isLoading = false
     }
 
-    PreferenceLayout(
-        label = stringResource(id = R.string.zx_layout_profiles_title),
+    M3SettingsColumnScreen(
+        title = stringResource(id = R.string.zx_layout_profiles_title),
         backArrowVisible = !LocalIsExpandedScreen.current,
         modifier = modifier,
     ) {
-        PreferenceGroup(
+        M3PreferenceGroup(
             heading = stringResource(id = R.string.zx_layout_profiles_current_heading),
         ) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
             ) {
                 Text(
                     text = stringResource(id = R.string.zx_layout_profiles_description),
@@ -98,6 +100,7 @@ fun LayoutProfilesScreen(
                 Button(
                     onClick = { showCreateDialog = true },
                     enabled = !isBusy,
+                    shape = CircleShape,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Icon(
@@ -110,7 +113,7 @@ fun LayoutProfilesScreen(
             }
         }
 
-        PreferenceGroup(
+        M3PreferenceGroup(
             heading = stringResource(id = R.string.zx_layout_profiles_saved_heading),
         ) {
             when {

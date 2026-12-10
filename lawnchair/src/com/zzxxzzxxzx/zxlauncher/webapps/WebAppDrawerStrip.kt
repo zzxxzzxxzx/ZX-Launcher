@@ -143,7 +143,7 @@ fun WebAppDrawerStrip(
                                     modifier = Modifier
                                         .size(28.dp)
                                         .clip(RoundedCornerShape(8.dp))
-                                        .background(Color.White)
+                                        .background(MaterialTheme.colorScheme.surfaceContainerLowest)
                                         .padding(3.dp),
                                     contentAlignment = Alignment.Center,
                                 ) {

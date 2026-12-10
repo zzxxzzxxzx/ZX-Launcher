@@ -38,11 +38,13 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import app.lawnchair.ui.preferences.LocalIsExpandedScreen
 import app.lawnchair.ui.preferences.LocalNavController
-import app.lawnchair.ui.preferences.components.controls.ClickablePreference
-import app.lawnchair.ui.preferences.components.layout.PreferenceGroup
-import app.lawnchair.ui.preferences.components.layout.PreferenceLayout
 import app.lawnchair.ui.preferences.navigation.NotificationVault
 import com.android.launcher3.R
+import com.zzxxzzxxzx.zxlauncher.ui.m3.M3GroupDivider
+import com.zzxxzzxxzx.zxlauncher.ui.m3.M3PreferenceGroup
+import com.zzxxzzxxzx.zxlauncher.ui.m3.M3PreferenceItem
+import com.zzxxzzxxzx.zxlauncher.ui.m3.M3SettingsColumnScreen
+import com.zzxxzzxxzx.zxlauncher.ui.m3.M3SwitchPreference
 
 @Composable
 fun MediaNotifySettingsScreen(
@@ -72,32 +74,26 @@ fun MediaNotifySettingsScreen(
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
-    PreferenceLayout(
-        label = stringResource(R.string.zx_media_notify_title),
-        isExpandedScreen = LocalIsExpandedScreen.current,
+    M3SettingsColumnScreen(
+        title = stringResource(R.string.zx_media_notify_title),
+        backArrowVisible = !LocalIsExpandedScreen.current,
         modifier = modifier,
     ) {
-        PreferenceGroup(
-            heading = stringResource(R.string.zx_media_notify_permission_section),
-        ) {
-            NotificationAccessStatusCard(
-                granted = hasNotificationAccess,
-                onOpenSettings = {
-                    ZXNotificationService.syncComponentState(context, true)
-                    ZXNotificationService.openNotificationAccessSettings(context)
-                },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
-            )
-        }
+        NotificationAccessStatusCard(
+            granted = hasNotificationAccess,
+            onOpenSettings = {
+                ZXNotificationService.syncComponentState(context, true)
+                ZXNotificationService.openNotificationAccessSettings(context)
+            },
+            modifier = Modifier.fillMaxWidth(),
+        )
 
-        PreferenceGroup(
+        M3PreferenceGroup(
             heading = stringResource(R.string.zx_notif_vault_section),
         ) {
-            MediaNotifySwitchRow(
+            M3SwitchPreference(
                 title = stringResource(R.string.zx_notif_vault_enable_title),
-                subtitle = stringResource(R.string.zx_notif_vault_enable_desc),
+                summary = stringResource(R.string.zx_notif_vault_enable_desc),
                 checked = settings.notificationVaultEnabled,
                 onCheckedChange = { enabled ->
                     MediaNotifyStorage.updateSettings(context) {
@@ -108,9 +104,10 @@ fun MediaNotifySettingsScreen(
             )
 
             if (settings.notificationVaultEnabled) {
-                MediaNotifySwitchRow(
+                M3GroupDivider()
+                M3SwitchPreference(
                     title = stringResource(R.string.zx_notif_vault_quiet_silence_title),
-                    subtitle = stringResource(R.string.zx_notif_vault_quiet_silence_desc),
+                    summary = stringResource(R.string.zx_notif_vault_quiet_silence_desc),
                     checked = settings.quietModeAutoSilence,
                     onCheckedChange = { enabled ->
                         MediaNotifyStorage.updateSettings(context) {
@@ -120,12 +117,14 @@ fun MediaNotifySettingsScreen(
                 )
             }
 
-            ClickablePreference(
-                label = stringResource(R.string.zx_notif_vault_open_title),
-                subtitle = stringResource(
+            M3GroupDivider()
+            M3PreferenceItem(
+                title = stringResource(R.string.zx_notif_vault_open_title),
+                summary = stringResource(
                     R.string.zx_notif_vault_open_desc,
                     persisted.entries.size,
                 ),
+                icon = Icons.Rounded.NotificationsActive,
                 onClick = { navController.navigate(NotificationVault) },
             )
         }
