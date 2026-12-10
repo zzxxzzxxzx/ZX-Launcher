@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="https://github.com/zzxxzzxxzx/ZX-Launcher/releases">
-    <img src="https://img.shields.io/badge/Version-v16.4.0%20Stable-1E90FF?style=for-the-badge" alt="Version v16.4.0 Stable" />
+    <img src="https://img.shields.io/badge/Version-v16.4.1%20Stable-1E90FF?style=for-the-badge" alt="Version v16.4.1 Stable" />
   </a>
   <img src="https://img.shields.io/badge/Android-8.0%2B%20(API%2026%2B)-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android 8.0+" />
   <img src="https://img.shields.io/badge/Base-Lawnchair%2016--dev-0B0F19?style=for-the-badge" alt="Lawnchair 16-dev" />
@@ -21,7 +21,7 @@
 </p>
 
 <p align="center">
-  <a href="#whats-new-in-v1640--มีอะไรใหม่ใน-v1640">What's New</a> •
+  <a href="#whats-new-in-v1641--มีอะไรใหม่ใน-v1641">What's New</a> •
   <a href="#highlights--features--จุดเด่นและฟีเจอร์หลัก">Features</a> •
   <a href="#installation--permissions--การติดตั้งและการขอสิทธิ์">Installation &amp; Permissions</a> •
   <a href="#building-from-source--การคอมไพล์จากซอร์สโค้ด">Build</a> •
@@ -30,10 +30,10 @@
 
 ---
 
-## What's New in v16.4.0 / มีอะไรใหม่ใน v16.4.0
+## What's New in v16.4.1 / มีอะไรใหม่ใน v16.4.1
 
 - **Universal Background Blur & Adaptive Text Contrast:** Hardware-accelerated `RenderEffect` blur across Home Screen, App Drawer, Folders, and Smart App Vault, plus **Smart Night Dimming**, **Auto-Dim in Dark Mode**, automatic **Adaptive Text Contrast**, and a real-time **Live Preview**.
-- **Ultra-Smooth Edge Glow (All 5 Styles):** 600ms/800ms Cubic Ease-In-Out lifecycle, seamless periodic cosine-blended **Aurora Sweep**, Gaussian-falloff **Dual Comet Trail**, and **Dual-Layer Bloom** synced to physical screen corners.
+- **Ultra-Smooth Edge Glow (7 Styles):** 600ms/800ms Cubic Ease-In-Out lifecycle, new **Corner Prism Bloom** & **Side Wave Breathe** styles, seamless periodic cosine-blended **Aurora Sweep**, Gaussian-falloff **Dual Comet Trail**, and **Dual-Layer Bloom** synced to physical screen corners.
 - **Permission & Privacy Audit:** On-demand scanner grouping apps with **Location**, **Camera**, **Microphone**, **Contacts**, and **Install Unknown Apps** permissions, with one-tap **Add to Protected Apps** and **Manage Permissions**.
 - **Adaptive Landscape & Large-Screen Mode:** Independent Portrait vs. Landscape/Tablet grid, dock, and icon size settings, plus an automatic **Landscape Navigation Rail** for App Drawer Custom Tabs.
 - **Web App Shortcuts & Quick Pinning:** Pin saved links as Web Apps to the Home Screen or App Drawer Custom Tabs with auto-fetched Favicons, custom icons/colors, and Custom Tabs or browser selection.
@@ -91,11 +91,11 @@ Lightweight, Material You-themed widgets with configurable transparency, TalkBac
 
 ### 6. Signature Effects, Expressive Motion & Smart Power / ลูกเล่นแสง แอนิเมชัน และประหยัดพลังงาน
 - **Universal Background Blur & Adaptive Text Contrast:** Hardware-accelerated `RenderEffect` (`TileMode.CLAMP`) blur with Cubic Ease-In-Out swipe interpolation across **Home Screen**, **App Drawer**, **Folders**, and **Smart App Vault**, OLED anti-banding **Smart Night Dimming** with **Auto-Dim in Dark Mode**, automatic **Adaptive Text Contrast + Dynamic Soft Text Scrim**, and a real-time **Live Preview**.
-- **Ultra-Smooth Edge Glow (5 Styles):** True edge-to-edge Dual-Layer Bloom matching physical 4-corner screen radii (`WindowInsets.getRoundedCorner()`) with 600ms/800ms Cubic Ease-In-Out transitions across **Aurora Sweep**, **Dual Comet Trail**, **Ambient Bloom**, **Top & Bottom Horizon Glow**, and **Ripple Pulse**, plus 6 presets, System Dynamic color, Custom Solid / 2–3 Stop Gradient picker, and Live Preview.
+- **Ultra-Smooth Edge Glow (7 Styles):** True edge-to-edge Dual-Layer Bloom matching physical 4-corner screen radii (`WindowInsets.getRoundedCorner()`) with 600ms/800ms Cubic Ease-In-Out transitions across **Ambient Bloom**, **Aurora Sweep**, **Dual Comet Trail**, **Top & Bottom Horizon Glow**, **Ripple Pulse**, **Corner Prism Bloom**, and **Side Wave Breathe**, plus 6 presets, System Dynamic color, Custom Solid / 2–3 Stop Gradient picker, and Live Preview.
 - **Material 3 Expressive Motion & Haptics:** Fluid spring physics (`ZXMotionSpecs`) and Android 14–17 standard tactile haptics (`ZXHaptics`) across Custom Tabs, Edge Sidebar, Smart App Vault, Notification Vault, Hidden Space, and Quick Toggles Widget—respecting system vibration settings and toggleable in **Appearance & Effects**.
 - **Zero-Idle-Drain & Smart Battery Saver Mode:** Dynamically detaches visual layers and sensors when idle or screen-off; below 20% battery or during system Battery Saver, automatically pauses Edge Glow & Universal Blur and switches all 9 widgets to **Screen-On Only** refresh until charging or ≥ 20%.
 - **Shake to Action & Circle to Search:** Battery-safe Home Screen shake detection (Flashlight, Camera, Lock Screen, Jump to First Page, or Circle to Search) plus **Circle to Search** with Google Lens / Google Search fallback via Home tap, Gestures, Shake, or long-press Home when set as Android's Default Digital Assistant.
-- **สรุปภาษาไทย:** เบลอพื้นหลังอัจฉริยะพร้อมปรับสีตัวอักษรอัตโนมัติ แสงขอบจอ 5 สไตล์ แอนิเมชันสปริงพร้อมแรงสั่นแบบ Material 3 Expressive โหมดประหยัดแบตอัตโนมัติ เขย่าเครื่องสั่งงาน และ Circle to Search
+- **สรุปภาษาไทย:** เบลอพื้นหลังอัจฉริยะพร้อมปรับสีตัวอักษรอัตโนมัติ แสงขอบจอ 7 สไตล์ (รวมแสงมุมจอสี่ทิศและคลื่นแสงหายใจข้างจอ) แอนิเมชันสปริงพร้อมแรงสั่นแบบ Material 3 Expressive โหมดประหยัดแบตอัตโนมัติ เขย่าเครื่องสั่งงาน และ Circle to Search
 
 ### 7. Backup, Reliability, Accessibility & Updates / ระบบสำรองข้อมูล ความเสถียร และการอัปเดต
 - **`.zxbackup`, Layout Profiles & Auto-Backup Scheduler:** Export and restore Home layout, Dock, Preferences, App Drawer Custom Tabs, Biometric App Lock, and ZX feature configs with a preview summary; switch between saved **Home Layout Profiles**; and schedule daily or weekly auto-backups to `Downloads` (`ZXLauncher_AutoBackup_YYYYMMDD.zxbackup`), retaining the 3 latest snapshots.

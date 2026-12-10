@@ -14,6 +14,7 @@ import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.PathMeasure
 import android.graphics.PorterDuff
+import android.graphics.PorterDuffColorFilter
 import android.graphics.PorterDuffXfermode
 import android.graphics.RadialGradient
 import android.graphics.Rect
@@ -33,7 +34,7 @@ import kotlin.math.min
 import kotlin.math.sin
 
 /**
- * True edge-to-edge, ultra-smooth Dual-Layer Bloom overlay for all 5 Edge Glow styles.
+ * True edge-to-edge, ultra-smooth Dual-Layer Bloom overlay for all 7 Edge Glow styles.
  *
  * Enhancements:
  * - Seamless Lifecycle Envelope: 600ms Cubic Ease-In fade-in & 800ms Cubic Ease-Out fade-out.
@@ -105,6 +106,11 @@ class EdgeGlowOverlayView @JvmOverloads constructor(
     private var bottomHorizonShader: LinearGradient? = null
     private var rippleGradient: RadialGradient? = null
     private var cometFlareShader: RadialGradient? = null
+    private var softFeatherRadialShader: RadialGradient? = null
+    private var cornerRadiusTl: Float = 0f
+    private var cornerRadiusTr: Float = 0f
+    private var cornerRadiusBr: Float = 0f
+    private var cornerRadiusBl: Float = 0f
     private var cachedTopPathLength: Float = 0f
     private var activeColors: IntArray = intArrayOf(Color.CYAN, Color.MAGENTA)
 
@@ -219,6 +225,8 @@ class EdgeGlowOverlayView @JvmOverloads constructor(
             EdgeGlowStyle.DUAL_COMET_TRAIL -> drawDualCometTrail(canvas)
             EdgeGlowStyle.HORIZON_GLOW -> drawHorizonGlow(canvas)
             EdgeGlowStyle.RIPPLE_PULSE -> drawRipplePulse(canvas)
+            EdgeGlowStyle.CORNER_PRISM_BLOOM -> drawCornerPrismBloom(canvas)
+            EdgeGlowStyle.SIDE_WAVE_BREATHE -> drawSideWaveBreathe(canvas)
         }
     }
 
@@ -489,6 +497,171 @@ class EdgeGlowOverlayView @JvmOverloads constructor(
         canvas.drawPath(borderPath, innerCorePaint)
     }
 
+    /**
+     * Style 6: Corner Prism Bloom
+     * Multi-layer radial blooms (RadialGradient + BlurMaskFilter + SCREEN/PLUS) emanating from
+     * all 4 physical rounded corners (WindowInsets.getRoundedCorner()) with clockwise color
+     * rotation and smooth Cubic Ease-In-Out radial expansion, keeping edge midpoints clear.
+     */
+    private fun drawCornerPrismBloom(canvas: Canvas) {
+        val radialShader = softFeatherRadialShader ?: return
+        val w = width.toFloat()
+        val h = height.toFloat()
+        val minDim = min(w, h)
+        val palette = if (activeColors.isEmpty()) intArrayOf(Color.CYAN, Color.MAGENTA) else activeColors
+
+        val waveCycle = progress * 1.35f * speedMultiplier
+        val colorCycle = progress * 0.85f * speedMultiplier
+
+        // Clockwise order: Top-Left (0), Top-Right (1), Bottom-Right (2), Bottom-Left (3)
+        for (cornerIdx in 0 until 4) {
+            val cornerR = when (cornerIdx) {
+                0 -> cornerRadiusTl
+                1 -> cornerRadiusTr
+                2 -> cornerRadiusBr
+                else -> cornerRadiusBl
+            }
+            val insetAnchor = cornerR * 0.18f
+            val cx = when (cornerIdx) {
+                0, 3 -> insetAnchor
+                else -> w - insetAnchor
+            }
+            val cy = when (cornerIdx) {
+                0, 1 -> insetAnchor
+                else -> h - insetAnchor
+            }
+
+            // Smooth Cubic Ease-In-Out pulse staggered clockwise around the 4 corners
+            val pulse = EdgeGlowMath.cornerPrismPulse(waveCycle - cornerIdx * 0.25f)
+            val baseRadius = (cornerR * 1.45f + strokeWidthPx * 14.5f).coerceIn(dpToPx(64f), minDim * 0.44f)
+            val outerRadius = (baseRadius * (0.72f + 0.36f * pulse)).coerceAtLeast(dpToPx(40f))
+            val innerRadius = outerRadius * 0.54f
+
+            val colorPos = (colorCycle + cornerIdx * 0.25f) % 1f
+            val primaryColor = EdgeGlowMath.samplePeriodicPalette(palette, colorPos)
+            val haloColor = EdgeGlowMath.samplePeriodicPalette(palette, (colorPos + 0.16f) % 1f)
+            val coreColor = EdgeGlowMath.lerpColorArgb(primaryColor, Color.WHITE, 0.28f)
+
+            // Layer 1: Wide atmospheric prism aura (BlendMode.SCREEN + BlurMaskFilter)
+            shaderMatrix.setScale(outerRadius, outerRadius)
+            shaderMatrix.postTranslate(cx, cy)
+            radialShader.setLocalMatrix(shaderMatrix)
+            fillBloomPaint.shader = radialShader
+            fillBloomPaint.colorFilter = PorterDuffColorFilter(haloColor, PorterDuff.Mode.SRC_IN)
+            fillBloomPaint.alpha = (fadeAlpha * pulse * 176f).toInt().coerceIn(0, 255)
+            canvas.drawCircle(cx, cy, outerRadius, fillBloomPaint)
+
+            // Layer 2: Soft luminous mid-prism diffusion (BlendMode.SCREEN)
+            val midRadius = outerRadius * 0.76f
+            shaderMatrix.setScale(midRadius, midRadius)
+            shaderMatrix.postTranslate(cx, cy)
+            radialShader.setLocalMatrix(shaderMatrix)
+            fillBloomPaint.colorFilter = PorterDuffColorFilter(primaryColor, PorterDuff.Mode.SRC_IN)
+            fillBloomPaint.alpha = (fadeAlpha * pulse * 148f).toInt().coerceIn(0, 255)
+            canvas.drawCircle(cx, cy, midRadius, fillBloomPaint)
+
+            // Layer 3: Additive luminous corner core (BlendMode.PLUS + BlurMaskFilter)
+            shaderMatrix.setScale(innerRadius, innerRadius)
+            shaderMatrix.postTranslate(cx, cy)
+            radialShader.setLocalMatrix(shaderMatrix)
+            cometFlarePaint.shader = radialShader
+            cometFlarePaint.colorFilter = PorterDuffColorFilter(coreColor, PorterDuff.Mode.SRC_IN)
+            cometFlarePaint.alpha = (fadeAlpha * pulse * 158f).toInt().coerceIn(0, 255)
+            canvas.drawCircle(cx, cy, innerRadius, cometFlarePaint)
+        }
+
+        fillBloomPaint.colorFilter = null
+        cometFlarePaint.colorFilter = null
+    }
+
+    /**
+     * Style 7: Side Wave Breathe
+     * Soft multi-layer luminous waves strictly along the Left & Right screen edges
+     * (leaving top & bottom edges clean). Uses Organic Sine Wave interpolation so the
+     * left and right focal points glide smoothly in opposite vertical directions with
+     * silky feathered tails fading seamlessly into the wallpaper.
+     */
+    private fun drawSideWaveBreathe(canvas: Canvas) {
+        val radialShader = softFeatherRadialShader ?: return
+        val w = width.toFloat()
+        val h = height.toFloat()
+        val palette = if (activeColors.isEmpty()) intArrayOf(Color.CYAN, Color.MAGENTA) else activeColors
+
+        val waveCycles = progress * 1.15f * speedMultiplier
+        val breathCycles = progress * 1.25f * speedMultiplier
+        val colorDrift = (progress * 0.65f * speedMultiplier) % 1f
+
+        val bandWidth = (strokeWidthPx * 11.5f).coerceIn(dpToPx(36f), w * 0.24f)
+        val beamHalfHeight = (h * 0.34f).coerceAtLeast(dpToPx(140f))
+        val coreWidth = (strokeWidthPx * 2.1f).coerceAtLeast(dpToPx(7f))
+
+        // Left edge (phaseOffset = 0f) & Right edge (phaseOffset = 0.5f, opposing direction)
+        for (side in 0 until 2) {
+            val isLeft = side == 0
+            val edgeX = if (isLeft) 0f else w
+            val phaseOffset = if (isLeft) 0f else 0.5f
+
+            val centerY = h * EdgeGlowMath.organicSideWaveCenter(waveCycles, phaseOffset)
+            val breath = EdgeGlowMath.organicBreathWave(breathCycles + phaseOffset * 0.9f)
+
+            val primaryColor = EdgeGlowMath.samplePeriodicPalette(palette, (colorDrift + phaseOffset) % 1f)
+            val haloColor = EdgeGlowMath.samplePeriodicPalette(palette, (colorDrift + phaseOffset + 0.22f) % 1f)
+            val coreColor = EdgeGlowMath.lerpColorArgb(primaryColor, Color.WHITE, 0.26f)
+
+            // Layer 1: Wide outer atmospheric veil with long feathered vertical tails (BlendMode.SCREEN)
+            val outerRx = bandWidth * (1.02f + 0.22f * breath)
+            val outerRy = beamHalfHeight * (1.04f + 0.14f * breath)
+            shaderMatrix.setScale(outerRx, outerRy)
+            shaderMatrix.postTranslate(edgeX, centerY)
+            radialShader.setLocalMatrix(shaderMatrix)
+            fillBloomPaint.shader = radialShader
+            fillBloomPaint.colorFilter = PorterDuffColorFilter(haloColor, PorterDuff.Mode.SRC_IN)
+            fillBloomPaint.alpha = (fadeAlpha * breath * 165f).toInt().coerceIn(0, 255)
+            canvas.drawOval(
+                edgeX - outerRx,
+                centerY - outerRy,
+                edgeX + outerRx,
+                centerY + outerRy,
+                fillBloomPaint,
+            )
+
+            // Layer 2: Mid luminous wave body (BlendMode.SCREEN)
+            val midRx = bandWidth * 0.58f
+            val midRy = beamHalfHeight * 0.74f
+            shaderMatrix.setScale(midRx, midRy)
+            shaderMatrix.postTranslate(edgeX, centerY)
+            radialShader.setLocalMatrix(shaderMatrix)
+            fillBloomPaint.colorFilter = PorterDuffColorFilter(primaryColor, PorterDuff.Mode.SRC_IN)
+            fillBloomPaint.alpha = (fadeAlpha * breath * 185f).toInt().coerceIn(0, 255)
+            canvas.drawOval(
+                edgeX - midRx,
+                centerY - midRy,
+                edgeX + midRx,
+                centerY + midRy,
+                fillBloomPaint,
+            )
+
+            // Layer 3: Additive inner edge core (BlendMode.PLUS)
+            val coreRy = beamHalfHeight * 0.44f
+            shaderMatrix.setScale(coreWidth, coreRy)
+            shaderMatrix.postTranslate(edgeX, centerY)
+            radialShader.setLocalMatrix(shaderMatrix)
+            cometFlarePaint.shader = radialShader
+            cometFlarePaint.colorFilter = PorterDuffColorFilter(coreColor, PorterDuff.Mode.SRC_IN)
+            cometFlarePaint.alpha = (fadeAlpha * breath * 172f).toInt().coerceIn(0, 255)
+            canvas.drawOval(
+                edgeX - coreWidth,
+                centerY - coreRy,
+                edgeX + coreWidth,
+                centerY + coreRy,
+                cometFlarePaint,
+            )
+        }
+
+        fillBloomPaint.colorFilter = null
+        cometFlarePaint.colorFilter = null
+    }
+
     private fun configurePaints() {
         val outerBlur = (strokeWidthPx * 4.5f).coerceAtLeast(dpToPx(16f))
         val midBlur = (strokeWidthPx * 2.2f).coerceAtLeast(dpToPx(8f))
@@ -505,6 +678,10 @@ class EdgeGlowOverlayView @JvmOverloads constructor(
         innerCorePaint.maskFilter = BlurMaskFilter(innerBlur, BlurMaskFilter.Blur.NORMAL)
 
         fillBloomPaint.maskFilter = BlurMaskFilter(fillBlur, BlurMaskFilter.Blur.NORMAL)
+        cometFlarePaint.maskFilter = BlurMaskFilter(
+            (strokeWidthPx * 1.6f).coerceAtLeast(dpToPx(6f)),
+            BlurMaskFilter.Blur.NORMAL,
+        )
     }
 
     private fun rebuildGeometryAndShaders(
@@ -516,6 +693,10 @@ class EdgeGlowOverlayView @JvmOverloads constructor(
 
         // Flush to physical screen edges (0..w, 0..h) with exact 4-corner hardware radii
         val radii = resolveCornerRadiiPx(insets)
+        cornerRadiusTl = radii[0]
+        cornerRadiusTr = radii[2]
+        cornerRadiusBr = radii[4]
+        cornerRadiusBl = radii[6]
         drawRect.set(0f, 0f, w.toFloat(), h.toFloat())
 
         borderPath.reset()
@@ -631,6 +812,21 @@ class EdgeGlowOverlayView @JvmOverloads constructor(
                 Color.TRANSPARENT,
             ),
             floatArrayOf(0f, 0.28f, 0.65f, 1f),
+            Shader.TileMode.CLAMP,
+        )
+
+        softFeatherRadialShader = RadialGradient(
+            0f,
+            0f,
+            1f,
+            intArrayOf(
+                Color.WHITE,
+                EdgeGlowMath.withAlpha(Color.WHITE, 0.72f),
+                EdgeGlowMath.withAlpha(Color.WHITE, 0.30f),
+                EdgeGlowMath.withAlpha(Color.WHITE, 0.08f),
+                Color.TRANSPARENT,
+            ),
+            floatArrayOf(0f, 0.25f, 0.56f, 0.82f, 1f),
             Shader.TileMode.CLAMP,
         )
     }

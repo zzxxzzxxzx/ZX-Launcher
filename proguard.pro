@@ -97,6 +97,10 @@
 -keepclassmembers class com.zzxxzzxxzx.zxlauncher.tools.** { *; }
 -keep class com.zzxxzzxxzx.zxlauncher.effects.** { *; }
 -keepclassmembers class com.zzxxzzxxzx.zxlauncher.effects.** { *; }
+-keepclassmembers enum com.zzxxzzxxzx.zxlauncher.effects.** {
+    public static **[] values();
+    public static ** valueOf(java.lang.String);
+}
 -keep class com.zzxxzzxxzx.zxlauncher.effects.*$$serializer { *; }
 -keep class com.zzxxzzxxzx.zxlauncher.effects.*$Companion { *; }
 -keep class com.zzxxzzxxzx.zxlauncher.effects.blur.** { *; }
