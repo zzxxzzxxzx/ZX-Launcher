@@ -68,13 +68,24 @@ object ZxWidgetPreferences {
         return WidgetRefreshInterval.entries.firstOrNull { it.key == raw }
     }
 
+    suspend fun getEffectiveRefreshInterval(
+        context: Context,
+        appWidgetId: Int,
+    ): WidgetRefreshInterval {
+        val prefs = context.applicationContext.zxWidgetSuiteDataStore.data.first()
+        val rawOverride = prefs[widgetIntervalKey(appWidgetId)]
+        if (rawOverride != null) {
+            WidgetRefreshInterval.entries.firstOrNull { it.key == rawOverride }?.let { return it }
+        }
+        return WidgetRefreshInterval.fromKey(prefs[KEY_GLOBAL_REFRESH_INTERVAL])
+    }
+
     fun getEffectiveRefreshIntervalBlocking(
         context: Context,
         appWidgetId: Int,
     ): WidgetRefreshInterval {
         return runBlocking(Dispatchers.IO) {
-            getWidgetRefreshIntervalOverride(context, appWidgetId)
-                ?: getGlobalRefreshInterval(context)
+            getEffectiveRefreshInterval(context, appWidgetId)
         }
     }
 

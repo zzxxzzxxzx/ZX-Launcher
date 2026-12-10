@@ -89,10 +89,9 @@ object AppWellbeingStorage {
         }
         val current = ensureLoaded(context)
         if (current.focusModeEnabled && packageName in current.focusModePackages) {
-            val usedMin = AppUsageStatsHelper.getTodayUsageMinutes(context, packageName)
             return WellbeingCheckResult(
                 reason = WellbeingBlockReason.FOCUS_MODE,
-                usedMinutesToday = usedMin,
+                usedMinutesToday = 0,
                 limitMinutes = current.dailyLimitsMinutes[packageName] ?: 0,
             )
         }

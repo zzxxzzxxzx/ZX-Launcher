@@ -3,7 +3,6 @@
 # Optimization options.
 -allowaccessmodification
 -dontusemixedcaseclassnames
--allowaccessmodification
 -keepattributes InnerClasses, *Annotation*, Signature, SourceFile, LineNumberTable
 
 # Remove some Kotlin overhead
@@ -56,7 +55,9 @@
 -keep class app.lawnchair.allapps.tabs.*$Companion { *; }
 -keep class app.lawnchair.allapps.views.** { *; }
 -keep class app.lawnchair.allapps.LawnchairAlphabeticalAppsList { *; }
--keepattributes *Annotation*, InnerClasses
+-keep class app.lawnchair.ui.preferences.navigation.** { *; }
+-keep class app.lawnchair.ui.preferences.navigation.*$$serializer { *; }
+-keep class app.lawnchair.ui.preferences.navigation.*$Companion { *; }
 -keepclassmembers class * {
     @kotlinx.serialization.Serializable <fields>;
 }
@@ -98,10 +99,12 @@
 -keepclassmembers class com.zzxxzzxxzx.zxlauncher.effects.** { *; }
 -keep class com.zzxxzzxxzx.zxlauncher.effects.*$$serializer { *; }
 -keep class com.zzxxzzxxzx.zxlauncher.effects.*$Companion { *; }
+-keep class com.zzxxzzxxzx.zxlauncher.effects.blur.** { *; }
+-keepclassmembers class com.zzxxzzxxzx.zxlauncher.effects.blur.** { *; }
+-keep class com.zzxxzzxxzx.zxlauncher.effects.blur.*$$serializer { *; }
+-keep class com.zzxxzzxxzx.zxlauncher.effects.blur.*$Companion { *; }
 -keep class com.zzxxzzxxzx.zxlauncher.smartfolder.** { *; }
 -keepclassmembers class com.zzxxzzxxzx.zxlauncher.smartfolder.** { *; }
--keep class com.zzxxzzxxzx.zxlauncher.smartfolder.*$$serializer { *; }
--keep class com.zzxxzzxxzx.zxlauncher.smartfolder.*$Companion { *; }
 -keep class com.zzxxzzxxzx.zxlauncher.media_notify.** { *; }
 -keepclassmembers class com.zzxxzzxxzx.zxlauncher.media_notify.** { *; }
 -keep class com.zzxxzzxxzx.zxlauncher.media_notify.*$$serializer { *; }
@@ -114,7 +117,24 @@
 -keepclassmembers class com.zzxxzzxxzx.zxlauncher.privacy.** { *; }
 -keep class com.zzxxzzxxzx.zxlauncher.privacy.*$$serializer { *; }
 -keep class com.zzxxzzxxzx.zxlauncher.privacy.*$Companion { *; }
+-keep class com.zzxxzzxxzx.zxlauncher.settings.** { *; }
+-keepclassmembers class com.zzxxzzxxzx.zxlauncher.settings.** { *; }
 -keep class com.zzxxzzxxzx.zxlauncher.assistant.** { *; }
 -keepclassmembers class com.zzxxzzxxzx.zxlauncher.assistant.** { *; }
+-keep class com.zzxxzzxxzx.zxlauncher.ui.motion.** { *; }
+-keepclassmembers class com.zzxxzzxxzx.zxlauncher.ui.motion.** { *; }
+-keep class com.zzxxzzxxzx.zxlauncher.ui.accessibility.** { *; }
+-keepclassmembers class com.zzxxzzxxzx.zxlauncher.ui.accessibility.** { *; }
+-keep class com.zzxxzzxxzx.zxlauncher.tools.power.** { *; }
+-keepclassmembers class com.zzxxzzxxzx.zxlauncher.tools.power.** { *; }
+-keep class com.zzxxzzxxzx.zxlauncher.adaptive.** { *; }
+-keepclassmembers class com.zzxxzzxxzx.zxlauncher.adaptive.** { *; }
+-keep class com.zzxxzzxxzx.zxlauncher.adaptive.*$$serializer { *; }
+-keep class com.zzxxzzxxzx.zxlauncher.adaptive.*$Companion { *; }
+-keep class com.zzxxzzxxzx.zxlauncher.webapps.** { *; }
+-keepclassmembers class com.zzxxzzxxzx.zxlauncher.webapps.** { *; }
+-keep class com.zzxxzzxxzx.zxlauncher.webapps.*$$serializer { *; }
+-keep class com.zzxxzzxxzx.zxlauncher.webapps.*$Companion { *; }
 -keep class * extends android.service.voice.VoiceInteractionService { *; }
 -keep class * extends android.service.voice.VoiceInteractionSessionService { *; }
+-keep class * extends android.service.notification.NotificationListenerService { *; }

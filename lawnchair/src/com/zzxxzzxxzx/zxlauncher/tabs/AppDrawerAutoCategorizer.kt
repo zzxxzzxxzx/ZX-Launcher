@@ -35,13 +35,11 @@ object AppDrawerAutoCategorizer {
 
     suspend fun categorizeInstalledApps(context: Context): AutoCategorizeResult =
         withContext(Dispatchers.IO) {
-            val packageNames = collectLaunchablePackages(context)
-            val pm = context.packageManager
+            val appInfoMap = collectLaunchableApps(context)
             val grouped = linkedMapOf<Bucket, MutableSet<String>>()
             Bucket.entries.forEach { grouped[it] = linkedSetOf() }
 
-            for (pkg in packageNames) {
-                val appInfo = runCatching { pm.getApplicationInfo(pkg, 0) }.getOrNull() ?: continue
+            for ((pkg, appInfo) in appInfoMap) {
                 val bucket = mapCategoryToBucket(appInfo)
                 grouped.getValue(bucket).add(pkg)
             }
@@ -58,12 +56,12 @@ object AppDrawerAutoCategorizer {
 
             AutoCategorizeResult(
                 tabs = tabs,
-                categorizedAppCount = packageNames.size,
+                categorizedAppCount = grouped.values.sumOf { it.size },
             )
         }
 
-    private fun collectLaunchablePackages(context: Context): Set<String> {
-        val packages = linkedSetOf<String>()
+    private fun collectLaunchableApps(context: Context): Map<String, ApplicationInfo> {
+        val apps = linkedMapOf<String, ApplicationInfo>()
         val launcherApps = context.getSystemService(LauncherApps::class.java)
         val userManager = context.getSystemService(UserManager::class.java)
 
@@ -71,29 +69,39 @@ object AppDrawerAutoCategorizer {
             for (profile in userManager.userProfiles) {
                 runCatching {
                     launcherApps.getActivityList(null, profile).forEach { activityInfo ->
-                        val pkg = activityInfo.applicationInfo.packageName
-                        if (pkg != context.packageName) {
-                            packages.add(pkg)
+                        val info = activityInfo.applicationInfo
+                        val pkg = info.packageName
+                        if (pkg != context.packageName && !apps.containsKey(pkg)) {
+                            apps[pkg] = info
                         }
                     }
                 }
             }
         }
 
-        if (packages.isEmpty()) {
+        if (apps.isEmpty()) {
             val mainIntent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
-            context.packageManager.queryIntentActivities(mainIntent, 0).forEach { resolveInfo ->
+            val pm = context.packageManager
+            pm.queryIntentActivities(mainIntent, 0).forEach { resolveInfo ->
                 val pkg = resolveInfo.activityInfo?.packageName
-                if (!pkg.isNullOrBlank() && pkg != context.packageName) {
-                    packages.add(pkg)
+                if (!pkg.isNullOrBlank() && pkg != context.packageName && !apps.containsKey(pkg)) {
+                    val info = resolveInfo.activityInfo?.applicationInfo
+                        ?: runCatching { pm.getApplicationInfo(pkg, 0) }.getOrNull()
+                    if (info != null) {
+                        apps[pkg] = info
+                    }
                 }
             }
         }
 
-        return packages
+        return apps
     }
 
+    @Suppress("DEPRECATION")
     private fun mapCategoryToBucket(appInfo: ApplicationInfo): Bucket {
+        if ((appInfo.flags and ApplicationInfo.FLAG_IS_GAME) != 0) {
+            return Bucket.GAMES
+        }
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
             return Bucket.OTHERS
         }

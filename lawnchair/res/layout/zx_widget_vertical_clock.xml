@@ -18,6 +18,7 @@
         android:id="@+id/zx_vertical_clock_target"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:contentDescription="@string/zx_widget_a11y_open_clock"
         android:gravity="center"
         android:orientation="vertical"
         android:paddingHorizontal="14dp"

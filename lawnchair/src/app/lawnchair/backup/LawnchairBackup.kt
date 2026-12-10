@@ -3,6 +3,7 @@ package app.lawnchair.backup
 import android.annotation.SuppressLint
 import android.app.WallpaperManager
 import android.content.Context
+import android.database.sqlite.SQLiteDatabase
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
@@ -101,7 +102,6 @@ class LawnchairBackup(
 
             val dbController = ModelDbController(context)
             RestoreDbTask.performRestore(context, dbController)
-            ZxBackupManager.restoreSmartFolders(context, zxMetadata)
         } else if (restoreDrawerTabs || restoreAppLock) {
             zxMetadata?.let { metadata ->
                 ZxBackupManager.restoreExtrasToPreferences(
@@ -171,12 +171,51 @@ class LawnchairBackup(
         }
 
         fun getFiles(context: Context, forRestore: Boolean): Map<String, File> {
-            return mapOf(
-                LAUNCHER_DB_FILE_NAME to launcherDbFile(context, forRestore),
-                PREFS_FILE_NAME to prefsFile(context),
-                PREFS_DB_FILE_NAME to prefsDbFile(context),
-                PREFS_DATASTORE_FILE_NAME to prefsDataStoreFile(context),
-            )
+            val dataRoot = context.cacheDir.parent
+            return buildMap {
+                put(LAUNCHER_DB_FILE_NAME, launcherDbFile(context, forRestore))
+                put(PREFS_FILE_NAME, prefsFile(context))
+                put(PREFS_DB_FILE_NAME, prefsDbFile(context))
+                put(PREFS_DATASTORE_FILE_NAME, prefsDataStoreFile(context))
+                // Include isolated ZX Launcher custom feature stores for complete .zxbackup export/restore
+                if (dataRoot != null) {
+                    ZX_SHARED_PREFS_FILES.forEach { prefFileName ->
+                        put("$ZX_PREFS_ZIP_PREFIX$prefFileName", File(dataRoot, "shared_prefs/$prefFileName"))
+                    }
+                }
+                put(
+                    "${ZX_DATASTORE_ZIP_PREFIX}$ZX_WIDGET_DATASTORE_FILE_NAME",
+                    File(context.filesDir, "datastore/$ZX_WIDGET_DATASTORE_FILE_NAME"),
+                )
+            }
+        }
+
+        private const val ZX_PREFS_ZIP_PREFIX = "zx_prefs/"
+        private const val ZX_DATASTORE_ZIP_PREFIX = "zx_datastore/"
+        private const val ZX_WIDGET_DATASTORE_FILE_NAME = "zx_widget_suite_prefs.preferences_pb"
+        private val ZX_SHARED_PREFS_FILES = listOf(
+            "zx_hidden_space_prefs.xml",
+            "zx_effects_prefs.xml",
+            "zx_edge_sidebar_prefs.xml",
+            "zx_app_wellbeing.xml",
+            "zx_smart_vault.xml",
+            "zx_media_notify_prefs.xml",
+            "zx_minimal_glance_prefs.xml",
+        )
+
+        private fun checkpointLauncherDatabase(dbFile: File) {
+            if (!dbFile.exists()) return
+            runCatching {
+                SQLiteDatabase.openDatabase(
+                    dbFile.path,
+                    null,
+                    SQLiteDatabase.OPEN_READWRITE,
+                ).use { db ->
+                    db.rawQuery("PRAGMA wal_checkpoint(TRUNCATE)", null)?.use { cursor ->
+                        cursor.moveToFirst()
+                    }
+                }
+            }
         }
 
         @SuppressLint("MissingPermission")
@@ -200,12 +239,17 @@ class LawnchairBackup(
 
             val zxMetadata = ZxBackupManager.captureMetadata(
                 context = context,
-                includeDrawerTabs = contents.hasFlag(INCLUDE_DRAWER_TABS) || contents.hasFlag(INCLUDE_LAYOUT_AND_SETTINGS),
-                includeAppLock = contents.hasFlag(INCLUDE_APP_LOCK) || contents.hasFlag(INCLUDE_LAYOUT_AND_SETTINGS),
+                includeDrawerTabs = contents.hasFlag(INCLUDE_DRAWER_TABS),
+                includeAppLock = contents.hasFlag(INCLUDE_APP_LOCK),
             )
 
-            val pfd = context.contentResolver.openFileDescriptor(fileUri, "w")!!
+            val pfd = runCatching {
+                context.contentResolver.openFileDescriptor(fileUri, "wt")
+            }.getOrNull() ?: context.contentResolver.openFileDescriptor(fileUri, "w")!!
             withContext(Dispatchers.IO) {
+                if (contents.hasFlag(INCLUDE_LAYOUT_AND_SETTINGS)) {
+                    checkpointLauncherDatabase(launcherDbFile(context, forRestore = false))
+                }
                 pfd.use {
                     ZipOutputStream(FileOutputStream(pfd.fileDescriptor).buffered()).use { out ->
                         out.putNextEntry(ZipEntry(INFO_FILE_NAME))

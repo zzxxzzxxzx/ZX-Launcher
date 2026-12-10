@@ -141,7 +141,7 @@ final def devReleaseName = ciBuild ? "Dev.(#${ciRunNumber})" : "Dev.(${buildComm
 
 final def version = "16"
 final def releaseName = "Stable"
-final def versionDisplayName = "16.1.2"
+final def versionDisplayName = "16.4.0"
 final def majorVersion = versionDisplayName.split("\\.")[0]
 
 final def quickstepMinSdk = "35"
@@ -155,7 +155,7 @@ android {
          * see https://docs.lawnchair.app/developers/standards/development-workflow#versioning-scheme
          */
         // CI sets ZX_BUILD_NUMBER so every build has a higher versionCode and installs as an update.
-        versionCode 16_01_02_00_00 + (System.getenv("ZX_BUILD_NUMBER") ?: "0").toInteger()
+        versionCode 16_04_00_00_00 + (System.getenv("ZX_BUILD_NUMBER") ?: "0").toInteger()
         versionName "${versionDisplayName}"
         buildConfigField "String", "VERSION_DISPLAY_NAME", "\"${versionDisplayName}\""
         buildConfigField "String", "MAJOR_VERSION", "\"${majorVersion}\""

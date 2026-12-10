@@ -2,11 +2,13 @@ package com.zzxxzzxxzx.zxlauncher.widgets.providers
 
 import android.content.Context
 import android.widget.RemoteViews
+import androidx.annotation.Keep
 import com.android.launcher3.R
 import com.zzxxzzxxzx.zxlauncher.widgets.core.BaseZxWidgetProvider
 import com.zzxxzzxxzx.zxlauncher.widgets.core.ZxWidgetPreferences
 import com.zzxxzzxxzx.zxlauncher.widgets.core.ZxWidgetSystemInfo
 
+@Keep
 class ZxQuickNoteWidgetProvider : BaseZxWidgetProvider() {
 
     override fun buildRemoteViews(context: Context, appWidgetId: Int): RemoteViews {

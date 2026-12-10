@@ -1,8 +1,10 @@
 package com.zzxxzzxxzx.zxlauncher.widgets.core
 
+import androidx.annotation.Keep
 import androidx.annotation.StringRes
 import com.android.launcher3.R
 
+@Keep
 enum class WidgetRefreshInterval(
     val key: String,
     val periodicMillis: Long?,

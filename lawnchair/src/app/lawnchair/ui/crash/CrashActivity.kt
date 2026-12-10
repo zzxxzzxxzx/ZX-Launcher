@@ -6,6 +6,7 @@ import android.content.ClipboardManager
 import android.content.Intent
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.os.Build
 import android.os.Bundle
 import android.util.TypedValue
 import android.view.Gravity
@@ -16,12 +17,14 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
+import androidx.annotation.Keep
 import com.android.launcher3.R
 
 /**
  * Minimal, dependency-free crash screen running in `:crash` process.
  * Uses system/theme attributes so it remains resilient even if launcher state or Compose fails.
  */
+@Keep
 class CrashActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -115,10 +118,10 @@ class CrashActivity : Activity() {
         val restartButton = Button(this).apply {
             text = getString(R.string.crash_action_restart)
             setOnClickListener {
-                val launchIntent = packageManager.getLaunchIntentForPackage(packageName)?.apply {
-                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
-                }
-                if (launchIntent != null) {
+                runCatching {
+                    val launchIntent = packageManager.getLaunchIntentForPackage(packageName)
+                        ?: Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).setPackage(packageName)
+                    launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
                     startActivity(launchIntent)
                 }
                 finish()
@@ -127,20 +130,22 @@ class CrashActivity : Activity() {
 
         val copyButton = Button(this).apply {
             text = getString(R.string.crash_action_copy)
-            setTextColor(0xFFFFFFFF.toInt())
+            setTextColor(resolveContrastingTextColor(accentColor))
             background = GradientDrawable().apply {
                 setColor(accentColor)
                 cornerRadius = 20.dp().toFloat()
             }
             setPadding(16.dp(), 8.dp(), 16.dp(), 8.dp())
             setOnClickListener {
-                val clipboard = getSystemService(ClipboardManager::class.java)
-                clipboard?.setPrimaryClip(ClipData.newPlainText("Crash Log", crashLog))
-                Toast.makeText(
-                    this@CrashActivity,
-                    getString(R.string.crash_log_copied),
-                    Toast.LENGTH_SHORT,
-                ).show()
+                runCatching {
+                    val clipboard = getSystemService(ClipboardManager::class.java)
+                    clipboard?.setPrimaryClip(ClipData.newPlainText("Crash Log", crashLog))
+                    Toast.makeText(
+                        this@CrashActivity,
+                        getString(R.string.crash_log_copied),
+                        Toast.LENGTH_SHORT,
+                    ).show()
+                }
             }
         }
 
@@ -189,7 +194,27 @@ class CrashActivity : Activity() {
         val g = (bgColor shr 8) and 0xFF
         val b = bgColor and 0xFF
         val luminance = (0.299 * r + 0.587 * g + 0.114 * b)
-        return if (luminance < 128) 0xFF1E1E1E.toInt() else 0xFFF2F2F2.toInt()
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            runCatching {
+                if (luminance < 128) {
+                    getColor(android.R.color.system_neutral1_900)
+                } else {
+                    getColor(android.R.color.system_neutral1_100)
+                }
+            }.getOrElse {
+                if (luminance < 128) 0xFF1E1E1E.toInt() else 0xFFF2F2F2.toInt()
+            }
+        } else {
+            if (luminance < 128) 0xFF1E1E1E.toInt() else 0xFFF2F2F2.toInt()
+        }
+    }
+
+    private fun resolveContrastingTextColor(color: Int): Int {
+        val r = (color shr 16) and 0xFF
+        val g = (color shr 8) and 0xFF
+        val b = color and 0xFF
+        val luminance = (0.299 * r + 0.587 * g + 0.114 * b)
+        return if (luminance > 160) 0xFF121212.toInt() else 0xFFFFFFFF.toInt()
     }
 
     companion object {

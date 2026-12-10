@@ -9,6 +9,7 @@ import android.os.BatteryManager
 import android.os.Environment
 import android.os.StatFs
 import androidx.annotation.Keep
+import java.util.Locale
 import kotlin.math.max
 
 @Keep
@@ -40,20 +41,27 @@ data class RamBoostResult(
 object SystemHealthMonitor {
 
     fun captureSnapshot(context: Context): SystemHealthSnapshot {
-        val am = context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
+        val appContext = context.applicationContext
+        val am = appContext.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
         val memInfo = ActivityManager.MemoryInfo()
-        am?.getMemoryInfo(memInfo)
+        runCatching { am?.getMemoryInfo(memInfo) }
 
         val totalRam = memInfo.totalMem.coerceAtLeast(1L)
         val availRam = memInfo.availMem.coerceIn(0L, totalRam)
         val usedRam = (totalRam - availRam).coerceAtLeast(0L)
 
-        val statFs = StatFs(Environment.getDataDirectory().path)
-        val totalStorage = statFs.totalBytes.coerceAtLeast(1L)
-        val availStorage = statFs.availableBytes.coerceIn(0L, totalStorage)
+        var totalStorage = 1L
+        var availStorage = 0L
+        runCatching {
+            val statFs = StatFs(Environment.getDataDirectory().path)
+            totalStorage = statFs.totalBytes.coerceAtLeast(1L)
+            availStorage = statFs.availableBytes.coerceIn(0L, totalStorage)
+        }
         val usedStorage = (totalStorage - availStorage).coerceAtLeast(0L)
 
-        val batteryIntent = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+        val batteryIntent = runCatching {
+            appContext.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+        }.getOrNull()
         val tempTenths = batteryIntent?.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0) ?: 0
         val tempCelsius = tempTenths / 10f
         val level = batteryIntent?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
@@ -81,6 +89,7 @@ object SystemHealthMonitor {
         if (am != null) {
             val myPackage = context.packageName
             val pm = context.packageManager
+            val runningPackages = LinkedHashSet<String>()
             val packagesToKill = LinkedHashSet<String>()
 
             // Include currently running app processes visible to the launcher
@@ -88,6 +97,7 @@ object SystemHealthMonitor {
                 am.runningAppProcesses.orEmpty().forEach { proc ->
                     proc.pkgList.orEmpty().forEach { pkg ->
                         if (pkg != myPackage) {
+                            runningPackages.add(pkg)
                             packagesToKill.add(pkg)
                         }
                     }
@@ -108,7 +118,9 @@ object SystemHealthMonitor {
             for (pkg in packagesToKill) {
                 runCatching {
                     am.killBackgroundProcesses(pkg)
-                    clearedCount++
+                    if (pkg in runningPackages) {
+                        clearedCount++
+                    }
                 }
             }
         }
@@ -127,11 +139,11 @@ object SystemHealthMonitor {
 
     fun formatBytesGb(bytes: Long): String {
         val gb = bytes / (1024.0 * 1024.0 * 1024.0)
-        return String.format("%.2f GB", gb)
+        return String.format(Locale.US, "%.2f GB", gb)
     }
 
     fun formatBytesMb(bytes: Long): String {
         val mb = bytes / (1024.0 * 1024.0)
-        return String.format("%.1f MB", mb)
+        return String.format(Locale.US, "%.1f MB", mb)
     }
 }

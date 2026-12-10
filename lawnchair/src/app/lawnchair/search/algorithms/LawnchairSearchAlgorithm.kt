@@ -4,7 +4,9 @@ import android.content.Context
 import app.lawnchair.LawnchairApp
 import app.lawnchair.allapps.views.SearchItemBackground
 import app.lawnchair.allapps.views.SearchResultView.Companion.EXTRA_QUICK_LAUNCH
+import app.lawnchair.applock.AppLockManager
 import app.lawnchair.preferences2.PreferenceManager2
+import com.zzxxzzxxzx.zxlauncher.privacy.HiddenSpaceStorage
 import app.lawnchair.preferences2.firstCached
 import app.lawnchair.search.LawnchairSearchAdapterProvider
 import app.lawnchair.search.adapter.START_PAGE
@@ -78,6 +80,10 @@ sealed class LawnchairSearchAlgorithm(
         val filtered = results
             .asSequence()
             .filter { it.packageName != BuildConfig.APPLICATION_ID }
+            .filterNot {
+                HiddenSpaceStorage.isHiddenPackage(context, it.packageName) ||
+                    AppLockManager.shouldHideFromSearch(context, it.packageName)
+            }
             .filter { LawnchairSearchAdapterProvider.viewTypeMap[it.layoutType] != null }
             .removeDuplicateDividers()
             .toList()

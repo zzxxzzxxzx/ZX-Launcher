@@ -126,14 +126,39 @@ object MediaNotifyStorage {
         }
     }
 
+    fun toggleProtectedNotificationPackage(context: Context, packageName: String, enabled: Boolean) {
+        updateSettings(context) { current ->
+            val nextSet = current.protectedNotificationPackages.toMutableSet()
+            if (enabled) {
+                nextSet.add(packageName)
+            } else {
+                nextSet.remove(packageName)
+            }
+            if (enabled) {
+                current.copy(
+                    notificationVaultEnabled = true,
+                    quietModeAutoSilence = true,
+                    protectedNotificationPackages = nextSet,
+                )
+            } else {
+                current.copy(protectedNotificationPackages = nextSet)
+            }
+        }
+        if (enabled) {
+            ZXNotificationService.syncComponentState(context, true)
+        }
+    }
+
     /**
-     * Returns true when Biometric App Lock has at least one locked app configured,
+     * Returns true when Biometric App Lock has at least one locked app configured
+     * or Protected Apps has notification-archived apps configured,
      * requiring biometric authentication before opening Notification Vault.
      */
     fun requiresBiometricForVault(context: Context): Boolean {
         return try {
             val prefs2 = PreferenceManager2.getInstance(context.applicationContext)
-            prefs2.lockedApps.firstCached(prefs2).isNotEmpty()
+            if (prefs2.lockedApps.firstCached(prefs2).isNotEmpty()) return true
+            ensureLoaded(context).settings.protectedNotificationPackages.isNotEmpty()
         } catch (_: Exception) {
             false
         }

@@ -65,11 +65,7 @@ fun MediaNotifySettingsScreen(
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
-                val granted = ZXNotificationService.isNotificationAccessGranted(context)
-                hasNotificationAccess = granted
-                if (granted) {
-                    NowPlayingMediaManager.start(context)
-                }
+                hasNotificationAccess = ZXNotificationService.isNotificationAccessGranted(context)
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
@@ -87,6 +83,7 @@ fun MediaNotifySettingsScreen(
             NotificationAccessStatusCard(
                 granted = hasNotificationAccess,
                 onOpenSettings = {
+                    ZXNotificationService.syncComponentState(context, true)
                     ZXNotificationService.openNotificationAccessSettings(context)
                 },
                 modifier = Modifier
@@ -106,6 +103,7 @@ fun MediaNotifySettingsScreen(
                     MediaNotifyStorage.updateSettings(context) {
                         it.copy(notificationVaultEnabled = enabled)
                     }
+                    ZXNotificationService.syncComponentState(context, enabled)
                 },
             )
 
@@ -130,48 +128,6 @@ fun MediaNotifySettingsScreen(
                 ),
                 onClick = { navController.navigate(NotificationVault) },
             )
-        }
-
-        PreferenceGroup(
-            heading = stringResource(R.string.zx_now_playing_section),
-        ) {
-            MediaNotifySwitchRow(
-                title = stringResource(R.string.zx_now_playing_enable_title),
-                subtitle = stringResource(R.string.zx_now_playing_enable_desc),
-                checked = settings.nowPlayingPillEnabled,
-                onCheckedChange = { enabled ->
-                    MediaNotifyStorage.updateSettings(context) {
-                        it.copy(nowPlayingPillEnabled = enabled)
-                    }
-                    if (enabled && hasNotificationAccess) {
-                        NowPlayingMediaManager.start(context)
-                    }
-                },
-            )
-
-            if (settings.nowPlayingPillEnabled) {
-                MediaNotifySwitchRow(
-                    title = stringResource(R.string.zx_now_playing_home_title),
-                    subtitle = stringResource(R.string.zx_now_playing_home_desc),
-                    checked = settings.showPillOnHome,
-                    onCheckedChange = { enabled ->
-                        MediaNotifyStorage.updateSettings(context) {
-                            it.copy(showPillOnHome = enabled)
-                        }
-                    },
-                )
-
-                MediaNotifySwitchRow(
-                    title = stringResource(R.string.zx_now_playing_vault_title),
-                    subtitle = stringResource(R.string.zx_now_playing_vault_desc),
-                    checked = settings.showPillInSmartVault,
-                    onCheckedChange = { enabled ->
-                        MediaNotifyStorage.updateSettings(context) {
-                            it.copy(showPillInSmartVault = enabled)
-                        }
-                    },
-                )
-            }
         }
     }
 }

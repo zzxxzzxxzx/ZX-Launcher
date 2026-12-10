@@ -6,7 +6,9 @@ import android.app.job.JobScheduler
 import android.app.job.JobService
 import android.content.ComponentName
 import android.content.Context
+import android.os.PowerManager
 import android.util.Log
+import androidx.annotation.Keep
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -19,6 +21,7 @@ import kotlinx.coroutines.launch
  * for ZX Launcher updates when connected to a network and posts a notification
  * if a new version is found.
  */
+@Keep
 class UpdateCheckJobService : JobService() {
 
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -30,7 +33,11 @@ class UpdateCheckJobService : JobService() {
 
         if (!UpdatePreferences.isNotificationsEnabled(appContext)) {
             UpdateCheckScheduler.cancel(appContext)
-            jobFinished(params, false)
+            return false
+        }
+
+        val pm = appContext.getSystemService(PowerManager::class.java)
+        if (pm?.isPowerSaveMode == true) {
             return false
         }
 
@@ -71,6 +78,7 @@ class UpdateCheckJobService : JobService() {
     }
 }
 
+@Keep
 object UpdateCheckScheduler {
 
     const val JOB_ID_UPDATE_CHECK = 74099
@@ -100,6 +108,7 @@ object UpdateCheckScheduler {
             ComponentName(appContext, UpdateCheckJobService::class.java),
         )
             .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
+            .setRequiresBatteryNotLow(true)
             .setPeriodic(PERIOD_MILLIS, FLEX_MILLIS)
             .setPersisted(true)
             .build()

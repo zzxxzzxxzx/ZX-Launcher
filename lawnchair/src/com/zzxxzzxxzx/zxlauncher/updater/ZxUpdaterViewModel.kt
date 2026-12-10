@@ -1,6 +1,7 @@
 package com.zzxxzzxxzx.zxlauncher.updater
 
 import android.app.Application
+import androidx.annotation.Keep
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.android.launcher3.BuildConfig
@@ -11,6 +12,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+@Keep
 class ZxUpdaterViewModel(
     application: Application,
 ) : AndroidViewModel(application) {
@@ -98,7 +100,7 @@ class ZxUpdaterViewModel(
                 )
             }
 
-            val finalState = ApkDownloadInstaller.downloadApk(
+            val downloadResult = ApkDownloadInstaller.downloadApk(
                 context = appContext,
                 release = available.release,
                 onProgress = { progress, downloaded, total ->
@@ -114,7 +116,40 @@ class ZxUpdaterViewModel(
                 },
             )
 
-            _uiState.update { it.copy(downloadState = finalState) }
+            if (downloadResult is DownloadState.Verifying) {
+                _uiState.update { it.copy(downloadState = downloadResult) }
+                val verification = ApkVerifier.verifyApk(
+                    context = appContext,
+                    apkFile = downloadResult.file,
+                )
+                if (verification.isValid) {
+                    _uiState.update {
+                        it.copy(
+                            downloadState = DownloadState.Downloaded(
+                                file = downloadResult.file,
+                                release = downloadResult.release,
+                                verification = verification,
+                            ),
+                        )
+                    }
+                } else {
+                    runCatching {
+                        if (downloadResult.file.exists()) {
+                            downloadResult.file.delete()
+                        }
+                    }
+                    _uiState.update {
+                        it.copy(
+                            downloadState = DownloadState.Error(
+                                error = UpdateError.VERIFICATION_FAILED,
+                                verificationFailure = verification.failureReason,
+                            ),
+                        )
+                    }
+                }
+            } else {
+                _uiState.update { it.copy(downloadState = downloadResult) }
+            }
         }
     }
 
@@ -126,11 +161,25 @@ class ZxUpdaterViewModel(
 
     fun installDownloadedApk() {
         val downloaded = _uiState.value.downloadState as? DownloadState.Downloaded ?: return
-        val launched = runCatching {
-            ApkDownloadInstaller.installApk(appContext, downloaded.file)
-        }.getOrDefault(false)
-
-        _uiState.update { it.copy(needsInstallPermission = !launched) }
+        when (val result = ApkDownloadInstaller.installApk(appContext, downloaded.file)) {
+            InstallApkResult.Launched -> {
+                _uiState.update { it.copy(needsInstallPermission = false) }
+            }
+            InstallApkResult.MissingPermission -> {
+                _uiState.update { it.copy(needsInstallPermission = true) }
+            }
+            is InstallApkResult.Failed -> {
+                _uiState.update {
+                    it.copy(
+                        needsInstallPermission = false,
+                        downloadState = DownloadState.Error(
+                            error = UpdateError.DOWNLOAD_FAILED,
+                            detail = result.detail,
+                        ),
+                    )
+                }
+            }
+        }
     }
 
     fun setIncludePreReleases(enabled: Boolean) {

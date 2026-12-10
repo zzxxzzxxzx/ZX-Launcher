@@ -152,26 +152,10 @@
     <string name="settings">การตั้งค่า</string>
     <!-- Shown on large screens until a settings page is picked from the menu beside it. -->
     <string name="settings_pick_a_page">Pick a setting from the menu</string>
-    <string name="general_label">ทั่วไป</string>
-    <string name="general_description">สี, ชุดไอคอน, จุดแจ้งเตือน</string>
-    <string name="home_screen_label">หน้าโฮม</string>
-    <string name="home_screen_description">ฟีด, กริด, ไอคอน</string>
     <string name="home_screen_actions">Home screen actions</string>
-    <string name="dock_label">แถบรายการโปรด</string>
-    <string name="dock_description">แถบค้นหา, จำนวนไอคอน</string>
-    <string name="app_drawer_label">รายการแอป</string>
-    <string name="app_drawer_description">แอปที่ซ่อนอยู่, จำนวนคอลัมน์, ไอคอน</string>
     <string name="drawer_search_label">ค้นหารายการแอป</string>
-    <string name="drawer_search_description">คำแนะนำเว็บ, การค้นหาทั้งหมด</string>
     <string name="folders_label">โฟลเดอร์</string>
-    <string name="folders_description">แถวและจำนวนคอลัมน์</string>
-    <string name="gestures_label">ท่าทาง</string>
-    <string name="gestures_description">การแตะและการปัด</string>
     <string name="quickstep_label">แอปล่าสุด</string>
-    <string name="quickstep_description">Clear all button, corner radius</string>
-    <string name="backup_and_restore_label">สำรองและกู้คืน</string>
-    <string name="backup_and_restore_description">Save current setup, restore backups</string>
-    <string name="about_label">เกี่ยวกับ</string>
     <string name="app_info_drop_target_label">ข้อมูลแอป</string>
     <string name="debug_restart_launcher">เริ่มต้น ZX Launcher ใหม่</string>
     <string name="experimental_features_label">ฟีเจอร์ทดลอง</string>
@@ -405,7 +389,6 @@
     <string name="smartspace_calendar_gregorian">เกรกอเรียน</string>
     <string name="smartspace_calendar_persian">เปอร์เซีย</string>
     <string name="smartspace_calendar_lunar">จันทรคติ</string>
-    <string name="generic_smartspace_concatenated_desc">%1$s, %2$s</string>
     <!-- Battery labels -->
     <string name="smartspace_battery_fast_charging">กำลังชาร์จอย่างเร็ว</string>
     <string name="smartspace_battery_slow_charging">กำลังชาร์จอย่างช้า</string>
@@ -414,7 +397,6 @@
     <string name="smartspace_battery_low">แบตเตอร์รี่ต่ำ</string>
     <string name="battery_charging_percentage_charging_time">"%1$d%% — จะเต็มในอีก %2$s"</string>
     <string name="smartspace_widget">ข้อมูลโดยย่อ</string>
-    <string name="smartspace_widget_description">สิ่งที่อยากให้แสดง</string>
     <!-- Data and time format settings -->
     <string name="smartspace_calendar">ปฏิทิน</string>
     <string name="smartspace_date_and_time">วันที่และเวลา</string>
@@ -456,7 +438,6 @@
     <string name="smartspace_mode_google_search">แถบค้นหาของ Google</string>
     <!-- Miscellaneous Smartspace strings -->
     <string name="smartspace_media_info_separator">" — "</string>
-    <string name="accessibility_smartspace_page">หน้าที่ %1$d จากทั้งหมด %2$d หน้า</string>
     <string name="smartspace_widget_placeholder_date">วันศุกร์, 3 มีนาคม</string>
     <!--
 
@@ -511,8 +492,6 @@
     <string name="nova_folder_label">โฟลเดอร์</string>
     <string name="nova_shortcut_label">Shortcuts</string>
     <string name="nova_icon_pack_label">ชุดไอคอน</string>
-    <string name="create_backup_description">Export settings and launcher layout</string>
-    <string name="restore_backup_description">Import a previously created backup</string>
     <string name="restore_nova_backup_description">Import layout from a Nova Launcher backup</string>
     <!--
 
@@ -561,8 +540,6 @@
 
     -->
     <string name="lawnchair_bug_report">รายงานข้อผิดพลาดให้กับ ZX Launcher</string>
-    <string name="crash_report_notif_title">%1$s ทำงานผิดพลาด</string>
-    <string name="action_upload_crash_report">อัปโหลด Log ข้อผิดพลาด</string>
     <string name="action_upload_error">อัปโหลดไม่สำเร็จ</string>
     <string name="dogbin_uploading">กำลังอัปโหลด…</string>
     <string name="bugreport_channel_name">รายงานข้อผิดพลาด</string>
@@ -603,10 +580,7 @@
     <string name="infinite_scrolling_label">เลื่อนแบบไม่มีที่สิ้นสุด</string>
     <string name="infinite_scrolling_description">ปัดเพื่อวนซ้ำระหว่างหน้าแรกและหน้าสุดท้าย</string>
     <string name="home_screen_grid">ตารางหน้าจอหลัก</string>
-    <string name="home_screen_lock">ล็อกหน้าแรก</string>
     <string name="home_screen_unlock">ปลดล็อคหน้าแรก</string>
-    <string name="home_screen_locked">หน้าจอหลักถูกล็อคแล้ว</string>
-    <string name="home_screen_lock_description">ป้องกันการเปลี่ยนแปลงของวัตถุบนหน้าจอหลัก</string>
     <string name="horizontal_padding_label">เว้นขอบข้าง</string>
     <string name="vertical_padding_label">Vertical padding</string>
     <string name="top_padding_label">Top padding</string>
@@ -694,7 +668,6 @@
     <string name="label_lens">Google Lens</string>
     <string name="label_voice_search">ค้นหาด้วยเสียง</string>
     <!-- App drawer settings -->
-    <string name="hidden_apps_label">แอปที่ซ่อน</string>
     <string name="pref_all_apps_bulk_icon_loading_title">โหลดแอปเป็นชุด</string>
     <string name="pref_all_apps_bulk_icon_loading_description">โหลดและแสดงไอคอนทั้งหมดพร้อมกันแทนที่จะโหลดและแสดงไอคอนทีละไอคอน</string>
     <string name="pref_all_apps_remember_position_title">Remember scroll position</string>
@@ -851,8 +824,4 @@
     <string name="permissions_needed">Permissions needed</string>
     <string name="grant_requested_permissions_tap">แตะเพื่ออนุญาตสิทธิ์</string>
     <!-- Message shown when all home screen views are removed -->
-    <string name="home_screen_all_views_removed_msg">หน้าจอหลักถูกล้างแล้ว</string>
-    <string name="lawnchair_actions">Actions</string>
-    <string name="lawnchair_action_failed">Failed to trigger action</string>
-    <string name="please_wait">โปรดรอ…</string>
 </resources>

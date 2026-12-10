@@ -55,6 +55,7 @@ import app.lawnchair.views.ComposeBottomSheet
 import app.lawnchair.widget.zxglance.ZxMinimalGlanceProvider
 import com.android.launcher3.BuildConfig
 import com.zzxxzzxxzx.zxlauncher.backup.AutoBackupScheduler
+import com.zzxxzzxxzx.zxlauncher.tools.power.SmartBatterySaverManager
 import com.zzxxzzxxzx.zxlauncher.updater.UpdateCheckScheduler
 import com.zzxxzzxxzx.zxlauncher.widgets.core.WidgetUpdateScheduler
 import com.android.launcher3.InvariantDeviceProfile
@@ -77,18 +78,22 @@ class LawnchairApp : LauncherApplication() {
 
     override fun onCreate() {
         super.onCreate()
-        CrashHandler.install(this)
         instance = this
+        if (CrashHandler.isCrashProcess(this)) {
+            return
+        }
+        CrashHandler.install(this)
         QuickStepContract.sRecentsDisabled = !recentsEnabled
         Flowerpot.Manager.getInstance(this)
         registerActivityLifecycleCallbacks(activityHandler)
         // Framework crash workaround on Android 15 and below, see DecorReattachGuard.
         DecorReattachGuard.install(this)
         scheduleBaselineProfileInstall()
-        ZxMinimalGlanceProvider.ensureBatteryMonitorRegistered(this)
-        WidgetUpdateScheduler.sync(this)
-        UpdateCheckScheduler.sync(this)
-        AutoBackupScheduler.sync(this)
+        runCatching { ZxMinimalGlanceProvider.ensureBatteryMonitorRegistered(this) }
+        runCatching { SmartBatterySaverManager.initialize(this) }
+        runCatching { WidgetUpdateScheduler.sync(this) }
+        runCatching { UpdateCheckScheduler.sync(this) }
+        runCatching { AutoBackupScheduler.sync(this) }
     }
 
     /**

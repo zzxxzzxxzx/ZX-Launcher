@@ -17,10 +17,12 @@
 package app.lawnchair.ui.preferences.destinations
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.lawnchair.preferences.PreferenceAdapter
@@ -53,9 +55,13 @@ import app.lawnchair.ui.preferences.navigation.GeneralAdvancedIcons
 import app.lawnchair.ui.preferences.navigation.GeneralIconPack
 import app.lawnchair.ui.preferences.navigation.GeneralIconShape
 import app.lawnchair.ui.preferences.navigation.GeneralThemedIcons
+import app.lawnchair.ui.preferences.navigation.UniversalBlurSettings
+import app.lawnchair.ui.preferences.navigation.ZxEffects
 import com.android.launcher3.BuildConfig
 import com.android.launcher3.R
 import com.android.launcher3.Utilities
+import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXHaptics
+import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXMotionPreferences
 
 @Composable
 fun GeneralPreferences(modifier: Modifier = Modifier) {
@@ -170,6 +176,33 @@ fun GeneralPreferences(modifier: Modifier = Modifier) {
             ExpandAndShrink(visible = showColorStyle) {
                 ColorStylePreference(prefs2.colorStyle.getAdapter())
             }
+        }
+
+        PreferenceGroup(heading = stringResource(id = R.string.zx_effects_section)) {
+            val view = LocalView.current
+            ZXMotionPreferences.ensureLoaded(context)
+            val expressiveEnabled by ZXMotionPreferences.expressiveEnabled.collectAsState()
+            SwitchPreference(
+                checked = expressiveEnabled,
+                onCheckedChange = { enabled ->
+                    ZXMotionPreferences.setEnabled(context, enabled)
+                    if (enabled) {
+                        ZXHaptics.confirm(view)
+                    }
+                },
+                label = stringResource(id = R.string.expressive_motion_haptics_title),
+                description = stringResource(id = R.string.expressive_motion_haptics_description),
+            )
+            NavigationActionPreference(
+                label = stringResource(id = R.string.universal_blur_title),
+                destination = UniversalBlurSettings,
+                subtitle = stringResource(id = R.string.universal_blur_summary),
+            )
+            NavigationActionPreference(
+                label = stringResource(id = R.string.zx_edge_glow_section),
+                destination = ZxEffects,
+                subtitle = stringResource(id = R.string.zx_edge_glow_summary),
+            )
         }
 
         val notificationEnabled by remember { notificationDotsEnabled(context) }.collectAsStateWithLifecycle(initialValue = false)

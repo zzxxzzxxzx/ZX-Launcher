@@ -9,12 +9,15 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.BatteryManager
+import android.os.PowerManager
 import android.provider.AlarmClock
 import android.view.View
 import android.widget.RemoteViews
+import androidx.annotation.Keep
 import androidx.core.content.ContextCompat
 import com.android.launcher3.R
 
+@Keep
 class ZxMinimalGlanceProvider : AppWidgetProvider() {
 
     override fun onEnabled(context: Context) {
@@ -79,35 +82,44 @@ class ZxMinimalGlanceProvider : AppWidgetProvider() {
 
         fun getWidgetIds(context: Context): IntArray {
             val manager = AppWidgetManager.getInstance(context) ?: return IntArray(0)
-            return manager.getAppWidgetIds(ComponentName(context, ZxMinimalGlanceProvider::class.java))
+            return runCatching {
+                manager.getAppWidgetIds(ComponentName(context, ZxMinimalGlanceProvider::class.java))
+            }.getOrDefault(IntArray(0))
         }
 
         fun ensureBatteryMonitorRegistered(context: Context) {
             val appContext = context.applicationContext
-            if (getWidgetIds(appContext).isEmpty()) return
+            val ids = getWidgetIds(appContext)
+            val needsMonitor = ids.any { id -> ZxMinimalGlancePrefs.getShowBattery(appContext, id) }
+            if (!needsMonitor) {
+                unregisterBatteryMonitor(appContext)
+                return
+            }
             if (batteryReceiver != null) return
 
             synchronized(this) {
                 if (batteryReceiver != null) return
+                // Listen strictly to ACTION_SCREEN_ON (zero background wakeups while screen is off).
                 val receiver = object : BroadcastReceiver() {
                     override fun onReceive(ctx: Context, intent: Intent) {
-                        if (intent.action != Intent.ACTION_BATTERY_CHANGED) return
-                        val state = parseBatteryIntent(intent) ?: return
-                        if (state.levelPercent == lastBatteryLevel && state.isCharging == lastIsCharging) {
-                            return
+                        if (intent.action != Intent.ACTION_SCREEN_ON) return
+                        val pm = ctx.getSystemService(PowerManager::class.java)
+                        if (pm?.isPowerSaveMode == true) return
+                        runCatching {
+                            val state = readBatteryState(ctx)
+                            updateAllWidgets(ctx, state)
                         }
-                        lastBatteryLevel = state.levelPercent
-                        lastIsCharging = state.isCharging
-                        updateAllWidgets(ctx, state)
                     }
                 }
-                ContextCompat.registerReceiver(
-                    appContext,
-                    receiver,
-                    IntentFilter(Intent.ACTION_BATTERY_CHANGED),
-                    ContextCompat.RECEIVER_NOT_EXPORTED,
-                )
-                batteryReceiver = receiver
+                runCatching {
+                    ContextCompat.registerReceiver(
+                        appContext,
+                        receiver,
+                        IntentFilter(Intent.ACTION_SCREEN_ON),
+                        ContextCompat.RECEIVER_NOT_EXPORTED,
+                    )
+                    batteryReceiver = receiver
+                }
             }
         }
 
@@ -164,14 +176,16 @@ class ZxMinimalGlanceProvider : AppWidgetProvider() {
             views.setOnClickPendingIntent(R.id.zx_glance_clock, createClockPendingIntent(context))
             views.setOnClickPendingIntent(R.id.zx_glance_date, createCalendarPendingIntent(context))
 
-            appWidgetManager.updateAppWidget(appWidgetId, views)
+            runCatching { appWidgetManager.updateAppWidget(appWidgetId, views) }
         }
 
         fun readBatteryState(context: Context): BatteryState {
-            val sticky = context.applicationContext.registerReceiver(
-                null,
-                IntentFilter(Intent.ACTION_BATTERY_CHANGED),
-            )
+            val sticky = runCatching {
+                context.applicationContext.registerReceiver(
+                    null,
+                    IntentFilter(Intent.ACTION_BATTERY_CHANGED),
+                )
+            }.getOrNull()
             parseBatteryIntent(sticky)?.let {
                 lastBatteryLevel = it.levelPercent
                 lastIsCharging = it.isCharging

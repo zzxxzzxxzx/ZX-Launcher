@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
+import app.lawnchair.applock.AppLockManager
 import app.lawnchair.search.adapter.CONTACT
 import app.lawnchair.search.adapter.FILES
 import app.lawnchair.search.adapter.MARKET_STORE
@@ -47,9 +48,12 @@ sealed interface SearchResultView {
     }
 
     fun handleSearchTargetClick(context: Context, searchTargetIntent: Intent) {
-        searchTargetIntent.resolveActivity(context.packageManager)?.let {
-            context.startActivity(searchTargetIntent)
-        } ?: run {
+        val resolved = searchTargetIntent.resolveActivity(context.packageManager)
+        if (resolved != null) {
+            AppLockManager.launchWithAppLock(context, resolved.packageName) {
+                runCatching { context.startActivity(searchTargetIntent) }
+            }
+        } else {
             Toast.makeText(context, "No app found to handle this action", Toast.LENGTH_SHORT).show()
         }
     }

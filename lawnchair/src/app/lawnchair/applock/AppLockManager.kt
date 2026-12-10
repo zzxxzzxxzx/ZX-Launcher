@@ -58,11 +58,18 @@ object AppLockManager {
         return prefs2.lockedApps.firstCached(prefs2).contains(packageName)
     }
 
-    @JvmStatic
-    fun needsAuthentication(context: Context, packageName: String?): Boolean {
+    private fun needsBiometricLock(context: Context, packageName: String?): Boolean {
         ensureScreenOffReceiver(context)
         if (packageName.isNullOrEmpty() || !isAppLocked(context, packageName)) return false
         return !isTemporarilyUnlocked(context, packageName)
+    }
+
+    @JvmStatic
+    fun needsAuthentication(context: Context, packageName: String?): Boolean {
+        if (packageName.isNullOrEmpty()) return false
+        if (needsBiometricLock(context, packageName)) return true
+        if (isTemporarilyUnlocked(context, packageName)) return false
+        return AppWellbeingStorage.evaluateAppBlock(context, packageName).isBlocked
     }
 
     private fun isTemporarilyUnlocked(context: Context, packageName: String): Boolean {
@@ -124,16 +131,22 @@ object AppLockManager {
         if (wellbeingResult.isBlocked && !isTemporarilyUnlocked(context, packageName)) {
             val requestId = nextRequestId.incrementAndGet()
             pendingLaunches[requestId] = PendingLaunch(packageName, onUnlocked)
-            AppUsageGuardActivity.start(context, packageName, requestId, wellbeingResult)
+            val started = AppUsageGuardActivity.start(context, packageName, requestId, wellbeingResult)
+            if (!started) {
+                cancelPendingLaunch(requestId)
+            }
             return
         }
-        if (!needsAuthentication(context, packageName)) {
+        if (!needsBiometricLock(context, packageName)) {
             onUnlocked.run()
             return
         }
         val requestId = nextRequestId.incrementAndGet()
         pendingLaunches[requestId] = PendingLaunch(packageName, onUnlocked)
-        AppLockAuthActivity.startForAppLaunch(context, packageName, requestId)
+        val started = AppLockAuthActivity.startForAppLaunch(context, packageName, requestId)
+        if (!started) {
+            cancelPendingLaunch(requestId)
+        }
     }
 
     @JvmSynthetic

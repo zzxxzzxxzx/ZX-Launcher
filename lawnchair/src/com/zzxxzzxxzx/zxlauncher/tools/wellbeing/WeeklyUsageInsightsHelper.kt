@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import androidx.annotation.Keep
+import com.zzxxzzxxzx.zxlauncher.privacy.HiddenSpaceStorage
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -50,10 +51,7 @@ object WeeklyUsageInsightsHelper {
                 ?: return emptyReport()
 
         val now = System.currentTimeMillis()
-        val todayStart = startOfDayMillis(now)
-        val dayStarts = LongArray(DAYS_COUNT) { idx ->
-            todayStart - (DAYS_COUNT - 1 - idx) * DAY_MS
-        }
+        val dayStarts = buildDayStarts(now)
         val rangeStart = dayStarts.first()
 
         val launchablePackages = queryLaunchablePackages(context)
@@ -61,66 +59,79 @@ object WeeklyUsageInsightsHelper {
         val dailyKeyguardUnlocks = IntArray(DAYS_COUNT)
         val dailyScreenOnCounts = IntArray(DAYS_COUNT)
         val weeklyAppTimeMs = HashMap<String, Long>()
+        val maxSessionMs = 4L * 60L * 60L * 1000L
 
         try {
             val events = usageStatsManager.queryEvents(rangeStart, now)
-            val activeStarts = HashMap<String, Long>()
-            val event = UsageEvents.Event()
-
-            while (events.hasNextEvent()) {
-                events.getNextEvent(event)
-                val ts = event.timeStamp
-                if (ts < rangeStart || ts > now) continue
-                val dayIdx = ((ts - rangeStart) / DAY_MS).toInt().coerceIn(0, DAYS_COUNT - 1)
-
-                when (event.eventType) {
-                    UsageEvents.Event.KEYGUARD_HIDDEN -> {
-                        dailyKeyguardUnlocks[dayIdx]++
-                    }
-
-                    UsageEvents.Event.SCREEN_INTERACTIVE -> {
-                        dailyScreenOnCounts[dayIdx]++
-                    }
-
-                    UsageEvents.Event.ACTIVITY_RESUMED -> {
-                        val pkg = event.packageName ?: continue
-                        if (pkg != context.packageName && pkg in launchablePackages) {
-                            activeStarts[pkg] = ts
-                        }
-                    }
-
-                    UsageEvents.Event.ACTIVITY_PAUSED,
-                    UsageEvents.Event.ACTIVITY_STOPPED,
-                    -> {
-                        val pkg = event.packageName ?: continue
-                        val startTs = activeStarts.remove(pkg) ?: continue
-                        if (ts > startTs) {
+            if (events != null) {
+                val activeStarts = HashMap<String, Long>()
+                val event = UsageEvents.Event()
+                fun flushActive(endTs: Long) {
+                    for ((activePkg, startTs) in activeStarts) {
+                        if (endTs > startTs && (endTs - startTs) <= maxSessionMs) {
                             accumulateInterval(
                                 startTs = startTs,
-                                endTs = ts,
-                                rangeStart = rangeStart,
-                                pkg = pkg,
+                                endTs = endTs,
+                                dayStarts = dayStarts,
+                                pkg = activePkg,
                                 dailyScreenTimeMs = dailyScreenTimeMs,
                                 weeklyAppTimeMs = weeklyAppTimeMs,
                             )
                         }
                     }
+                    activeStarts.clear()
                 }
-            }
 
-            // Flush any still-active foreground session up to now (capped at 4h to avoid stale events)
-            val maxTailMs = 4L * 60L * 60L * 1000L
-            for ((pkg, startTs) in activeStarts) {
-                if (now > startTs && (now - startTs) <= maxTailMs) {
-                    accumulateInterval(
-                        startTs = startTs,
-                        endTs = now,
-                        rangeStart = rangeStart,
-                        pkg = pkg,
-                        dailyScreenTimeMs = dailyScreenTimeMs,
-                        weeklyAppTimeMs = weeklyAppTimeMs,
-                    )
+                while (events.hasNextEvent()) {
+                    events.getNextEvent(event)
+                    val ts = event.timeStamp
+                    if (ts < rangeStart || ts > now) continue
+                    val dayIdx = findDayIndex(ts, dayStarts)
+
+                    when (event.eventType) {
+                        UsageEvents.Event.KEYGUARD_HIDDEN -> {
+                            dailyKeyguardUnlocks[dayIdx]++
+                        }
+
+                        UsageEvents.Event.SCREEN_INTERACTIVE -> {
+                            dailyScreenOnCounts[dayIdx]++
+                        }
+
+                        UsageEvents.Event.SCREEN_NON_INTERACTIVE,
+                        UsageEvents.Event.KEYGUARD_SHOWN,
+                        UsageEvents.Event.DEVICE_SHUTDOWN,
+                        -> {
+                            flushActive(ts)
+                        }
+
+                        UsageEvents.Event.ACTIVITY_RESUMED -> {
+                            val pkg = event.packageName ?: continue
+                            if (pkg != context.packageName && pkg in launchablePackages) {
+                                activeStarts.putIfAbsent(pkg, ts)
+                            }
+                        }
+
+                        UsageEvents.Event.ACTIVITY_PAUSED,
+                        UsageEvents.Event.ACTIVITY_STOPPED,
+                        -> {
+                            val pkg = event.packageName ?: continue
+                            val startTs = activeStarts.remove(pkg) ?: continue
+                            if (ts > startTs) {
+                                val cappedEnd = minOf(ts, startTs + maxSessionMs)
+                                accumulateInterval(
+                                    startTs = startTs,
+                                    endTs = cappedEnd,
+                                    dayStarts = dayStarts,
+                                    pkg = pkg,
+                                    dailyScreenTimeMs = dailyScreenTimeMs,
+                                    weeklyAppTimeMs = weeklyAppTimeMs,
+                                )
+                            }
+                        }
+                    }
                 }
+
+                flushActive(now)
             }
         } catch (_: Exception) {
             // Fallback below if queryEvents is restricted on this device
@@ -167,7 +178,7 @@ object WeeklyUsageInsightsHelper {
         val pm = context.packageManager
         val topApps = weeklyAppTimeMs.entries
             .asSequence()
-            .filter { it.value > 0L }
+            .filter { it.value > 0L && !HiddenSpaceStorage.isHiddenPackage(context, it.key) }
             .sortedByDescending { it.value }
             .take(5)
             .map { (pkg, timeMs) ->
@@ -192,19 +203,45 @@ object WeeklyUsageInsightsHelper {
         )
     }
 
+    private fun buildDayStarts(nowMs: Long): LongArray {
+        val cal = Calendar.getInstance().apply {
+            timeInMillis = nowMs
+            set(Calendar.HOUR_OF_DAY, 0)
+            set(Calendar.MINUTE, 0)
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
+        }
+        val starts = LongArray(DAYS_COUNT)
+        for (idx in DAYS_COUNT - 1 downTo 0) {
+            starts[idx] = cal.timeInMillis
+            cal.add(Calendar.DAY_OF_YEAR, -1)
+        }
+        return starts
+    }
+
+    private fun findDayIndex(ts: Long, dayStarts: LongArray): Int {
+        for (idx in DAYS_COUNT - 1 downTo 0) {
+            if (ts >= dayStarts[idx]) return idx
+        }
+        return 0
+    }
+
     private fun accumulateInterval(
         startTs: Long,
         endTs: Long,
-        rangeStart: Long,
+        dayStarts: LongArray,
         pkg: String,
         dailyScreenTimeMs: LongArray,
         weeklyAppTimeMs: HashMap<String, Long>,
     ) {
         var cursor = startTs
         while (cursor < endTs) {
-            val dayIdx = ((cursor - rangeStart) / DAY_MS).toInt()
-            if (dayIdx !in 0 until DAYS_COUNT) break
-            val nextBoundary = rangeStart + (dayIdx + 1) * DAY_MS
+            val dayIdx = findDayIndex(cursor, dayStarts)
+            val nextBoundary = if (dayIdx + 1 < DAYS_COUNT) {
+                dayStarts[dayIdx + 1]
+            } else {
+                dayStarts[dayIdx] + DAY_MS
+            }
             val segmentEnd = minOf(endTs, nextBoundary)
             val delta = (segmentEnd - cursor).coerceAtLeast(0L)
             dailyScreenTimeMs[dayIdx] += delta

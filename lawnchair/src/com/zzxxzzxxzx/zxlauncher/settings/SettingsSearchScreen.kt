@@ -1,0 +1,599 @@
+package com.zzxxzzxxzx.zxlauncher.settings
+
+import android.content.Context
+import androidx.annotation.Keep
+import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.navigation.NavController
+import app.lawnchair.ui.preferences.LocalNavController
+import app.lawnchair.ui.preferences.components.controls.ClickablePreference
+import app.lawnchair.ui.preferences.components.layout.PreferenceGroup
+import app.lawnchair.ui.preferences.components.layout.PreferenceSearchScaffold
+import app.lawnchair.ui.preferences.navigation.About
+import app.lawnchair.ui.preferences.navigation.AboutLicenses
+import app.lawnchair.ui.preferences.navigation.AdaptiveLayoutSettings
+import app.lawnchair.ui.preferences.navigation.AppDrawer
+import app.lawnchair.ui.preferences.navigation.AppDrawerFolder
+import app.lawnchair.ui.preferences.navigation.AppDrawerHiddenApps
+import app.lawnchair.ui.preferences.navigation.AppDrawerTabs
+import app.lawnchair.ui.preferences.navigation.AppLock
+import app.lawnchair.ui.preferences.navigation.AppWellbeing
+import app.lawnchair.ui.preferences.navigation.BackupAndRestore
+import app.lawnchair.ui.preferences.navigation.CircleToSearchSettings
+import app.lawnchair.ui.preferences.navigation.CreateBackup
+import app.lawnchair.ui.preferences.navigation.Dock
+import app.lawnchair.ui.preferences.navigation.EdgeSidebarSettings
+import app.lawnchair.ui.preferences.navigation.ExperimentalFeatures
+import app.lawnchair.ui.preferences.navigation.Folders
+import app.lawnchair.ui.preferences.navigation.General
+import app.lawnchair.ui.preferences.navigation.GeneralIconPack
+import app.lawnchair.ui.preferences.navigation.GeneralIconShape
+import app.lawnchair.ui.preferences.navigation.GeneralThemedIcons
+import app.lawnchair.ui.preferences.navigation.Gestures
+import app.lawnchair.ui.preferences.navigation.HiddenSpaceSettings
+import app.lawnchair.ui.preferences.navigation.HomeScreen
+import app.lawnchair.ui.preferences.navigation.HomeScreenGrid
+import app.lawnchair.ui.preferences.navigation.HomeScreenPopupEditor
+import app.lawnchair.ui.preferences.navigation.LayoutProfiles
+import app.lawnchair.ui.preferences.navigation.MediaNotifySettings
+import app.lawnchair.ui.preferences.navigation.NotificationVault
+import app.lawnchair.ui.preferences.navigation.PermissionAudit
+import app.lawnchair.ui.preferences.navigation.PreferenceRoute
+import app.lawnchair.ui.preferences.navigation.PrivacySecurity
+import app.lawnchair.ui.preferences.navigation.ProtectedApps
+import app.lawnchair.ui.preferences.navigation.Quickstep
+import app.lawnchair.ui.preferences.navigation.Search
+import app.lawnchair.ui.preferences.navigation.ShakeActionSettings
+import app.lawnchair.ui.preferences.navigation.Smartspace
+import app.lawnchair.ui.preferences.navigation.UniversalBlurSettings
+import app.lawnchair.ui.preferences.navigation.WeeklyUsageReport
+import app.lawnchair.ui.preferences.navigation.Widgets
+import app.lawnchair.ui.preferences.navigation.ZxEffects
+import app.lawnchair.ui.preferences.navigation.ZxTools
+import com.android.launcher3.R
+import com.zzxxzzxxzx.zxlauncher.tools.booster.RamBoosterActivity
+import com.zzxxzzxxzx.zxlauncher.tools.vault.SmartVaultActivity
+
+@Keep
+private data class SettingsSearchEntry(
+    val id: String,
+    @StringRes val titleRes: Int,
+    @StringRes val subtitleRes: Int,
+    @StringRes val categoryRes: Int,
+    val keywords: String,
+    val route: PreferenceRoute? = null,
+    val customAction: ((Context) -> Unit)? = null,
+)
+
+private val SETTINGS_SEARCH_ENTRIES: List<SettingsSearchEntry> = listOf(
+    // 1. Home Screen
+    SettingsSearchEntry(
+        id = "home_screen",
+        titleRes = R.string.home_screen_label,
+        subtitleRes = R.string.home_screen_description,
+        categoryRes = R.string.home_screen_label,
+        keywords = "home screen desktop layout lock auto pack auto group folder หน้าจอหลัก ล็อกผังหน้าจอ จัดเรียงไอคอน จัดกลุ่ม โฟลเดอร์",
+        route = HomeScreen,
+    ),
+    SettingsSearchEntry(
+        id = "home_grid",
+        titleRes = R.string.home_screen_grid,
+        subtitleRes = R.string.home_screen_label,
+        categoryRes = R.string.home_screen_label,
+        keywords = "grid columns rows icon size layout กริด คอลัมน์ แถว ขนาดไอคอน",
+        route = HomeScreenGrid,
+    ),
+    SettingsSearchEntry(
+        id = "adaptive_landscape_grid",
+        titleRes = R.string.adaptive_layout_title,
+        subtitleRes = R.string.adaptive_layout_subtitle_disabled,
+        categoryRes = R.string.home_screen_label,
+        keywords = "adaptive landscape tablet large screen rotation navigation rail grid แนวนอน จอใหญ่ แท็บเล็ต หมุนหน้าจอ แถบด้านข้าง",
+        route = AdaptiveLayoutSettings,
+    ),
+    SettingsSearchEntry(
+        id = "home_popup",
+        titleRes = R.string.edit_menu_items,
+        subtitleRes = R.string.home_screen_label,
+        categoryRes = R.string.home_screen_label,
+        keywords = "popup menu long press shortcuts เมนู ป๊อปอัพ กดค้าง ทางลัด",
+        route = HomeScreenPopupEditor,
+    ),
+    SettingsSearchEntry(
+        id = "dock",
+        titleRes = R.string.dock_label,
+        subtitleRes = R.string.dock_description,
+        categoryRes = R.string.home_screen_label,
+        keywords = "dock hotseat bottom bar search bar แถบ dock ด้านล่าง ช่องค้นหา",
+        route = Dock,
+    ),
+    SettingsSearchEntry(
+        id = "folders",
+        titleRes = R.string.folders_label,
+        subtitleRes = R.string.folders_description,
+        categoryRes = R.string.home_screen_label,
+        keywords = "folders โฟลเดอร์",
+        route = Folders,
+    ),
+    SettingsSearchEntry(
+        id = "smartspace",
+        titleRes = R.string.smartspace_widget,
+        subtitleRes = R.string.smartspace_widget_description,
+        categoryRes = R.string.home_screen_label,
+        keywords = "smartspace at a glance weather date clock calendar สภาพอากาศ วันที่ เวลา",
+        route = Smartspace,
+    ),
+    SettingsSearchEntry(
+        id = "widgets",
+        titleRes = R.string.zx_widgets_settings_title,
+        subtitleRes = R.string.zx_widgets_settings_description,
+        categoryRes = R.string.home_screen_label,
+        keywords = "widgets native clock analog vertical battery gauge calendar quick note toggles search pill system monitor minimal glance refresh interval opacity วิดเจ็ต นาฬิกา แบตเตอรี่ ปฏิทิน โน้ต โปร่งใส ความถี่อัปเดต",
+        route = Widgets,
+    ),
+
+    // 2. App Drawer
+    SettingsSearchEntry(
+        id = "app_drawer",
+        titleRes = R.string.app_drawer_label,
+        subtitleRes = R.string.app_drawer_description,
+        categoryRes = R.string.app_drawer_label,
+        keywords = "app drawer scroll bar fast scroller search bar hide search bar opacity columns หน้ารวมแอป แถบเลื่อน ช่องค้นหา ซ่อนแถบค้นหา คอลัมน์",
+        route = AppDrawer,
+    ),
+    SettingsSearchEntry(
+        id = "hide_drawer_search_bar",
+        titleRes = R.string.hide_drawer_search_bar_title,
+        subtitleRes = R.string.hide_drawer_search_bar_description,
+        categoryRes = R.string.app_drawer_label,
+        keywords = "hide search bar app drawer top bar clean spacious trebuchet ซ่อนแถบค้นหา ช่องค้นหา หน้ารวมแอป",
+        route = AppDrawer,
+    ),
+    SettingsSearchEntry(
+        id = "app_drawer_tabs",
+        titleRes = R.string.app_drawer_tabs_label,
+        subtitleRes = R.string.app_drawer_tabs_description,
+        categoryRes = R.string.app_drawer_label,
+        keywords = "custom tabs category auto categorize reorder top bottom แท็บ หมวดหมู่ จัดหมวดหมู่อัตโนมัติ เรียงลำดับแท็บ",
+        route = AppDrawerTabs,
+    ),
+    SettingsSearchEntry(
+        id = "app_drawer_folders",
+        titleRes = R.string.app_drawer_folder,
+        subtitleRes = R.string.app_drawer_label,
+        categoryRes = R.string.app_drawer_label,
+        keywords = "app drawer folder group โฟลเดอร์หน้ารวมแอป",
+        route = AppDrawerFolder,
+    ),
+    SettingsSearchEntry(
+        id = "search",
+        titleRes = R.string.search_bar_label,
+        subtitleRes = R.string.drawer_search_description,
+        categoryRes = R.string.app_drawer_label,
+        keywords = "search bar web suggestions fuzzy history providers ช่องค้นหา คำแนะนำ ประวัติการค้นหา",
+        route = Search(),
+    ),
+
+    // 3. Appearance & Effects
+    SettingsSearchEntry(
+        id = "general",
+        titleRes = R.string.general_label,
+        subtitleRes = R.string.general_description,
+        categoryRes = R.string.general_label,
+        keywords = "appearance theme dark mode material you dynamic color font icon รูปลักษณ์ ธีม โหมดมืด สี ฟอนต์ ไอคอน",
+        route = General,
+    ),
+    SettingsSearchEntry(
+        id = "expressive_motion_haptics",
+        titleRes = R.string.expressive_motion_haptics_title,
+        subtitleRes = R.string.expressive_motion_haptics_description,
+        categoryRes = R.string.general_label,
+        keywords = "expressive motion haptics vibration spring animation feedback material 3 การสั่น แอนิเมชัน สปริง ตอบสนอง ไดนามิก",
+        route = General,
+    ),
+    SettingsSearchEntry(
+        id = "universal_blur",
+        titleRes = R.string.universal_blur_title,
+        subtitleRes = R.string.universal_blur_summary,
+        categoryRes = R.string.general_label,
+        keywords = "blur background glassmorphism dim dimming dark mode adaptive contrast text shadow scrim wallpaper เบลอ พื้นหลัง ลดแสง โหมดมืด สีตัวหนังสือ อ่านง่าย วอลเปเปอร์",
+        route = UniversalBlurSettings,
+    ),
+    SettingsSearchEntry(
+        id = "edge_glow",
+        titleRes = R.string.zx_edge_glow_section,
+        subtitleRes = R.string.zx_edge_glow_summary,
+        categoryRes = R.string.general_label,
+        keywords = "edge glow lighting neon border aurora comet horizon ripple gradient color แสงขอบจอ เอฟเฟกต์ ขอบจอ สี ไล่เฉด",
+        route = ZxEffects,
+    ),
+    SettingsSearchEntry(
+        id = "icon_pack",
+        titleRes = R.string.icon_pack,
+        subtitleRes = R.string.general_label,
+        categoryRes = R.string.general_label,
+        keywords = "icon pack theme icons ชุดไอคอน ไอคอน",
+        route = GeneralIconPack,
+    ),
+    SettingsSearchEntry(
+        id = "themed_icons",
+        titleRes = R.string.themed_icon_title,
+        subtitleRes = R.string.general_label,
+        categoryRes = R.string.general_label,
+        keywords = "themed icons monochrome material you ไอคอนตามธีม",
+        route = GeneralThemedIcons,
+    ),
+    SettingsSearchEntry(
+        id = "icon_shape",
+        titleRes = R.string.icon_shape_label,
+        subtitleRes = R.string.general_label,
+        categoryRes = R.string.general_label,
+        keywords = "icon shape squircle circle rounded รูปทรงไอคอน",
+        route = GeneralIconShape(),
+    ),
+
+    // 4. Privacy & Security
+    SettingsSearchEntry(
+        id = "privacy_security",
+        titleRes = R.string.privacy_security_label,
+        subtitleRes = R.string.privacy_security_description,
+        categoryRes = R.string.privacy_security_label,
+        keywords = "privacy security protected apps app lock hidden space notification vault ความเป็นส่วนตัว ความปลอดภัย พื้นที่ปกป้องแอป ล็อกแอป ซ่อนแอป แจ้งเตือน",
+        route = PrivacySecurity,
+    ),
+    SettingsSearchEntry(
+        id = "protected_apps",
+        titleRes = R.string.protected_apps_title,
+        subtitleRes = R.string.protected_apps_description,
+        categoryRes = R.string.privacy_security_label,
+        keywords = "protected apps lock hide archive notifications lineage security พื้นที่ปกป้องแอป ล็อกแอป ซ่อนแอป ซ่อนการแจ้งเตือน ความปลอดภัย",
+        route = ProtectedApps,
+    ),
+    SettingsSearchEntry(
+        id = "permission_audit",
+        titleRes = R.string.privacy_audit_title,
+        subtitleRes = R.string.privacy_audit_description,
+        categoryRes = R.string.privacy_security_label,
+        keywords = "permission privacy audit location gps camera microphone contacts install unknown apps scan ตรวจสอบสิทธิ์ ความเป็นส่วนตัว ตำแหน่ง กล้อง ไมโครโฟน รายชื่อติดต่อ ติดตั้งแอปภายนอก",
+        route = PermissionAudit,
+    ),
+    SettingsSearchEntry(
+        id = "app_lock",
+        titleRes = R.string.app_lock_label,
+        subtitleRes = R.string.app_lock_description,
+        categoryRes = R.string.privacy_security_label,
+        keywords = "app lock biometric fingerprint face pin timeout security ล็อกแอป สแกนนิ้ว สแกนหน้า รหัสผ่าน ความปลอดภัย",
+        route = AppLock,
+    ),
+    SettingsSearchEntry(
+        id = "hidden_space",
+        titleRes = R.string.zx_hidden_space_title,
+        subtitleRes = R.string.zx_hidden_space_description,
+        categoryRes = R.string.privacy_security_label,
+        keywords = "hidden space decoy mode secret code pin hide apps พื้นที่ลับ ซ่อนแอป โหมดรหัสหลอก รหัสลับ",
+        route = HiddenSpaceSettings,
+    ),
+    SettingsSearchEntry(
+        id = "hidden_apps_legacy",
+        titleRes = R.string.hidden_apps_label,
+        subtitleRes = R.string.privacy_security_label,
+        categoryRes = R.string.privacy_security_label,
+        keywords = "hidden apps hide drawer แอปที่ซ่อน พื้นที่ซ่อนแอป",
+        route = AppDrawerHiddenApps,
+    ),
+    SettingsSearchEntry(
+        id = "media_notify_settings",
+        titleRes = R.string.zx_media_notify_title,
+        subtitleRes = R.string.zx_media_notify_description,
+        categoryRes = R.string.privacy_security_label,
+        keywords = "notification vault quiet mode silence history คลังแจ้งเตือน ประวัติแจ้งเตือน โหมดเงียบ การแจ้งเตือน",
+        route = MediaNotifySettings,
+    ),
+    SettingsSearchEntry(
+        id = "notification_vault",
+        titleRes = R.string.zx_notif_vault_open_title,
+        subtitleRes = R.string.zx_notif_vault_title,
+        categoryRes = R.string.privacy_security_label,
+        keywords = "open notification vault saved notifications เปิดคลังแจ้งเตือน ประวัติการแจ้งเตือน",
+        route = NotificationVault,
+    ),
+
+    // 5. Tools & Digital Wellbeing
+    SettingsSearchEntry(
+        id = "zx_tools",
+        titleRes = R.string.zx_tools_label,
+        subtitleRes = R.string.zx_tools_description,
+        categoryRes = R.string.zx_tools_label,
+        keywords = "tools digital wellbeing focus timer booster vault sidebar เครื่องมือ สุขภาพดิจิทัล โฟกัส บูสต์แรม",
+        route = ZxTools,
+    ),
+    SettingsSearchEntry(
+        id = "app_wellbeing",
+        titleRes = R.string.zx_wellbeing_title,
+        subtitleRes = R.string.zx_wellbeing_description,
+        categoryRes = R.string.zx_tools_label,
+        keywords = "app timer focus mode daily limit digital wellbeing usage stats จำกัดเวลา โหมดโฟกัส สุขภาพดิจิทัล",
+        route = AppWellbeing,
+    ),
+    SettingsSearchEntry(
+        id = "weekly_usage",
+        titleRes = R.string.zx_usage_insights_title,
+        subtitleRes = R.string.zx_usage_insights_description,
+        categoryRes = R.string.zx_tools_label,
+        keywords = "weekly usage insights report chart screen time unlocks รายงาน สถิติการใช้งาน กราฟ รายสัปดาห์ ปลดล็อก",
+        route = WeeklyUsageReport,
+    ),
+    SettingsSearchEntry(
+        id = "smart_battery_saver",
+        titleRes = R.string.smart_battery_saver_title,
+        subtitleRes = R.string.smart_battery_saver_description,
+        categoryRes = R.string.zx_tools_label,
+        keywords = "smart battery saver power save low battery 20% edge glow widgets screen on ประหยัดพลังงาน แบตเตอรี่ โหมดประหยัดแบต",
+        route = ZxTools,
+    ),
+    SettingsSearchEntry(
+        id = "ram_booster",
+        titleRes = R.string.zx_booster_title,
+        subtitleRes = R.string.zx_booster_description,
+        categoryRes = R.string.zx_tools_label,
+        keywords = "ram storage booster memory cache clean speed บูสต์แรม ล้างแรม หน่วยความจำ พื้นที่เก็บข้อมูล",
+        customAction = { ctx -> RamBoosterActivity.launch(ctx) },
+    ),
+    SettingsSearchEntry(
+        id = "smart_vault",
+        titleRes = R.string.zx_vault_title,
+        subtitleRes = R.string.zx_vault_description,
+        categoryRes = R.string.zx_tools_label,
+        keywords = "smart app vault clipboard notes todo links คลิปบอร์ด โน้ต บันทึก ลิงก์",
+        customAction = { ctx -> SmartVaultActivity.launch(ctx) },
+    ),
+    SettingsSearchEntry(
+        id = "web_app_shortcuts",
+        titleRes = R.string.webapp_settings_title,
+        subtitleRes = R.string.webapp_settings_description,
+        categoryRes = R.string.zx_tools_label,
+        keywords = "web app shortcut pin url favicon custom tabs browser เว็บแอป ทางลัด ปักหมุด ลิงก์ เบราว์เซอร์",
+        customAction = { ctx ->
+            SmartVaultActivity.launch(ctx, initialTab = SmartVaultActivity.TAB_WEB_APPS)
+        },
+    ),
+    SettingsSearchEntry(
+        id = "edge_sidebar",
+        titleRes = R.string.zx_sidebar_title,
+        subtitleRes = R.string.zx_sidebar_description,
+        categoryRes = R.string.zx_tools_label,
+        keywords = "edge sidebar quick launch pad handle favorites แถบข้างขอบจอ แผงทางลัดด่วน แอปโปรด",
+        route = EdgeSidebarSettings,
+    ),
+
+    // 6. Gestures & Actions
+    SettingsSearchEntry(
+        id = "gestures",
+        titleRes = R.string.gestures_label,
+        subtitleRes = R.string.gestures_description,
+        categoryRes = R.string.gestures_label,
+        keywords = "gestures swipe double tap home button ท่าทาง ปัด แตะสองครั้ง ปุ่มโฮม",
+        route = Gestures,
+    ),
+    SettingsSearchEntry(
+        id = "shake_action",
+        titleRes = R.string.zx_shake_section,
+        subtitleRes = R.string.zx_shake_enable_desc,
+        categoryRes = R.string.gestures_label,
+        keywords = "shake action sensor flashlight camera lock screen เขย่าเครื่อง ไฟฉาย กล้อง ล็อกหน้าจอ",
+        route = ShakeActionSettings,
+    ),
+    SettingsSearchEntry(
+        id = "circle_to_search",
+        titleRes = R.string.zx_cts_title,
+        subtitleRes = R.string.zx_cts_description,
+        categoryRes = R.string.gestures_label,
+        keywords = "circle to search assistant lens google search ผู้ช่วยดิจิทัล วงกลมค้นหา เลนส์",
+        route = CircleToSearchSettings,
+    ),
+    SettingsSearchEntry(
+        id = "quickstep",
+        titleRes = R.string.quickstep_label,
+        subtitleRes = R.string.quickstep_description,
+        categoryRes = R.string.gestures_label,
+        keywords = "quickstep recents overview taskbar แอปล่าสุด",
+        route = Quickstep,
+    ),
+
+    // 7. Backup & Restore
+    SettingsSearchEntry(
+        id = "backup_restore",
+        titleRes = R.string.backup_and_restore_label,
+        subtitleRes = R.string.backup_and_restore_description,
+        categoryRes = R.string.backup_and_restore_label,
+        keywords = "backup restore export import zxbackup auto backup สำรองข้อมูล กู้คืน นำเข้า ส่งออก อัตโนมัติ",
+        route = BackupAndRestore,
+    ),
+    SettingsSearchEntry(
+        id = "create_backup",
+        titleRes = R.string.create_backup,
+        subtitleRes = R.string.create_backup_description,
+        categoryRes = R.string.backup_and_restore_label,
+        keywords = "create backup export zxbackup สร้างไฟล์สำรอง ส่งออก",
+        route = CreateBackup,
+    ),
+    SettingsSearchEntry(
+        id = "layout_profiles",
+        titleRes = R.string.zx_layout_profiles_title,
+        subtitleRes = R.string.zx_layout_profiles_subtitle,
+        categoryRes = R.string.backup_and_restore_label,
+        keywords = "layout profiles switch work weekend minimal โปรไฟล์หน้าจอ สลับผังหน้าจอ",
+        route = LayoutProfiles,
+    ),
+
+    // 8. About & Updates
+    SettingsSearchEntry(
+        id = "about",
+        titleRes = R.string.about_label,
+        subtitleRes = R.string.zx_updater_check_desc,
+        categoryRes = R.string.about_label,
+        keywords = "about version update github release prerelease changelog licenses เกี่ยวกับ เวอร์ชัน อัปเดต รุ่นทดสอบ",
+        route = About,
+    ),
+    SettingsSearchEntry(
+        id = "about_licenses",
+        titleRes = R.string.acknowledgements,
+        subtitleRes = R.string.about_label,
+        categoryRes = R.string.about_label,
+        keywords = "licenses open source credits acknowledgements สัญญาอนุญาต โอเพนซอร์ส",
+        route = AboutLicenses,
+    ),
+    SettingsSearchEntry(
+        id = "experimental",
+        titleRes = R.string.experimental_features_label,
+        subtitleRes = R.string.settings,
+        categoryRes = R.string.settings,
+        keywords = "experimental features labs ฟีเจอร์ทดลอง",
+        route = ExperimentalFeatures,
+    ),
+)
+
+@Composable
+fun SettingsSearchScreen(
+    modifier: Modifier = Modifier,
+) {
+    val context = LocalContext.current
+    val navController = LocalNavController.current
+    var query by rememberSaveable { mutableStateOf("") }
+
+    val resolvedItems = remember(context) {
+        SETTINGS_SEARCH_ENTRIES.map { entry ->
+            val title = runCatching { context.getString(entry.titleRes) }.getOrDefault("")
+            val subtitle = runCatching { context.getString(entry.subtitleRes) }.getOrDefault("")
+            val category = runCatching { context.getString(entry.categoryRes) }.getOrDefault("")
+            ResolvedSearchItem(
+                entry = entry,
+                title = title,
+                subtitle = subtitle,
+                category = category,
+                searchableText = "$title $subtitle $category ${entry.keywords}".lowercase(),
+            )
+        }
+    }
+
+    val filteredItems = remember(query, resolvedItems) {
+        val tokens = query.trim().lowercase().split(Regex("\\s+")).filter { it.isNotEmpty() }
+        if (tokens.isEmpty()) {
+            resolvedItems
+        } else {
+            resolvedItems.filter { item ->
+                tokens.all { token -> item.searchableText.contains(token) }
+            }
+        }
+    }
+
+    PreferenceSearchScaffold(
+        value = query,
+        onValueChange = { query = it },
+        modifier = modifier,
+        placeholder = {
+            Text(
+                text = stringResource(R.string.settings_search_placeholder),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        },
+    ) { innerPadding ->
+        if (filteredItems.isEmpty()) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+                    .padding(horizontal = 24.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    Text(
+                        text = stringResource(R.string.settings_search_empty_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    Text(
+                        text = stringResource(R.string.settings_search_empty_desc),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        } else {
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding),
+                contentPadding = PaddingValues(vertical = 8.dp),
+            ) {
+                item(key = "results_group") {
+                    PreferenceGroup {
+                        filteredItems.forEach { item ->
+                            val subtitleText = if (item.subtitle.isNotBlank() && item.subtitle != item.category) {
+                                "${item.category} • ${item.subtitle}"
+                            } else {
+                                item.category
+                            }
+                            ClickablePreference(
+                                label = item.title,
+                                subtitle = subtitleText,
+                                onClick = {
+                                    navigateSafely(navController, context, item.entry)
+                                },
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+private data class ResolvedSearchItem(
+    val entry: SettingsSearchEntry,
+    val title: String,
+    val subtitle: String,
+    val category: String,
+    val searchableText: String,
+)
+
+private fun navigateSafely(
+    navController: NavController,
+    context: Context,
+    entry: SettingsSearchEntry,
+) {
+    runCatching {
+        val customAction = entry.customAction
+        if (customAction != null) {
+            customAction(context)
+        } else if (entry.route != null) {
+            navController.navigate(entry.route) {
+                launchSingleTop = true
+            }
+        }
+    }
+}

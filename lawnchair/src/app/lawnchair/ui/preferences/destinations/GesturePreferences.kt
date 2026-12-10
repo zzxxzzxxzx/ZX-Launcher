@@ -3,6 +3,7 @@ package app.lawnchair.ui.preferences.destinations
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import app.lawnchair.LawnchairApp
 import app.lawnchair.gestures.handlers.SleepMode
 import app.lawnchair.preferences.getAdapter
 import app.lawnchair.preferences2.preferenceManager2
@@ -14,7 +15,9 @@ import app.lawnchair.ui.preferences.components.controls.ListPreference
 import app.lawnchair.ui.preferences.components.layout.PreferenceGroup
 import app.lawnchair.ui.preferences.components.layout.PreferenceLayout
 import app.lawnchair.ui.preferences.navigation.CircleToSearchSettings
-import app.lawnchair.ui.preferences.navigation.ZxEffects
+import app.lawnchair.ui.preferences.navigation.Quickstep
+import app.lawnchair.ui.preferences.navigation.ShakeActionSettings
+import com.android.launcher3.BuildConfig
 import com.android.launcher3.R
 
 @Composable
@@ -65,6 +68,13 @@ fun GesturePreferences(
             )
         }
         val navController = LocalNavController.current
+        PreferenceGroup(heading = stringResource(id = R.string.zx_shake_section)) {
+            ClickablePreference(
+                label = stringResource(id = R.string.zx_shake_section),
+                subtitle = stringResource(id = R.string.zx_shake_enable_desc),
+                onClick = { navController.navigate(ShakeActionSettings) },
+            )
+        }
         PreferenceGroup(heading = stringResource(id = R.string.zx_cts_section)) {
             ClickablePreference(
                 label = stringResource(id = R.string.zx_cts_title),
@@ -72,12 +82,14 @@ fun GesturePreferences(
                 onClick = { navController.navigate(CircleToSearchSettings) },
             )
         }
-        PreferenceGroup(heading = stringResource(id = R.string.zx_effects_section)) {
-            ClickablePreference(
-                label = stringResource(id = R.string.zx_effects_title),
-                subtitle = stringResource(id = R.string.zx_effects_description),
-                onClick = { navController.navigate(ZxEffects) },
-            )
+        if (LawnchairApp.isRecentsEnabled || BuildConfig.DEBUG) {
+            PreferenceGroup(heading = stringResource(id = R.string.quickstep_label)) {
+                ClickablePreference(
+                    label = stringResource(id = R.string.quickstep_label),
+                    subtitle = stringResource(id = R.string.quickstep_description),
+                    onClick = { navController.navigate(Quickstep) },
+                )
+            }
         }
     }
 }

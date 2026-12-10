@@ -7,6 +7,7 @@ import android.content.Intent
 import android.os.Build
 import android.os.Process
 import android.util.Log
+import androidx.annotation.Keep
 import app.lawnchair.ui.crash.CrashActivity
 import com.android.launcher3.BuildConfig
 import java.util.concurrent.atomic.AtomicBoolean
@@ -16,10 +17,11 @@ import kotlin.system.exitProcess
  * Global uncaught exception handler that captures fatal crashes and opens [CrashActivity]
  * in a separate `:crash` process so users can inspect and copy the stack trace.
  */
+@Keep
 object CrashHandler {
 
     private const val TAG = "CrashHandler"
-    private const val MAX_INTENT_LOG_CHARS = 100_000
+    private const val MAX_INTENT_LOG_CHARS = 32_000
 
     private val isHandlingCrash = AtomicBoolean(false)
     private var defaultHandler: Thread.UncaughtExceptionHandler? = null
@@ -76,7 +78,7 @@ object CrashHandler {
         }
     }
 
-    private fun isCrashProcess(context: Context): Boolean {
+    fun isCrashProcess(context: Context): Boolean = runCatching {
         val processName = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
             Application.getProcessName()
         } else {
@@ -86,6 +88,6 @@ object CrashHandler {
                 ?.firstOrNull { it.pid == pid }
                 ?.processName
         }
-        return processName?.endsWith(":crash") == true
-    }
+        processName?.endsWith(":crash") == true
+    }.getOrDefault(false)
 }
