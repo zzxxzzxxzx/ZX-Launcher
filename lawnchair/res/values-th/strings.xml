@@ -706,4 +706,41 @@
     <string name="zx_widget_a11y_toggle_bluetooth">เปิดการตั้งค่าบลูทูธ</string>
     <string name="zx_widget_a11y_toggle_sound">เปิดการตั้งค่าเสียง</string>
     <string name="zx_widget_a11y_toggle_settings">เปิดการตั้งค่าลอนเชอร์</string>
+
+    <!-- Quick Settings Tiles & Caffeine -->
+    <string name="qs_tiles_settings_title">ปุ่มลัดแถบแจ้งเตือน</string>
+    <string name="qs_tiles_settings_description">เพิ่มปุ่มเปิดจอค้างไว้ (Caffeine) โหมดโฟกัส แผงเก็บข้อความ และตัวช่วยเร่งความเร็วในแถบ Quick Settings</string>
+    <string name="qs_tiles_section_available">ปุ่มลัดที่พร้อมใช้งาน</string>
+    <string name="qs_tiles_legacy_add_hint">ปัดแถบแจ้งเตือนลงมาแล้วแตะแก้ไข (Edit) เพื่อลากปุ่มลัดเหล่านี้ขึ้นไปใช้งานบนแถบ Quick Settings</string>
+    <string name="qs_tiles_action_add">เพิ่ม</string>
+    <string name="qs_tiles_toast_added">เพิ่มปุ่ม %1$s ในแถบแจ้งเตือนแล้ว</string>
+    <string name="qs_tiles_toast_already_added">มีปุ่ม %1$s อยู่ในแถบแจ้งเตือนแล้ว</string>
+    <string name="qs_tile_caffeine_label">เปิดจอค้างไว้</string>
+    <string name="qs_tile_caffeine_description">เปิดหน้าจอค้างไว้ตามระยะเวลาที่เลือก พร้อมปิดอัตโนมัติเมื่อหน้าจอดับ</string>
+    <string name="qs_tile_focus_mode_label">โหมดโฟกัส</string>
+    <string name="qs_tile_focus_mode_description">สลับเปิด–ปิดโหมดโฟกัสได้ทันที ซิงก์กับหน้าตั้งค่าจำกัดเวลาและโหมดโฟกัส</string>
+    <string name="qs_tile_smart_vault_label">แผงเก็บข้อความ</string>
+    <string name="qs_tile_smart_vault_description">เปิดคลิปบอร์ด โน้ตด่วน และลิงก์ที่บันทึกไว้ได้ทันทีจากทุกแอป</string>
+    <string name="qs_tile_smart_vault_subtitle">โน้ตด่วน</string>
+    <string name="qs_tile_ram_booster_label">เร่งความเร็วเครื่อง</string>
+    <string name="qs_tile_ram_booster_description">ดูพื้นที่ RAM คงเหลือแบบทันทีและเปิดหน้าตัวช่วยเร่งความเร็วและพื้นที่</string>
+    <string name="qs_tile_ram_booster_subtitle">ว่าง %1$s</string>
+    <string name="qs_tile_ram_booster_subtitle_fallback">เร่งความเร็ว</string>
+    <string name="qs_tile_state_on">เปิดอยู่</string>
+    <string name="qs_tile_state_off">ปิดอยู่</string>
+    <string name="qs_caffeine_settings_section">ตั้งค่าเปิดจอค้างไว้ (Caffeine)</string>
+    <string name="qs_caffeine_durations_title">ช่วงเวลาที่ให้กดวน</string>
+    <string name="qs_caffeine_durations_description">เลือกช่วงเวลาที่จะสลับวนเมื่อแตะปุ่มเปิดจอค้างไว้ในแถบแจ้งเตือน</string>
+    <string name="qs_caffeine_duration_minutes">%1$d นาที</string>
+    <string name="qs_caffeine_duration_infinite">ไม่จำกัด ∞</string>
+    <string name="qs_caffeine_subtitle_infinite">∞</string>
+    <string name="qs_caffeine_remaining_minutes">%1$d นาที</string>
+    <string name="qs_caffeine_remaining_seconds">%1$d วิ</string>
+    <string name="qs_caffeine_auto_off_title">ปิดอัตโนมัติเมื่อหน้าจอดับ</string>
+    <string name="qs_caffeine_auto_off_description">ปล่อย WakeLock และหยุดการทำงานทันทีเมื่อกดปุ่มปิดหน้าจอเพื่อประหยัดแบตเตอรี่</string>
+    <string name="qs_caffeine_notification_channel_name">เปิดจอค้างไว้ (Caffeine)</string>
+    <string name="qs_caffeine_notification_channel_desc">การแจ้งเตือนแบบเงียบระหว่างที่เปิดหน้าจอค้างไว้</string>
+    <string name="qs_caffeine_notification_infinite">กำลังเปิดหน้าจอค้างไว้แบบไม่จำกัดเวลา</string>
+    <string name="qs_caffeine_notification_remaining">กำลังเปิดหน้าจอค้างไว้ (เหลือ %1$s)</string>
+    <string name="qs_caffeine_action_stop">ปิด</string>
 </resources>

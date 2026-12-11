@@ -4,6 +4,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.BatterySaver
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.BarChart
+import androidx.compose.material.icons.rounded.DashboardCustomize
 import androidx.compose.material.icons.rounded.Dock
 import androidx.compose.material.icons.rounded.Inventory2
 import androidx.compose.material.icons.rounded.Language
@@ -20,6 +21,7 @@ import app.lawnchair.ui.preferences.LocalIsExpandedScreen
 import app.lawnchair.ui.preferences.LocalNavController
 import app.lawnchair.ui.preferences.navigation.AppWellbeing
 import app.lawnchair.ui.preferences.navigation.EdgeSidebarSettings
+import app.lawnchair.ui.preferences.navigation.QuickSettingsTiles
 import app.lawnchair.ui.preferences.navigation.WeeklyUsageReport
 import com.android.launcher3.R
 import com.zzxxzzxxzx.zxlauncher.tools.booster.RamBoosterActivity
@@ -119,6 +121,13 @@ fun ZxToolsPreferences(
                 summary = stringResource(R.string.zx_sidebar_description),
                 icon = Icons.Rounded.Dock,
                 onClick = { navController.navigate(EdgeSidebarSettings) },
+            )
+            M3GroupDivider(insetStart = 72.dp)
+            M3PreferenceItem(
+                title = stringResource(R.string.qs_tiles_settings_title),
+                summary = stringResource(R.string.qs_tiles_settings_description),
+                icon = Icons.Rounded.DashboardCustomize,
+                onClick = { navController.navigate(QuickSettingsTiles) },
             )
         }
     }

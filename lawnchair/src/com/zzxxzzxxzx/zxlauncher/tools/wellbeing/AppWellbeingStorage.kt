@@ -3,6 +3,7 @@ package com.zzxxzzxxzx.zxlauncher.tools.wellbeing
 import android.content.Context
 import android.content.SharedPreferences
 import app.lawnchair.util.kotlinxJson
+import com.zzxxzzxxzx.zxlauncher.tiles.FocusModeTileService
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -51,6 +52,7 @@ object AppWellbeingStorage {
 
     fun setFocusModeEnabled(context: Context, enabled: Boolean) {
         update(context) { it.copy(focusModeEnabled = enabled) }
+        FocusModeTileService.requestTileRefresh(context)
     }
 
     fun setFocusModePackages(context: Context, packages: Set<String>) {

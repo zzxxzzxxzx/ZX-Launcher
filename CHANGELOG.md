@@ -2,6 +2,12 @@
 
 All notable changes to **ZX Launcher** are listed here.
 
+## [16.4.6] - 2026-12-11
+### Added
+- **Quick Settings Tiles & Caffeine (`com.zzxxzzxxzx.zxlauncher.tiles.*`)**:
+  - Added 4 system Quick Settings Tiles accessible from any app: **Caffeine** (keep screen awake with configurable 5m / 10m / 15m / 30m / 60m / ∞ cycle, silent `specialUse` foreground service, live countdown subtitle, and auto-off on `ACTION_SCREEN_OFF`), **Focus Mode** (instant toggle synced with App Timer & Focus Mode), **Smart App Vault** (safe Android 14–16 `PendingIntent` collapse-and-launch), and **RAM Booster** (on-demand free RAM subtitle in `onStartListening()` with zero background polling).
+  - Added **Quick Settings Tiles** settings screen under **Tools & Digital Wellbeing** with one-tap **Add** via `StatusBarManager.requestAddTileService()` (Android 13+), Caffeine duration `FilterChip` presets, and **Auto-off on screen off** switch backed by Jetpack DataStore.
+
 ## [16.4.5] - 2026-12-11
 ### Fixed
 - **Home Screen Flicker & Overlay Transitions:**

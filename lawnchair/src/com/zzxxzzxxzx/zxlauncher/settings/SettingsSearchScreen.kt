@@ -68,6 +68,7 @@ import app.lawnchair.ui.preferences.navigation.PermissionAudit
 import app.lawnchair.ui.preferences.navigation.PreferenceRoute
 import app.lawnchair.ui.preferences.navigation.PrivacySecurity
 import app.lawnchair.ui.preferences.navigation.ProtectedApps
+import app.lawnchair.ui.preferences.navigation.QuickSettingsTiles
 import app.lawnchair.ui.preferences.navigation.Quickstep
 import app.lawnchair.ui.preferences.navigation.Search
 import app.lawnchair.ui.preferences.navigation.ShakeActionSettings
@@ -373,6 +374,14 @@ private val SETTINGS_SEARCH_ENTRIES: List<SettingsSearchEntry> = listOf(
         categoryRes = R.string.zx_tools_label,
         keywords = "edge sidebar quick launch pad handle favorites แถบข้างขอบจอ แผงทางลัดด่วน แอปโปรด",
         route = EdgeSidebarSettings,
+    ),
+    SettingsSearchEntry(
+        id = "quick_settings_tiles",
+        titleRes = R.string.qs_tiles_settings_title,
+        subtitleRes = R.string.qs_tiles_settings_description,
+        categoryRes = R.string.zx_tools_label,
+        keywords = "quick settings tiles caffeine keep screen awake focus mode smart vault ram booster ปุ่มลัดแถบแจ้งเตือน เปิดจอค้างไว้ คาเฟอีน โหมดโฟกัส",
+        route = QuickSettingsTiles,
     ),
 
     // 6. Gestures & Actions

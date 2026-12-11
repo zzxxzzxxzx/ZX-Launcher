@@ -148,6 +148,11 @@ data object EdgeSidebarSettings : PreferenceRoute, PreferenceDeepLink {
 }
 
 @Serializable
+data object QuickSettingsTiles : PreferenceRoute, PreferenceDeepLink {
+    override val deepLink = "$URI/quick-settings-tiles"
+}
+
+@Serializable
 data object HiddenSpaceSettings : PreferenceRoute, PreferenceDeepLink {
     override val deepLink = "$URI/hidden-space"
 }

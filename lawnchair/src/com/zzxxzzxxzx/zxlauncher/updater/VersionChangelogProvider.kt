@@ -236,6 +236,16 @@ object VersionChangelogProvider {
 
     private val thaiCuratedEntries: List<VersionChangelogEntry> = listOf(
         VersionChangelogEntry(
+            version = "16.4.6",
+            releaseDate = "2026-12-11",
+            sections = ChangelogSections(
+                added = listOf(
+                    "เพิ่มชุดปุ่มลัดแถบแจ้งเตือน (Quick Settings Tiles) 4 ปุ่มที่เรียกใช้ได้จากทุกแอป: เปิดจอค้างไว้ (Caffeine), โหมดโฟกัส, แผงเก็บข้อความและโน้ตด่วน และเร่งความเร็วเครื่อง (อ่าน RAM คงเหลือแบบ On-Demand ไม่กินแบตเบื้องหลัง)",
+                    "เพิ่มหน้าตั้งค่า ปุ่มลัดแถบแจ้งเตือน ในหมวดเครื่องมือและสุขภาพดิจิทัล พร้อมปุ่มเพิ่มอัตโนมัติบน Android 13+, ตัวเลือกช่วงเวลากดวนของ Caffeine และสวิตช์ปิดอัตโนมัติเมื่อหน้าจอดับ",
+                ),
+            ),
+        ),
+        VersionChangelogEntry(
             version = "16.4.5",
             releaseDate = "2026-12-11",
             sections = ChangelogSections(

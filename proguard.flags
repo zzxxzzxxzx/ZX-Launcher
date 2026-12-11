@@ -156,3 +156,8 @@
 
 # Keep Material 3 UI design system components
 -keep class com.zzxxzzxxzx.zxlauncher.ui.m3.** { *; }
+
+# Keep Quick Settings Tiles & Caffeine Foreground Service
+-keep class com.zzxxzzxxzx.zxlauncher.tiles.** { *; }
+-keepclassmembers class com.zzxxzzxxzx.zxlauncher.tiles.** { *; }
+-keep class * extends android.service.quicksettings.TileService { *; }

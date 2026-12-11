@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="https://github.com/zzxxzzxxzx/ZX-Launcher/releases">
-    <img src="https://img.shields.io/badge/Version-v16.4.5%20Pre--release-F59E0B?style=for-the-badge" alt="Version v16.4.5 Pre-release" />
+    <img src="https://img.shields.io/badge/Version-v16.4.6%20Pre--release-F59E0B?style=for-the-badge" alt="Version v16.4.6 Pre-release" />
   </a>
   <img src="https://img.shields.io/badge/Android-8.0%2B%20(API%2026%2B)-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android 8.0+" />
   <img src="https://img.shields.io/badge/Base-Lawnchair%2016--dev-0B0F19?style=for-the-badge" alt="Lawnchair 16-dev" />
@@ -21,7 +21,7 @@
 </p>
 
 <p align="center">
-  <a href="#whats-new-in-v1645--มีอะไรใหม่ใน-v1645">What's New</a> •
+  <a href="#whats-new-in-v1646--มีอะไรใหม่ใน-v1646">What's New</a> •
   <a href="#highlights--features--จุดเด่นและฟีเจอร์หลัก">Features</a> •
   <a href="#installation--permissions--การติดตั้งและการขอสิทธิ์">Installation &amp; Permissions</a> •
   <a href="#building-from-source--การคอมไพล์จากซอร์สโค้ด">Build</a> •
@@ -30,8 +30,9 @@
 
 ---
 
-## What's New in v16.4.5 / มีอะไรใหม่ใน v16.4.5
+## What's New in v16.4.6 / มีอะไรใหม่ใน v16.4.6
 
+- **Quick Settings Tiles & Caffeine:** Access **Caffeine** (keep screen awake with configurable durations & auto-off on screen lock), **Focus Mode**, **Smart App Vault**, and **RAM Booster** directly from Android's Quick Settings panel from any app—with one-tap Add on Android 13+ and zero idle battery drain.
 - **Non-Overlapping Bottom Custom Tab Bar & Fast Scroller:** App Drawer list (`AllAppsRecyclerView` / `ViewPager`), search results, and Fast Scroller now terminate cleanly (`8.dp` gap) above the bottom Custom Tab Bar with full `WindowInsets.navigationBars` support while preserving Top tab placement.
 - **Smoother Home Screen & Overlay Rendering:** Fixed 1-frame Compose Search Bar attach flashes, added smooth hardware-accelerated alpha transitions to the Edge Sidebar Handle, removed redundant `DragLayer` Z-order/relayout triggers, and guarded `LawnchairScrimView` & `FullScreenOverlayView` against flicker.
 
@@ -91,7 +92,8 @@ Lightweight, Material You-themed widgets with configurable transparency, TalkBac
 - **Edge Sidebar & Quick Launch Pad:** Translucent edge handle on the Home Screen (with Android back-gesture exclusion) opening a spring-animated Quick Launch Pad for favorite apps, Flashlight, Smart App Vault, RAM Booster, and Notification Vault.
 - **Smart App Vault & Web App Shortcuts:** Floating Material 3 bottom sheet for recent clipboard items (skipping sensitive passwords/OTPs on Android 13+), **Web Apps** (auto Favicon, custom icon/color, Custom Tabs or browser choice, Home Screen pinning via `ShortcutManagerCompat`, and App Drawer Custom Tab integration), quick notes/to-dos, and Notification Vault.
 - **RAM & Storage Booster:** Compact on-demand pop-up dashboard displaying RAM usage, free internal storage, and battery temperature (`ActivityManager.MemoryInfo` & `BatteryManager`) with one-tap background process cleanup and zero polling drain.
-- **สรุปภาษาไทย:** แถบขอบหน้าจอสำหรับเรียกแอปและเครื่องมือด่วน กล่องรวมคลิปบอร์ด/โน้ต/เว็บแอปที่ปักหมุดขึ้นหน้าโฮมได้ และเครื่องมือเช็ก RAM/พื้นที่จัดเก็บแบบไม่รันเบื้องหลัง
+- **Quick Settings Tiles & Caffeine:** System Quick Settings tiles for **Caffeine** (customizable duration cycle with silent `specialUse` foreground service and auto-off on screen lock), **Focus Mode**, **Smart App Vault**, and **RAM Booster** (on-demand free RAM readout) with one-tap Android 13+ tile addition under **Tools & Digital Wellbeing**.
+- **สรุปภาษาไทย:** แถบขอบหน้าจอสำหรับเรียกแอปและเครื่องมือด่วน กล่องรวมคลิปบอร์ด/โน้ต/เว็บแอปที่ปักหมุดขึ้นหน้าโฮมได้ เครื่องมือเช็ก RAM/พื้นที่จัดเก็บแบบไม่รันเบื้องหลัง และชุดปุ่มลัดแถบแจ้งเตือน (เปิดจอค้างไว้ โหมดโฟกัส แผงเก็บข้อความ และเร่งความเร็วเครื่อง)
 
 ### 6. Signature Effects, Expressive Motion & Smart Power / ลูกเล่นแสง แอนิเมชัน และประหยัดพลังงาน
 - **Ultra-Smooth Edge Glow (3 Core Styles):** True edge-to-edge Dual-Layer Bloom matching physical 4-corner screen radii (`WindowInsets.getRoundedCorner()`) with 600ms/800ms Cubic Ease-In-Out transitions across **Ambient Bloom** (default), **Aurora Sweep**, and **Ripple Pulse**, plus 6 presets, System Dynamic color, Custom Solid / 2–3 Stop Gradient picker, and Live Preview.

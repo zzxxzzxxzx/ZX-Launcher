@@ -25,6 +25,8 @@
     <uses-permission android:name="android.permission.KILL_BACKGROUND_PROCESSES" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="com.google.android.apps.nexuslauncher.permission.QSB" />
     <uses-permission android:name="com.kieronquinn.app.smartspacer.permission.ACCESS_SMARTSPACER"/>
     <uses-permission android:name="android.permission.READ_CONTACTS" />
@@ -456,6 +458,60 @@
             android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
             <intent-filter>
                 <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
+        <!-- Quick Settings Tiles & Caffeine Foreground Service -->
+        <service
+            android:name="com.zzxxzzxxzx.zxlauncher.tiles.CaffeineService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Keep screen awake while the Caffeine Quick Settings tile is active" />
+        </service>
+
+        <service
+            android:name="com.zzxxzzxxzx.zxlauncher.tiles.CaffeineTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_qs_caffeine"
+            android:label="@string/qs_tile_caffeine_label"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <service
+            android:name="com.zzxxzzxxzx.zxlauncher.tiles.FocusModeTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_qs_focus_mode"
+            android:label="@string/qs_tile_focus_mode_label"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <service
+            android:name="com.zzxxzzxxzx.zxlauncher.tiles.SmartVaultTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_qs_smart_vault"
+            android:label="@string/qs_tile_smart_vault_label"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <service
+            android:name="com.zzxxzzxxzx.zxlauncher.tiles.RamBoosterTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_qs_ram_booster"
+            android:label="@string/qs_tile_ram_booster_label"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
             </intent-filter>
         </service>
 

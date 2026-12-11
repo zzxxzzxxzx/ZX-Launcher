@@ -1760,4 +1760,41 @@
     <string name="zx_widget_a11y_toggle_bluetooth">Open Bluetooth settings</string>
     <string name="zx_widget_a11y_toggle_sound">Open Sound settings</string>
     <string name="zx_widget_a11y_toggle_settings">Open Launcher settings</string>
+
+    <!-- Quick Settings Tiles & Caffeine -->
+    <string name="qs_tiles_settings_title">Quick Settings Tiles</string>
+    <string name="qs_tiles_settings_description">Add Keep Screen On (Caffeine), Focus Mode, Smart App Vault, and RAM Booster to your Quick Settings panel</string>
+    <string name="qs_tiles_section_available">Available Quick Settings Tiles</string>
+    <string name="qs_tiles_legacy_add_hint">Swipe down from the top of your screen, open the Quick Settings editor, and drag these tiles into your active panel.</string>
+    <string name="qs_tiles_action_add">Add</string>
+    <string name="qs_tiles_toast_added">Added %1$s to Quick Settings</string>
+    <string name="qs_tiles_toast_already_added">%1$s is already in Quick Settings</string>
+    <string name="qs_tile_caffeine_label">Caffeine</string>
+    <string name="qs_tile_caffeine_description">Keep the screen awake for a chosen duration with automatic turn-off when locked</string>
+    <string name="qs_tile_focus_mode_label">Focus Mode</string>
+    <string name="qs_tile_focus_mode_description">Quickly toggle Focus Mode and stay synced with App Timer &amp; Focus Mode settings</string>
+    <string name="qs_tile_smart_vault_label">Smart App Vault</string>
+    <string name="qs_tile_smart_vault_description">Open clipboard history, quick notes, and saved links from any app</string>
+    <string name="qs_tile_smart_vault_subtitle">Quick Notes</string>
+    <string name="qs_tile_ram_booster_label">RAM Booster</string>
+    <string name="qs_tile_ram_booster_description">Check available memory on demand and open RAM &amp; Storage Booster</string>
+    <string name="qs_tile_ram_booster_subtitle">%1$s free</string>
+    <string name="qs_tile_ram_booster_subtitle_fallback">Boost RAM</string>
+    <string name="qs_tile_state_on">On</string>
+    <string name="qs_tile_state_off">Off</string>
+    <string name="qs_caffeine_settings_section">Caffeine Settings</string>
+    <string name="qs_caffeine_durations_title">Cycle Durations</string>
+    <string name="qs_caffeine_durations_description">Choose which durations the Caffeine tile cycles through when tapped</string>
+    <string name="qs_caffeine_duration_minutes">%1$d min</string>
+    <string name="qs_caffeine_duration_infinite">∞</string>
+    <string name="qs_caffeine_subtitle_infinite">∞</string>
+    <string name="qs_caffeine_remaining_minutes">%1$dm</string>
+    <string name="qs_caffeine_remaining_seconds">%1$ds</string>
+    <string name="qs_caffeine_auto_off_title">Auto-off on screen off</string>
+    <string name="qs_caffeine_auto_off_description">Automatically release WakeLock and turn off Caffeine when you lock the screen</string>
+    <string name="qs_caffeine_notification_channel_name">Keep Screen On (Caffeine)</string>
+    <string name="qs_caffeine_notification_channel_desc">Silent status notification while Caffeine keeps your screen awake</string>
+    <string name="qs_caffeine_notification_infinite">Keeping screen awake indefinitely</string>
+    <string name="qs_caffeine_notification_remaining">Keeping screen awake (%1$s left)</string>
+    <string name="qs_caffeine_action_stop">Stop</string>
 </resources>

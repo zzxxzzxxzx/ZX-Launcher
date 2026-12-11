@@ -71,6 +71,7 @@ import com.zzxxzzxxzx.zxlauncher.privacy.PrivacySecurityPreferences
 import com.zzxxzzxxzx.zxlauncher.privacy.ProtectedAppsScreen
 import com.zzxxzzxxzx.zxlauncher.settings.SettingsSearchScreen
 import com.zzxxzzxxzx.zxlauncher.sidebar.EdgeSidebarSettingsScreen
+import com.zzxxzzxxzx.zxlauncher.tiles.QuickTilesSettingsScreen
 import com.zzxxzzxxzx.zxlauncher.tools.ZxToolsPreferences
 import com.zzxxzzxxzx.zxlauncher.tools.wellbeing.AppWellbeingPreferences
 import com.zzxxzzxxzx.zxlauncher.tools.wellbeing.WeeklyUsageReportScreen
@@ -203,6 +204,10 @@ fun PreferenceNavigation(
         composable<WeeklyUsageReport>(
             deepLinks = getDeepLink(WeeklyUsageReport),
         ) { WeeklyUsageReportScreen() }
+
+        composable<QuickSettingsTiles>(
+            deepLinks = getDeepLink(QuickSettingsTiles),
+        ) { QuickTilesSettingsScreen() }
 
         composable<ZxEffects>(
             deepLinks = getDeepLink(ZxEffects),
