@@ -18,7 +18,6 @@ package com.android.launcher3.folder
 
 import android.animation.Animator
 import android.animation.AnimatorListenerAdapter
-import android.view.View
 import com.android.launcher3.CellLayout
 
 class FolderOpenCloseAnimationListener(val folder: Folder, val isOpening: Boolean) :
@@ -40,7 +39,6 @@ class FolderOpenCloseAnimationListener(val folder: Folder, val isOpening: Boolea
     override fun onAnimationStart(animator: Animator) {
         super.onAnimationStart(animator)
         with(folder) {
-            setLayerType(View.LAYER_TYPE_HARDWARE, null)
             folderClipChildren = clipChildren
             folderClipToPadding = clipToPadding
             contentClipChildren = content.clipChildren
@@ -58,15 +56,9 @@ class FolderOpenCloseAnimationListener(val folder: Folder, val isOpening: Boolea
         }
     }
 
-    override fun onAnimationCancel(animation: Animator) {
-        super.onAnimationCancel(animation)
-        folder.setLayerType(View.LAYER_TYPE_NONE, null)
-    }
-
     override fun onAnimationEnd(animation: Animator) {
         super.onAnimationEnd(animation)
         with(folder) {
-            setLayerType(View.LAYER_TYPE_NONE, null)
             if (isOpening) {
                 translationX = 0.0f
                 translationY = 0.0f

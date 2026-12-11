@@ -302,7 +302,6 @@ public class FolderAnimationManager implements FolderAnimationCreator {
             @Override
             public void onAnimationStart(Animator animator) {
                 super.onAnimationStart(animator);
-                mFolder.setLayerType(View.LAYER_TYPE_HARDWARE, null);
                 mCellLayout = mContent.getCurrentCellLayout();
                 mFolderClipChildren = mFolder.getClipChildren();
                 mFolderClipToPadding = mFolder.getClipToPadding();
@@ -320,15 +319,8 @@ public class FolderAnimationManager implements FolderAnimationCreator {
             }
 
             @Override
-            public void onAnimationCancel(Animator animation) {
-                super.onAnimationCancel(animation);
-                mFolder.setLayerType(View.LAYER_TYPE_NONE, null);
-            }
-
-            @Override
             public void onAnimationEnd(Animator animation) {
                 super.onAnimationEnd(animation);
-                mFolder.setLayerType(View.LAYER_TYPE_NONE, null);
                 if (mIsOpening) {
                     mFolder.setTranslationX(0.0f);
                     mFolder.setTranslationY(0.0f);

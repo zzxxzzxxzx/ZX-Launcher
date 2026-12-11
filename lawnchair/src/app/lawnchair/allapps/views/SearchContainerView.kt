@@ -8,6 +8,7 @@ import android.util.AttributeSet
 import android.util.Log
 import android.view.MotionEvent
 import android.view.View
+import android.view.ViewOutlineProvider
 import android.widget.RelativeLayout
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -589,11 +590,13 @@ class SearchContainerView @JvmOverloads constructor(
         val appsLp = appsContainer?.layoutParams as? RelativeLayout.LayoutParams
         val searchLp = searchRv?.layoutParams as? RelativeLayout.LayoutParams
         val appsNeedsUpdate = appsLp != null && (
-            (shouldAnchorAbove && (appsLp.rules[RelativeLayout.ABOVE] != barId || appsLp.bottomMargin != listToTabGapPx)) ||
+            appsContainer.clipToOutline != shouldAnchorAbove ||
+                (shouldAnchorAbove && (appsLp.rules[RelativeLayout.ABOVE] != barId || appsLp.bottomMargin != listToTabGapPx)) ||
                 (!shouldAnchorAbove && (appsLp.rules[RelativeLayout.ABOVE] != 0 || appsLp.bottomMargin != 0))
             )
         val searchNeedsUpdate = searchLp != null && (
-            (shouldAnchorAbove && (searchLp.rules[RelativeLayout.ABOVE] != barId || searchLp.bottomMargin != listToTabGapPx)) ||
+            searchRv.clipToOutline != shouldAnchorAbove ||
+                (shouldAnchorAbove && (searchLp.rules[RelativeLayout.ABOVE] != barId || searchLp.bottomMargin != listToTabGapPx)) ||
                 (!shouldAnchorAbove && (searchLp.rules[RelativeLayout.ABOVE] != 0 || searchLp.bottomMargin != 0))
             )
 
@@ -610,9 +613,12 @@ class SearchContainerView @JvmOverloads constructor(
                     appsLp.removeRule(RelativeLayout.ALIGN_PARENT_BOTTOM)
                     appsLp.addRule(RelativeLayout.ABOVE, barId)
                     appsLp.bottomMargin = listToTabGapPx
+                    appsContainer.outlineProvider = ViewOutlineProvider.BOUNDS
+                    appsContainer.clipToOutline = true
                 } else {
                     appsLp.removeRule(RelativeLayout.ABOVE)
                     appsLp.bottomMargin = 0
+                    appsContainer.clipToOutline = false
                 }
                 appsContainer.layoutParams = appsLp
                 appsContainer.requestLayout()
@@ -623,9 +629,12 @@ class SearchContainerView @JvmOverloads constructor(
                     searchLp.removeRule(RelativeLayout.ALIGN_PARENT_BOTTOM)
                     searchLp.addRule(RelativeLayout.ABOVE, barId)
                     searchLp.bottomMargin = listToTabGapPx
+                    searchRv.outlineProvider = ViewOutlineProvider.BOUNDS
+                    searchRv.clipToOutline = true
                 } else {
                     searchLp.removeRule(RelativeLayout.ABOVE)
                     searchLp.bottomMargin = 0
+                    searchRv.clipToOutline = false
                 }
                 searchRv.layoutParams = searchLp
                 searchRv.requestLayout()
