@@ -16,18 +16,21 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -37,13 +40,16 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.lawnchair.ui.preferences.LocalIsExpandedScreen
+import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXHaptics
 
 /**
  * Standard Material 3 responsive maximum content width for Settings & sub-screens
@@ -72,6 +78,47 @@ object M3SettingsTokens {
     val DividerEndInset: Dp = 16.dp
     val ContentTopPadding: Dp = 8.dp
     val ContentBottomPadding: Dp = 24.dp
+}
+
+/**
+ * Unified Material 3 Expressive circular back button (40.dp, [CircleShape], [surfaceContainerHigh])
+ * used across all Settings TopAppBars, Lawnchair legacy preference layouts, and ZX feature screens.
+ */
+@Keep
+@Composable
+fun SettingsBackButton(
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
+    containerColor: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
+    contentColor: Color = MaterialTheme.colorScheme.onSurface,
+    contentDescription: String? = null,
+) {
+    val backDispatcher = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
+    val view = LocalView.current
+
+    FilledTonalIconButton(
+        onClick = {
+            ZXHaptics.contextClick(view)
+            if (onClick != null) {
+                onClick()
+            } else {
+                backDispatcher?.onBackPressed()
+            }
+        },
+        modifier = modifier.size(40.dp),
+        shape = CircleShape,
+        colors = IconButtonDefaults.filledTonalIconButtonColors(
+            containerColor = containerColor,
+            contentColor = contentColor,
+        ),
+    ) {
+        Icon(
+            imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+            contentDescription = contentDescription,
+            tint = contentColor,
+            modifier = Modifier.size(22.dp),
+        )
+    }
 }
 
 /**
@@ -114,20 +161,10 @@ fun M3SettingsScaffold(
 
     val navIcon: @Composable () -> Unit = {
         if (backArrowVisible) {
-            IconButton(
-                onClick = {
-                    if (onBackClick != null) {
-                        onBackClick()
-                    } else {
-                        backDispatcher?.onBackPressed()
-                    }
-                },
-            ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                    contentDescription = null,
-                )
-            }
+            SettingsBackButton(
+                onClick = onBackClick ?: { backDispatcher?.onBackPressed() },
+                modifier = Modifier.padding(start = 8.dp),
+            )
         }
     }
 

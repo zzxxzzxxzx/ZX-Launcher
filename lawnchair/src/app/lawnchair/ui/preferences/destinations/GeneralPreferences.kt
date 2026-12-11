@@ -75,6 +75,8 @@ import app.lawnchair.ui.preferences.navigation.ZxEffects
 import com.android.launcher3.BuildConfig
 import com.android.launcher3.R
 import com.android.launcher3.Utilities
+import com.zzxxzzxxzx.zxlauncher.effects.EdgeGlowStyle
+import com.zzxxzzxxzx.zxlauncher.effects.ZxEffectsStorage
 import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXHaptics
 import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXMotionPreferences
 
@@ -221,10 +223,24 @@ fun GeneralPreferences(modifier: Modifier = Modifier) {
                 description = stringResource(id = R.string.expressive_motion_haptics_description),
                 icon = Icons.Rounded.Animation,
             )
+            val effectsState by ZxEffectsStorage.state.collectAsState()
+            androidx.compose.runtime.LaunchedEffect(Unit) {
+                ZxEffectsStorage.ensureLoaded(context)
+            }
+            val edgeGlowSummary = if (effectsState.edgeGlow.enabled) {
+                val styleName = when (effectsState.edgeGlow.style) {
+                    EdgeGlowStyle.AMBIENT_BLOOM -> stringResource(R.string.zx_edge_glow_style_ambient_bloom)
+                    EdgeGlowStyle.AURORA_SWEEP -> stringResource(R.string.zx_edge_glow_style_aurora_sweep)
+                    EdgeGlowStyle.RIPPLE_PULSE -> stringResource(R.string.zx_edge_glow_style_ripple_pulse)
+                }
+                "${stringResource(R.string.qs_tile_state_on)} • $styleName"
+            } else {
+                stringResource(R.string.qs_tile_state_off)
+            }
             NavigationActionPreference(
                 label = stringResource(id = R.string.zx_edge_glow_section),
                 destination = ZxEffects,
-                subtitle = stringResource(id = R.string.zx_edge_glow_summary),
+                subtitle = edgeGlowSummary,
                 icon = Icons.Rounded.AutoAwesome,
             )
         }

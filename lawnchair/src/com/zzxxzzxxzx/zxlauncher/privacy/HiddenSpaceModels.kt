@@ -1,6 +1,7 @@
 package com.zzxxzzxxzx.zxlauncher.privacy
 
 import androidx.annotation.Keep
+import androidx.compose.runtime.Immutable
 import kotlinx.serialization.Serializable
 
 @Keep
@@ -11,6 +12,7 @@ enum class HiddenSpaceUnlockResult {
 }
 
 @Keep
+@Immutable
 @Serializable
 data class HiddenSpaceConfig(
     val enabled: Boolean = false,

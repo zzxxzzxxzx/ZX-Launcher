@@ -1,9 +1,11 @@
 package com.zzxxzzxxzx.zxlauncher.tools.vault
 
 import androidx.annotation.Keep
+import androidx.compose.runtime.Immutable
 import kotlinx.serialization.Serializable
 
 @Keep
+@Immutable
 @Serializable
 data class ClipboardEntry(
     val id: String,
@@ -17,6 +19,7 @@ data class ClipboardEntry(
 }
 
 @Keep
+@Immutable
 @Serializable
 data class QuickNoteEntry(
     val id: String,
@@ -27,6 +30,7 @@ data class QuickNoteEntry(
 )
 
 @Keep
+@Immutable
 @Serializable
 data class SmartVaultData(
     val clipboardHistory: List<ClipboardEntry> = emptyList(),

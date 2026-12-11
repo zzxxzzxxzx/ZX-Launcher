@@ -16,13 +16,9 @@
 
 package app.lawnchair.ui.preferences.components.layout
 
-import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.LargeTopAppBar
@@ -36,6 +32,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.zzxxzzxxzx.zxlauncher.ui.m3.SettingsBackButton
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -47,7 +44,6 @@ fun TopBar(
     scrollBehavior: TopAppBarScrollBehavior? = null,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
-    val backDispatcher = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
     val buttonPadding = 4.dp
 
     val topBarColors = TopAppBarDefaults.topAppBarColors(
@@ -76,12 +72,9 @@ fun TopBar(
             },
             navigationIcon = {
                 if (backArrowVisible) {
-                    Box(modifier = Modifier.padding(buttonPadding)) {
-                        ClickableIcon(
-                            imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                            onClick = { backDispatcher?.onBackPressed() },
-                        )
-                    }
+                    SettingsBackButton(
+                        modifier = Modifier.padding(start = 8.dp),
+                    )
                 }
             },
             scrollBehavior = scrollBehavior,
@@ -105,12 +98,9 @@ fun TopBar(
             },
             navigationIcon = {
                 if (backArrowVisible) {
-                    Box(modifier = Modifier.padding(horizontal = buttonPadding)) {
-                        ClickableIcon(
-                            imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                            onClick = { backDispatcher?.onBackPressed() },
-                        )
-                    }
+                    SettingsBackButton(
+                        modifier = Modifier.padding(start = 8.dp),
+                    )
                 }
             },
             scrollBehavior = scrollBehavior,

@@ -26,6 +26,7 @@ import android.view.animation.LinearInterpolator
 import androidx.annotation.Keep
 import app.lawnchair.theme.color.tokens.ColorTokens
 import com.android.launcher3.Insettable
+import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXMotionSpecs
 import kotlin.math.PI
 import kotlin.math.sin
 
@@ -106,6 +107,10 @@ class EdgeGlowOverlayView @JvmOverloads constructor(
 
     fun playGlow(config: EdgeGlowConfig, onFinished: (() -> Unit)? = null) {
         stopGlow()
+        if (!ZXMotionSpecs.isSystemMotionEnabled(context)) {
+            onFinished?.invoke()
+            return
+        }
         onGlowFinished = onFinished
 
         currentConfig = config
@@ -406,11 +411,15 @@ class EdgeGlowOverlayView @JvmOverloads constructor(
     private fun resolveCornerRadiiPx(insets: android.view.WindowInsets? = rootWindowInsets): FloatArray {
         val fallback = dpToPx(28f)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && insets != null) {
-            val tl = insets.getRoundedCorner(RoundedCorner.POSITION_TOP_LEFT)?.radius?.toFloat() ?: 0f
-            val tr = insets.getRoundedCorner(RoundedCorner.POSITION_TOP_RIGHT)?.radius?.toFloat() ?: tl
-            val br = insets.getRoundedCorner(RoundedCorner.POSITION_BOTTOM_RIGHT)?.radius?.toFloat() ?: tl
-            val bl = insets.getRoundedCorner(RoundedCorner.POSITION_BOTTOM_LEFT)?.radius?.toFloat() ?: br
-            return floatArrayOf(tl, tl, tr, tr, br, br, bl, bl)
+            return runCatching {
+                val tl = insets.getRoundedCorner(RoundedCorner.POSITION_TOP_LEFT)?.radius?.toFloat() ?: 0f
+                val tr = insets.getRoundedCorner(RoundedCorner.POSITION_TOP_RIGHT)?.radius?.toFloat() ?: tl
+                val br = insets.getRoundedCorner(RoundedCorner.POSITION_BOTTOM_RIGHT)?.radius?.toFloat() ?: tl
+                val bl = insets.getRoundedCorner(RoundedCorner.POSITION_BOTTOM_LEFT)?.radius?.toFloat() ?: br
+                floatArrayOf(tl, tl, tr, tr, br, br, bl, bl)
+            }.getOrElse {
+                floatArrayOf(fallback, fallback, fallback, fallback, fallback, fallback, fallback, fallback)
+            }
         }
         return floatArrayOf(fallback, fallback, fallback, fallback, fallback, fallback, fallback, fallback)
     }

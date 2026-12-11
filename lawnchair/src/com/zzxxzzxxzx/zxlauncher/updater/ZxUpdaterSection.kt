@@ -303,9 +303,9 @@ private fun UpdaterSwitchRow(
             )
         }
         Spacer(modifier = Modifier.width(12.dp))
-        Switch(
+        com.zzxxzzxxzx.zxlauncher.ui.m3.M3Switch(
             checked = checked,
-            onCheckedChange = null,
+            onCheckedChange = onCheckedChange,
         )
     }
 }
@@ -341,6 +341,8 @@ private fun ZxUpdateReleaseDialog(
         onDismissRequest = {
             if (!isBusy) onDismiss()
         },
+        shape = RoundedCornerShape(28.dp),
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
         icon = {
             Icon(
                 imageVector = Icons.Rounded.SystemUpdate,

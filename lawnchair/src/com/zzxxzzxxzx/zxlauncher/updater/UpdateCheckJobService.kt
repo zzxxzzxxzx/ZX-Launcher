@@ -9,6 +9,8 @@ import android.content.Context
 import android.os.PowerManager
 import android.util.Log
 import androidx.annotation.Keep
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -24,7 +26,10 @@ import kotlinx.coroutines.launch
 @Keep
 class UpdateCheckJobService : JobService() {
 
-    private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val exceptionHandler = CoroutineExceptionHandler { _, throwable ->
+        Log.w(TAG, "Unhandled error in UpdateCheckJobService", throwable)
+    }
+    private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO + exceptionHandler)
     private var runningJob: Job? = null
 
     override fun onStartJob(params: JobParameters?): Boolean {
@@ -53,10 +58,12 @@ class UpdateCheckJobService : JobService() {
                 if (result is UpdateCheckResult.UpdateAvailable) {
                     UpdateNotificationHelper.notifyIfNewVersion(appContext, result.release)
                 }
+            } catch (ce: CancellationException) {
+                throw ce
             } catch (e: Exception) {
                 Log.w(TAG, "Background update check failed", e)
             } finally {
-                jobFinished(params, false)
+                runCatching { jobFinished(params, false) }
             }
         }
         return true

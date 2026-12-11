@@ -17,7 +17,7 @@ import java.util.concurrent.TimeUnit
 
 object AppUsageStatsHelper {
 
-    fun hasUsageStatsPermission(context: Context): Boolean {
+    fun hasUsageStatsPermission(context: Context): Boolean = runCatching {
         val appOps = context.getSystemService(Context.APP_OPS_SERVICE) as? AppOpsManager
             ?: return false
         val mode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -34,8 +34,8 @@ object AppUsageStatsHelper {
                 context.packageName,
             )
         }
-        return mode == AppOpsManager.MODE_ALLOWED
-    }
+        mode == AppOpsManager.MODE_ALLOWED
+    }.getOrDefault(false)
 
     fun openUsageAccessSettings(context: Context) {
         val packageIntent = Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS).apply {
@@ -142,7 +142,7 @@ object AppUsageStatsHelper {
         return TimeUnit.MILLISECONDS.toMinutes(ms).toInt()
     }
 
-    fun detectSocialAndGamePackages(context: Context): Set<String> {
+    fun detectSocialAndGamePackages(context: Context): Set<String> = runCatching {
         val pm = context.packageManager
         val launchIntent = Intent(Intent.ACTION_MAIN).apply {
             addCategory(Intent.CATEGORY_LAUNCHER)
@@ -170,6 +170,6 @@ object AppUsageStatsHelper {
                 matched.add(pkg)
             }
         }
-        return matched
-    }
+        matched
+    }.getOrDefault(emptySet())
 }

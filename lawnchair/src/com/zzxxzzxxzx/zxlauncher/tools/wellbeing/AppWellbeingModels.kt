@@ -1,9 +1,11 @@
 package com.zzxxzzxxzx.zxlauncher.tools.wellbeing
 
 import androidx.annotation.Keep
+import androidx.compose.runtime.Immutable
 import kotlinx.serialization.Serializable
 
 @Keep
+@Immutable
 @Serializable
 data class AppWellbeingState(
     val focusModeEnabled: Boolean = false,
@@ -20,6 +22,7 @@ enum class WellbeingBlockReason {
 }
 
 @Keep
+@Immutable
 data class WellbeingCheckResult(
     val reason: WellbeingBlockReason,
     val usedMinutesToday: Int = 0,

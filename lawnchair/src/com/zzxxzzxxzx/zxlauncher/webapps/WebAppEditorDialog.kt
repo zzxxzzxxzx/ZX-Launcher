@@ -145,6 +145,8 @@ fun WebAppEditorDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        shape = RoundedCornerShape(28.dp),
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
         title = {
             Text(
                 text = stringResource(
@@ -525,6 +527,8 @@ fun WebAppEditorDialog(
     if (showPinFallbackDialog) {
         AlertDialog(
             onDismissRequest = { showPinFallbackDialog = false },
+            shape = RoundedCornerShape(28.dp),
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
             title = { Text(stringResource(R.string.webapp_pin_fallback_title)) },
             text = { Text(stringResource(R.string.webapp_pin_fallback_message)) },
             confirmButton = {

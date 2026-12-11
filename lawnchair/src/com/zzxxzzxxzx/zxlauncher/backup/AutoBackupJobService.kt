@@ -9,6 +9,8 @@ import android.content.Context
 import android.os.PowerManager
 import android.util.Log
 import androidx.annotation.Keep
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -23,7 +25,10 @@ import kotlinx.coroutines.launch
 @Keep
 class AutoBackupJobService : JobService() {
 
-    private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val exceptionHandler = CoroutineExceptionHandler { _, throwable ->
+        Log.w(TAG, "Unhandled error in AutoBackupJobService", throwable)
+    }
+    private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO + exceptionHandler)
     private var runningJob: Job? = null
 
     override fun onStartJob(params: JobParameters?): Boolean {
@@ -44,10 +49,12 @@ class AutoBackupJobService : JobService() {
         runningJob = serviceScope.launch {
             try {
                 AutoBackupExecutor.performAutoBackup(appContext)
+            } catch (ce: CancellationException) {
+                throw ce
             } catch (e: Exception) {
                 Log.w(TAG, "Scheduled auto-backup failed", e)
             } finally {
-                jobFinished(params, false)
+                runCatching { jobFinished(params, false) }
             }
         }
         return true

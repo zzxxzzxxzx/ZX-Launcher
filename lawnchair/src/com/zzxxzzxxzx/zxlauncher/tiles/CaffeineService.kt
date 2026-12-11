@@ -19,6 +19,7 @@ import androidx.annotation.Keep
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import com.android.launcher3.R
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -41,7 +42,9 @@ data class CaffeineState(
 @Keep
 class CaffeineService : Service() {
 
-    private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private val serviceScope = CoroutineScope(
+        SupervisorJob() + Dispatchers.Main.immediate + CoroutineExceptionHandler { _, _ -> },
+    )
     private var wakeLock: PowerManager.WakeLock? = null
     private var countdownJob: Job? = null
     private var screenOffReceiverRegistered = false

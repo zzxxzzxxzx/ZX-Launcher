@@ -19,6 +19,7 @@ import app.lawnchair.LawnchairLauncher
 import app.lawnchair.gestures.handlers.SleepGestureHandler
 import com.android.launcher3.LauncherState
 import com.android.launcher3.R
+import com.zzxxzzxxzx.zxlauncher.tools.power.SmartBatterySaverManager
 import kotlin.math.sqrt
 import kotlinx.coroutines.launch
 
@@ -68,7 +69,7 @@ class ShakeActionController(
     fun onResume() {
         val config = ZxEffectsStorage.ensureLoaded(launcher).shakeAction
         cachedConfig = config
-        if (!config.enabled || config.action == ShakeActionType.NONE) {
+        if (!config.enabled || config.action == ShakeActionType.NONE || SmartBatterySaverManager.isPowerSavingActive(launcher)) {
             unregisterSensor()
             unregisterScreenOffReceiver()
             unregisterTorchCallbackIfNeeded()
@@ -117,8 +118,8 @@ class ShakeActionController(
     private fun registerSensor() {
         if (isRegistered) return
         val sm = sensorManager ?: return
-        val accelerometer = sm.getDefaultSensor(Sensor.TYPE_ACCELEROMETER) ?: return
         runCatching {
+            val accelerometer = sm.getDefaultSensor(Sensor.TYPE_ACCELEROMETER) ?: return
             sm.registerListener(this, accelerometer, SensorManager.SENSOR_DELAY_UI)
             isRegistered = true
             shakeCount = 0

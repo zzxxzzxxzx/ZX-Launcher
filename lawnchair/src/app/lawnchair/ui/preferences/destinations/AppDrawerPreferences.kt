@@ -23,7 +23,6 @@ import androidx.compose.material.icons.rounded.FormatSize
 import androidx.compose.material.icons.rounded.Height
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Label
-import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Opacity
 import androidx.compose.material.icons.rounded.Padding
 import androidx.compose.material.icons.rounded.PhotoSizeSelectLarge
@@ -32,7 +31,6 @@ import androidx.compose.material.icons.rounded.ShortText
 import androidx.compose.material.icons.rounded.SwapVert
 import androidx.compose.material.icons.rounded.Tab
 import androidx.compose.material.icons.rounded.ViewColumn
-import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material.icons.rounded.WorkOutline
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -51,9 +49,7 @@ import app.lawnchair.ui.preferences.components.controls.WarningPreference
 import app.lawnchair.ui.preferences.components.layout.ExpandAndShrink
 import app.lawnchair.ui.preferences.components.layout.PreferenceGroup
 import app.lawnchair.ui.preferences.components.layout.PreferenceLayout
-import app.lawnchair.ui.preferences.navigation.AppDrawerHiddenApps
 import app.lawnchair.ui.preferences.navigation.AppDrawerTabs
-import app.lawnchair.ui.preferences.navigation.AppLock
 import app.lawnchair.ui.preferences.navigation.Predictions
 import com.android.launcher3.InvariantDeviceProfile
 import com.android.launcher3.R
@@ -78,7 +74,6 @@ fun AppDrawerPreferences(
         modifier = modifier,
     ) {
         AppDrawerFolderPreferenceItem()
-        val hiddenApps = prefs2.hiddenApps.getAdapter().state.value
         val drawerTabs = prefs2.appDrawerTabs.getAdapter().state.value
         PreferenceGroup(heading = stringResource(id = R.string.general_label)) {
             NavigationActionPreference(
@@ -88,20 +83,8 @@ fun AppDrawerPreferences(
                 subtitle = if (drawerTabs.isEmpty()) {
                     stringResource(id = R.string.app_drawer_tabs_description)
                 } else {
-                    "${drawerTabs.size}"
+                    stringResource(id = R.string.app_drawer_tabs_count, drawerTabs.size)
                 },
-            )
-            NavigationActionPreference(
-                label = stringResource(id = R.string.hidden_apps_label),
-                destination = AppDrawerHiddenApps,
-                icon = Icons.Rounded.VisibilityOff,
-                subtitle = resources.getQuantityString(R.plurals.apps_count, hiddenApps.size, hiddenApps.size),
-            )
-            NavigationActionPreference(
-                label = stringResource(id = R.string.app_lock_label),
-                destination = AppLock,
-                icon = Icons.Rounded.Lock,
-                subtitle = stringResource(id = R.string.app_lock_description),
             )
             SearchBarPreference(SearchRoute.DRAWER_SEARCH, showLabel = false)
             NavigationActionPreference(

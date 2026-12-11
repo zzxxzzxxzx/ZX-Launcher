@@ -1797,4 +1797,5 @@
     <string name="qs_caffeine_notification_infinite">Keeping screen awake indefinitely</string>
     <string name="qs_caffeine_notification_remaining">Keeping screen awake (%1$s left)</string>
     <string name="qs_caffeine_action_stop">Stop</string>
+    <string name="app_drawer_tabs_count">%1$d tabs</string>
 </resources>

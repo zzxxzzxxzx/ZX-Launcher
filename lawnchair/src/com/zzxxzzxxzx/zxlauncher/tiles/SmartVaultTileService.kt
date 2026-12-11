@@ -15,14 +15,16 @@ class SmartVaultTileService : TileService() {
 
     override fun onStartListening() {
         super.onStartListening()
-        val tile = qsTile ?: return
-        tile.label = getString(R.string.qs_tile_smart_vault_label)
-        tile.icon = Icon.createWithResource(this, R.drawable.ic_qs_smart_vault)
-        tile.state = Tile.STATE_INACTIVE
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            tile.subtitle = getString(R.string.qs_tile_smart_vault_subtitle)
+        runCatching {
+            val tile = qsTile ?: return
+            tile.label = getString(R.string.qs_tile_smart_vault_label)
+            tile.icon = Icon.createWithResource(this, R.drawable.ic_qs_smart_vault)
+            tile.state = Tile.STATE_INACTIVE
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                tile.subtitle = getString(R.string.qs_tile_smart_vault_subtitle)
+            }
+            tile.updateTile()
         }
-        tile.updateTile()
     }
 
     override fun onClick() {

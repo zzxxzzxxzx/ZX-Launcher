@@ -10,6 +10,7 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.Keep
 import androidx.annotation.RequiresApi
 import androidx.annotation.StringRes
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -37,6 +38,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -45,6 +47,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -56,9 +59,12 @@ import com.zzxxzzxxzx.zxlauncher.ui.m3.M3PreferenceGroup
 import com.zzxxzzxxzx.zxlauncher.ui.m3.M3SettingsColumnScreen
 import com.zzxxzzxxzx.zxlauncher.ui.m3.M3SwitchPreference
 import com.zzxxzzxxzx.zxlauncher.ui.m3.M3TonalIconContainer
+import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXHaptics
+import com.zzxxzzxxzx.zxlauncher.ui.motion.expressivePressScale
 import kotlinx.coroutines.launch
 
 @Keep
+@Immutable
 private data class QuickTileDescriptor(
     val serviceClass: Class<*>,
     @StringRes val labelRes: Int,
@@ -218,6 +224,8 @@ private fun QuickTileRow(
     supportsOneTapAdd: Boolean,
     onAddClick: () -> Unit,
 ) {
+    val view = LocalView.current
+    val addInteractionSource = remember { MutableInteractionSource() }
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -251,7 +259,12 @@ private fun QuickTileRow(
         if (supportsOneTapAdd) {
             Spacer(modifier = Modifier.width(12.dp))
             FilledTonalButton(
-                onClick = onAddClick,
+                onClick = {
+                    ZXHaptics.contextClick(view)
+                    onAddClick()
+                },
+                interactionSource = addInteractionSource,
+                modifier = Modifier.expressivePressScale(addInteractionSource),
                 contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
             ) {
                 Icon(

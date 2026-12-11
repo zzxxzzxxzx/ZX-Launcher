@@ -75,10 +75,9 @@ import com.zzxxzzxxzx.zxlauncher.tiles.QuickTilesSettingsScreen
 import com.zzxxzzxxzx.zxlauncher.tools.ZxToolsPreferences
 import com.zzxxzzxxzx.zxlauncher.tools.wellbeing.AppWellbeingPreferences
 import com.zzxxzzxxzx.zxlauncher.tools.wellbeing.WeeklyUsageReportScreen
+import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXMotionSpecs
+import com.zzxxzzxxzx.zxlauncher.ui.motion.rememberAnimatorDurationScale
 import com.zzxxzzxxzx.zxlauncher.widgets.ui.ZxWidgetsSettingsScreen
-import soup.compose.material.motion.animation.materialSharedAxisXIn
-import soup.compose.material.motion.animation.materialSharedAxisXOut
-import soup.compose.material.motion.animation.rememberSlideDistance
 
 inline fun <reified T> getDeepLink(route: T) where T : PreferenceRoute, T : PreferenceDeepLink = listOf(navDeepLink<T>(basePath = route.deepLink))
 
@@ -89,7 +88,7 @@ fun PreferenceNavigation(
     intent: Intent? = null,
 ) {
     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    val slideDistance = rememberSlideDistance()
+    val durationScale = rememberAnimatorDurationScale()
 
     LaunchedEffect(intent) {
         intent?.let { navController.handleDeepLink(it) }
@@ -99,14 +98,19 @@ fun PreferenceNavigation(
     NavHost(
         navController = navController,
         startDestination = startDestination,
-        enterTransition = { materialSharedAxisXIn(!isRtl, slideDistance) },
-        exitTransition = { materialSharedAxisXOut(!isRtl, slideDistance) },
-        popEnterTransition = { materialSharedAxisXIn(isRtl, slideDistance) },
-        popExitTransition = { materialSharedAxisXOut(isRtl, slideDistance) },
-        predictivePopEnterTransition = { materialSharedAxisXIn(isRtl, slideDistance) },
-        predictivePopExitTransition = { materialSharedAxisXOut(isRtl, slideDistance) },
+        enterTransition = { ZXMotionSpecs.sharedAxisXEnter(forward = !isRtl, durationScale = durationScale) },
+        exitTransition = { ZXMotionSpecs.sharedAxisXExit(forward = !isRtl, durationScale = durationScale) },
+        popEnterTransition = { ZXMotionSpecs.sharedAxisXEnter(forward = isRtl, durationScale = durationScale) },
+        popExitTransition = { ZXMotionSpecs.sharedAxisXExit(forward = isRtl, durationScale = durationScale) },
+        predictivePopEnterTransition = { ZXMotionSpecs.sharedAxisXEnter(forward = isRtl, durationScale = durationScale) },
+        predictivePopExitTransition = { ZXMotionSpecs.sharedAxisXExit(forward = isRtl, durationScale = durationScale) },
     ) {
-        composable<Root> {
+        composable<Root>(
+            deepLinks = listOf(
+                navDeepLink { uriPattern = "zxlauncher://settings" },
+                navDeepLink { uriPattern = "zxlauncher://settings/" },
+            ),
+        ) {
             val isExpandedScreen = LocalIsExpandedScreen.current
 
             PreferencesDashboard(

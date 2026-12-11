@@ -1,9 +1,11 @@
 package app.lawnchair.allapps.tabs
 
 import androidx.annotation.Keep
+import androidx.compose.runtime.Immutable
 import kotlinx.serialization.Serializable
 
 @Keep
+@Immutable
 @Serializable
 data class DrawerTab(
     val id: String,

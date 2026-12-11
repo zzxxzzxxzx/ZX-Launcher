@@ -475,6 +475,8 @@ private fun AppLimitEditorDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        shape = RoundedCornerShape(28.dp),
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
         icon = { Icon(Icons.Rounded.HourglassTop, contentDescription = null) },
         title = { Text(text = appLabel) },
         text = {
@@ -514,7 +516,7 @@ private fun AppLimitEditorDialog(
                         style = MaterialTheme.typography.bodyMedium,
                         modifier = Modifier.weight(1f),
                     )
-                    Switch(
+                    com.zzxxzzxxzx.zxlauncher.ui.m3.M3Switch(
                         checked = selectedFocus,
                         onCheckedChange = { selectedFocus = it },
                     )

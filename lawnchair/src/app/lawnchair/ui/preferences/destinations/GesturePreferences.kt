@@ -12,7 +12,11 @@ import androidx.compose.material.icons.rounded.TouchApp
 import androidx.compose.material.icons.rounded.Vibration
 import androidx.compose.material.icons.rounded.ViewCarousel
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import app.lawnchair.LawnchairApp
 import app.lawnchair.gestures.handlers.SleepMode
@@ -27,8 +31,9 @@ import app.lawnchair.ui.preferences.components.layout.PreferenceGroup
 import app.lawnchair.ui.preferences.components.layout.PreferenceLayout
 import app.lawnchair.ui.preferences.navigation.Quickstep
 import app.lawnchair.ui.preferences.navigation.ShakeActionSettings
-import com.android.launcher3.BuildConfig
 import com.android.launcher3.R
+import com.zzxxzzxxzx.zxlauncher.effects.ShakeActionType
+import com.zzxxzzxxzx.zxlauncher.effects.ZxEffectsStorage
 
 @Composable
 fun GesturePreferences(
@@ -86,15 +91,32 @@ fun GesturePreferences(
             )
         }
         val navController = LocalNavController.current
+        val context = LocalContext.current
+        LaunchedEffect(Unit) {
+            ZxEffectsStorage.ensureLoaded(context)
+        }
+        val effectsState by ZxEffectsStorage.state.collectAsState()
+        val shakeSummary = if (effectsState.shakeAction.enabled && effectsState.shakeAction.action != ShakeActionType.NONE) {
+            val actionLabel = when (effectsState.shakeAction.action) {
+                ShakeActionType.TOGGLE_FLASHLIGHT -> stringResource(R.string.zx_shake_action_flashlight)
+                ShakeActionType.OPEN_CAMERA -> stringResource(R.string.zx_shake_action_camera)
+                ShakeActionType.LOCK_SCREEN -> stringResource(R.string.zx_shake_action_lock_screen)
+                ShakeActionType.GO_TO_FIRST_HOME -> stringResource(R.string.zx_shake_action_first_home)
+                ShakeActionType.NONE -> stringResource(R.string.qs_tile_state_off)
+            }
+            "${stringResource(R.string.qs_tile_state_on)} • $actionLabel"
+        } else {
+            stringResource(R.string.qs_tile_state_off)
+        }
         PreferenceGroup(heading = stringResource(id = R.string.zx_shake_section)) {
             ClickablePreference(
                 label = stringResource(id = R.string.zx_shake_section),
-                subtitle = stringResource(id = R.string.zx_shake_enable_desc),
+                subtitle = shakeSummary,
                 icon = Icons.Rounded.Vibration,
                 onClick = { navController.navigate(ShakeActionSettings) },
             )
         }
-        if (LawnchairApp.isRecentsEnabled || BuildConfig.DEBUG) {
+        if (LawnchairApp.isRecentsEnabled) {
             PreferenceGroup(heading = stringResource(id = R.string.quickstep_label)) {
                 ClickablePreference(
                     label = stringResource(id = R.string.quickstep_label),

@@ -287,6 +287,8 @@ fun HiddenSpaceSettingsScreen(
         var codeText by remember(config.secretCode) { mutableStateOf(config.secretCode) }
         AlertDialog(
             onDismissRequest = { showSecretCodeDialog = false },
+            shape = RoundedCornerShape(28.dp),
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
             title = { Text(stringResource(R.string.zx_hidden_space_secret_code_edit_title)) },
             text = {
                 OutlinedTextField(
@@ -330,6 +332,7 @@ fun HiddenSpaceSettingsScreen(
             sheetState = pinSheetState,
             shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
             containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            dragHandle = { androidx.compose.material3.BottomSheetDefaults.DragHandle() },
         ) {
             Column(
                 modifier = Modifier
@@ -470,6 +473,8 @@ private fun AppMultiSelectDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        shape = RoundedCornerShape(28.dp),
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
         title = { Text(title) },
         text = {
             LazyColumn(
@@ -477,7 +482,11 @@ private fun AppMultiSelectDialog(
                     .fillMaxWidth()
                     .heightIn(max = 380.dp),
             ) {
-                items(allApps, key = { it.packageName }) { app ->
+                items(
+                    items = allApps,
+                    key = { it.packageName },
+                    contentType = { "hidden_space_app_item" },
+                ) { app ->
                     val checked = app.packageName in selectedPackages
                     Row(
                         modifier = Modifier

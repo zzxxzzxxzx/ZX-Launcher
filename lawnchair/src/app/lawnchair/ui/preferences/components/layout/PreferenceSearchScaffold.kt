@@ -46,6 +46,7 @@ import app.lawnchair.ui.theme.LawnchairTheme
 import app.lawnchair.ui.util.preview.PreviewLawnchair
 import com.zzxxzzxxzx.zxlauncher.ui.accessibility.highContrastBorderStroke
 import com.zzxxzzxxzx.zxlauncher.ui.m3.M3SettingsMaxWidth
+import com.zzxxzzxxzx.zxlauncher.ui.m3.SettingsBackButton
 
 @Composable
 fun PreferenceSearchScaffold(
@@ -112,9 +113,10 @@ private fun SearchBar(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.fillMaxWidth(),
         ) {
-            ClickableIcon(
-                imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+            SettingsBackButton(
                 onClick = { backDispatcher?.onBackPressed() },
+                containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                modifier = Modifier.padding(start = 8.dp, end = 4.dp),
             )
             Box(modifier = Modifier.weight(1f)) {
                 SearchTextField(

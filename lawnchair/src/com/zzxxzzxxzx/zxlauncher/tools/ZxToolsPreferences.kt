@@ -24,9 +24,11 @@ import app.lawnchair.ui.preferences.navigation.EdgeSidebarSettings
 import app.lawnchair.ui.preferences.navigation.QuickSettingsTiles
 import app.lawnchair.ui.preferences.navigation.WeeklyUsageReport
 import com.android.launcher3.R
+import com.zzxxzzxxzx.zxlauncher.sidebar.EdgeSidebarStorage
 import com.zzxxzzxxzx.zxlauncher.tools.booster.RamBoosterActivity
 import com.zzxxzzxxzx.zxlauncher.tools.power.SmartBatterySaverManager
 import com.zzxxzzxxzx.zxlauncher.tools.vault.SmartVaultActivity
+import com.zzxxzzxxzx.zxlauncher.tools.wellbeing.AppWellbeingStorage
 import com.zzxxzzxxzx.zxlauncher.ui.m3.M3GroupDivider
 import com.zzxxzzxxzx.zxlauncher.ui.m3.M3PreferenceGroup
 import com.zzxxzzxxzx.zxlauncher.ui.m3.M3PreferenceItem
@@ -43,10 +45,38 @@ fun ZxToolsPreferences(
     LaunchedEffect(Unit) {
         SmartBatterySaverManager.initialize(context)
         SmartBatterySaverManager.refreshState(context, resyncWidgets = false)
+        AppWellbeingStorage.ensureLoaded(context)
+        EdgeSidebarStorage.ensureLoaded(context)
     }
 
     val smartBatterySaverEnabled by SmartBatterySaverManager.enabled.collectAsState()
     val smartBatterySaverActive by SmartBatterySaverManager.isSavingActive.collectAsState()
+    val wellbeingState by AppWellbeingStorage.state.collectAsState()
+    val sidebarConfig by EdgeSidebarStorage.state.collectAsState()
+
+    val wellbeingSummary = when {
+        wellbeingState.focusModeEnabled -> stringResource(R.string.qs_tile_state_on)
+        wellbeingState.dailyLimitsMinutes.values.any { it > 0 } -> {
+            val limitedCount = wellbeingState.dailyLimitsMinutes.values.count { it > 0 }
+            context.resources.getQuantityString(R.plurals.apps_count, limitedCount, limitedCount)
+        }
+        else -> stringResource(R.string.zx_wellbeing_description)
+    }
+
+    val sidebarSummary = if (sidebarConfig.enabled) {
+        if (sidebarConfig.favoritePackages.isNotEmpty()) {
+            val favCount = context.resources.getQuantityString(
+                R.plurals.apps_count,
+                sidebarConfig.favoritePackages.size,
+                sidebarConfig.favoritePackages.size,
+            )
+            "${stringResource(R.string.qs_tile_state_on)} • $favCount"
+        } else {
+            stringResource(R.string.qs_tile_state_on)
+        }
+    } else {
+        stringResource(R.string.qs_tile_state_off)
+    }
 
     M3SettingsColumnScreen(
         title = stringResource(R.string.zx_tools_label),
@@ -58,8 +88,9 @@ fun ZxToolsPreferences(
         ) {
             M3PreferenceItem(
                 title = stringResource(R.string.zx_wellbeing_title),
-                summary = stringResource(R.string.zx_wellbeing_description),
+                summary = wellbeingSummary,
                 icon = Icons.Rounded.SelfImprovement,
+                emphasizedIcon = wellbeingState.focusModeEnabled,
                 onClick = { navController.navigate(AppWellbeing) },
             )
             M3GroupDivider(insetStart = 72.dp)
@@ -118,8 +149,9 @@ fun ZxToolsPreferences(
             M3GroupDivider(insetStart = 72.dp)
             M3PreferenceItem(
                 title = stringResource(R.string.zx_sidebar_title),
-                summary = stringResource(R.string.zx_sidebar_description),
+                summary = sidebarSummary,
                 icon = Icons.Rounded.Dock,
+                emphasizedIcon = sidebarConfig.enabled,
                 onClick = { navController.navigate(EdgeSidebarSettings) },
             )
             M3GroupDivider(insetStart = 72.dp)

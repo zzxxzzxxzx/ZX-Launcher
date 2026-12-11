@@ -28,16 +28,18 @@ class FocusModeTileService : TileService() {
     }
 
     private fun updateTileUi(enabled: Boolean) {
-        val tile = qsTile ?: return
-        tile.label = getString(R.string.qs_tile_focus_mode_label)
-        tile.icon = Icon.createWithResource(this, R.drawable.ic_qs_focus_mode)
-        tile.state = if (enabled) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            tile.subtitle = getString(
-                if (enabled) R.string.qs_tile_state_on else R.string.qs_tile_state_off,
-            )
+        runCatching {
+            val tile = qsTile ?: return
+            tile.label = getString(R.string.qs_tile_focus_mode_label)
+            tile.icon = Icon.createWithResource(this, R.drawable.ic_qs_focus_mode)
+            tile.state = if (enabled) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                tile.subtitle = getString(
+                    if (enabled) R.string.qs_tile_state_on else R.string.qs_tile_state_off,
+                )
+            }
+            tile.updateTile()
         }
-        tile.updateTile()
     }
 
     companion object {

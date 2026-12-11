@@ -193,34 +193,16 @@ fun NotificationVaultContent(
         }
 
         if (!hasNotificationAccess) {
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(14.dp),
-                color = MaterialTheme.colorScheme.errorContainer,
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(14.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                ) {
-                    Text(
-                        text = stringResource(R.string.zx_media_notify_permission_required),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onErrorContainer,
-                        modifier = Modifier.weight(1f),
-                    )
-                    TextButton(
-                        onClick = {
-                            ZXNotificationService.syncComponentState(context, true)
-                            ZXNotificationService.openNotificationAccessSettings(context)
-                        },
-                    ) {
-                        Text(stringResource(R.string.zx_media_notify_permission_grant_btn))
-                    }
-                }
-            }
+            com.zzxxzzxxzx.zxlauncher.ui.m3.M3PermissionBannerCard(
+                title = stringResource(R.string.zx_media_notify_permission_required),
+                description = stringResource(R.string.zx_media_notify_permission_desc),
+                actionLabel = stringResource(R.string.zx_media_notify_permission_grant_btn),
+                icon = Icons.Rounded.NotificationsOff,
+                onActionClick = {
+                    ZXNotificationService.syncComponentState(context, true)
+                    ZXNotificationService.openNotificationAccessSettings(context)
+                },
+            )
         }
 
         if (entries.isNotEmpty()) {
@@ -412,6 +394,8 @@ fun NotificationVaultContent(
     if (showClearAllDialog) {
         AlertDialog(
             onDismissRequest = { showClearAllDialog = false },
+            shape = RoundedCornerShape(28.dp),
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
             title = { Text(stringResource(R.string.zx_notif_vault_clear_all_title)) },
             text = { Text(stringResource(R.string.zx_notif_vault_clear_all_message)) },
             confirmButton = {

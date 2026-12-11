@@ -4,6 +4,7 @@ import android.app.job.JobParameters
 import android.app.job.JobService
 import android.os.PowerManager
 import androidx.annotation.Keep
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -31,17 +32,23 @@ class ZxWidgetUpdateJobService : JobService() {
             return false
         }
 
-        val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+        serviceScope?.cancel()
+        val scope = CoroutineScope(
+            SupervisorJob() + Dispatchers.IO + CoroutineExceptionHandler { _, _ -> },
+        )
         serviceScope = scope
         scope.launch {
-            runCatching {
-                WidgetUpdateScheduler.refreshAllWidgets(
-                    context = appContext,
-                    onlyAutoEligible = true,
-                    smartOnly = false,
-                )
+            try {
+                runCatching {
+                    WidgetUpdateScheduler.refreshAllWidgets(
+                        context = appContext,
+                        onlyAutoEligible = true,
+                        smartOnly = false,
+                    )
+                }
+            } finally {
+                runCatching { jobFinished(params, false) }
             }
-            jobFinished(params, false)
         }
         return true
     }

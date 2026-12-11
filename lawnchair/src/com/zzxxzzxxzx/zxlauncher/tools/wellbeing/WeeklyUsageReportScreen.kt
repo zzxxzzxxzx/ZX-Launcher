@@ -62,7 +62,7 @@ import app.lawnchair.ui.preferences.LocalIsExpandedScreen
 import app.lawnchair.ui.preferences.components.layout.PreferenceLazyColumn
 import app.lawnchair.ui.preferences.components.layout.PreferenceScaffold
 import com.android.launcher3.R
-import com.google.accompanist.drawablepainter.rememberDrawablePainter
+import com.zzxxzzxxzx.zxlauncher.ui.cache.rememberCachedAppIcon
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -183,45 +183,14 @@ fun WeeklyUsageReportScreen(
 private fun UsageInsightsPermissionCard(
     onGrantClick: () -> Unit,
 ) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.errorContainer,
-        ),
-        shape = RoundedCornerShape(20.dp),
-    ) {
-        Column(
-            modifier = Modifier.padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.Warning,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onErrorContainer,
-                )
-                Text(
-                    text = stringResource(R.string.zx_wellbeing_permission_missing_title),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onErrorContainer,
-                )
-            }
-            Text(
-                text = stringResource(R.string.zx_usage_insights_permission_desc),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onErrorContainer,
-            )
-            Button(onClick = onGrantClick) {
-                Text(stringResource(R.string.zx_wellbeing_grant_permission))
-            }
-        }
-    }
+    com.zzxxzzxxzx.zxlauncher.ui.m3.M3PermissionBannerCard(
+        title = stringResource(R.string.zx_wellbeing_permission_missing_title),
+        description = stringResource(R.string.zx_usage_insights_permission_desc),
+        actionLabel = stringResource(R.string.zx_wellbeing_grant_permission),
+        icon = Icons.Rounded.Warning,
+        onActionClick = onGrantClick,
+        modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+    )
 }
 
 @Composable
@@ -506,11 +475,10 @@ private fun TopWeeklyAppsCard(
                 )
             } else {
                 topApps.forEachIndexed { index, app ->
-                    val iconDrawable: Drawable? = remember(app.packageName) {
-                        runCatching {
-                            context.packageManager.getApplicationIcon(app.packageName)
-                        }.getOrNull()
-                    }
+                    val iconBitmap = rememberCachedAppIcon(
+                        packageName = app.packageName,
+                        sizeDp = 36.dp,
+                    )
                     val sharePct = if (totalWeekMs > 0L) {
                         ((app.totalTimeMs * 100L) / totalWeekMs).toInt().coerceIn(0, 100)
                     } else {
@@ -523,9 +491,9 @@ private fun TopWeeklyAppsCard(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        if (iconDrawable != null) {
+                        if (iconBitmap != null) {
                             Image(
-                                painter = rememberDrawablePainter(drawable = iconDrawable),
+                                bitmap = iconBitmap,
                                 contentDescription = app.appLabel,
                                 modifier = Modifier
                                     .size(36.dp)

@@ -13,6 +13,7 @@ import androidx.annotation.Keep
 import androidx.core.content.ContextCompat
 import app.lawnchair.widget.zxglance.ZxMinimalGlanceProvider
 import com.zzxxzzxxzx.zxlauncher.tools.power.SmartBatterySaverManager
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -29,7 +30,9 @@ object WidgetUpdateScheduler {
 
     const val JOB_ID_PERIODIC_REFRESH = 74081
 
-    private val ioScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val ioScope = CoroutineScope(
+        SupervisorJob() + Dispatchers.IO + CoroutineExceptionHandler { _, _ -> },
+    )
 
     @Volatile
     private var dynamicReceiver: BroadcastReceiver? = null

@@ -1,12 +1,17 @@
 package com.zzxxzzxxzx.zxlauncher.tools.booster
 
 import android.app.Activity
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.annotation.Keep
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -52,14 +57,23 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import app.lawnchair.ui.theme.LawnchairTheme
 import com.android.launcher3.R
+import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXHaptics
+import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXMotionSpecs
+import com.zzxxzzxxzx.zxlauncher.ui.motion.expressivePressScale
+import com.zzxxzzxxzx.zxlauncher.ui.motion.rememberAnimatorDurationScale
+import com.zzxxzzxxzx.zxlauncher.ui.motion.rememberExpressiveMotionEnabled
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -67,13 +81,64 @@ import kotlinx.coroutines.withContext
 @Keep
 class RamBoosterActivity : ComponentActivity() {
 
+    private var screenOffReceiverRegistered = false
+    private val screenOffReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            if (intent?.action == Intent.ACTION_SCREEN_OFF && !isFinishing) {
+                finish()
+                disableSystemTransition()
+            }
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        disableSystemTransition()
+        registerScreenOffReceiver()
 
         setContent {
             LawnchairTheme {
-                RamBoosterPopup(onDismiss = { finish() })
+                RamBoosterPopup(
+                    onDismiss = {
+                        finish()
+                        disableSystemTransition()
+                    },
+                )
             }
+        }
+    }
+
+    override fun onDestroy() {
+        unregisterScreenOffReceiver()
+        super.onDestroy()
+    }
+
+    private fun registerScreenOffReceiver() {
+        if (screenOffReceiverRegistered) return
+        runCatching {
+            ContextCompat.registerReceiver(
+                this,
+                screenOffReceiver,
+                IntentFilter(Intent.ACTION_SCREEN_OFF),
+                ContextCompat.RECEIVER_NOT_EXPORTED,
+            )
+            screenOffReceiverRegistered = true
+        }
+    }
+
+    private fun unregisterScreenOffReceiver() {
+        if (!screenOffReceiverRegistered) return
+        runCatching { unregisterReceiver(screenOffReceiver) }
+        screenOffReceiverRegistered = false
+    }
+
+    private fun disableSystemTransition() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+            overrideActivityTransition(OVERRIDE_TRANSITION_OPEN, 0, 0)
+            overrideActivityTransition(OVERRIDE_TRANSITION_CLOSE, 0, 0)
+        } else {
+            @Suppress("DEPRECATION")
+            overridePendingTransition(0, 0)
         }
     }
 
@@ -97,7 +162,11 @@ private fun RamBoosterPopup(
     onDismiss: () -> Unit,
 ) {
     val context = LocalContext.current
+    val view = LocalView.current
     val coroutineScope = rememberCoroutineScope()
+    val expressiveEnabled = rememberExpressiveMotionEnabled()
+    val durationScale = rememberAnimatorDurationScale()
+    val scrimColor = MaterialTheme.colorScheme.scrim
 
     var snapshot by remember {
         mutableStateOf(
@@ -116,6 +185,40 @@ private fun RamBoosterPopup(
     }
     var isBoosting by remember { mutableStateOf(false) }
     var lastBoostResult by remember { mutableStateOf<RamBoostResult?>(null) }
+    var isDismissing by remember { mutableStateOf(false) }
+
+    val openProgress = remember { Animatable(0f) }
+
+    fun dismissAnimated() {
+        if (isDismissing) return
+        isDismissing = true
+        coroutineScope.launch {
+            if (expressiveEnabled && durationScale > 0f) {
+                openProgress.animateTo(
+                    targetValue = 0f,
+                    animationSpec = ZXMotionSpecs.fastEffects(durationScale = durationScale),
+                )
+            } else {
+                openProgress.snapTo(0f)
+            }
+            onDismiss()
+        }
+    }
+
+    BackHandler(enabled = !isDismissing) {
+        dismissAnimated()
+    }
+
+    LaunchedEffect(expressiveEnabled, durationScale) {
+        if (expressiveEnabled && durationScale > 0f) {
+            openProgress.animateTo(
+                targetValue = 1f,
+                animationSpec = ZXMotionSpecs.defaultSpatial(durationScale = durationScale),
+            )
+        } else {
+            openProgress.snapTo(1f)
+        }
+    }
 
     // On-demand snapshot capture only (zero background polling loop)
     LaunchedEffect(Unit) {
@@ -126,21 +229,26 @@ private fun RamBoosterPopup(
 
     val animatedRam by animateFloatAsState(
         targetValue = snapshot.ramUsageFraction,
+        animationSpec = ZXMotionSpecs.defaultSpatialSpec(expressiveEnabled, durationScale),
         label = "ram_fraction",
     )
     val animatedStorage by animateFloatAsState(
         targetValue = snapshot.storageUsageFraction,
+        animationSpec = ZXMotionSpecs.defaultSpatialSpec(expressiveEnabled, durationScale),
         label = "storage_fraction",
     )
 
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.scrim.copy(alpha = 0.52f))
+            .drawBehind {
+                val progress = openProgress.value.coerceIn(0f, 1f)
+                drawRect(scrimColor.copy(alpha = 0.52f * progress))
+            }
             .clickable(
                 indication = null,
                 interactionSource = remember { MutableInteractionSource() },
-                onClick = onDismiss,
+                onClick = { dismissAnimated() },
             )
             .padding(horizontal = 16.dp, vertical = 20.dp),
         contentAlignment = Alignment.Center,
@@ -149,6 +257,14 @@ private fun RamBoosterPopup(
             modifier = Modifier
                 .widthIn(max = 520.dp)
                 .fillMaxWidth()
+                .graphicsLayer {
+                    val p = openProgress.value
+                    val clampedAlpha = p.coerceIn(0f, 1f)
+                    val s = 0.92f + 0.08f * p
+                    scaleX = s
+                    scaleY = s
+                    alpha = clampedAlpha
+                }
                 .clickable(
                     indication = null,
                     interactionSource = remember { MutableInteractionSource() },
@@ -214,7 +330,7 @@ private fun RamBoosterPopup(
                         )
                     }
                     Spacer(modifier = Modifier.width(6.dp))
-                    FilledTonalIconButton(onClick = onDismiss) {
+                    FilledTonalIconButton(onClick = { dismissAnimated() }) {
                         Icon(
                             imageVector = Icons.Rounded.Close,
                             contentDescription = stringResource(android.R.string.cancel),
@@ -314,9 +430,11 @@ private fun RamBoosterPopup(
                     }
                 }
 
+                val boostInteractionSource = remember { MutableInteractionSource() }
                 Button(
                     onClick = {
                         if (isBoosting) return@Button
+                        ZXHaptics.contextClick(view)
                         isBoosting = true
                         coroutineScope.launch {
                             val result = withContext(Dispatchers.IO) {
@@ -325,12 +443,18 @@ private fun RamBoosterPopup(
                             snapshot = result.afterSnapshot
                             lastBoostResult = result
                             isBoosting = false
+                            ZXHaptics.confirm(view)
                         }
                     },
                     enabled = !isBoosting,
+                    interactionSource = boostInteractionSource,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(52.dp),
+                        .height(52.dp)
+                        .expressivePressScale(
+                            interactionSource = boostInteractionSource,
+                            enabled = expressiveEnabled,
+                        ),
                     shape = CircleShape,
                 ) {
                     if (isBoosting) {

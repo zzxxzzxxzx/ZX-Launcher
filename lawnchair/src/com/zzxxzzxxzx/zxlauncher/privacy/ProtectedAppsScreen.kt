@@ -84,6 +84,7 @@ import com.android.launcher3.R
 import com.zzxxzzxxzx.zxlauncher.media_notify.MediaNotifyStorage
 import com.zzxxzzxxzx.zxlauncher.media_notify.ZXNotificationService
 import com.zzxxzzxxzx.zxlauncher.ui.accessibility.highContrastBorderStroke
+import com.zzxxzzxxzx.zxlauncher.ui.cache.rememberCachedAppIcon
 import com.zzxxzzxxzx.zxlauncher.ui.m3.M3CapsuleSearchBar
 import com.zzxxzzxxzx.zxlauncher.ui.m3.M3ExpressiveCard
 import com.zzxxzzxxzx.zxlauncher.ui.m3.M3GroupDivider
@@ -473,6 +474,7 @@ fun ProtectedAppsScreen(
             sheetState = sheetState,
             shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
             containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+            dragHandle = { androidx.compose.material3.BottomSheetDefaults.DragHandle() },
         ) {
             Column(
                 modifier = Modifier
@@ -487,9 +489,11 @@ fun ProtectedAppsScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    val iconBitmap = remember(sheetApp.packageName) {
-                        runCatching { sheetApp.icon?.toBitmap(96, 96)?.asImageBitmap() }.getOrNull()
-                    }
+                    val iconBitmap = rememberCachedAppIcon(
+                        packageName = sheetApp.packageName,
+                        drawable = sheetApp.icon,
+                        sizeDp = 44.dp,
+                    )
                     if (iconBitmap != null) {
                         Image(
                             bitmap = iconBitmap,
@@ -629,9 +633,11 @@ private fun ProtectedAppRow(
     isNotifArchived: Boolean,
     onClick: () -> Unit,
 ) {
-    val iconBitmap = remember(app.packageName) {
-        runCatching { app.icon?.toBitmap(96, 96)?.asImageBitmap() }.getOrNull()
-    }
+    val iconBitmap = rememberCachedAppIcon(
+        packageName = app.packageName,
+        drawable = app.icon,
+        sizeDp = 40.dp,
+    )
     val activeCount = listOf(isLocked, isHidden, isNotifArchived).count { it }
 
     Row(

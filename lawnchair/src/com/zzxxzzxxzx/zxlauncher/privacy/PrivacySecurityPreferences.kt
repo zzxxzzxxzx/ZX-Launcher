@@ -90,7 +90,15 @@ fun PrivacySecurityPreferences(
             M3GroupDivider(insetStart = 72.dp)
             M3PreferenceItem(
                 title = stringResource(id = R.string.protected_apps_secret_decoy_title),
-                summary = stringResource(id = R.string.zx_hidden_space_description),
+                summary = if (hiddenSpaceConfig.hiddenPackages.isNotEmpty()) {
+                    resources.getQuantityString(
+                        R.plurals.apps_count,
+                        hiddenSpaceConfig.hiddenPackages.size,
+                        hiddenSpaceConfig.hiddenPackages.size,
+                    )
+                } else {
+                    stringResource(id = R.string.zx_hidden_space_description)
+                },
                 icon = Icons.Rounded.Key,
                 onClick = { navController.navigate(HiddenSpaceSettings) },
             )
@@ -106,7 +114,11 @@ fun PrivacySecurityPreferences(
         M3PreferenceGroup(heading = stringResource(id = R.string.privacy_security_apps_section)) {
             M3PreferenceItem(
                 title = stringResource(id = R.string.app_lock_label),
-                summary = stringResource(id = R.string.app_lock_description),
+                summary = if (lockedApps.isNotEmpty()) {
+                    resources.getQuantityString(R.plurals.apps_count, lockedApps.size, lockedApps.size)
+                } else {
+                    stringResource(id = R.string.app_lock_description)
+                },
                 icon = Icons.Rounded.Lock,
                 onClick = { navController.navigate(AppLock) },
             )
@@ -124,7 +136,11 @@ fun PrivacySecurityPreferences(
             M3GroupDivider(insetStart = 72.dp)
             M3PreferenceItem(
                 title = stringResource(id = R.string.zx_media_notify_title),
-                summary = stringResource(id = R.string.zx_media_notify_description),
+                summary = if (mediaNotifyState.settings.notificationVaultEnabled) {
+                    stringResource(id = R.string.qs_tile_state_on)
+                } else {
+                    stringResource(id = R.string.zx_media_notify_description)
+                },
                 icon = Icons.Rounded.Notifications,
                 onClick = { navController.navigate(MediaNotifySettings) },
             )

@@ -106,6 +106,7 @@ class ZxWidgetConfigureActivity : ComponentActivity() {
                     globalInterval = globalInterval,
                     selectedOverride = selectedOverride,
                     onSelectOverride = { selectedOverride = it },
+                    onCancel = { finish() },
                     onSave = { opacity, intervalOverride ->
                         scope.launch {
                             ZxWidgetPreferences.saveBgOpacity(
@@ -145,11 +146,13 @@ private fun ZxWidgetConfigureScreen(
     globalInterval: WidgetRefreshInterval,
     selectedOverride: WidgetRefreshInterval?,
     onSelectOverride: (WidgetRefreshInterval?) -> Unit,
+    onCancel: () -> Unit,
     onSave: (Float, WidgetRefreshInterval?) -> Unit,
 ) {
     var bgOpacity by remember { mutableFloatStateOf(initialOpacity) }
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
         topBar = {
             TopAppBar(
                 title = {
@@ -158,6 +161,16 @@ private fun ZxWidgetConfigureScreen(
                         style = MaterialTheme.typography.titleLarge,
                     )
                 },
+                navigationIcon = {
+                    com.zzxxzzxxzx.zxlauncher.ui.m3.SettingsBackButton(
+                        onClick = onCancel,
+                        modifier = Modifier.padding(start = 8.dp),
+                    )
+                },
+                colors = androidx.compose.material3.TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+                    scrolledContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                ),
             )
         },
         bottomBar = {

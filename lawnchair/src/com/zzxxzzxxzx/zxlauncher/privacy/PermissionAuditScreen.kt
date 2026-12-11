@@ -77,6 +77,7 @@ import app.lawnchair.ui.preferences.LocalIsExpandedScreen
 import app.lawnchair.ui.preferences.components.layout.PreferenceLayout
 import com.android.launcher3.R
 import com.zzxxzzxxzx.zxlauncher.ui.accessibility.highContrastBorderStroke
+import com.zzxxzzxxzx.zxlauncher.ui.cache.rememberCachedAppIcon
 import com.zzxxzzxxzx.zxlauncher.ui.accessibility.rememberIsHighContrastEnabled
 import com.zzxxzzxxzx.zxlauncher.ui.accessibility.rememberIsLargeFontScale
 import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXHaptics
@@ -460,9 +461,11 @@ private fun AuditedAppRow(
     onAddToProtected: () -> Unit,
     onManagePermissions: () -> Unit,
 ) {
-    val iconBitmap = remember(app.packageName) {
-        runCatching { app.icon?.toBitmap(96, 96)?.asImageBitmap() }.getOrNull()
-    }
+    val iconBitmap = rememberCachedAppIcon(
+        packageName = app.packageName,
+        drawable = app.icon,
+        sizeDp = 40.dp,
+    )
 
     Surface(
         modifier = Modifier.fillMaxWidth(),

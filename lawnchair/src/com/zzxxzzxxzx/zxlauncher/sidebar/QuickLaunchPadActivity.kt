@@ -29,6 +29,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
@@ -38,9 +39,11 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
+import com.zzxxzzxxzx.zxlauncher.ui.cache.rememberCachedAppIcon
 import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXHaptics
 import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXMotionSpecs
 import com.zzxxzzxxzx.zxlauncher.ui.motion.expressivePressScale
+import com.zzxxzzxxzx.zxlauncher.ui.motion.rememberAnimatorDurationScale
 import com.zzxxzzxxzx.zxlauncher.ui.motion.rememberExpressiveMotionEnabled
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -257,11 +260,13 @@ private fun QuickLaunchPadOverlay(
     val density = LocalDensity.current
     val scope = rememberCoroutineScope()
     val expressiveEnabled = rememberExpressiveMotionEnabled()
+    val durationScale = rememberAnimatorDurationScale()
+    val scrimColor = MaterialTheme.colorScheme.scrim
     val batterySavingFlow by SmartBatterySaverManager.isSavingActive.collectAsState()
     val isLowPowerMode = remember(batterySavingFlow) {
         batterySavingFlow || SmartBatterySaverManager.isPowerSavingActive(context)
     }
-    val useFullSpringMotion = expressiveEnabled && !isLowPowerMode
+    val useFullSpringMotion = expressiveEnabled && !isLowPowerMode && durationScale > 0f
     val config by EdgeSidebarStorage.state.collectAsState()
     val hiddenConfig by HiddenSpaceStorage.state.collectAsState()
     val favoriteApps by produceState(initialValue = emptyList<InstalledAppItem>(), config.favoritePackages, hiddenConfig) {
@@ -281,11 +286,8 @@ private fun QuickLaunchPadOverlay(
     val drawerOffsetX = remember(isLeft) { Animatable(if (isLowPowerMode) 0f else closedOffsetPx) }
     val simpleFadeAlpha = remember { Animatable(0f) }
 
-    val drawerSpringSpec = remember {
-        spring<Float>(
-            dampingRatio = Spring.DampingRatioLowBouncy,
-            stiffness = Spring.StiffnessMediumLow,
-        )
+    val drawerSpringSpec = remember(durationScale) {
+        ZXMotionSpecs.defaultSpatial<Float>(durationScale = durationScale)
     }
 
     fun dismissWithSpring(exitVelocityPxPerSec: Float = 0f) {
@@ -363,19 +365,19 @@ private fun QuickLaunchPadOverlay(
         Alignment.CenterEnd
     }
 
-    val openProgress = if (isLowPowerMode) {
-        simpleFadeAlpha.value.coerceIn(0f, 1f)
-    } else {
-        (1f - (abs(drawerOffsetX.value) / travelDistancePx)).coerceIn(0f, 1f)
-    }
-    val scrimAlpha = 0.30f * openProgress
-
     val parentLayoutDirection = LocalLayoutDirection.current
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.scrim.copy(alpha = scrimAlpha))
+            .drawBehind {
+                val progress = if (isLowPowerMode) {
+                    simpleFadeAlpha.value.coerceIn(0f, 1f)
+                } else {
+                    (1f - (abs(drawerOffsetX.value) / travelDistancePx)).coerceIn(0f, 1f)
+                }
+                drawRect(scrimColor.copy(alpha = 0.30f * progress))
+            }
             .clickable(
                 indication = null,
                 interactionSource = remember { MutableInteractionSource() },
@@ -390,11 +392,13 @@ private fun QuickLaunchPadOverlay(
             modifier = Modifier
                 .width(232.dp)
                 .graphicsLayer {
-                    translationX = drawerOffsetX.value
+                    val currentOffset = drawerOffsetX.value
+                    translationX = currentOffset
                     alpha = if (isLowPowerMode) {
                         simpleFadeAlpha.value.coerceIn(0f, 1f)
                     } else {
-                        (0.25f + 0.75f * openProgress).coerceIn(0f, 1f)
+                        val progress = (1f - (abs(currentOffset) / travelDistancePx)).coerceIn(0f, 1f)
+                        (0.25f + 0.75f * progress).coerceIn(0f, 1f)
                     }
                 }
                 .pointerInput(isLeft, useFullSpringMotion) {
@@ -778,9 +782,11 @@ private fun SidebarAppButton(
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
-    val bitmap = remember(app.packageName) {
-        runCatching { app.icon?.toBitmap(96, 96)?.asImageBitmap() }.getOrNull()
-    }
+    val bitmap = rememberCachedAppIcon(
+        packageName = app.packageName,
+        drawable = app.icon,
+        sizeDp = 40.dp,
+    )
     val interactionSource = remember { MutableInteractionSource() }
 
     Surface(

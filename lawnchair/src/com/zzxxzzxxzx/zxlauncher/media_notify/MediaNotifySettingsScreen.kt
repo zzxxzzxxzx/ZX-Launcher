@@ -141,16 +141,20 @@ private fun NotificationAccessStatusCard(
     onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val containerColor = if (granted) {
-        MaterialTheme.colorScheme.secondaryContainer
-    } else {
-        MaterialTheme.colorScheme.errorContainer
+    if (!granted) {
+        com.zzxxzzxxzx.zxlauncher.ui.m3.M3PermissionBannerCard(
+            title = stringResource(R.string.zx_media_notify_permission_required),
+            description = stringResource(R.string.zx_media_notify_permission_desc),
+            actionLabel = stringResource(R.string.zx_media_notify_permission_grant_btn),
+            icon = Icons.Rounded.NotificationsActive,
+            onActionClick = onOpenSettings,
+            modifier = modifier,
+        )
+        return
     }
-    val contentColor = if (granted) {
-        MaterialTheme.colorScheme.onSecondaryContainer
-    } else {
-        MaterialTheme.colorScheme.onErrorContainer
-    }
+
+    val containerColor = MaterialTheme.colorScheme.secondaryContainer
+    val contentColor = MaterialTheme.colorScheme.onSecondaryContainer
 
     Surface(
         modifier = modifier,
@@ -167,19 +171,13 @@ private fun NotificationAccessStatusCard(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 Icon(
-                    imageVector = if (granted) Icons.Rounded.CheckCircle else Icons.Rounded.NotificationsActive,
+                    imageVector = Icons.Rounded.CheckCircle,
                     contentDescription = null,
                     tint = contentColor,
                     modifier = Modifier.size(22.dp),
                 )
                 Text(
-                    text = stringResource(
-                        if (granted) {
-                            R.string.zx_media_notify_permission_granted
-                        } else {
-                            R.string.zx_media_notify_permission_required
-                        },
-                    ),
+                    text = stringResource(R.string.zx_media_notify_permission_granted),
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
                     color = contentColor,
@@ -191,15 +189,6 @@ private fun NotificationAccessStatusCard(
                 style = MaterialTheme.typography.bodySmall,
                 color = contentColor,
             )
-            if (!granted) {
-                Spacer(modifier = Modifier.height(12.dp))
-                FilledTonalButton(
-                    onClick = onOpenSettings,
-                    shape = RoundedCornerShape(12.dp),
-                ) {
-                    Text(stringResource(R.string.zx_media_notify_permission_grant_btn))
-                }
-            }
         }
     }
 }
@@ -232,7 +221,7 @@ private fun MediaNotifySwitchRow(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        Switch(
+        com.zzxxzzxxzx.zxlauncher.ui.m3.M3Switch(
             checked = checked,
             onCheckedChange = onCheckedChange,
         )

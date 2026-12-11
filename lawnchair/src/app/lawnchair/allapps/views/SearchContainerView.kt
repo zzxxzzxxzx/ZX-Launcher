@@ -41,6 +41,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.ComposeView
@@ -55,6 +59,7 @@ import androidx.compose.ui.unit.dp
 import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXHaptics
 import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXMotionSpecs
 import com.zzxxzzxxzx.zxlauncher.ui.motion.expressivePressScale
+import com.zzxxzzxxzx.zxlauncher.ui.motion.rememberAnimatorDurationScale
 import com.zzxxzzxxzx.zxlauncher.ui.motion.rememberExpressiveMotionEnabled
 import com.zzxxzzxxzx.zxlauncher.webapps.WebAppDrawerStrip
 import com.zzxxzzxxzx.zxlauncher.webapps.WebAppRepository
@@ -831,19 +836,28 @@ private fun DrawerTabBarContent(
 ) {
     val scrollState = rememberScrollState()
     val view = LocalView.current
-    val density = LocalDensity.current
     val expressiveEnabled = rememberExpressiveMotionEnabled()
+    val durationScale = rememberAnimatorDurationScale()
+    val pillColor = MaterialTheme.colorScheme.secondaryContainer
     val chipMetrics = remember { mutableStateMapOf<String, TabChipMetrics>() }
     val selectedMetrics = chipMetrics[selectedTabId]
 
-    val pillX by animateFloatAsState(
+    val pillXState = animateFloatAsState(
         targetValue = selectedMetrics?.xPx ?: 0f,
-        animationSpec = if (expressiveEnabled) ZXMotionSpecs.tabPillSpring() else snap(),
+        animationSpec = if (expressiveEnabled && durationScale > 0f) {
+            ZXMotionSpecs.tabPillSpring(durationScale = durationScale)
+        } else {
+            snap()
+        },
         label = "drawer_tab_pill_x",
     )
-    val pillWidthPx by animateFloatAsState(
+    val pillWidthState = animateFloatAsState(
         targetValue = (selectedMetrics?.widthPx ?: 0).toFloat(),
-        animationSpec = if (expressiveEnabled) ZXMotionSpecs.tabPillSpring() else snap(),
+        animationSpec = if (expressiveEnabled && durationScale > 0f) {
+            ZXMotionSpecs.tabPillSpring(durationScale = durationScale)
+        } else {
+            snap()
+        },
         label = "drawer_tab_pill_width",
     )
 
@@ -861,18 +875,22 @@ private fun DrawerTabBarContent(
             Box(
                 modifier = Modifier
                     .horizontalScroll(scrollState)
-                    .padding(horizontal = 6.dp, vertical = 4.dp),
+                    .padding(horizontal = 6.dp, vertical = 4.dp)
+                    .drawBehind {
+                        val metrics = selectedMetrics ?: return@drawBehind
+                        val w = pillWidthState.value
+                        val h = metrics.heightPx.toFloat()
+                        if (w > 0f && h > 0f) {
+                            val corner = h / 2f
+                            drawRoundRect(
+                                color = pillColor,
+                                topLeft = Offset(pillXState.value, 0f),
+                                size = Size(w, h),
+                                cornerRadius = CornerRadius(corner, corner),
+                            )
+                        }
+                    },
             ) {
-                if (selectedMetrics != null && pillWidthPx > 0f) {
-                    Box(
-                        modifier = Modifier
-                            .offset { IntOffset(pillX.roundToInt(), 0) }
-                            .width(with(density) { pillWidthPx.toDp() })
-                            .height(with(density) { selectedMetrics.heightPx.toDp() })
-                            .clip(RoundedCornerShape(50))
-                            .background(MaterialTheme.colorScheme.secondaryContainer),
-                    )
-                }
 
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),

@@ -18,19 +18,21 @@ class RamBoosterTileService : TileService() {
 
     override fun onStartListening() {
         super.onStartListening()
-        val tile = qsTile ?: return
-        tile.label = getString(R.string.qs_tile_ram_booster_label)
-        tile.icon = Icon.createWithResource(this, R.drawable.ic_qs_ram_booster)
-        tile.state = Tile.STATE_INACTIVE
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            val availBytes = readAvailableRamBytes()
-            tile.subtitle = if (availBytes > 0L) {
-                getString(R.string.qs_tile_ram_booster_subtitle, formatRamSize(availBytes))
-            } else {
-                getString(R.string.qs_tile_ram_booster_subtitle_fallback)
+        runCatching {
+            val tile = qsTile ?: return
+            tile.label = getString(R.string.qs_tile_ram_booster_label)
+            tile.icon = Icon.createWithResource(this, R.drawable.ic_qs_ram_booster)
+            tile.state = Tile.STATE_INACTIVE
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                val availBytes = readAvailableRamBytes()
+                tile.subtitle = if (availBytes > 0L) {
+                    getString(R.string.qs_tile_ram_booster_subtitle, formatRamSize(availBytes))
+                } else {
+                    getString(R.string.qs_tile_ram_booster_subtitle_fallback)
+                }
             }
+            tile.updateTile()
         }
-        tile.updateTile()
     }
 
     override fun onClick() {

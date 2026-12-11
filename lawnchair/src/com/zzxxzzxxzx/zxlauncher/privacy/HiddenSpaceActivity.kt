@@ -41,14 +41,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.Fingerprint
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -87,6 +85,7 @@ import app.lawnchair.applock.AppLockAuthActivity
 import app.lawnchair.applock.AppLockManager
 import app.lawnchair.ui.theme.LawnchairTheme
 import com.android.launcher3.R
+import com.zzxxzzxxzx.zxlauncher.ui.cache.rememberCachedAppIcon
 import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXHaptics
 import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXMotionSpecs
 import com.zzxxzzxxzx.zxlauncher.ui.motion.expressivePressScale
@@ -190,27 +189,24 @@ private fun HiddenSpaceRoot(
         modifier = Modifier
             .fillMaxSize()
             .systemBarsPadding(),
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
         topBar = {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 8.dp, vertical = 10.dp),
+                    .padding(horizontal = 16.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                IconButton(onClick = onClose) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                        contentDescription = stringResource(android.R.string.cancel),
-                        tint = MaterialTheme.colorScheme.onBackground,
-                    )
-                }
+                com.zzxxzzxxzx.zxlauncher.ui.m3.SettingsBackButton(
+                    onClick = onClose,
+                    contentDescription = stringResource(android.R.string.cancel),
+                )
                 Text(
                     text = stringResource(R.string.zx_hidden_space_title),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onBackground,
+                    color = MaterialTheme.colorScheme.onSurface,
                 )
             }
         },
@@ -459,9 +455,11 @@ private fun HiddenSpaceAppTile(
     app: InstalledAppItem,
     onClick: () -> Unit,
 ) {
-    val iconBitmap = remember(app.packageName) {
-        runCatching { app.icon?.toBitmap(128, 128)?.asImageBitmap() }.getOrNull()
-    }
+    val iconBitmap = rememberCachedAppIcon(
+        packageName = app.packageName,
+        drawable = app.icon,
+        sizeDp = 52.dp,
+    )
     val interactionSource = remember { MutableInteractionSource() }
 
     Column(

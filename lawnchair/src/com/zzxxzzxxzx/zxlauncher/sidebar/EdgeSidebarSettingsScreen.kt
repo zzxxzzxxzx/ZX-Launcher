@@ -15,6 +15,7 @@ import androidx.compose.material.icons.rounded.Dock
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -23,8 +24,11 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -141,21 +145,40 @@ fun EdgeSidebarSettingsScreen(
     }
 
     if (showFavoritePicker) {
-        val allApps = remember {
-            HiddenSpaceStorage.loadLaunchableApps(context)
-                .filterNot { HiddenSpaceStorage.isHiddenPackage(context, it.packageName) }
+        val allApps by produceState<List<com.zzxxzzxxzx.zxlauncher.privacy.InstalledAppItem>?>(initialValue = null, showFavoritePicker) {
+            value = withContext(Dispatchers.IO) {
+                HiddenSpaceStorage.loadLaunchableApps(context)
+                    .filterNot { HiddenSpaceStorage.isHiddenPackage(context, it.packageName) }
+            }
         }
 
         AlertDialog(
             onDismissRequest = { showFavoritePicker = false },
+            shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp),
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
             title = { Text(stringResource(R.string.zx_sidebar_pick_favorites_title)) },
             text = {
+                val loadedApps = allApps
+                if (loadedApps == null) {
+                    androidx.compose.foundation.layout.Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 120.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        CircularProgressIndicator()
+                    }
+                } else {
                 LazyColumn(
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(max = 380.dp),
                 ) {
-                    items(allApps, key = { it.packageName }) { app ->
+                    items(
+                        items = loadedApps,
+                        key = { it.packageName },
+                        contentType = { "sidebar_favorite_app" },
+                    ) { app ->
                         val checked = app.packageName in config.favoritePackages
                         Row(
                             modifier = Modifier
@@ -203,6 +226,7 @@ fun EdgeSidebarSettingsScreen(
                             )
                         }
                     }
+                }
                 }
             },
             confirmButton = {

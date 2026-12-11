@@ -5,6 +5,7 @@ import androidx.annotation.Keep
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,6 +28,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -45,6 +47,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zzxxzzxxzx.zxlauncher.ui.accessibility.highContrastBorderStroke
 import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXHaptics
+import com.zzxxzzxxzx.zxlauncher.ui.motion.expressivePressScale
 
 /**
  * Grouped Expressive Material 3 Card container for settings items.
@@ -208,6 +211,7 @@ fun M3PreferenceItem(
     onClick: (() -> Unit)? = null,
 ) {
     val view = LocalView.current
+    val interactionSource = remember { MutableInteractionSource() }
     val rowBg = if (selected) {
         MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.55f)
     } else {
@@ -215,10 +219,16 @@ fun M3PreferenceItem(
     }
 
     val clickableModifier = if (onClick != null && enabled) {
-        Modifier.clickable(role = Role.Button) {
-            ZXHaptics.contextClick(view)
-            onClick()
-        }
+        Modifier
+            .expressivePressScale(interactionSource = interactionSource)
+            .clickable(
+                interactionSource = interactionSource,
+                indication = androidx.compose.material3.ripple(),
+                role = Role.Button,
+            ) {
+                ZXHaptics.contextClick(view)
+                onClick()
+            }
     } else {
         Modifier
     }
@@ -372,5 +382,98 @@ fun M3ExpressiveCard(
                 .padding(16.dp),
             content = content,
         )
+    }
+}
+
+/**
+ * Material 3 Expressive Permission Banner Card ([RoundedCornerShape(24.dp)], [errorContainer] or [tertiaryContainer])
+ * shown at the top of feature screens requiring special Android system permissions (e.g., Usage Access, Notification Access).
+ */
+@Keep
+@Composable
+fun M3PermissionBannerCard(
+    title: String,
+    description: String,
+    actionLabel: String,
+    icon: ImageVector,
+    onActionClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    useTertiaryContainer: Boolean = false,
+) {
+    val containerColor = if (useTertiaryContainer) {
+        MaterialTheme.colorScheme.tertiaryContainer
+    } else {
+        MaterialTheme.colorScheme.errorContainer
+    }
+    val contentColor = if (useTertiaryContainer) {
+        MaterialTheme.colorScheme.onTertiaryContainer
+    } else {
+        MaterialTheme.colorScheme.onErrorContainer
+    }
+    val buttonContainerColor = if (useTertiaryContainer) {
+        MaterialTheme.colorScheme.tertiary
+    } else {
+        MaterialTheme.colorScheme.error
+    }
+    val buttonContentColor = if (useTertiaryContainer) {
+        MaterialTheme.colorScheme.onTertiary
+    } else {
+        MaterialTheme.colorScheme.onError
+    }
+
+    Surface(
+        modifier = modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(M3SettingsTokens.CardCornerRadius),
+        color = containerColor,
+        border = highContrastBorderStroke(),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(40.dp)
+                        .clip(CircleShape)
+                        .background(contentColor.copy(alpha = 0.14f)),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = null,
+                        tint = contentColor,
+                        modifier = Modifier.size(22.dp),
+                    )
+                }
+                Text(
+                    text = title,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = contentColor,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+            Text(
+                text = description,
+                style = MaterialTheme.typography.bodyMedium,
+                color = contentColor.copy(alpha = 0.9f),
+            )
+            androidx.compose.material3.Button(
+                onClick = onActionClick,
+                shape = CircleShape,
+                colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                    containerColor = buttonContainerColor,
+                    contentColor = buttonContentColor,
+                ),
+            ) {
+                Text(text = actionLabel)
+            }
+        }
     }
 }

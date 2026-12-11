@@ -16,13 +16,18 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.SearchOff
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -35,9 +40,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import app.lawnchair.ui.preferences.LocalNavController
-import app.lawnchair.ui.preferences.components.controls.ClickablePreference
-import app.lawnchair.ui.preferences.components.layout.PreferenceGroup
-import app.lawnchair.ui.preferences.components.layout.PreferenceSearchScaffold
 import app.lawnchair.ui.preferences.navigation.About
 import app.lawnchair.ui.preferences.navigation.AboutLicenses
 import app.lawnchair.ui.preferences.navigation.AppDrawer
@@ -53,6 +55,7 @@ import app.lawnchair.ui.preferences.navigation.EdgeSidebarSettings
 import app.lawnchair.ui.preferences.navigation.ExperimentalFeatures
 import app.lawnchair.ui.preferences.navigation.Folders
 import app.lawnchair.ui.preferences.navigation.General
+import app.lawnchair.ui.preferences.navigation.GeneralAdvancedIcons
 import app.lawnchair.ui.preferences.navigation.GeneralIconPack
 import app.lawnchair.ui.preferences.navigation.GeneralIconShape
 import app.lawnchair.ui.preferences.navigation.GeneralThemedIcons
@@ -65,11 +68,11 @@ import app.lawnchair.ui.preferences.navigation.LayoutProfiles
 import app.lawnchair.ui.preferences.navigation.MediaNotifySettings
 import app.lawnchair.ui.preferences.navigation.NotificationVault
 import app.lawnchair.ui.preferences.navigation.PermissionAudit
+import app.lawnchair.ui.preferences.navigation.Predictions
 import app.lawnchair.ui.preferences.navigation.PreferenceRoute
 import app.lawnchair.ui.preferences.navigation.PrivacySecurity
 import app.lawnchair.ui.preferences.navigation.ProtectedApps
 import app.lawnchair.ui.preferences.navigation.QuickSettingsTiles
-import app.lawnchair.ui.preferences.navigation.Quickstep
 import app.lawnchair.ui.preferences.navigation.Search
 import app.lawnchair.ui.preferences.navigation.ShakeActionSettings
 import app.lawnchair.ui.preferences.navigation.Smartspace
@@ -191,6 +194,14 @@ private val SETTINGS_SEARCH_ENTRIES: List<SettingsSearchEntry> = listOf(
         keywords = "search bar web suggestions fuzzy history providers ช่องค้นหา คำแนะนำ ประวัติการค้นหา",
         route = Search(),
     ),
+    SettingsSearchEntry(
+        id = "predictions",
+        titleRes = R.string.suggestion_pref_screen_title,
+        subtitleRes = R.string.app_drawer_label,
+        categoryRes = R.string.app_drawer_label,
+        keywords = "suggestions predictions recommended apps แอปแนะนำ การคาดเดา",
+        route = Predictions,
+    ),
 
     // 3. Appearance & Effects
     SettingsSearchEntry(
@@ -240,6 +251,14 @@ private val SETTINGS_SEARCH_ENTRIES: List<SettingsSearchEntry> = listOf(
         categoryRes = R.string.general_label,
         keywords = "icon shape squircle circle rounded รูปทรงไอคอน",
         route = GeneralIconShape(),
+    ),
+    SettingsSearchEntry(
+        id = "advanced_icons",
+        titleRes = R.string.advanced_icon_settings_title,
+        subtitleRes = R.string.general_label,
+        categoryRes = R.string.general_label,
+        keywords = "advanced icons adaptive reshape legacy icon size ไอคอนขั้นสูง ปรับทรงไอคอน",
+        route = GeneralAdvancedIcons,
     ),
 
     // 4. Privacy & Security
@@ -401,14 +420,6 @@ private val SETTINGS_SEARCH_ENTRIES: List<SettingsSearchEntry> = listOf(
         keywords = "shake action sensor flashlight camera lock screen เขย่าเครื่อง ไฟฉาย กล้อง ล็อกหน้าจอ",
         route = ShakeActionSettings,
     ),
-    SettingsSearchEntry(
-        id = "quickstep",
-        titleRes = R.string.quickstep_label,
-        subtitleRes = R.string.quickstep_description,
-        categoryRes = R.string.gestures_label,
-        keywords = "quickstep recents overview taskbar แอปล่าสุด",
-        route = Quickstep,
-    ),
 
     // 7. Backup & Restore
     SettingsSearchEntry(
@@ -486,13 +497,15 @@ fun SettingsSearchScreen(
         }
     }
 
-    val filteredItems = remember(query, resolvedItems) {
-        val tokens = query.trim().lowercase().split(Regex("\\s+")).filter { it.isNotEmpty() }
-        if (tokens.isEmpty()) {
-            resolvedItems
-        } else {
-            resolvedItems.filter { item ->
-                tokens.all { token -> item.searchableText.contains(token) }
+    val filteredItems by remember(resolvedItems) {
+        derivedStateOf {
+            val tokens = query.trim().lowercase().split(Regex("\\s+")).filter { it.isNotEmpty() }
+            if (tokens.isEmpty()) {
+                resolvedItems
+            } else {
+                resolvedItems.filter { item ->
+                    tokens.all { token -> item.searchableText.contains(token) }
+                }
             }
         }
     }
@@ -566,11 +579,25 @@ fun SettingsSearchScreen(
                         top = innerPadding.calculateTopPadding() + 8.dp,
                         bottom = innerPadding.calculateBottomPadding() + 24.dp,
                     ),
-                    verticalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
-                    item(key = "results_group") {
-                        M3PreferenceGroup {
-                            filteredItems.forEachIndexed { index, item ->
+                    val lastIdx = filteredItems.lastIndex
+                    itemsIndexed(
+                        items = filteredItems,
+                        key = { _, item -> item.entry.id },
+                        contentType = { _, _ -> "settings_search_result" },
+                    ) { index, item ->
+                        val shape = when {
+                            lastIdx == 0 -> RoundedCornerShape(24.dp)
+                            index == 0 -> RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
+                            index == lastIdx -> RoundedCornerShape(bottomStart = 24.dp, bottomEnd = 24.dp)
+                            else -> RoundedCornerShape(0.dp)
+                        }
+                        Surface(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = shape,
+                            color = MaterialTheme.colorScheme.surfaceContainerLow,
+                        ) {
+                            Column(modifier = Modifier.fillMaxWidth()) {
                                 if (index > 0) {
                                     M3GroupDivider()
                                 }
@@ -602,6 +629,7 @@ fun SettingsSearchScreen(
     }
 }
 
+@Immutable
 private data class ResolvedSearchItem(
     val entry: SettingsSearchEntry,
     val title: String,

@@ -195,6 +195,8 @@ fun LayoutProfilesScreen(
     profileToSwitch?.let { target ->
         AlertDialog(
             onDismissRequest = { profileToSwitch = null },
+            shape = RoundedCornerShape(28.dp),
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
             title = { Text(text = stringResource(id = R.string.zx_layout_profiles_switch_title)) },
             text = {
                 Text(
@@ -263,6 +265,8 @@ fun LayoutProfilesScreen(
     profileToDelete?.let { target ->
         AlertDialog(
             onDismissRequest = { profileToDelete = null },
+            shape = RoundedCornerShape(28.dp),
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
             title = { Text(text = stringResource(id = R.string.zx_layout_profiles_delete_title)) },
             text = {
                 Text(
@@ -441,6 +445,8 @@ private fun SaveLayoutProfileDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        shape = RoundedCornerShape(28.dp),
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
         title = { Text(text = stringResource(id = R.string.zx_layout_profiles_save_dialog_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -492,6 +498,8 @@ private fun RenameLayoutProfileDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        shape = RoundedCornerShape(28.dp),
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
         title = { Text(text = stringResource(id = R.string.zx_layout_profiles_rename_title)) },
         text = {
             OutlinedTextField(

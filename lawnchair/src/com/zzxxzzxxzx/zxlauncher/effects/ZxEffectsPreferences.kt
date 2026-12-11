@@ -4,7 +4,9 @@ import android.graphics.BlurMaskFilter
 import android.graphics.Color as AndroidColor
 import android.graphics.Matrix
 import android.graphics.Paint as AndroidPaint
+import android.graphics.RadialGradient
 import android.graphics.RectF
+import android.graphics.Shader
 import android.graphics.SweepGradient
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
@@ -59,6 +61,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
@@ -79,6 +82,7 @@ import com.zzxxzzxxzx.zxlauncher.ui.m3.M3PreferenceGroup
 import com.zzxxzzxxzx.zxlauncher.ui.m3.M3SettingsColumnScreen
 import com.zzxxzzxxzx.zxlauncher.ui.m3.M3SliderControl
 import com.zzxxzzxxzx.zxlauncher.ui.m3.M3SwitchPreference
+import com.zzxxzzxxzx.zxlauncher.ui.motion.rememberAnimatorDurationScale
 import kotlin.math.PI
 import kotlin.math.max
 import kotlin.math.roundToInt
@@ -698,28 +702,41 @@ private fun EdgeGlowPreviewCanvas(
     paletteInts: IntArray,
     modifier: Modifier = Modifier,
 ) {
-    val paletteColors = remember(paletteInts) { paletteInts.map { Color(it) } }
-    val durationMillis = (2800f / config.speedMultiplier.coerceIn(0.5f, 2.5f)).roundToInt()
-    val infiniteTransition = rememberInfiniteTransition(label = "edge_glow_preview")
-    val animProgress by infiniteTransition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = durationMillis, easing = LinearEasing),
-            repeatMode = RepeatMode.Restart,
-        ),
-        label = "edge_glow_preview_progress",
-    )
+    val durationScale = rememberAnimatorDurationScale()
+    val durationMillis = remember(config.speedMultiplier, durationScale) {
+        val base = (2800f / config.speedMultiplier.coerceIn(0.5f, 2.5f)).roundToInt()
+        if (durationScale <= 0f) 2800 else (base * durationScale).roundToInt().coerceAtLeast(300)
+    }
+
+    // Keep State<Float> without `by` delegation so reading `.value` happens strictly in Draw phase
+    val animProgressState = if (durationScale > 0f) {
+        val infiniteTransition = rememberInfiniteTransition(label = "edge_glow_preview")
+        infiniteTransition.animateFloat(
+            initialValue = 0f,
+            targetValue = 1f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(durationMillis = durationMillis, easing = LinearEasing),
+                repeatMode = RepeatMode.Restart,
+            ),
+            label = "edge_glow_preview_progress",
+        )
+    } else {
+        remember { mutableStateOf(0.35f) }
+    }
 
     // Seamless 600ms Cubic Ease-In cross-fade whenever the user switches glow style
     val styleEnvelope = remember { Animatable(0f) }
-    LaunchedEffect(config.style, config.enabled) {
-        styleEnvelope.snapTo(0f)
-        if (config.enabled) {
+    LaunchedEffect(config.style, config.enabled, durationScale) {
+        if (!config.enabled) {
+            styleEnvelope.snapTo(0f)
+        } else if (durationScale <= 0f) {
+            styleEnvelope.snapTo(1f)
+        } else {
+            styleEnvelope.snapTo(0f)
             styleEnvelope.animateTo(
                 targetValue = 1f,
                 animationSpec = tween(
-                    durationMillis = 600,
+                    durationMillis = (600 * durationScale).roundToInt().coerceAtLeast(100),
                     easing = CubicBezierEasing(0.32f, 0f, 0.67f, 0f),
                 ),
             )
@@ -730,102 +747,165 @@ private fun EdgeGlowPreviewCanvas(
         EdgeGlowMath.buildPeriodicSweepRing(paletteInts, sampleCount = 36)
     }
     val shaderMatrix = remember { Matrix() }
-    val outerPaint = remember {
-        AndroidPaint(AndroidPaint.ANTI_ALIAS_FLAG).apply {
-            style = AndroidPaint.Style.STROKE
-            strokeCap = AndroidPaint.Cap.ROUND
-            strokeJoin = AndroidPaint.Join.ROUND
-            isDither = true
-        }
-    }
-    val innerPaint = remember {
-        AndroidPaint(AndroidPaint.ANTI_ALIAS_FLAG).apply {
-            style = AndroidPaint.Style.STROKE
-            strokeCap = AndroidPaint.Cap.ROUND
-            strokeJoin = AndroidPaint.Join.ROUND
-            isDither = true
-        }
-    }
     val reusableRect = remember { RectF() }
 
-    Canvas(modifier = modifier) {
-        val envAlpha = styleEnvelope.value.coerceIn(0f, 1f)
-        if (envAlpha <= 0.005f) return@Canvas
+    Box(
+        modifier = modifier.drawWithCache {
+            val strokePx = config.strokeWidthDp.coerceIn(2f, 12f).dp.toPx()
+            val cornerPx = 24.dp.toPx()
+            val (ringColors, ringPositions) = periodicRing
+            val sweepShader = SweepGradient(
+                size.width / 2f,
+                size.height / 2f,
+                ringColors,
+                ringPositions,
+            )
 
-        val strokePx = config.strokeWidthDp.coerceIn(2f, 12f).dp.toPx()
-        val cornerPx = 24.dp.toPx()
+            val c0 = paletteInts.firstOrNull() ?: 0xFF00E5FF.toInt()
+            val c1 = paletteInts.getOrElse(paletteInts.size / 2) { c0 }
+            val c2 = paletteInts.lastOrNull() ?: c0
+            val rippleShader = RadialGradient(
+                0f,
+                0f,
+                1f,
+                intArrayOf(
+                    AndroidColor.TRANSPARENT,
+                    EdgeGlowMath.withAlpha(c0, 0.24f),
+                    EdgeGlowMath.withAlpha(c1, 0.86f),
+                    EdgeGlowMath.withAlpha(c2, 0.62f),
+                    AndroidColor.TRANSPARENT,
+                ),
+                floatArrayOf(0f, 0.50f, 0.76f, 0.91f, 1f),
+                Shader.TileMode.CLAMP,
+            )
 
-        when (config.style) {
-            EdgeGlowStyle.RIPPLE_PULSE -> {
-                val maxR = max(size.width, size.height) * 0.68f
-                val c0 = paletteColors.first()
-                val c1 = paletteColors[paletteColors.size / 2]
-                val c2 = paletteColors.last()
-                // Primary damped-spring wave + trailing harmonic echo
-                listOf(animProgress to 1.0f, ((animProgress + 0.55f) % 1f) to 0.52f).forEach { (cycle, weight) ->
-                    val eased = EdgeGlowMath.dampedSpringExpand(cycle)
-                    val pulseAlpha = sin(cycle * PI).toFloat().coerceIn(0f, 1f) * envAlpha * weight
-                    if (pulseAlpha > 0.01f) {
-                        val radius = (maxR * (0.22f + 0.82f * eased)).coerceAtLeast(12f)
-                        val radial = Brush.radialGradient(
-                            0f to Color.Transparent,
-                            0.50f to c0.copy(alpha = 0.24f * pulseAlpha),
-                            0.76f to c1.copy(alpha = 0.82f * pulseAlpha),
-                            0.91f to c2.copy(alpha = 0.60f * pulseAlpha),
-                            1f to Color.Transparent,
-                            center = Offset(size.width / 2f, size.height / 2f),
-                            radius = radius,
-                        )
-                        drawRect(brush = radial, blendMode = BlendMode.Screen)
+            val outerPaint = AndroidPaint(AndroidPaint.ANTI_ALIAS_FLAG).apply {
+                style = AndroidPaint.Style.STROKE
+                strokeCap = AndroidPaint.Cap.ROUND
+                strokeJoin = AndroidPaint.Join.ROUND
+                isDither = true
+                strokeWidth = strokePx * 3.6f
+                shader = sweepShader
+                maskFilter = BlurMaskFilter(
+                    (strokePx * 3.0f).coerceAtLeast(9f),
+                    BlurMaskFilter.Blur.NORMAL,
+                )
+            }
+            val innerPaint = AndroidPaint(AndroidPaint.ANTI_ALIAS_FLAG).apply {
+                style = AndroidPaint.Style.STROKE
+                strokeCap = AndroidPaint.Cap.ROUND
+                strokeJoin = AndroidPaint.Join.ROUND
+                isDither = true
+                strokeWidth = strokePx * 1.0f
+                shader = sweepShader
+                maskFilter = BlurMaskFilter(
+                    (strokePx * 0.85f).coerceAtLeast(2.8f),
+                    BlurMaskFilter.Blur.NORMAL,
+                )
+            }
+            val ripplePaint = AndroidPaint(AndroidPaint.ANTI_ALIAS_FLAG).apply {
+                style = AndroidPaint.Style.FILL
+                isDither = true
+                shader = rippleShader
+            }
+
+            onDrawBehind {
+                val envAlpha = styleEnvelope.value.coerceIn(0f, 1f)
+                if (envAlpha <= 0.005f) return@onDrawBehind
+
+                val animProgress = animProgressState.value
+                reusableRect.set(0f, 0f, size.width, size.height)
+
+                when (config.style) {
+                    EdgeGlowStyle.RIPPLE_PULSE -> {
+                        val maxR = max(size.width, size.height) * 0.68f
+                        drawIntoCanvas { canvas ->
+                            val native = canvas.nativeCanvas
+                            // Primary damped-spring wave
+                            drawPreviewRippleWave(
+                                native = native,
+                                rect = reusableRect,
+                                cornerPx = cornerPx,
+                                shader = rippleShader,
+                                matrix = shaderMatrix,
+                                paint = ripplePaint,
+                                maxR = maxR,
+                                cycle = animProgress,
+                                weight = 1.0f,
+                                envAlpha = envAlpha,
+                                width = size.width,
+                                height = size.height,
+                            )
+                            // Trailing harmonic echo
+                            drawPreviewRippleWave(
+                                native = native,
+                                rect = reusableRect,
+                                cornerPx = cornerPx,
+                                shader = rippleShader,
+                                matrix = shaderMatrix,
+                                paint = ripplePaint,
+                                maxR = maxR,
+                                cycle = (animProgress + 0.55f) % 1f,
+                                weight = 0.52f,
+                                envAlpha = envAlpha,
+                                width = size.width,
+                                height = size.height,
+                            )
+                        }
+                    }
+                    EdgeGlowStyle.AMBIENT_BLOOM,
+                    EdgeGlowStyle.AURORA_SWEEP,
+                    -> {
+                        drawIntoCanvas { canvas ->
+                            val native = canvas.nativeCanvas
+                            val angle = when (config.style) {
+                                EdgeGlowStyle.AMBIENT_BLOOM -> animProgress * 180f
+                                else -> animProgress * 360f
+                            }
+                            shaderMatrix.setRotate(angle, size.width / 2f, size.height / 2f)
+                            sweepShader.setLocalMatrix(shaderMatrix)
+
+                            val breath = if (config.style == EdgeGlowStyle.AMBIENT_BLOOM) {
+                                EdgeGlowMath.organicBreathWave(animProgress)
+                            } else {
+                                0.88f + 0.12f * EdgeGlowMath.organicBreathWave(animProgress * 1.5f)
+                            }
+                            outerPaint.alpha = (160f * breath * envAlpha).toInt().coerceIn(0, 255)
+                            innerPaint.alpha = (225f * breath * envAlpha).toInt().coerceIn(0, 255)
+                            native.drawRoundRect(reusableRect, cornerPx, cornerPx, outerPaint)
+                            native.drawRoundRect(reusableRect, cornerPx, cornerPx, innerPaint)
+                        }
                     }
                 }
             }
-            EdgeGlowStyle.AMBIENT_BLOOM,
-            EdgeGlowStyle.AURORA_SWEEP,
-            -> {
-                drawIntoCanvas { canvas ->
-                    val native = canvas.nativeCanvas
-                    val (ringColors, ringPositions) = periodicRing
-                    val shader = SweepGradient(
-                        size.width / 2f,
-                        size.height / 2f,
-                        ringColors,
-                        ringPositions,
-                    )
-                    val angle = when (config.style) {
-                        EdgeGlowStyle.AMBIENT_BLOOM -> animProgress * 180f
-                        else -> animProgress * 360f
-                    }
-                    shaderMatrix.setRotate(angle, size.width / 2f, size.height / 2f)
-                    shader.setLocalMatrix(shaderMatrix)
+        },
+    )
+}
 
-                    outerPaint.strokeWidth = strokePx * 3.6f
-                    outerPaint.shader = shader
-                    outerPaint.maskFilter = BlurMaskFilter(
-                        (strokePx * 3.0f).coerceAtLeast(9f),
-                        BlurMaskFilter.Blur.NORMAL,
-                    )
-                    innerPaint.strokeWidth = strokePx * 1.0f
-                    innerPaint.shader = shader
-                    innerPaint.maskFilter = BlurMaskFilter(
-                        (strokePx * 0.85f).coerceAtLeast(2.8f),
-                        BlurMaskFilter.Blur.NORMAL,
-                    )
+private fun drawPreviewRippleWave(
+    native: android.graphics.Canvas,
+    rect: RectF,
+    cornerPx: Float,
+    shader: RadialGradient,
+    matrix: Matrix,
+    paint: AndroidPaint,
+    maxR: Float,
+    cycle: Float,
+    weight: Float,
+    envAlpha: Float,
+    width: Float,
+    height: Float,
+) {
+    val eased = EdgeGlowMath.dampedSpringExpand(cycle)
+    val pulseAlpha = sin(cycle * PI).toFloat().coerceIn(0f, 1f) * envAlpha * weight
+    if (pulseAlpha <= 0.01f) return
 
-                    reusableRect.set(0f, 0f, size.width, size.height)
-                    val breath = if (config.style == EdgeGlowStyle.AMBIENT_BLOOM) {
-                        EdgeGlowMath.organicBreathWave(animProgress)
-                    } else {
-                        0.88f + 0.12f * EdgeGlowMath.organicBreathWave(animProgress * 1.5f)
-                    }
-                    outerPaint.alpha = (160f * breath * envAlpha).toInt().coerceIn(0, 255)
-                    innerPaint.alpha = (225f * breath * envAlpha).toInt().coerceIn(0, 255)
-                    native.drawRoundRect(reusableRect, cornerPx, cornerPx, outerPaint)
-                    native.drawRoundRect(reusableRect, cornerPx, cornerPx, innerPaint)
-                }
-            }
-        }
-    }
+    val radius = (maxR * (0.22f + 0.82f * eased)).coerceAtLeast(12f)
+    matrix.setScale(radius, radius)
+    matrix.postTranslate(width / 2f, height / 2f)
+    shader.setLocalMatrix(matrix)
+    paint.alpha = (pulseAlpha * 255f).toInt().coerceIn(0, 255)
+    native.drawRoundRect(rect, cornerPx, cornerPx, paint)
 }
 
 @Composable

@@ -12,6 +12,8 @@ import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import androidx.annotation.Keep
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.Stable
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -49,6 +51,7 @@ enum class AuditPermissionCategory(val permissions: Set<String>) {
 }
 
 @Keep
+@Stable
 data class AuditedAppInfo(
     val packageName: String,
     val label: String,
@@ -58,6 +61,7 @@ data class AuditedAppInfo(
 )
 
 @Keep
+@Immutable
 data class PermissionAuditReport(
     val scannedAtMillis: Long,
     val totalScannedApps: Int,

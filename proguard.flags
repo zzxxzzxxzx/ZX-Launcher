@@ -154,8 +154,10 @@
 -keep class com.zzxxzzxxzx.zxlauncher.webapps.*$Companion { *; }
 -keep class * extends android.service.notification.NotificationListenerService { *; }
 
-# Keep Material 3 UI design system components
+# Keep Material 3 UI design system & icon LRU cache
 -keep class com.zzxxzzxxzx.zxlauncher.ui.m3.** { *; }
+-keep class com.zzxxzzxxzx.zxlauncher.ui.cache.** { *; }
+-keepclassmembers class com.zzxxzzxxzx.zxlauncher.ui.cache.** { *; }
 
 # Keep Quick Settings Tiles & Caffeine Foreground Service
 -keep class com.zzxxzzxxzx.zxlauncher.tiles.** { *; }

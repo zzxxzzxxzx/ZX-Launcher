@@ -447,13 +447,11 @@ fun M3CapsuleSearchBar(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (showBackButton && onBackClick != null) {
-                IconButton(onClick = onBackClick) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSurface,
-                    )
-                }
+                SettingsBackButton(
+                    onClick = onBackClick,
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                    modifier = Modifier.padding(end = 8.dp),
+                )
             } else {
                 Icon(
                     imageVector = Icons.Rounded.Search,
