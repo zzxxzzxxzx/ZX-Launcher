@@ -144,7 +144,6 @@ fun M3SettingsScaffold(
     snackbarHost: @Composable () -> Unit = {},
     content: @Composable (PaddingValues) -> Unit,
 ) {
-    val backDispatcher = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
     val scrollBehavior = if (useLargeTopAppBar) {
         TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     } else {
@@ -162,7 +161,7 @@ fun M3SettingsScaffold(
     val navIcon: @Composable () -> Unit = {
         if (backArrowVisible) {
             SettingsBackButton(
-                onClick = onBackClick ?: { backDispatcher?.onBackPressed() },
+                onClick = onBackClick,
                 modifier = Modifier.padding(start = 8.dp),
             )
         }
