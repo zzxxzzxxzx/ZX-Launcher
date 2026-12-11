@@ -236,6 +236,16 @@ object VersionChangelogProvider {
 
     private val thaiCuratedEntries: List<VersionChangelogEntry> = listOf(
         VersionChangelogEntry(
+            version = "16.4.5",
+            releaseDate = "2026-12-11",
+            sections = ChangelogSections(
+                fixed = listOf(
+                    "ลดอาการจอกระพริบบนหน้าจอหลัก: ปรับ Edge Sidebar Handle ให้เฟดแบบนุ่มนวลด้วย Hardware Layer, ลดการรีเลย์เอาต์ DragLayer ซ้ำซ้อน, แก้อาการแถบค้นหา Compose วูบ 1 เฟรมตอนแนบหน้าต่าง และป้องกันการหารด้วยศูนย์ใน ScrimView",
+                    "แก้ปัญหาแถบ Custom Tabs ด้านล่างทับซ้อนรายการแอปใน App Drawer: แยกขอบเขตล่างของรายการแอปและแถบเลื่อนด่วน (Fast Scroller) ให้หยุดอยู่เหนือแถบแท็บอย่างสะอาดตา (ห่าง 8dp) รองรับ WindowInsets ปุ่มนำทาง/แถบ Gesture โดยยังคงตำแหน่งด้านบน (Top) ไว้เหมือนเดิม",
+                ),
+            ),
+        ),
+        VersionChangelogEntry(
             version = "16.4.4",
             releaseDate = "2026-12-10",
             sections = ChangelogSections(
@@ -312,6 +322,16 @@ object VersionChangelogProvider {
     )
 
     private val englishFallbackEntries: List<VersionChangelogEntry> = listOf(
+        VersionChangelogEntry(
+            version = "16.4.5",
+            releaseDate = "2026-12-11",
+            sections = ChangelogSections(
+                fixed = listOf(
+                    "Reduced Home Screen flicker by smoothing Edge Sidebar Handle transitions with hardware-accelerated alpha fades, removing redundant DragLayer relayouts, fixing 1-frame Compose Search Bar flashes, and guarding ScrimView/FullScreenOverlayView.",
+                    "Separated App Drawer RecyclerView and Fast Scroller bounds cleanly above the bottom Custom Tab Bar (8dp gap) with proper navigation bar WindowInsets while preserving Top placement.",
+                ),
+            ),
+        ),
         VersionChangelogEntry(
             version = "16.4.4",
             releaseDate = "2026-12-10",

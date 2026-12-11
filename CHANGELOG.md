@@ -2,6 +2,15 @@
 
 All notable changes to **ZX Launcher** are listed here.
 
+## [16.4.5] - 2026-12-11
+### Fixed
+- **Home Screen Flicker & Overlay Transitions:**
+  - Smoothed **Edge Sidebar Handle** state transitions with hardware-accelerated alpha fades and eliminated redundant `DragLayer` `bringToFront()` / `layoutParams` relayouts on state changes and resume.
+  - Eliminated 1-frame blank flashes on **Home Screen & App Drawer Compose Search Bars** (`LawnQsbLayout` & `AllAppsSearchInput`) by avoiding composition disposal during `onViewAttachedToWindow`.
+  - Guarded `LawnchairScrimView` against zero-opacity division spikes and switched `FullScreenOverlayView` to animation-scoped `LAYER_TYPE_HARDWARE` (restored to `LAYER_TYPE_NONE` on completion).
+- **App Drawer Bottom Custom Tab Bar Non-Overlapping Bounds:**
+  - Constrained `AllAppsRecyclerView`, `ViewPager`, search results list, and `RecyclerViewFastScroller` to end cleanly (`8.dp` gap) above the bottom Custom Tab Bar so app icons and labels never scroll behind the capsule tab bar, while properly respecting `WindowInsets.navigationBars` and preserving Top placement behavior.
+
 ## [16.4.4] - 2026-12-10
 ### Improved
 - **Edge Sidebar Smooth Animations & System Integration (`com.zzxxzzxxzx.zxlauncher.sidebar.*`)**:
