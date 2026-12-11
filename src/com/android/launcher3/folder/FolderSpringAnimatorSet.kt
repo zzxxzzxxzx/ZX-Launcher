@@ -400,6 +400,8 @@ class FolderSpringAnimatorSet(val animatorSet: AnimatorSet) {
             val workspaceScale = WORKSPACE_SCALE_PROPERTY_FACTORY.get(SCALE_INDEX_FOLDER_ANIM)
             val hotseatScale = HOTSEAT_SCALE_PROPERTY_FACTORY.get(SCALE_INDEX_FOLDER_ANIM)
             val finalScrimAlpha = if (isDarkTheme(context)) 0.32f else 0.2f
+            // Set alpha before applying black background to prevent a 1-frame solid black flash.
+            scrimView.alpha = if (isOpening) 0f else finalScrimAlpha
             scrimView.setBackgroundColor(Color.BLACK)
             playSpringAnimation(
                 context = context,

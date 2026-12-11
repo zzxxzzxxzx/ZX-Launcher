@@ -82,8 +82,8 @@ class FolderAnimationSpringBuilderManager(
             val scrim = launcher.scrimView
             launcherDelegate.launcher?.depthController?.folderZoom?.value = 0f
             if (!launcher.isInState(LauncherState.ALL_APPS)) {
-                scrim.alpha = 1f
                 scrim.setBackgroundColor(Color.TRANSPARENT)
+                scrim.alpha = 1f
             }
             if (Utilities.ATLEAST_S && launcher.stateManager.state.getDepth(launcher) == 0f) {
                 for (target in launcher.depthBlurTargets) {

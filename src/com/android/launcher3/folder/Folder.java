@@ -948,6 +948,11 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
         // {@link AnimatorListener} before it so that {@link AnimatorListener#onAnimationStart} can
         // be called to register mCurrentAnimator, which will be used to cancel animator
         addAnimationStartListeners(animatorSet);
+        // Hide FolderIcon preview/cover immediately before starting the open animation so frame 0
+        // never draws both the icon and the expanding folder simultaneously.
+        if (mFolderIcon != null) {
+            mFolderIcon.setIconVisible(false);
+        }
         // Because t=0 has the folder match the folder icon, we can skip the
         // first frame and have the same movement one frame earlier.
         Log.d("b/311077782", "Folder.animateOpen");
@@ -1075,6 +1080,9 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
                 if (Utilities.ATLEAST_R) {
                     setWindowInsetsAnimationCallback(null);
                 }
+                if (mFolderIcon != null) {
+                    mFolderIcon.setIconVisible(false);
+                }
                 mIsAnimatingClosed = true;
             }
 
@@ -1114,6 +1122,21 @@ public class Folder extends AbstractFloatingView implements ClipPathView, DragSo
         if (parent != null) {
             parent.removeView(this);
         }
+        // Reset closing transforms & hardware layer after detachment so the final frame never
+        // flashes the full-size folder before removal.
+        setLayerType(View.LAYER_TYPE_NONE, null);
+        setTranslationX(0.0f);
+        setTranslationY(0.0f);
+        setTranslationZ(0.0f);
+        mContent.setScaleX(1f);
+        mContent.setScaleY(1f);
+        mFooter.setScaleX(1f);
+        mFooter.setScaleY(1f);
+        mFooter.setTranslationX(0f);
+        mFooter.setTranslationY(0f);
+        mFolderName.setAlpha(1f);
+        mContent.setClipPath(null);
+        setClipPath(null);
         mActivityContext.getDragController().removeDropTarget(this);
         clearFocus();
         if (mFolderIcon != null) {

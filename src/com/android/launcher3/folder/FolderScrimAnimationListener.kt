@@ -49,10 +49,11 @@ class FolderScrimAnimationListener(
     }
 
     private fun restoreScrimAfterFolderClose() {
-        scrimView.alpha = 1f
+        // Restore scrim colors before setting alpha to 1f to prevent a 1-frame black flash.
         scrimView.setScrimColors(
             launcher.stateManager.state.getWorkspaceScrimColor(launcher),
         )
+        scrimView.alpha = 1f
         // Also reset scale here: close animations can be cancelled without going through
         // Folder.closeComplete's restore path, leaving workspace/hotseat visually dimmed/scaled.
         SCALE_PROPERTY.set(launcher.workspace, 1f)

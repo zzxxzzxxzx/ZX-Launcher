@@ -89,6 +89,7 @@ class SearchContainerView @JvmOverloads constructor(
 
     private val prefs2 = PreferenceManager2.getInstance(context)
     private var tabBarView: ComposeView? = null
+    private var tabBarViewId: Int = View.NO_ID
     private var webAppsStripView: ComposeView? = null
     private val selectedTabId = MutableStateFlow(TAB_ALL_ID)
     private var tabObserverJob: Job? = null
@@ -107,7 +108,8 @@ class SearchContainerView @JvmOverloads constructor(
     private var fastScrollerEnabled: Boolean = true
     private var lastAppliedHeaderTopExtra: Int = 0
     private var lastAppliedFastScrollerTopExtra: Int = 0
-    private var lastAppliedListBottomMargin: Int = -1
+    private var lastAppliedBottomAnchored: Boolean? = null
+    private var lastAppliedListBottomGap: Int = -1
     private var lastAppliedFastScrollerBottomMargin: Int = -1
 
     override fun createSearchUiDelegate() = LawnchairSearchUiDelegate(this)
@@ -195,7 +197,8 @@ class SearchContainerView @JvmOverloads constructor(
 
     override fun rebindAdapters(force: Boolean) {
         super.rebindAdapters(force)
-        lastAppliedListBottomMargin = -1
+        lastAppliedBottomAnchored = null
+        lastAppliedListBottomGap = -1
         lastAppliedFastScrollerBottomMargin = -1
         latestTabState?.let { state ->
             applyTabBarLayout(state)
@@ -292,7 +295,10 @@ class SearchContainerView @JvmOverloads constructor(
     }
 
     private fun setupCustomTabBar() {
+        val generatedTabBarId = View.generateViewId()
+        tabBarViewId = generatedTabBarId
         val composeView = ComposeView(context).apply {
+            id = generatedTabBarId
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindow)
             setContent {
                 LawnchairTheme {
@@ -419,7 +425,7 @@ class SearchContainerView @JvmOverloads constructor(
         val searchBarHidden = isSearchBarHidden()
         val isOnSheet = runCatching { mActivityContext.deviceProfile.shouldShowAllAppsOnSheet() }.getOrDefault(false)
         if (!visible) {
-            syncBottomContainerAndScrollerBounds(bottomReservedPx = 0)
+            syncBottomContainerAndScrollerBounds(anchorAboveBottomTab = false, listToTabGapPx = 0)
             if (searchBarHidden && !isOnSheet) {
                 val effectiveTopInset = maxOf(lastTopInset, topInset)
                 val statusBarClearance = (effectiveTopInset - paddingTop).coerceAtLeast(0)
@@ -453,7 +459,6 @@ class SearchContainerView @JvmOverloads constructor(
         val searchAtTopPortrait = !isBottom && searchAtTop
         val targetTopMargin: Int
         val targetBottomMargin: Int
-        val bottomReservedForListPx: Int
         if (isBottom) {
             val effectiveBottomInset = maxOf(lastBottomInset, bottomInset, navBarScrimHeight)
             val floatingSearchOffset = if (isSearchBarFloating() && !searchBarHidden) {
@@ -468,7 +473,6 @@ class SearchContainerView @JvmOverloads constructor(
             }
             targetTopMargin = 0
             targetBottomMargin = effectiveBottomInset + floatingSearchOffset + navClearancePx
-            bottomReservedForListPx = targetBottomMargin + tabBarHeightPx + listToTabGapPx
             setExtraRecyclerPadding(
                 topExtra = topClearance + webAppsStripHeightPx,
                 bottomExtra = 0,
@@ -476,10 +480,8 @@ class SearchContainerView @JvmOverloads constructor(
         } else if (searchAtTopPortrait) {
             targetTopMargin = 0
             targetBottomMargin = 0
-            bottomReservedForListPx = 0
             setExtraRecyclerPadding(topExtra = tabBarHeightPx + webAppsStripHeightPx, bottomExtra = 0)
         } else {
-            bottomReservedForListPx = 0
             if (isOnSheet) {
                 targetTopMargin = resources.getDimensionPixelSize(R.dimen.bottom_sheet_handle_area_height)
                 targetBottomMargin = 0
@@ -563,35 +565,70 @@ class SearchContainerView @JvmOverloads constructor(
         }
         val topHeaderOffset = (if (visible && !isBottom) tabBarHeightPx + (if (!searchAtTopPortrait && !isOnSheet) targetTopMargin else 0) else 0) + webAppsStripHeightPx
         syncHeaderAndScrollerTopOffset(topHeaderOffset)
-        syncBottomContainerAndScrollerBounds(bottomReservedForListPx)
+        syncBottomContainerAndScrollerBounds(
+            anchorAboveBottomTab = visible && isBottom,
+            listToTabGapPx = if (visible && isBottom) listToTabGapPx else 0,
+        )
     }
 
     /**
-     * Constrains the App Drawer RecyclerView container(s) and Fast Scroller so their bottom edge
-     * ends cleanly above the bottom Custom Tab Bar (clipping items above the tab bar instead of
-     * scrolling behind it). Resets to default bounds when tabs are disabled or positioned at Top.
+     * Constrains the App Drawer RecyclerView container(s) and Fast Scroller via
+     * [RelativeLayout.ABOVE] so their bottom edge physically terminates above the bottom Custom
+     * Tab Bar (clipping items cleanly above the tab bar instead of scrolling behind it).
+     * Resets to default rules when tabs are disabled or positioned at Top.
      */
-    private fun syncBottomContainerAndScrollerBounds(bottomReservedPx: Int) {
+    private fun syncBottomContainerAndScrollerBounds(
+        anchorAboveBottomTab: Boolean,
+        listToTabGapPx: Int,
+    ) {
+        val barId = tabBarViewId
+        val shouldAnchorAbove = anchorAboveBottomTab && barId != View.NO_ID
         val appsContainer = runCatching { appsRecyclerViewContainer }.getOrNull()
         val searchRv = findViewById<View>(R.id.search_results_list_view)
-        if (lastAppliedListBottomMargin != bottomReservedPx ||
-            (appsContainer?.layoutParams as? MarginLayoutParams)?.bottomMargin != bottomReservedPx ||
-            (searchRv != null && (searchRv.layoutParams as? MarginLayoutParams)?.bottomMargin != bottomReservedPx)
+
+        val appsLp = appsContainer?.layoutParams as? RelativeLayout.LayoutParams
+        val searchLp = searchRv?.layoutParams as? RelativeLayout.LayoutParams
+        val appsNeedsUpdate = appsLp != null && (
+            (shouldAnchorAbove && (appsLp.rules[RelativeLayout.ABOVE] != barId || appsLp.bottomMargin != listToTabGapPx)) ||
+                (!shouldAnchorAbove && (appsLp.rules[RelativeLayout.ABOVE] != 0 || appsLp.bottomMargin != 0))
+            )
+        val searchNeedsUpdate = searchLp != null && (
+            (shouldAnchorAbove && (searchLp.rules[RelativeLayout.ABOVE] != barId || searchLp.bottomMargin != listToTabGapPx)) ||
+                (!shouldAnchorAbove && (searchLp.rules[RelativeLayout.ABOVE] != 0 || searchLp.bottomMargin != 0))
+            )
+
+        if (lastAppliedBottomAnchored != shouldAnchorAbove ||
+            lastAppliedListBottomGap != listToTabGapPx ||
+            appsNeedsUpdate ||
+            searchNeedsUpdate
         ) {
-            lastAppliedListBottomMargin = bottomReservedPx
-            appsContainer?.let { container ->
-                val containerLp = container.layoutParams as? MarginLayoutParams
-                if (containerLp != null && containerLp.bottomMargin != bottomReservedPx) {
-                    containerLp.bottomMargin = bottomReservedPx
-                    container.layoutParams = containerLp
+            lastAppliedBottomAnchored = shouldAnchorAbove
+            lastAppliedListBottomGap = listToTabGapPx
+
+            if (appsContainer != null && appsLp != null) {
+                if (shouldAnchorAbove) {
+                    appsLp.removeRule(RelativeLayout.ALIGN_PARENT_BOTTOM)
+                    appsLp.addRule(RelativeLayout.ABOVE, barId)
+                    appsLp.bottomMargin = listToTabGapPx
+                } else {
+                    appsLp.removeRule(RelativeLayout.ABOVE)
+                    appsLp.bottomMargin = 0
                 }
+                appsContainer.layoutParams = appsLp
+                appsContainer.requestLayout()
             }
-            searchRv?.let { rv ->
-                val searchLp = rv.layoutParams as? MarginLayoutParams
-                if (searchLp != null && searchLp.bottomMargin != bottomReservedPx) {
-                    searchLp.bottomMargin = bottomReservedPx
-                    rv.layoutParams = searchLp
+
+            if (searchRv != null && searchLp != null) {
+                if (shouldAnchorAbove) {
+                    searchLp.removeRule(RelativeLayout.ALIGN_PARENT_BOTTOM)
+                    searchLp.addRule(RelativeLayout.ABOVE, barId)
+                    searchLp.bottomMargin = listToTabGapPx
+                } else {
+                    searchLp.removeRule(RelativeLayout.ABOVE)
+                    searchLp.bottomMargin = 0
                 }
+                searchRv.layoutParams = searchLp
+                searchRv.requestLayout()
             }
         }
 
@@ -601,25 +638,46 @@ class SearchContainerView @JvmOverloads constructor(
         } else {
             0
         }
-        val targetScrollerBottomMargin = if (bottomReservedPx > 0) {
-            bottomReservedPx
+        val targetScrollerBottomMargin = if (shouldAnchorAbove) {
+            listToTabGapPx
         } else {
             defaultScrollerBottomMargin
         }
-        if (lastAppliedFastScrollerBottomMargin != targetScrollerBottomMargin) {
+
+        val scroller = mFastScroller
+        val scrollerLp = scroller?.layoutParams as? RelativeLayout.LayoutParams
+        val scrollerNeedsUpdate = scrollerLp != null && (
+            (shouldAnchorAbove && (scrollerLp.rules[RelativeLayout.ABOVE] != barId || scrollerLp.rules[RelativeLayout.ALIGN_PARENT_BOTTOM] != 0 || scrollerLp.bottomMargin != targetScrollerBottomMargin)) ||
+                (!shouldAnchorAbove && (scrollerLp.rules[RelativeLayout.ABOVE] != 0 || scrollerLp.rules[RelativeLayout.ALIGN_PARENT_BOTTOM] == 0 || scrollerLp.bottomMargin != targetScrollerBottomMargin))
+            )
+
+        if (lastAppliedFastScrollerBottomMargin != targetScrollerBottomMargin || scrollerNeedsUpdate) {
             lastAppliedFastScrollerBottomMargin = targetScrollerBottomMargin
-            mFastScroller?.let { scroller ->
-                val scrollerLp = scroller.layoutParams as? RelativeLayout.LayoutParams
-                if (scrollerLp != null && scrollerLp.bottomMargin != targetScrollerBottomMargin) {
-                    scrollerLp.bottomMargin = targetScrollerBottomMargin
-                    scroller.layoutParams = scrollerLp
+            if (scroller != null && scrollerLp != null) {
+                if (shouldAnchorAbove) {
+                    scrollerLp.removeRule(RelativeLayout.ALIGN_PARENT_BOTTOM)
+                    scrollerLp.addRule(RelativeLayout.ABOVE, barId)
+                } else {
+                    scrollerLp.removeRule(RelativeLayout.ABOVE)
+                    scrollerLp.addRule(RelativeLayout.ALIGN_PARENT_BOTTOM)
                 }
+                scrollerLp.bottomMargin = targetScrollerBottomMargin
+                scroller.layoutParams = scrollerLp
+                scroller.requestLayout()
             }
             findViewById<View>(R.id.scroll_letter_layout)?.let { letterLayout ->
                 val letterLp = letterLayout.layoutParams as? RelativeLayout.LayoutParams
-                if (letterLp != null && letterLp.bottomMargin != targetScrollerBottomMargin) {
+                if (letterLp != null) {
+                    if (shouldAnchorAbove) {
+                        letterLp.removeRule(RelativeLayout.ALIGN_PARENT_BOTTOM)
+                        letterLp.addRule(RelativeLayout.ABOVE, barId)
+                    } else {
+                        letterLp.removeRule(RelativeLayout.ABOVE)
+                        letterLp.addRule(RelativeLayout.ALIGN_PARENT_BOTTOM)
+                    }
                     letterLp.bottomMargin = targetScrollerBottomMargin
                     letterLayout.layoutParams = letterLp
+                    letterLayout.requestLayout()
                 }
             }
         }
@@ -660,7 +718,7 @@ class SearchContainerView @JvmOverloads constructor(
         val visible = enabled && hasTabs
         bar.visibility = if (visible) View.VISIBLE else View.GONE
         if (!visible) {
-            syncBottomContainerAndScrollerBounds(bottomReservedPx = 0)
+            syncBottomContainerAndScrollerBounds(anchorAboveBottomTab = false, listToTabGapPx = 0)
             setExtraRecyclerPadding(topExtra = 0, bottomExtra = 0)
         }
     }

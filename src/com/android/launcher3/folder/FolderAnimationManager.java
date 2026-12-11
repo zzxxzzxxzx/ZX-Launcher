@@ -302,6 +302,7 @@ public class FolderAnimationManager implements FolderAnimationCreator {
             @Override
             public void onAnimationStart(Animator animator) {
                 super.onAnimationStart(animator);
+                mFolder.setLayerType(View.LAYER_TYPE_HARDWARE, null);
                 mCellLayout = mContent.getCurrentCellLayout();
                 mFolderClipChildren = mFolder.getClipChildren();
                 mFolderClipToPadding = mFolder.getClipToPadding();
@@ -319,17 +320,26 @@ public class FolderAnimationManager implements FolderAnimationCreator {
             }
 
             @Override
+            public void onAnimationCancel(Animator animation) {
+                super.onAnimationCancel(animation);
+                mFolder.setLayerType(View.LAYER_TYPE_NONE, null);
+            }
+
+            @Override
             public void onAnimationEnd(Animator animation) {
                 super.onAnimationEnd(animation);
-                mFolder.setTranslationX(0.0f);
-                mFolder.setTranslationY(0.0f);
-                mFolder.setTranslationZ(0.0f);
-                mFolder.mContent.setScaleX(1f);
-                mFolder.mContent.setScaleY(1f);
-                mFolder.mFooter.setScaleX(1f);
-                mFolder.mFooter.setScaleY(1f);
-                mFolder.mFooter.setTranslationX(0f);
-                mFolder.getFolderName().setAlpha(1f);
+                mFolder.setLayerType(View.LAYER_TYPE_NONE, null);
+                if (mIsOpening) {
+                    mFolder.setTranslationX(0.0f);
+                    mFolder.setTranslationY(0.0f);
+                    mFolder.setTranslationZ(0.0f);
+                    mFolder.mContent.setScaleX(1f);
+                    mFolder.mContent.setScaleY(1f);
+                    mFolder.mFooter.setScaleX(1f);
+                    mFolder.mFooter.setScaleY(1f);
+                    mFolder.mFooter.setTranslationX(0f);
+                    mFolder.getFolderName().setAlpha(1f);
+                }
 
                 mFolder.setClipChildren(mFolderClipChildren);
                 mFolder.setClipToPadding(mFolderClipToPadding);
