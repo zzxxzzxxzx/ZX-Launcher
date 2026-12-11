@@ -138,15 +138,14 @@ class LawnQsbLayout(context: Context, attrs: AttributeSet?) : FrameLayout(contex
             }
         }
 
-        // Stop Compose QSB from disappearing
-        // https://stackoverflow.com/questions/72781705/jetpack-compose-view-not-drawing-when-coming-back-to-fragment/77496737#77496737
+        // Keep Compose QSB visible on re-attach without disposing an active composition (avoids 1-frame flash).
         composeView.addOnAttachStateChangeListener(object : OnAttachStateChangeListener {
             override fun onViewAttachedToWindow(v: View) {
+                composeView.createComposition()
                 requestLayout()
-                composeView.disposeComposition()
             }
             override fun onViewDetachedFromWindow(v: View) {
-                composeView.disposeComposition()
+                // Handled cleanly by ViewCompositionStrategy.DisposeOnDetachedFromWindow.
             }
         })
 

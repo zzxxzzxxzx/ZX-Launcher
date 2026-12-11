@@ -157,13 +157,18 @@ class EdgeGlowController(
         val dragLayer = launcher.dragLayer ?: return
         val glow = overlayView ?: return
         runCatching {
-            val sidebarView = (0 until dragLayer.childCount)
-                .map { dragLayer.getChildAt(it) }
-                .firstOrNull { it is EdgeSidebarHandleView }
-            if (sidebarView != null) {
-                glow.bringToFront()
-                sidebarView.bringToFront()
-            } else {
+            val childCount = dragLayer.childCount
+            if (childCount <= 1) return
+            val glowIdx = dragLayer.indexOfChild(glow)
+            val sidebarIdx = findEdgeSidebarIndex(dragLayer)
+            if (sidebarIdx >= 0) {
+                val sidebarView = dragLayer.getChildAt(sidebarIdx)
+                // Only reorder if glow isn't already directly behind the top-most sidebar handle.
+                if (glowIdx != childCount - 2 || sidebarIdx != childCount - 1) {
+                    glow.bringToFront()
+                    sidebarView.bringToFront()
+                }
+            } else if (glowIdx != childCount - 1) {
                 glow.bringToFront()
             }
         }

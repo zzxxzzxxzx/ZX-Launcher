@@ -1,5 +1,7 @@
 package com.zzxxzzxxzx.zxlauncher.sidebar
 
+import android.animation.Animator
+import android.animation.AnimatorListenerAdapter
 import android.annotation.SuppressLint
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -31,6 +33,11 @@ class EdgeSidebarController(
     private var screenOffReceiverRegistered = false
     private var isHomeState = true
 
+    private var lastAppliedGravity: Int = 0
+    private var lastAppliedTopMargin: Int = -1
+    private var lastAppliedWidth: Int = -1
+    private var lastAppliedHeight: Int = -1
+
     private val screenOffReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
             if (intent?.action == Intent.ACTION_SCREEN_OFF) {
@@ -56,6 +63,7 @@ class EdgeSidebarController(
         if (!config.enabled) {
             unregisterStateListener()
             unregisterScreenOffReceiver()
+            handleView?.animate()?.cancel()
             handleView?.stopAnimationsImmediately()
             handleView?.visibility = View.GONE
             return
@@ -66,12 +74,13 @@ class EdgeSidebarController(
         applyHandleLayout(config)
         registerStateListener()
         registerScreenOffReceiver()
-        updateVisibility()
+        updateVisibility(animate = false)
     }
 
     fun onPause() {
         unregisterStateListener()
         unregisterScreenOffReceiver()
+        handleView?.animate()?.cancel()
         handleView?.stopAnimationsImmediately()
         handleView?.visibility = View.GONE
     }
@@ -107,8 +116,19 @@ class EdgeSidebarController(
         val view = handleView ?: return
         runCatching {
             view.configure(config.side, config.handleOpacity)
-            view.layoutParams = buildLayoutParams(config)
-            view.bringToFront()
+            val lp = buildLayoutParams(config)
+            if (lp.gravity != lastAppliedGravity ||
+                lp.topMargin != lastAppliedTopMargin ||
+                lp.width != lastAppliedWidth ||
+                lp.height != lastAppliedHeight
+            ) {
+                lastAppliedGravity = lp.gravity
+                lastAppliedTopMargin = lp.topMargin
+                lastAppliedWidth = lp.width
+                lastAppliedHeight = lp.height
+                view.layoutParams = lp
+            }
+            bringHandleToFrontIfNeeded(view)
         }
     }
 
@@ -140,12 +160,78 @@ class EdgeSidebarController(
         }
     }
 
-    private fun updateVisibility() {
+    private fun bringHandleToFrontIfNeeded(view: View) {
+        val parent = view.parent as? ViewGroup ?: return
+        if (parent.childCount > 0 && parent.getChildAt(parent.childCount - 1) !== view) {
+            view.bringToFront()
+        }
+    }
+
+    private fun updateVisibility(animate: Boolean = true) {
         val view = handleView ?: return
         val enabled = EdgeSidebarStorage.ensureLoaded(launcher).enabled
-        view.visibility = if (enabled && isHomeState) View.VISIBLE else View.GONE
-        if (view.visibility == View.VISIBLE) {
-            view.bringToFront()
+        val shouldShow = enabled && isHomeState
+        if (shouldShow) {
+            if (view.visibility == View.VISIBLE && view.alpha >= 0.99f) {
+                bringHandleToFrontIfNeeded(view)
+                return
+            }
+            view.animate().cancel()
+            if (view.visibility != View.VISIBLE) {
+                view.alpha = if (animate) 0f else 1f
+                view.visibility = View.VISIBLE
+            }
+            bringHandleToFrontIfNeeded(view)
+            if (animate) {
+                view.setLayerType(View.LAYER_TYPE_HARDWARE, null)
+                view.animate()
+                    .alpha(1f)
+                    .setDuration(VISIBILITY_FADE_MS)
+                    .setListener(
+                        object : AnimatorListenerAdapter() {
+                            override fun onAnimationEnd(animation: Animator) {
+                                view.setLayerType(View.LAYER_TYPE_NONE, null)
+                            }
+
+                            override fun onAnimationCancel(animation: Animator) {
+                                view.setLayerType(View.LAYER_TYPE_NONE, null)
+                            }
+                        },
+                    )
+                    .start()
+            } else {
+                view.alpha = 1f
+            }
+        } else {
+            if (view.visibility == View.GONE) return
+            view.animate().cancel()
+            if (animate && view.alpha > 0.01f) {
+                view.setLayerType(View.LAYER_TYPE_HARDWARE, null)
+                view.animate()
+                    .alpha(0f)
+                    .setDuration(VISIBILITY_FADE_MS)
+                    .setListener(
+                        object : AnimatorListenerAdapter() {
+                            private var cancelled = false
+
+                            override fun onAnimationCancel(animation: Animator) {
+                                cancelled = true
+                                view.setLayerType(View.LAYER_TYPE_NONE, null)
+                            }
+
+                            override fun onAnimationEnd(animation: Animator) {
+                                view.setLayerType(View.LAYER_TYPE_NONE, null)
+                                if (!cancelled) {
+                                    view.visibility = View.GONE
+                                }
+                            }
+                        },
+                    )
+                    .start()
+            } else {
+                view.alpha = 0f
+                view.visibility = View.GONE
+            }
         }
     }
 
@@ -188,4 +274,8 @@ class EdgeSidebarController(
             value.toFloat(),
             launcher.resources.displayMetrics,
         ).toInt()
+
+    companion object {
+        private const val VISIBILITY_FADE_MS = 140L
+    }
 }

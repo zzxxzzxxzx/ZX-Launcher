@@ -254,15 +254,14 @@ class AllAppsSearchInput(context: Context, attrs: AttributeSet?) :
             }
         }
 
-        // Stop Compose QSB from disappearing
-        // https://stackoverflow.com/questions/72781705/jetpack-compose-view-not-drawing-when-coming-back-to-fragment/77496737#77496737
+        // Keep Compose QSB visible on re-attach without disposing an active composition (avoids 1-frame flash).
         qsbShell.addOnAttachStateChangeListener(object : OnAttachStateChangeListener {
             override fun onViewAttachedToWindow(v: View) {
+                qsbShell.createComposition()
                 requestLayout()
-                qsbShell.disposeComposition()
             }
             override fun onViewDetachedFromWindow(v: View) {
-                qsbShell.disposeComposition()
+                // Handled cleanly by ViewCompositionStrategy.DisposeOnDetachedFromWindow.
             }
         })
 

@@ -38,7 +38,6 @@ class FullScreenOverlayView @JvmOverloads constructor(
 
     init {
         layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT)
-        setLayerType(LAYER_TYPE_SOFTWARE, null)
         setBackgroundColor(startColor)
         clipToOutline = true
     }
@@ -115,9 +114,18 @@ class FullScreenOverlayView @JvmOverloads constructor(
                 this.duration = duration
                 interpolator = PathInterpolator(0.22f, 1f, 0.36f, 1f)
                 addListener(object : AnimatorListenerAdapter() {
+                    override fun onAnimationStart(animation: Animator) {
+                        setLayerType(LAYER_TYPE_HARDWARE, null)
+                    }
+
                     override fun onAnimationEnd(animation: Animator) {
+                        setLayerType(LAYER_TYPE_NONE, null)
                         (parent as? ViewGroup)?.removeView(this@FullScreenOverlayView)
                         onEnd?.invoke()
+                    }
+
+                    override fun onAnimationCancel(animation: Animator) {
+                        setLayerType(LAYER_TYPE_NONE, null)
                     }
                 })
                 start()
@@ -146,8 +154,17 @@ class FullScreenOverlayView @JvmOverloads constructor(
             AnimatorSet().apply {
                 playTogether(colorAnimator, fadeAnimator)
                 addListener(object : AnimatorListenerAdapter() {
+                    override fun onAnimationStart(animation: Animator) {
+                        setLayerType(LAYER_TYPE_HARDWARE, null)
+                    }
+
                     override fun onAnimationEnd(animation: Animator) {
+                        setLayerType(LAYER_TYPE_NONE, null)
                         onEnd?.invoke()
+                    }
+
+                    override fun onAnimationCancel(animation: Animator) {
+                        setLayerType(LAYER_TYPE_NONE, null)
                     }
                 })
                 start()
@@ -176,10 +193,19 @@ class FullScreenOverlayView @JvmOverloads constructor(
             AnimatorSet().apply {
                 playTogether(colorAnimator, fadeAnimator)
                 addListener(object : AnimatorListenerAdapter() {
+                    override fun onAnimationStart(animation: Animator) {
+                        setLayerType(LAYER_TYPE_HARDWARE, null)
+                    }
+
                     override fun onAnimationEnd(animation: Animator) {
+                        setLayerType(LAYER_TYPE_NONE, null)
                         visibility = INVISIBLE
                         (parent as? ViewGroup)?.removeView(this@FullScreenOverlayView)
                         onEnd?.invoke()
+                    }
+
+                    override fun onAnimationCancel(animation: Animator) {
+                        setLayerType(LAYER_TYPE_NONE, null)
                     }
                 })
                 start()
