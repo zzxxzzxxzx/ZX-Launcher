@@ -128,6 +128,11 @@ data object ZxEffects : PreferenceRoute, PreferenceDeepLink {
 }
 
 @Serializable
+data object BackgroundBlur : PreferenceRoute, PreferenceDeepLink {
+    override val deepLink = "$URI/background-blur"
+}
+
+@Serializable
 data object ShakeActionSettings : PreferenceRoute, PreferenceDeepLink {
     override val deepLink = "$URI/shake-action"
 }

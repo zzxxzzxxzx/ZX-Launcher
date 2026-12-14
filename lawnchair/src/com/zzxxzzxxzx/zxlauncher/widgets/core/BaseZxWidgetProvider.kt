@@ -37,7 +37,7 @@ abstract class BaseZxWidgetProvider : AppWidgetProvider() {
                     val manager = AppWidgetManager.getInstance(context) ?: return
                     updateWidgets(context, manager, intArrayOf(appWidgetId))
                 } else {
-                    WidgetUpdateScheduler.refreshAllWidgets(context, onlyAutoEligible = false)
+                    WidgetUpdateScheduler.refreshAllWidgetsAsync(context, onlyAutoEligible = false)
                 }
             }
             Intent.ACTION_POWER_CONNECTED,
@@ -45,16 +45,14 @@ abstract class BaseZxWidgetProvider : AppWidgetProvider() {
             Intent.ACTION_MY_PACKAGE_REPLACED,
             -> {
                 WidgetUpdateScheduler.sync(context)
-                WidgetUpdateScheduler.refreshAllWidgets(context, onlyAutoEligible = true)
+                WidgetUpdateScheduler.refreshAllWidgetsAsync(context, onlyAutoEligible = true)
             }
         }
     }
 
     override fun onDeleted(context: Context, appWidgetIds: IntArray) {
         super.onDeleted(context, appWidgetIds)
-        for (appWidgetId in appWidgetIds) {
-            ZxWidgetPreferences.deleteWidgetConfigBlocking(context, appWidgetId)
-        }
+        WidgetUpdateScheduler.deleteWidgetsConfigAsync(context, appWidgetIds)
         WidgetUpdateScheduler.sync(context)
     }
 

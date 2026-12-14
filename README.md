@@ -32,6 +32,7 @@
 
 ## What's New in v16.4.6 / มีอะไรใหม่ใน v16.4.6
 
+- **Custom Tabs New App Handling & Uninstall Auto-Cleanup:** Choose whether newly installed apps are queued in an **Uncategorized Apps** card (one-tap tab assignment or Skip) or **Auto-Assigned** to matching existing tabs via `ApplicationInfo.category` without moving manually sorted apps—paired with automatic ghost-entry pruning on uninstall via `LauncherApps.Callback` (zero idle drain), safe empty-tab display, Hidden Space exclusion, and backward-compatible `.zxbackup` support.
 - **Quick Settings Tiles & Caffeine:** Access **Caffeine** (keep screen awake with configurable durations & auto-off on screen lock), **Focus Mode**, **Smart App Vault**, and **RAM Booster** directly from Android's Quick Settings panel from any app—with one-tap Add on Android 13+ and zero idle battery drain.
 - **Non-Overlapping Bottom Custom Tab Bar & Fast Scroller:** App Drawer list (`AllAppsRecyclerView` / `ViewPager`), search results, and Fast Scroller now terminate cleanly (`8.dp` gap) above the bottom Custom Tab Bar with full `WindowInsets.navigationBars` support while preserving Top tab placement.
 - **Smoother Home Screen & Overlay Rendering:** Fixed 1-frame Compose Search Bar attach flashes, added smooth hardware-accelerated alpha transitions to the Edge Sidebar Handle, removed redundant `DragLayer` Z-order/relayout triggers, and guarded `LawnchairScrimView` & `FullScreenOverlayView` against flicker.
@@ -83,7 +84,7 @@ Lightweight, Material You-themed widgets with configurable transparency, TalkBac
 - **สรุปภาษาไทย:** ตรวจสอบสิทธิ์แอปที่อ่อนไหว ปกป้องแอปส่วนตัวด้วยพื้นที่ลับพร้อมรหัสหลอก เก็บประวัติแจ้งเตือนแอปที่ล็อก และดูกราฟเวลาใช้งานย้อนหลัง 7 วันพร้อมตั้งโควต้ารายวันและโหมดโฟกัส
 
 ### 4. Smart Organization & Workspace / จัดระเบียบหน้าจอและลิ้นชักแอปอัจฉริยะ
-- **App Drawer Custom Tabs & Auto-Categorize:** Organize apps into top or bottom custom tabs with an Expressive Spring sliding pill indicator, freely reorder tabs (keeping **All** pinned first), or auto-categorize all installed apps in one tap via `ApplicationInfo.category`.
+- **App Drawer Custom Tabs, Auto-Categorize & Lifecycle Sync:** Organize apps into top or bottom custom tabs with an Expressive Spring sliding pill indicator, freely reorder tabs (keeping **All** pinned first), auto-categorize installed apps via `ApplicationInfo.category`, handle newly installed apps via **Uncategorized Queue** or **Auto-Assign**, and automatically prune uninstalled apps while keeping empty tabs intact.
 - **Auto-Group Apps to Folder:** Automatically group standalone Home Screen apps into categorized folders without duplicates while keeping standard Lawnchair 16 folders clean and stable.
 - **Desktop Layout Lock & Auto-Pack Icons:** Prevent accidental icon dragging or widget removal with toast feedback, and auto-pack Home Screen icons to remove empty gaps while preserving widgets.
 - **สรุปภาษาไทย:** จัดหมวดหมู่แอปและรวมกลุ่มลงโฟลเดอร์อัตโนมัติ พร้อมสวิตช์ล็อกผังหน้าจอและปุ่มจัดเรียงไอคอนชิดขอบ

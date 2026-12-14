@@ -31,6 +31,7 @@ import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import app.lawnchair.allapps.tabs.DrawerTab
 import app.lawnchair.allapps.tabs.DrawerTabPosition
+import com.zzxxzzxxzx.zxlauncher.tabs.DrawerTabNewAppBehavior
 import app.lawnchair.animation.FolderAnimationSpeed
 import app.lawnchair.data.Converters
 import app.lawnchair.font.FontCache
@@ -845,6 +846,16 @@ class PreferenceManager2 @Inject constructor(
         onSet = { reloadHelper.recreate() },
     )
 
+    val backgroundBlurEnabled = preference(
+        key = booleanPreferencesKey(name = "enable_background_blur"),
+        defaultValue = true,
+    )
+
+    val backgroundBlurIntensity = preference(
+        key = intPreferencesKey(name = "background_blur_intensity"),
+        defaultValue = 100,
+    )
+
     // Retained solely for upstream AOSP `src/` compile compatibility (Deck layout removed).
     val deckLayout = preference(
         key = booleanPreferencesKey(name = "enable_lawn_deck"),
@@ -929,6 +940,23 @@ class PreferenceManager2 @Inject constructor(
         defaultValue = DrawerTabPosition.TOP,
         parse = DrawerTabPosition::fromId,
         save = DrawerTabPosition::id,
+    )
+
+    val appDrawerNewAppBehavior = preference(
+        key = stringPreferencesKey("app_drawer_new_app_behavior"),
+        defaultValue = DrawerTabNewAppBehavior.UNCATEGORIZED_QUEUE,
+        parse = DrawerTabNewAppBehavior::fromId,
+        save = DrawerTabNewAppBehavior::id,
+    )
+
+    val appDrawerSkippedUncategorizedApps = preference(
+        key = stringSetPreferencesKey("app_drawer_skipped_uncategorized_apps"),
+        defaultValue = emptySet(),
+    )
+
+    val appDrawerKnownPackages = preference(
+        key = stringSetPreferencesKey("app_drawer_known_packages"),
+        defaultValue = emptySet(),
     )
 
     private inline fun <reified T> serializablePreference(

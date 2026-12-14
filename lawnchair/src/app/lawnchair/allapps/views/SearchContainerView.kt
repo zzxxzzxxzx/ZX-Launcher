@@ -19,7 +19,9 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
@@ -27,6 +29,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Tab
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -53,9 +57,12 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import com.zzxxzzxxzx.zxlauncher.tabs.CustomTabLifecycleManager
+import com.zzxxzzxxzx.zxlauncher.ui.m3.M3TonalIconContainer
 import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXHaptics
 import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXMotionSpecs
 import com.zzxxzzxxzx.zxlauncher.ui.motion.expressivePressScale
@@ -86,6 +93,7 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.launch
 
 class SearchContainerView @JvmOverloads constructor(
     context: Context,
@@ -97,7 +105,9 @@ class SearchContainerView @JvmOverloads constructor(
     private var tabBarView: ComposeView? = null
     private var tabBarViewId: Int = View.NO_ID
     private var webAppsStripView: ComposeView? = null
+    private var emptyTabView: ComposeView? = null
     private val selectedTabId = MutableStateFlow(TAB_ALL_ID)
+    private val selectedTabEmptyState = MutableStateFlow(false)
     private var tabObserverJob: Job? = null
     private var webAppsObserverJob: Job? = null
     private var showScrollbarJob: Job? = null
@@ -137,6 +147,13 @@ class SearchContainerView @JvmOverloads constructor(
         super.onAttachedToWindow()
         WebAppRepository.ensureLoaded(context)
         val lifecycleOwner = findViewTreeLifecycleOwner() ?: return
+        lifecycleOwner.lifecycleScope.launch {
+            CustomTabLifecycleManager.reconcile(
+                context = context,
+                applyAutoAssignForNewApps = true,
+                force = false,
+            )
+        }
         tabObserverJob?.cancel()
         tabObserverJob = combine(
             prefs2.appDrawerTabsEnabled.get(),
@@ -161,7 +178,10 @@ class SearchContainerView @JvmOverloads constructor(
             currentTabId != TAB_ALL_ID && shortcuts.any { currentTabId in it.drawerTabIds }
         }.onEach { hasWebApps ->
             hasVisibleWebAppsInTab = hasWebApps
-            latestTabState?.let { applyTabBarLayout(it) }
+            latestTabState?.let { state ->
+                applyTabBarLayout(state)
+                applyTabFilter(state)
+            }
         }.launchIn(lifecycleOwner.lifecycleScope)
 
         showScrollbarJob?.cancel()
@@ -219,12 +239,14 @@ class SearchContainerView @JvmOverloads constructor(
         super.reset(animate)
         updateTabBarVisibility()
         applyFastScrollerVisibilityState()
+        updateEmptyTabOverlayVisibility()
     }
 
     override fun onClearSearchResult() {
         super.onClearSearchResult()
         updateTabBarVisibility()
         applyFastScrollerVisibilityState()
+        updateEmptyTabOverlayVisibility()
     }
 
     override fun setShowFastScroller(show: Boolean) {
@@ -236,6 +258,7 @@ class SearchContainerView @JvmOverloads constructor(
     override fun updateSearchResultsVisibility() {
         super.updateSearchResultsVisibility()
         applyFastScrollerVisibilityState()
+        updateEmptyTabOverlayVisibility()
     }
 
     override fun shouldContainerScroll(ev: MotionEvent): Boolean {
@@ -386,6 +409,27 @@ class SearchContainerView @JvmOverloads constructor(
             addRule(RelativeLayout.ALIGN_PARENT_TOP)
         }
         addView(stripComposeView, stripLp)
+
+        val emptyComposeView = ComposeView(context).apply {
+            visibility = View.GONE
+            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindow)
+            setContent {
+                LawnchairTheme {
+                    val isEmpty by selectedTabEmptyState.asStateFlowValue()
+                    if (isEmpty) {
+                        DrawerTabEmptyState()
+                    }
+                }
+            }
+        }
+        emptyTabView = emptyComposeView
+        val emptyLp = RelativeLayout.LayoutParams(
+            RelativeLayout.LayoutParams.MATCH_PARENT,
+            RelativeLayout.LayoutParams.WRAP_CONTENT,
+        ).apply {
+            addRule(RelativeLayout.CENTER_IN_PARENT)
+        }
+        addView(emptyComposeView, emptyLp)
         mSearchContainer?.bringToFront()
 
         ViewCompat.setOnApplyWindowInsetsListener(this) { _, insets ->
@@ -784,12 +828,19 @@ class SearchContainerView @JvmOverloads constructor(
                         return
                     }
                     val appsList = activeRv.apps as? LawnchairAlphabeticalAppsList<*> ?: return
-                    if (appsList.getTabPackageFilter() == targetPackages) return
-
-                    activeRv.stopScroll()
-                    (activeRv.layoutManager as? GridLayoutManager)?.spanSizeLookup?.invalidateSpanIndexCache()
-                    appsList.setTabPackageFilter(targetPackages)
-                    activeRv.scrollToPosition(0)
+                    if (appsList.getTabPackageFilter() != targetPackages) {
+                        activeRv.stopScroll()
+                        (activeRv.layoutManager as? GridLayoutManager)?.spanSizeLookup?.invalidateSpanIndexCache()
+                        appsList.setTabPackageFilter(targetPackages)
+                        if ((activeRv.adapter?.itemCount ?: 0) > 0) {
+                            activeRv.scrollToPosition(0)
+                        }
+                    }
+                    val isTabEmpty = targetPackages != null &&
+                        !hasVisibleWebAppsInTab &&
+                        (targetPackages.isEmpty() || !appsList.hasVisibleTabApps())
+                    selectedTabEmptyState.value = isTabEmpty
+                    updateEmptyTabOverlayVisibility()
                 } catch (t: Throwable) {
                     Log.e(TAG, "Failed to apply app drawer tab filter", t)
                 }
@@ -798,6 +849,17 @@ class SearchContainerView @JvmOverloads constructor(
 
         pendingFilterRunnable = applyAction
         rv.post(applyAction)
+    }
+
+    private fun updateEmptyTabOverlayVisibility() {
+        val overlay = emptyTabView ?: return
+        val shouldShow = selectedTabEmptyState.value &&
+            !isSearching &&
+            latestTabState?.let { it.enabled && it.tabs.isNotEmpty() && it.selectedId != TAB_ALL_ID } == true
+        val targetVisibility = if (shouldShow) View.VISIBLE else View.GONE
+        if (overlay.visibility != targetVisibility) {
+            overlay.visibility = targetVisibility
+        }
     }
 
     private data class TabBarState(
@@ -993,5 +1055,46 @@ private fun DrawerTabChip(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
+    }
+}
+
+@Composable
+private fun DrawerTabEmptyState() {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 32.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Surface(
+            shape = RoundedCornerShape(24.dp),
+            color = MaterialTheme.colorScheme.surfaceContainerLow,
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 24.dp, vertical = 24.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                M3TonalIconContainer(
+                    icon = Icons.Rounded.Tab,
+                    emphasized = false,
+                )
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(
+                    text = stringResource(R.string.app_drawer_tabs_empty_tab_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    textAlign = TextAlign.Center,
+                )
+                Text(
+                    text = stringResource(R.string.app_drawer_tabs_empty_tab_desc),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                )
+            }
+        }
     }
 }

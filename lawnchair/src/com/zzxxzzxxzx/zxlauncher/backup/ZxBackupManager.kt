@@ -8,6 +8,8 @@ import app.lawnchair.backup.LawnchairBackup
 import app.lawnchair.preferences2.PreferenceManager2
 import com.android.launcher3.BuildConfig
 import com.android.launcher3.LauncherAppState
+import com.zzxxzzxxzx.zxlauncher.tabs.CustomTabLifecycleManager
+import com.zzxxzzxxzx.zxlauncher.tabs.DrawerTabNewAppBehavior
 import java.io.InputStream
 import kotlinx.coroutines.flow.first
 import kotlinx.serialization.encodeToString
@@ -32,10 +34,18 @@ object ZxBackupManager {
         val idp = LauncherAppState.getIDP(context)
 
         val drawerTabsBackup = if (includeDrawerTabs) {
+            // Prune uninstalled ghost entries before exporting to .zxbackup
+            val prunedTabs = CustomTabLifecycleManager.reconcile(
+                context = context,
+                applyAutoAssignForNewApps = false,
+                force = true,
+            )
             ZxDrawerTabsBackup(
                 enabled = prefs2.appDrawerTabsEnabled.get().first(),
                 position = prefs2.appDrawerTabPosition.get().first().id,
-                tabs = prefs2.appDrawerTabs.get().first(),
+                tabs = prunedTabs,
+                newAppBehavior = prefs2.appDrawerNewAppBehavior.get().first().id,
+                skippedUncategorizedPackages = prefs2.appDrawerSkippedUncategorizedApps.get().first().sorted(),
             )
         } else {
             null
@@ -52,6 +62,11 @@ object ZxBackupManager {
             null
         }
 
+        val backgroundBlurBackup = ZxBackgroundBlurBackup(
+            enabled = prefs2.backgroundBlurEnabled.get().first(),
+            intensity = prefs2.backgroundBlurIntensity.get().first().coerceIn(0, 100),
+        )
+
         return ZxBackupMetadata(
             formatVersion = ZxBackupMetadata.CURRENT_FORMAT_VERSION,
             appVersionName = BuildConfig.VERSION_NAME,
@@ -61,6 +76,7 @@ object ZxBackupManager {
             gridRows = idp.numRows,
             drawerTabs = drawerTabsBackup,
             appLock = appLockBackup,
+            backgroundBlur = backgroundBlurBackup,
         )
     }
 
@@ -88,6 +104,13 @@ object ZxBackupManager {
                 prefs2.appDrawerTabsEnabled.set(tabsData.enabled)
                 prefs2.appDrawerTabPosition.set(DrawerTabPosition.fromId(tabsData.position))
                 prefs2.appDrawerTabs.set(tabsData.tabs)
+                prefs2.appDrawerNewAppBehavior.set(DrawerTabNewAppBehavior.fromId(tabsData.newAppBehavior))
+                prefs2.appDrawerSkippedUncategorizedApps.set(tabsData.skippedUncategorizedPackages.toSet())
+                CustomTabLifecycleManager.reconcile(
+                    context = context,
+                    applyAutoAssignForNewApps = false,
+                    force = true,
+                )
             }
         }
 
@@ -98,6 +121,11 @@ object ZxBackupManager {
                 prefs2.appLockHideFromSearch.set(lockData.hideFromSearch)
                 prefs2.appLockHideNotifications.set(lockData.hideNotifications)
             }
+        }
+
+        metadata.backgroundBlur?.let { blurData ->
+            prefs2.backgroundBlurEnabled.set(blurData.enabled)
+            prefs2.backgroundBlurIntensity.set(blurData.intensity.coerceIn(0, 100))
         }
     }
 

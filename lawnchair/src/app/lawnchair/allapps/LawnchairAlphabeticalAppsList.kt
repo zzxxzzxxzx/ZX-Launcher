@@ -88,6 +88,14 @@ class LawnchairAlphabeticalAppsList<T>(
 
     fun getTabPackageFilter(): Set<String>? = tabPackages
 
+    fun hasVisibleTabApps(): Boolean {
+        return try {
+            adapterItems.any { it.itemInfo != null }
+        } catch (_: Throwable) {
+            false
+        }
+    }
+
     fun setTabPackageFilter(packages: Set<String>?) {
         val safePackages = packages?.toSet()
         if (tabPackages == safePackages) return

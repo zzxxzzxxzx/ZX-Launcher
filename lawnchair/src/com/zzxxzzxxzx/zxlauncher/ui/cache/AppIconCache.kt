@@ -1,6 +1,7 @@
 package com.zzxxzzxxzx.zxlauncher.ui.cache
 
 import android.content.Context
+import android.content.res.Configuration
 import android.graphics.drawable.Drawable
 import android.util.LruCache
 import androidx.annotation.Keep
@@ -10,6 +11,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
@@ -19,19 +21,23 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
- * Memory-bounded LRU cache for decoded app icon [ImageBitmap]s used across Compose
- * app pickers and lists (Protected Apps, Permission Audit, App Timer, Edge Sidebar,
- * Weekly Usage Report, and Hidden Space).
+ * Memory-bounded Dual-Theme LRU cache for decoded app icon [ImageBitmap]s used across Compose
+ * app pickers, App Drawer Custom Tabs, Edge Sidebar, Smart App Vault, Protected Apps,
+ * Permission Audit, Weekly Usage Report, and Hidden Space.
  *
- * Eliminates repeated Main-Thread `Drawable.toBitmap()` and `PackageManager.getApplicationIcon()`
- * allocations during fast 90Hz/120Hz `LazyColumn` scrolling.
+ * - Non-themed icons (`isDark == null`) share a single theme-independent key (`"$packageName:$sizePx:n"`)
+ *   and are NEVER evicted when toggling Dark/Light Mode.
+ * - Theme-sensitive / themed icons (`isDark == true/false`) use Dual-Theme keys
+ *   (`"$packageName:$sizePx:d"` / `"$packageName:$sizePx:l"`) so toggling Dark <-> Light
+ *   hits RAM immediately without `evictAll()` or re-decoding from `PackageManager`.
  */
 @Keep
 object AppIconCache {
 
     private val maxCacheKb: Int by lazy {
         val maxHeapKb = (Runtime.getRuntime().maxMemory() / 1024L).toInt()
-        (maxHeapKb / 16).coerceIn(4_096, 16_384)
+        // Allow enough headroom for both Light & Dark variants of themed icons without thrashing.
+        (maxHeapKb / 14).coerceIn(6_144, 20_480)
     }
 
     private val cache: LruCache<String, ImageBitmap> = object : LruCache<String, ImageBitmap>(maxCacheKb) {
@@ -42,11 +48,18 @@ object AppIconCache {
         }
     }
 
-    private fun cacheKey(packageName: String, sizePx: Int): String = "$packageName:$sizePx"
+    private fun cacheKey(packageName: String, sizePx: Int, isDark: Boolean? = null): String {
+        val themeSuffix = when (isDark) {
+            true -> "d"
+            false -> "l"
+            null -> "n"
+        }
+        return "$packageName:$sizePx:$themeSuffix"
+    }
 
-    fun get(packageName: String, sizePx: Int): ImageBitmap? {
+    fun get(packageName: String, sizePx: Int, isDark: Boolean? = null): ImageBitmap? {
         if (packageName.isBlank() || sizePx <= 0) return null
-        return cache.get(cacheKey(packageName, sizePx))
+        return cache.get(cacheKey(packageName, sizePx, isDark))
     }
 
     suspend fun getOrLoad(
@@ -54,9 +67,10 @@ object AppIconCache {
         packageName: String,
         drawable: Drawable? = null,
         sizePx: Int,
+        isDark: Boolean? = null,
     ): ImageBitmap? {
         if (packageName.isBlank() || sizePx <= 0) return null
-        val key = cacheKey(packageName, sizePx)
+        val key = cacheKey(packageName, sizePx, isDark)
         cache.get(key)?.let { return it }
 
         val loaded = withContext(Dispatchers.IO) {
@@ -91,26 +105,38 @@ object AppIconCache {
 /**
  * Composable helper that returns a cached [ImageBitmap] synchronously on cache hit,
  * or decodes/loads it off the Main Thread via [Dispatchers.IO] on cache miss.
+ *
+ * When [themed] is `false` (default for standard app icons), the icon is cached under a
+ * theme-independent key so Dark/Light Mode toggles hit RAM immediately without reloading.
+ * When [themed] is `true`, Light and Dark variants are cached side-by-side (`:l` and `:d`).
  */
 @Composable
 fun rememberCachedAppIcon(
     packageName: String,
     drawable: Drawable? = null,
     sizeDp: Dp = 40.dp,
+    themed: Boolean = false,
 ): ImageBitmap? {
     val context = LocalContext.current
     val sizePx = with(LocalDensity.current) { sizeDp.roundToPx().coerceAtLeast(1) }
-    val cachedNow = remember(packageName, sizePx) {
-        AppIconCache.get(packageName, sizePx)
+    val isDark: Boolean? = if (themed) {
+        (LocalConfiguration.current.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+            Configuration.UI_MODE_NIGHT_YES
+    } else {
+        null
+    }
+    val cachedNow = remember(packageName, sizePx, isDark) {
+        AppIconCache.get(packageName, sizePx, isDark)
     }
     if (cachedNow != null) return cachedNow
 
-    val loaded by produceState<ImageBitmap?>(initialValue = null, packageName, sizePx, drawable) {
+    val loaded by produceState<ImageBitmap?>(initialValue = null, packageName, sizePx, isDark, drawable) {
         value = AppIconCache.getOrLoad(
             context = context,
             packageName = packageName,
             drawable = drawable,
             sizePx = sizePx,
+            isDark = isDark,
         )
     }
     return loaded

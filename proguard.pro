@@ -104,6 +104,12 @@
 -keep class com.zzxxzzxxzx.zxlauncher.backup.*$Companion { *; }
 -keep class com.zzxxzzxxzx.zxlauncher.tabs.** { *; }
 -keepclassmembers class com.zzxxzzxxzx.zxlauncher.tabs.** { *; }
+-keepclassmembers enum com.zzxxzzxxzx.zxlauncher.tabs.** {
+    public static **[] values();
+    public static ** valueOf(java.lang.String);
+}
+-keep class com.zzxxzzxxzx.zxlauncher.tabs.*$$serializer { *; }
+-keep class com.zzxxzzxxzx.zxlauncher.tabs.*$Companion { *; }
 -keep class com.zzxxzzxxzx.zxlauncher.workspace.** { *; }
 -keepclassmembers class com.zzxxzzxxzx.zxlauncher.workspace.** { *; }
 -keep class com.zzxxzzxxzx.zxlauncher.tools.** { *; }
@@ -153,3 +159,13 @@
 -keep class com.zzxxzzxxzx.zxlauncher.tiles.** { *; }
 -keepclassmembers class com.zzxxzzxxzx.zxlauncher.tiles.** { *; }
 -keep class * extends android.service.quicksettings.TileService { *; }
+
+# Keep Background Blur controller, settings UI, backup model & QuickstepLauncher depth field
+-keep class com.zzxxzzxxzx.zxlauncher.effects.** { *; }
+-keepclassmembers class com.zzxxzzxxzx.zxlauncher.effects.** { *; }
+-keep class com.zzxxzzxxzx.zxlauncher.backup.ZxBackgroundBlurBackup { *; }
+-keep class com.zzxxzzxxzx.zxlauncher.backup.ZxBackgroundBlurBackup$$serializer { *; }
+-keep class com.zzxxzzxxzx.zxlauncher.backup.ZxBackgroundBlurBackup$Companion { *; }
+-keepclassmembers class com.android.launcher3.uioverrides.QuickstepLauncher {
+    private com.android.launcher3.statehandlers.DepthController mDepthController;
+}

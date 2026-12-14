@@ -15,12 +15,14 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Apps
-import androidx.compose.material.icons.rounded.Tab
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.Inbox
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.Restore
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.Tab
@@ -70,7 +72,12 @@ import app.lawnchair.ui.preferences.components.layout.preferenceGroupItems
 import app.lawnchair.ui.preferences.navigation.AppDrawerTabApps
 import app.lawnchair.util.appsState
 import com.android.launcher3.R
+import com.zzxxzzxxzx.zxlauncher.privacy.HiddenSpaceStorage
 import com.zzxxzzxxzx.zxlauncher.tabs.AppDrawerAutoCategorizer
+import com.zzxxzzxxzx.zxlauncher.tabs.CustomTabLifecycleManager
+import com.zzxxzzxxzx.zxlauncher.tabs.DrawerTabNewAppBehavior
+import com.zzxxzzxxzx.zxlauncher.tabs.UncategorizedAppItem
+import com.zzxxzzxxzx.zxlauncher.tabs.UncategorizedAppsCard
 import com.zzxxzzxxzx.zxlauncher.ui.m3.M3GroupDivider
 import com.zzxxzzxxzx.zxlauncher.ui.m3.M3Option
 import com.zzxxzzxxzx.zxlauncher.ui.m3.M3PreferenceGroup
@@ -97,11 +104,35 @@ fun AppDrawerTabsPreferences(
     val enabledAdapter = prefs2.appDrawerTabsEnabled.getAdapter()
     val tabsAdapter = prefs2.appDrawerTabs.getAdapter()
     val positionAdapter = prefs2.appDrawerTabPosition.getAdapter()
+    val newAppBehaviorAdapter = prefs2.appDrawerNewAppBehavior.getAdapter()
+    val skippedAdapter = prefs2.appDrawerSkippedUncategorizedApps.getAdapter()
+
+    val hiddenSpaceConfig by HiddenSpaceStorage.state.collectAsState()
+    var uncategorizedApps by remember { mutableStateOf<List<UncategorizedAppItem>>(emptyList()) }
 
     var showAddDialog by remember { mutableStateOf(false) }
     var showAutoCategorizeDialog by remember { mutableStateOf(false) }
     var isAutoCategorizing by remember { mutableStateOf(false) }
     var renamingTab by remember { mutableStateOf<DrawerTab?>(null) }
+
+    LaunchedEffect(Unit) {
+        HiddenSpaceStorage.ensureLoaded(context)
+        CustomTabLifecycleManager.reconcile(
+            context = context,
+            applyAutoAssignForNewApps = true,
+            force = true,
+        )
+    }
+
+    val currentTabs = tabsAdapter.state.value
+    val currentSkipped = skippedAdapter.state.value
+    LaunchedEffect(currentTabs, currentSkipped, hiddenSpaceConfig) {
+        uncategorizedApps = CustomTabLifecycleManager.loadUncategorizedApps(
+            context = context,
+            tabs = currentTabs,
+            skippedPackages = currentSkipped,
+        )
+    }
 
     val positionEntries = remember(context) {
         listOf(
@@ -119,6 +150,28 @@ fun AppDrawerTabsPreferences(
         backArrowVisible = !LocalIsExpandedScreen.current,
         modifier = modifier,
     ) {
+        UncategorizedAppsCard(
+            apps = uncategorizedApps,
+            tabs = currentTabs,
+            onAssignToTab = { pkg, tabId ->
+                scope.launch {
+                    CustomTabLifecycleManager.assignAppToTab(
+                        context = context,
+                        packageName = pkg,
+                        targetTabId = tabId,
+                    )
+                }
+            },
+            onSkipApp = { pkg ->
+                scope.launch {
+                    CustomTabLifecycleManager.skipUncategorizedApp(
+                        context = context,
+                        packageName = pkg,
+                    )
+                }
+            },
+        )
+
         M3PreferenceGroup {
             M3SwitchPreference(
                 title = stringResource(R.string.app_drawer_tabs_enable_label),
@@ -136,6 +189,48 @@ fun AppDrawerTabsPreferences(
                 selected = positionAdapter.state.value,
                 onSelect = { positionAdapter.onChange(it) },
             )
+            M3GroupDivider()
+            val selectedBehavior = newAppBehaviorAdapter.state.value
+            val behaviorSummary = when (selectedBehavior) {
+                DrawerTabNewAppBehavior.AUTO_ASSIGN ->
+                    stringResource(R.string.app_drawer_tabs_new_app_auto_assign_desc)
+                DrawerTabNewAppBehavior.UNCATEGORIZED_QUEUE ->
+                    stringResource(R.string.app_drawer_tabs_new_app_queue_desc)
+            }
+            M3PreferenceItem(
+                title = stringResource(R.string.app_drawer_tabs_new_app_handling_title),
+                summary = behaviorSummary,
+                icon = Icons.Rounded.AutoAwesome,
+            )
+            M3SegmentedSelector(
+                options = listOf(
+                    M3Option(
+                        value = DrawerTabNewAppBehavior.UNCATEGORIZED_QUEUE,
+                        label = stringResource(R.string.app_drawer_tabs_new_app_queue),
+                        icon = Icons.Rounded.Inbox,
+                    ),
+                    M3Option(
+                        value = DrawerTabNewAppBehavior.AUTO_ASSIGN,
+                        label = stringResource(R.string.app_drawer_tabs_new_app_auto_assign),
+                        icon = Icons.Rounded.AutoAwesome,
+                    ),
+                ),
+                selected = selectedBehavior,
+                onSelect = { newAppBehaviorAdapter.onChange(it) },
+            )
+            if (currentSkipped.isNotEmpty()) {
+                M3GroupDivider()
+                M3PreferenceItem(
+                    title = stringResource(R.string.app_drawer_tabs_reset_skipped_title),
+                    summary = stringResource(R.string.app_drawer_tabs_reset_skipped_desc, currentSkipped.size),
+                    icon = Icons.Rounded.Restore,
+                    onClick = {
+                        scope.launch {
+                            CustomTabLifecycleManager.resetSkippedApps(context)
+                        }
+                    },
+                )
+            }
         }
 
         M3PreferenceGroup(heading = stringResource(R.string.app_drawer_tabs_label)) {
@@ -199,7 +294,6 @@ fun AppDrawerTabsPreferences(
                             ) {
                                 M3TonalIconContainer(
                                     icon = Icons.Rounded.Tab,
-                                    size = 36.dp,
                                 )
                                 Spacer(modifier = Modifier.width(12.dp))
                                 Column(modifier = Modifier.weight(1f)) {
@@ -443,6 +537,7 @@ fun SelectAppsForDrawerTab(
     val prefs2 = preferenceManager2()
     val context = LocalContext.current
     val tabsAdapter = prefs2.appDrawerTabs.getAdapter()
+    val skippedAdapter = prefs2.appDrawerSkippedUncategorizedApps.getAdapter()
     val tabs = tabsAdapter.state.value
     val tab = tabs.firstOrNull { it.id == tabId }
 
@@ -475,15 +570,19 @@ fun SelectAppsForDrawerTab(
 
     val togglePackage: (String) -> Unit = { pkg ->
         if (tab != null) {
-            val updatedSet = if (pkg in selectedPackages) {
-                selectedPackages - pkg
-            } else {
+            val adding = pkg !in selectedPackages
+            val updatedSet = if (adding) {
                 selectedPackages + pkg
+            } else {
+                selectedPackages - pkg
             }
             val updatedTabs = tabs.map {
                 if (it.id == tabId) it.copy(packageNames = updatedSet) else it
             }
             tabsAdapter.onChange(updatedTabs)
+            if (adding && pkg in skippedAdapter.state.value) {
+                skippedAdapter.onChange(skippedAdapter.state.value - pkg)
+            }
         }
     }
 

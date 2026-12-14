@@ -67,7 +67,9 @@ import com.android.launcher3.model.data.ItemInfo
 import com.android.launcher3.model.data.PredictedContainerInfo
 import com.android.launcher3.popup.SystemShortcut
 import com.android.launcher3.shortcuts.DeepShortcutView
+import com.android.launcher3.statehandlers.DepthController
 import com.android.launcher3.statemanager.StateManager
+import com.android.launcher3.statehandlers.DepthController
 import com.android.launcher3.statemanager.StateManager.StateHandler
 import com.android.launcher3.uioverrides.QuickstepLauncher
 import com.android.launcher3.uioverrides.states.AllAppsState
@@ -88,12 +90,17 @@ import com.android.systemui.plugins.shared.LauncherOverlayManager
 import com.android.systemui.shared.system.QuickStepContract
 import com.kieronquinn.app.smartspacer.sdk.client.SmartspacerClient
 import com.patrykmichalik.opto.core.onEach
+import com.zzxxzzxxzx.zxlauncher.effects.BackgroundBlurDepthController
 import com.zzxxzzxxzx.zxlauncher.effects.EdgeGlowController
 import com.zzxxzzxxzx.zxlauncher.effects.ShakeActionController
 import com.zzxxzzxxzx.zxlauncher.privacy.HiddenSpaceStorage
 import com.zzxxzzxxzx.zxlauncher.sidebar.EdgeSidebarController
+import com.zzxxzzxxzx.zxlauncher.tabs.CustomTabPackageMonitor
+import com.zzxxzzxxzx.zxlauncher.tools.power.SmartBatterySaverManager
 import dev.kdrag0n.monet.theme.ColorScheme
 import java.util.stream.Stream
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
@@ -163,6 +170,39 @@ class LawnchairLauncher : QuickstepLauncher() {
     private val edgeGlowController by unsafeLazy { EdgeGlowController(this) }
     private val shakeActionController by unsafeLazy { ShakeActionController(this) }
     private val edgeSidebarController by unsafeLazy { EdgeSidebarController(this) }
+    private val customTabPackageMonitor by unsafeLazy { CustomTabPackageMonitor(this) }
+    private var backgroundBlurDepthController: BackgroundBlurDepthController? = null
+
+    override fun setupViews() {
+        val customDepthController = BackgroundBlurDepthController(this)
+        backgroundBlurDepthController = customDepthController
+        super.setupViews()
+        // Replace QuickstepLauncher's private mDepthController so lifecycle callbacks target a single controller.
+        runCatching {
+            val field = QuickstepLauncher::class.java.getDeclaredField("mDepthController")
+            field.isAccessible = true
+            val superController = field.get(this) as? DepthController
+            if (superController != null && superController !== customDepthController) {
+                superController.dispose()
+                field.set(this, customDepthController)
+            }
+        }
+    }
+
+    override fun getDepthController(): DepthController =
+        backgroundBlurDepthController ?: super.getDepthController()
+
+    override fun isAllAppsBackgroundBlurEnabled(): Boolean {
+        val controller = backgroundBlurDepthController
+        return super.isAllAppsBackgroundBlurEnabled() &&
+            (controller == null || controller.isUserBlurActive())
+    }
+
+    override fun isOverviewBackgroundBlurEnabled(): Boolean {
+        val controller = backgroundBlurDepthController
+        return super.isOverviewBackgroundBlurEnabled() &&
+            (controller == null || controller.isUserBlurActive())
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         layoutInflater.factory2 = LawnchairLayoutFactory(this)
@@ -239,26 +279,56 @@ class LawnchairLauncher : QuickstepLauncher() {
             hasBackGesture = handler !is GestureHandlerConfig.NoOp
         }
 
+        combine(
+            preferenceManager2.backgroundBlurEnabled.get(),
+            preferenceManager2.backgroundBlurIntensity.get(),
+        ) { enabled, intensity -> enabled to intensity }
+            .distinctUntilChanged()
+            .onEach { (enabled, intensity) ->
+                backgroundBlurDepthController?.updateBlurConfig(enabled, intensity)
+            }
+            .launchIn(scope = lifecycleScope)
+
+        SmartBatterySaverManager.isSavingActive
+            .distinctUntilChanged()
+            .onEach {
+                backgroundBlurDepthController?.refreshForPowerState()
+            }
+            .launchIn(scope = lifecycleScope)
+
         lifecycleScope.launch {
             LauncherOptionsPopup.restoreMissingPopupOptions(launcher)
             LauncherOptionsPopup.migrateLegacyPreferences(launcher)
         }
 
-        // Handle update from version 12 Alpha 4 to version 12 Alpha 5.
-        if (
-            prefs.themedIcons.get() &&
-            packageManager.getThemedIconPacksInstalled(this).isEmpty()
-        ) {
-            prefs.themedIcons.set(newValue = false)
+        // Handle update from version 12 Alpha 4 to version 12 Alpha 5 once per process off the main thread.
+        if (!sThemedIconMigrationChecked) {
+            sThemedIconMigrationChecked = true
+            if (prefs.themedIcons.get()) {
+                val appContext = applicationContext
+                lifecycleScope.launch(Dispatchers.IO) {
+                    if (appContext.packageManager.getThemedIconPacksInstalled(appContext).isEmpty()) {
+                        prefs.themedIcons.set(newValue = false)
+                    }
+                }
+            }
         }
 
         colorScheme = themeProvider.colorScheme
 
         showQuickstepWarningIfNecessary()
 
-        reloadIconsIfNeeded()
+        // Avoid triggering a full model/icon reload on configuration recreations (e.g. Dark/Light Mode toggle).
+        if (savedInstanceState == null) {
+            reloadIconsIfNeeded()
+        }
 
-        AppDatabase.INSTANCE.get(this).checkpointSync()
+        // Run WAL checkpoint asynchronously off the main thread to avoid blocking UI frame rendering.
+        val appContext = applicationContext
+        lifecycleScope.launch(Dispatchers.IO) {
+            runCatching { AppDatabase.INSTANCE.get(appContext).checkpoint() }
+        }
+        customTabPackageMonitor.register()
     }
 
     override fun onNewIntent(intent: Intent?) {
@@ -479,10 +549,10 @@ class LawnchairLauncher : QuickstepLauncher() {
     override fun onResume() {
         super.onResume()
         restartIfPending()
-        refreshPredictionContainersFromModel()
         edgeGlowController.onResume()
         shakeActionController.onResume()
         edgeSidebarController.onResume()
+        backgroundBlurDepthController?.refreshForPowerState()
 
         dragLayer.viewTreeObserver.addOnDrawListener(
             object : ViewTreeObserver.OnDrawListener {
@@ -498,6 +568,10 @@ class LawnchairLauncher : QuickstepLauncher() {
                         dragLayer.viewTreeObserver.removeOnDrawListener(this)
                         // Drop stuck All Apps RenderEffect on icons after returning home.
                         depthController.clearStuckBlurOnResumeIfHome()
+                        // Defer prediction container rebind until after the first visible Workspace/Hotseat frame.
+                        if (!isDestroyed) {
+                            refreshPredictionContainersFromModel()
+                        }
                     }
                 }
             },
@@ -507,6 +581,9 @@ class LawnchairLauncher : QuickstepLauncher() {
     override fun onStateSetEnd(state: LauncherState) {
         super.onStateSetEnd(state)
         refreshPredictionContainersFromModel()
+        if (state is AllAppsState) {
+            customTabPackageMonitor.triggerOnDemandReconcile()
+        }
     }
 
     override fun onPause() {
@@ -522,9 +599,11 @@ class LawnchairLauncher : QuickstepLauncher() {
     }
 
     override fun onDestroy() {
+        customTabPackageMonitor.unregister()
         edgeGlowController.onDestroy()
         shakeActionController.onDestroy()
         edgeSidebarController.onDestroy()
+        backgroundBlurDepthController?.dispose()
         super.onDestroy()
         // Only actually closes if required, safe to call if not enabled
         SmartspacerClient.close()
@@ -597,6 +676,9 @@ class LawnchairLauncher : QuickstepLauncher() {
         private const val FLAG_RESTART = 1 shl 1
 
         var sRestartFlags = 0
+
+        @Volatile
+        private var sThemedIconMigrationChecked = false
 
         val instance get() = LawnchairApp.launcher
     }

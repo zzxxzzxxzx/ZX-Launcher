@@ -20,6 +20,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Animation
 import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.BlurOn
 import androidx.compose.material.icons.rounded.Campaign
 import androidx.compose.material.icons.rounded.Category
 import androidx.compose.material.icons.rounded.ColorLens
@@ -71,6 +72,7 @@ import app.lawnchair.ui.preferences.navigation.GeneralAdvancedIcons
 import app.lawnchair.ui.preferences.navigation.GeneralIconPack
 import app.lawnchair.ui.preferences.navigation.GeneralIconShape
 import app.lawnchair.ui.preferences.navigation.GeneralThemedIcons
+import app.lawnchair.ui.preferences.navigation.BackgroundBlur
 import app.lawnchair.ui.preferences.navigation.ZxEffects
 import com.android.launcher3.BuildConfig
 import com.android.launcher3.R
@@ -242,6 +244,19 @@ fun GeneralPreferences(modifier: Modifier = Modifier) {
                 destination = ZxEffects,
                 subtitle = edgeGlowSummary,
                 icon = Icons.Rounded.AutoAwesome,
+            )
+            val backgroundBlurEnabled = prefs2.backgroundBlurEnabled.asState().value
+            val backgroundBlurIntensity = prefs2.backgroundBlurIntensity.asState().value.coerceIn(0, 100)
+            val backgroundBlurSummary = if (backgroundBlurEnabled) {
+                "${stringResource(R.string.qs_tile_state_on)} • ${stringResource(R.string.background_blur_intensity_value, backgroundBlurIntensity)}"
+            } else {
+                stringResource(R.string.qs_tile_state_off)
+            }
+            NavigationActionPreference(
+                label = stringResource(id = R.string.background_blur_title),
+                destination = BackgroundBlur,
+                subtitle = backgroundBlurSummary,
+                icon = Icons.Rounded.BlurOn,
             )
         }
 

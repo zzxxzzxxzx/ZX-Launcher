@@ -19,6 +19,7 @@ import com.android.launcher3.icons.mono.ThemedIconDrawable
 import com.android.launcher3.util.DaggerSingletonTracker
 import com.android.launcher3.util.DisplayController
 import com.android.launcher3.util.LooperExecutor
+import com.zzxxzzxxzx.zxlauncher.widgets.core.WidgetUpdateScheduler
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineName
 import kotlinx.coroutines.MainScope
@@ -53,11 +54,23 @@ constructor(
         prefs1.shadowBGIcons,
         prefs1.coloredBackgroundLightness,
         prefs1.forceIconMonochrome,
-        prefs1.launcherTheme,
     )
 
+    private val verifyIconStateRunnable = Runnable {
+        verifyIconStateNow()
+    }
+
     private val prefListener = PreferenceChangeListener {
-        uiExecutor.execute { verifyIconState() }
+        scheduleVerifyIconState()
+    }
+
+    private val launcherThemeListener = PreferenceChangeListener {
+        WidgetUpdateScheduler.scheduleDeferredThemeRefresh(context)
+        // Normal (non-themed) icons do not change between Light and Dark mode;
+        // only re-verify icon state when themed icons are active.
+        if (iconState.themeController != null || iconControllerFactory.createThemeController() != null) {
+            scheduleVerifyIconState()
+        }
     }
 
     override var iconState = parseIconStateV2(null)
@@ -69,7 +82,7 @@ constructor(
             prefs2.customIconShape.get(),
             prefs2.folderShape.get(),
             prefs2.customFolderShape.get(),
-        ).onEach { verifyIconState() }
+        ).onEach { scheduleVerifyIconState() }
             .launchIn(scope)
 
         val colorSchemeChangeListener = object : ThemeProvider.ColorSchemeChangeListener {
@@ -79,12 +92,11 @@ constructor(
             override fun onColorSchemeChanged() {
                 synchronized(this) {
                     if (isDestroyed) return
-                    uiExecutor.execute {
-                        synchronized(this) {
-                            if (isDestroyed) return@execute
-                            verifyIconState()
-                        }
+                    // Only themed icons depend on dynamic color scheme changes.
+                    if (iconState.themeController == null && iconControllerFactory.createThemeController() == null) {
+                        return
                     }
+                    scheduleVerifyIconState()
                 }
             }
 
@@ -100,22 +112,39 @@ constructor(
         val displayController = DisplayController.INSTANCE.get(context)
         val displayInfoChangeListener = DisplayController.DisplayInfoChangeListener { _, _, flags ->
             if (flags and DisplayController.CHANGE_NIGHT_MODE != 0) {
-                uiExecutor.execute { verifyIconState() }
+                WidgetUpdateScheduler.scheduleDeferredThemeRefresh(context)
+                // Preserve IconCache when themed icons are disabled: non-themed icons are identical in Light/Dark mode.
+                if (iconState.themeController != null || iconControllerFactory.createThemeController() != null) {
+                    scheduleVerifyIconState()
+                }
             }
         }
         displayController.addChangeListener(displayInfoChangeListener)
 
         statePrefs1.forEach { it.addListener(prefListener) }
+        prefs1.launcherTheme.addListener(launcherThemeListener)
 
         lifecycle.addCloseable {
+            uiExecutor.handler.removeCallbacks(verifyIconStateRunnable)
             colorSchemeChangeListener.destroy()
             scope.cancel()
             displayController.removeChangeListener(displayInfoChangeListener)
             statePrefs1.forEach { it.removeListener(prefListener) }
+            prefs1.launcherTheme.removeListener(launcherThemeListener)
         }
     }
 
+    private fun scheduleVerifyIconState() {
+        val handler = uiExecutor.handler
+        handler.removeCallbacks(verifyIconStateRunnable)
+        handler.postDelayed(verifyIconStateRunnable, VERIFY_DEBOUNCE_MS)
+    }
+
     override fun verifyIconState() {
+        scheduleVerifyIconState()
+    }
+
+    private fun verifyIconStateNow() {
         val newState = parseIconStateV2(iconState)
         if (newState == iconState) return
         iconState = newState
@@ -187,3 +216,4 @@ constructor(
 private val MONO_THEME_CONTROLLER = MonoIconThemeController()
 private val FORCED_MONO_THEME_CONTROLLER = MonoIconThemeController(shouldForceThemeIcon = true)
 private const val TAG = "LawnchairThemeManager"
+private const val VERIFY_DEBOUNCE_MS = 100L

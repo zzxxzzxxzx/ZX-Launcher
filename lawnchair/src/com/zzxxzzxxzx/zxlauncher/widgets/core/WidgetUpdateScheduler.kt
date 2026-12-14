@@ -16,7 +16,9 @@ import com.zzxxzzxxzx.zxlauncher.tools.power.SmartBatterySaverManager
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /**
@@ -29,6 +31,7 @@ import kotlinx.coroutines.launch
 object WidgetUpdateScheduler {
 
     const val JOB_ID_PERIODIC_REFRESH = 74081
+    private const val THEME_REFRESH_DELAY_MS = 250L
 
     private val ioScope = CoroutineScope(
         SupervisorJob() + Dispatchers.IO + CoroutineExceptionHandler { _, _ -> },
@@ -40,10 +43,69 @@ object WidgetUpdateScheduler {
     @Volatile
     private var scheduledPeriodMillis: Long = -1L
 
+    @Volatile
+    private var deferredThemeRefreshJob: Job? = null
+
     fun sync(context: Context) {
         val appContext = context.applicationContext
         ioScope.launch {
             runCatching { syncInternal(appContext) }
+        }
+    }
+
+    /**
+     * Defers refreshing installed ZX widgets after a Dark/Light Mode or theme change
+     * so the main Launcher frame finishes re-theming smoothly first.
+     * No-op when no ZX widgets are installed on the Home Screen.
+     */
+    fun scheduleDeferredThemeRefresh(
+        context: Context,
+        delayMs: Long = THEME_REFRESH_DELAY_MS,
+    ) {
+        val appContext = context.applicationContext
+        synchronized(this) {
+            deferredThemeRefreshJob?.cancel()
+            deferredThemeRefreshJob = ioScope.launch {
+                delay(delayMs.coerceIn(200L, 350L))
+                val activeGroups = ZxWidgetRegistry.getAllActiveWidgetIds(appContext)
+                val glanceIds = ZxMinimalGlanceProvider.getWidgetIds(appContext)
+                if (activeGroups.isEmpty() && glanceIds.isEmpty()) return@launch
+                refreshAllWidgetsSuspend(
+                    context = appContext,
+                    onlyAutoEligible = false,
+                    smartOnly = false,
+                )
+            }
+        }
+    }
+
+    fun refreshAllWidgetsAsync(
+        context: Context,
+        onlyAutoEligible: Boolean = false,
+        smartOnly: Boolean = false,
+    ) {
+        val appContext = context.applicationContext
+        ioScope.launch {
+            runCatching {
+                refreshAllWidgetsSuspend(
+                    context = appContext,
+                    onlyAutoEligible = onlyAutoEligible,
+                    smartOnly = smartOnly,
+                )
+            }
+        }
+    }
+
+    fun deleteWidgetsConfigAsync(context: Context, appWidgetIds: IntArray) {
+        if (appWidgetIds.isEmpty()) return
+        val appContext = context.applicationContext
+        val idsCopy = appWidgetIds.copyOf()
+        ioScope.launch {
+            for (appWidgetId in idsCopy) {
+                runCatching {
+                    ZxWidgetPreferences.deleteWidgetConfigBlocking(appContext, appWidgetId)
+                }
+            }
         }
     }
 
@@ -95,6 +157,56 @@ object WidgetUpdateScheduler {
             schedulePeriodicJob(appContext, shortestPeriodicMillis)
         } else {
             cancelPeriodicJob(appContext)
+        }
+    }
+
+    suspend fun refreshAllWidgetsSuspend(
+        context: Context,
+        onlyAutoEligible: Boolean = false,
+        smartOnly: Boolean = false,
+    ) {
+        val appContext = context.applicationContext
+        val manager = AppWidgetManager.getInstance(appContext) ?: return
+        val activeGroups = ZxWidgetRegistry.getAllActiveWidgetIds(appContext)
+        val smartBatterySaverActive = SmartBatterySaverManager.isPowerSavingActive(appContext)
+
+        for ((providerClass, ids) in activeGroups) {
+            val filteredIds = buildList {
+                for (id in ids) {
+                    if (!onlyAutoEligible && !smartOnly) {
+                        add(id)
+                    } else {
+                        val configuredInterval = ZxWidgetPreferences.getEffectiveRefreshInterval(appContext, id)
+                        val interval = if (smartBatterySaverActive && configuredInterval != WidgetRefreshInterval.MANUAL_ONLY) {
+                            WidgetRefreshInterval.SMART_SCREEN_ON
+                        } else {
+                            configuredInterval
+                        }
+                        val include = when {
+                            smartOnly -> interval == WidgetRefreshInterval.SMART_SCREEN_ON
+                            onlyAutoEligible -> interval != WidgetRefreshInterval.MANUAL_ONLY
+                            else -> true
+                        }
+                        if (include) add(id)
+                    }
+                }
+            }.toIntArray()
+
+            if (filteredIds.isEmpty()) continue
+
+            val provider = runCatching {
+                providerClass.getDeclaredConstructor().newInstance()
+            }.getOrNull() ?: continue
+
+            runCatching {
+                provider.updateWidgets(appContext, manager, filteredIds)
+            }
+        }
+
+        if (!smartOnly) {
+            runCatching {
+                ZxMinimalGlanceProvider.updateAllWidgets(appContext)
+            }
         }
     }
 
@@ -200,7 +312,7 @@ object WidgetUpdateScheduler {
                         if (pm?.isPowerSaveMode == true && !smartSaver) return
                         ioScope.launch {
                             runCatching {
-                                refreshAllWidgets(appCtx, onlyAutoEligible = true, smartOnly = true)
+                                refreshAllWidgetsSuspend(appCtx, onlyAutoEligible = true, smartOnly = true)
                             }
                         }
                     }

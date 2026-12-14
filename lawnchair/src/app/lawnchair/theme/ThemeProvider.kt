@@ -54,6 +54,11 @@ class ThemeProvider @Inject constructor(
 
     private val colorSchemeMap = ConcurrentHashMap<Pair<Int, Style>, ColorScheme>()
     private val listeners = CopyOnWriteArrayList<ColorSchemeChangeListener>()
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private val notifyChangeRunnable = Runnable {
+        if (isClosed) return@Runnable
+        listeners.forEach(ColorSchemeChangeListener::onColorSchemeChanged)
+    }
     private var overlayChangedReceiver: BroadcastReceiver? = null
     private val wallpaperColorsChangedListener =
         object : WallpaperManagerCompat.OnColorsChangedListener {
@@ -96,7 +101,7 @@ class ThemeProvider @Inject constructor(
                 }
             }
         }
-        context.registerReceiver(receiver, packageFilter, null, Handler(Looper.getMainLooper()))
+        context.registerReceiver(receiver, packageFilter, null, mainHandler)
         overlayChangedReceiver = receiver
     }
 
@@ -138,11 +143,13 @@ class ThemeProvider @Inject constructor(
 
     private fun notifyColorSchemeChanged() {
         if (isClosed) return
-        listeners.forEach(ColorSchemeChangeListener::onColorSchemeChanged)
+        mainHandler.removeCallbacks(notifyChangeRunnable)
+        mainHandler.postDelayed(notifyChangeRunnable, NOTIFY_DEBOUNCE_MS)
     }
 
     override fun close() {
         isClosed = true
+        mainHandler.removeCallbacks(notifyChangeRunnable)
         coroutineScope.cancel()
         wallpaperManager.removeOnChangeListener(wallpaperColorsChangedListener)
         overlayChangedReceiver?.let {
@@ -153,6 +160,8 @@ class ThemeProvider @Inject constructor(
     }
 
     companion object {
+        private const val NOTIFY_DEBOUNCE_MS = 100L
+
         @JvmField
         val INSTANCE = DaggerSingletonObject(LauncherAppComponent::getThemeProvider)
     }
