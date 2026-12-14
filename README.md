@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="https://github.com/zzxxzzxxzx/ZX-Launcher/releases">
-    <img src="https://img.shields.io/badge/Version-v16.4.6%20Pre--release-F59E0B?style=for-the-badge" alt="Version v16.4.6 Pre-release" />
+    <img src="https://img.shields.io/badge/Version-v16.4.7%20Pre--release-F59E0B?style=for-the-badge" alt="Version v16.4.7 Pre-release" />
   </a>
   <img src="https://img.shields.io/badge/Android-8.0%2B%20(API%2026%2B)-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android 8.0+" />
   <img src="https://img.shields.io/badge/Base-Lawnchair%2016--dev-0B0F19?style=for-the-badge" alt="Lawnchair 16-dev" />
@@ -21,7 +21,7 @@
 </p>
 
 <p align="center">
-  <a href="#whats-new-in-v1646--มีอะไรใหม่ใน-v1646">What's New</a> •
+  <a href="#whats-new-in-v1647--มีอะไรใหม่ใน-v1647">What's New</a> •
   <a href="#highlights--features--จุดเด่นและฟีเจอร์หลัก">Features</a> •
   <a href="#installation--permissions--การติดตั้งและการขอสิทธิ์">Installation &amp; Permissions</a> •
   <a href="#building-from-source--การคอมไพล์จากซอร์สโค้ด">Build</a> •
@@ -30,8 +30,10 @@
 
 ---
 
-## What's New in v16.4.6 / มีอะไรใหม่ใน v16.4.6
+## What's New in v16.4.7 / มีอะไรใหม่ใน v16.4.7
 
+- **Slide-Up Background Blur Controls:** Adjust App Drawer / slide-up workspace blur (`0%–100%` intensity slider, toggle, and Reset to Default) under **Appearance & Effects** via a single-pass `DepthController` pipeline with automatic **Smart Battery Saver** pause, English/Thai localization, Settings Search, and `.zxbackup` support.
+- **Faster Dark/Light Mode Switching & Dual-Theme Icon Cache:** Preserves non-themed icon caches across Light/Dark switches, coalesces rapid theme/overlay/wallpaper callbacks (`100ms` debounce), keeps side-by-side Light/Dark Compose icon cache keys (`:n` / `:l` / `:d`), and eliminates main-thread stalls on Activity recreate and widget broadcasts.
 - **Custom Tabs New App Handling & Uninstall Auto-Cleanup:** Choose whether newly installed apps are queued in an **Uncategorized Apps** card (one-tap tab assignment or Skip) or **Auto-Assigned** to matching existing tabs via `ApplicationInfo.category` without moving manually sorted apps—paired with automatic ghost-entry pruning on uninstall via `LauncherApps.Callback` (zero idle drain), safe empty-tab display, Hidden Space exclusion, and backward-compatible `.zxbackup` support.
 - **Quick Settings Tiles & Caffeine:** Access **Caffeine** (keep screen awake with configurable durations & auto-off on screen lock), **Focus Mode**, **Smart App Vault**, and **RAM Booster** directly from Android's Quick Settings panel from any app—with one-tap Add on Android 13+ and zero idle battery drain.
 - **Non-Overlapping Bottom Custom Tab Bar & Fast Scroller:** App Drawer list (`AllAppsRecyclerView` / `ViewPager`), search results, and Fast Scroller now terminate cleanly (`8.dp` gap) above the bottom Custom Tab Bar with full `WindowInsets.navigationBars` support while preserving Top tab placement.
