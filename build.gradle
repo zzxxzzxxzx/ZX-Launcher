@@ -140,7 +140,7 @@ final def isReleaseBuild = ciBuild
 final def devReleaseName = ciBuild ? "Dev.(#${ciRunNumber})" : "Dev.(${buildCommit})"
 
 final def version = "16"
-final def releaseName = "Pre-release"
+final def releaseName = "Stable"
 final def versionDisplayName = "16.4.7"
 final def majorVersion = versionDisplayName.split("\\.")[0]
 
