@@ -289,7 +289,6 @@ class LawnchairLauncher : QuickstepLauncher() {
             .launchIn(scope = lifecycleScope)
 
         SmartBatterySaverManager.isSavingActive
-            .distinctUntilChanged()
             .onEach {
                 backgroundBlurDepthController?.refreshForPowerState()
             }
