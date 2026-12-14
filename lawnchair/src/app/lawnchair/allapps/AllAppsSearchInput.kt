@@ -22,6 +22,7 @@ import android.widget.FrameLayout
 import android.widget.TextView
 import androidx.compose.animation.core.animateIntAsState
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.Recomposer
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -29,6 +30,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.compose.ui.platform.findViewTreeCompositionContext
 import androidx.core.view.ViewCompat
 import androidx.core.view.isGone
 import androidx.core.view.isInvisible
@@ -254,10 +256,18 @@ class AllAppsSearchInput(context: Context, attrs: AttributeSet?) :
             }
         }
 
-        // Keep Compose QSB visible on re-attach without disposing an active composition (avoids 1-frame flash).
+        // Keep Compose QSB visible on re-attach without disposing a healthy composition (avoids 1-frame flash).
+        // If attached while a previous Activity's Recomposer is shutting down, dispose so the next layout
+        // pass binds to the live Recomposer instead of staying blank.
         qsbShell.addOnAttachStateChangeListener(object : OnAttachStateChangeListener {
             override fun onViewAttachedToWindow(v: View) {
-                qsbShell.createComposition()
+                val recomposer = qsbShell.findViewTreeCompositionContext() as? Recomposer
+                val state = recomposer?.currentState?.value
+                if (state == Recomposer.State.ShutDown || state == Recomposer.State.ShuttingDown) {
+                    qsbShell.disposeComposition()
+                } else {
+                    qsbShell.createComposition()
+                }
                 requestLayout()
             }
             override fun onViewDetachedFromWindow(v: View) {

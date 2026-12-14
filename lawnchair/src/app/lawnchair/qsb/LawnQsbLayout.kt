@@ -8,11 +8,13 @@ import android.graphics.RectF
 import android.util.AttributeSet
 import android.view.View
 import android.widget.FrameLayout
+import androidx.compose.runtime.Recomposer
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.compose.ui.platform.findViewTreeCompositionContext
 import androidx.core.view.children
 import androidx.lifecycle.lifecycleScope
 import app.lawnchair.LawnchairLauncher
@@ -138,10 +140,18 @@ class LawnQsbLayout(context: Context, attrs: AttributeSet?) : FrameLayout(contex
             }
         }
 
-        // Keep Compose QSB visible on re-attach without disposing an active composition (avoids 1-frame flash).
+        // Keep Compose QSB visible on re-attach without disposing a healthy composition (avoids 1-frame flash).
+        // If attached while a previous Activity's Recomposer is shutting down, dispose so the next layout
+        // pass binds to the live Recomposer instead of staying blank.
         composeView.addOnAttachStateChangeListener(object : OnAttachStateChangeListener {
             override fun onViewAttachedToWindow(v: View) {
-                composeView.createComposition()
+                val recomposer = composeView.findViewTreeCompositionContext() as? Recomposer
+                val state = recomposer?.currentState?.value
+                if (state == Recomposer.State.ShutDown || state == Recomposer.State.ShuttingDown) {
+                    composeView.disposeComposition()
+                } else {
+                    composeView.createComposition()
+                }
                 requestLayout()
             }
             override fun onViewDetachedFromWindow(v: View) {

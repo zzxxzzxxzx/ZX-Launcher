@@ -28,9 +28,12 @@ import android.view.Display
 import android.view.View
 import android.view.ViewTreeObserver
 import android.window.SplashScreen
+import androidx.compose.ui.platform.compositionContext
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.setViewTreeLifecycleOwner
+import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import app.lawnchair.LawnchairApp.Companion.showQuickstepWarningIfNecessary
 import app.lawnchair.compat.LawnchairQuickstepCompat
 import app.lawnchair.data.AppDatabase
@@ -201,6 +204,22 @@ class LawnchairLauncher : QuickstepLauncher() {
         val controller = backgroundBlurDepthController
         return super.isOverviewBackgroundBlurEnabled() &&
             (controller == null || controller.isUserBlurActive())
+    }
+
+    override fun setContentView(view: View?) {
+        // During Activity.recreate() (e.g. Dark/Light mode toggle), Android preserves the Window
+        // and DecorView whose ViewTreeLifecycleOwner still points to the destroyed Activity until
+        // LifecycleHelper.onActivityPostCreated() runs after onCreate(). Update the ViewTree owners
+        // and clear any stale WindowRecomposer before attaching the new root view so ComposeViews
+        // (Dock QSB, AllApps search bar, Drawer tabs) bind to this live Activity immediately.
+        window?.decorView?.let { decorView ->
+            decorView.setViewTreeLifecycleOwner(this)
+            decorView.setViewTreeSavedStateRegistryOwner(this)
+            decorView.compositionContext = null
+            decorView.findViewById<View>(android.R.id.content)?.compositionContext = null
+        }
+        view?.compositionContext = null
+        super.setContentView(view)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {

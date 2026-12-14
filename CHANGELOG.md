@@ -2,6 +2,12 @@
 
 All notable changes to **ZX Launcher** are listed here.
 
+## [16.4.8] - 2026-12-14
+### Fixed
+- **Search Bar Disappearing on Dark/Light Mode Switch (`LawnchairLauncher`, `LawnQsbLayout`, `AllAppsSearchInput`)**:
+  - Updated `ViewTreeLifecycleOwner` and `ViewTreeSavedStateRegistryOwner` and cleared any stale `WindowRecomposer` on the preserved `DecorView` inside `LawnchairLauncher.setContentView()` before attaching the recreated view hierarchy, preventing Dock QSB, App Drawer Search Bar, and Drawer Tabs `ComposeView`s from binding to a destroyed Activity lifecycle during `Activity.recreate()`.
+  - Added a defensive `Recomposer.State` check on attach in `LawnQsbLayout` and `AllAppsSearchInput` to recover cleanly if attached while a previous `Recomposer` is shutting down, without reintroducing 1-frame flicker on normal attaches.
+
 ## [16.4.7] - 2026-12-14
 ### Added
 - **Slide-Up Background Blur Controls (`com.zzxxzzxxzx.zxlauncher.effects.*`)**:
