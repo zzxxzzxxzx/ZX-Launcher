@@ -102,6 +102,7 @@ fun GesturePreferences(
                 ShakeActionType.OPEN_CAMERA -> stringResource(R.string.zx_shake_action_camera)
                 ShakeActionType.LOCK_SCREEN -> stringResource(R.string.zx_shake_action_lock_screen)
                 ShakeActionType.GO_TO_FIRST_HOME -> stringResource(R.string.zx_shake_action_first_home)
+                ShakeActionType.PANIC_LOCK -> stringResource(R.string.zx_shake_action_panic_lock)
                 ShakeActionType.NONE -> stringResource(R.string.qs_tile_state_off)
             }
             "${stringResource(R.string.qs_tile_state_on)} • $actionLabel"
