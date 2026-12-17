@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/zx_widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="4dp">
+
+    <ImageView
+        android:id="@+id/zx_widget_bg"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@null"
+        android:scaleType="fitXY"
+        android:src="@drawable/zx_widget_card_bg" />
+
+    <LinearLayout
+        android:id="@+id/zx_habit_target"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="@string/zx_widget_habit_edit_a11y"
+        android:orientation="vertical"
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="12dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/zx_habit_badge"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="@string/zx_widget_habit_mode_habit"
+                android:textColor="@color/zx_widget_accent"
+                android:textSize="11sp"
+                android:textStyle="bold" />
+
+            <ImageView
+                android:layout_width="16dp"
+                android:layout_height="16dp"
+                android:contentDescription="@string/zx_widget_habit_edit_a11y"
+                android:src="@drawable/ic_zx_note_edit" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/zx_habit_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/zx_widget_on_surface"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            tools:text="Read 20 mins" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="6dp"
+            android:layout_weight="1"
+            android:gravity="bottom|center_vertical"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/zx_habit_primary_metric"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:textColor="@color/zx_widget_accent"
+                    android:textSize="24sp"
+                    android:textStyle="bold"
+                    tools:text="D-12" />
+
+                <TextView
+                    android:id="@+id/zx_habit_subtitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:textColor="@color/zx_widget_on_surface_variant"
+                    android:textSize="11sp"
+                    tools:text="5-day streak" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/zx_habit_check_btn"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="@drawable/zx_widget_chip_ripple"
+                android:contentDescription="@string/zx_widget_habit_checkin_a11y"
+                android:gravity="center"
+                android:text="☐"
+                android:textColor="@color/zx_widget_accent"
+                android:textSize="20sp"
+                android:textStyle="bold"
+                android:visibility="visible" />
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

@@ -32,6 +32,7 @@ enum class ShakeActionType {
     OPEN_CAMERA,
     LOCK_SCREEN,
     GO_TO_FIRST_HOME,
+    PANIC_LOCK,
     ;
 
     companion object {
@@ -107,7 +108,9 @@ enum class EdgeGlowColorPreset(val colors: List<Int>) {
 data class EdgeGlowConfig(
     val enabled: Boolean = false,
     val triggerOnCharging: Boolean = true,
+    val batteryReactiveChargingColor: Boolean = true,
     val triggerOnUnlock: Boolean = true,
+    val triggerOnNotification: Boolean = false,
     /** Glow spread / thickness in dp (2f..12f). */
     val strokeWidthDp: Float = 5f,
     /** Animation speed multiplier (0.5f..2.5f). */

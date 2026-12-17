@@ -141,7 +141,7 @@ final def devReleaseName = ciBuild ? "Dev.(#${ciRunNumber})" : "Dev.(${buildComm
 
 final def version = "16"
 final def releaseName = "Pre-release"
-final def versionDisplayName = "16.4.9"
+final def versionDisplayName = "16.5.0"
 final def majorVersion = versionDisplayName.split("\\.")[0]
 
 final def quickstepMinSdk = "35"

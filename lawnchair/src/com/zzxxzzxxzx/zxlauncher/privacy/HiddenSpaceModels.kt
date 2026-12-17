@@ -22,9 +22,9 @@ data class HiddenSpaceConfig(
     val secretCode: String = DEFAULT_SECRET_CODE,
     val accessByEdgeShortcut: Boolean = true,
     val requireBiometric: Boolean = true,
-    /** SHA-256 hex digest of the Master PIN (empty if not set). */
+    /** Salted PBKDF2-HMAC-SHA256 digest (or legacy SHA-256) of the Master PIN (empty if not set). */
     val masterPinHash: String = "",
-    /** SHA-256 hex digest of the Decoy PIN (empty if not set). */
+    /** Salted PBKDF2-HMAC-SHA256 digest (or legacy SHA-256) of the Decoy PIN (empty if not set). */
     val decoyPinHash: String = "",
 ) {
     companion object {

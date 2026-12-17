@@ -7,11 +7,9 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import app.lawnchair.widget.zxglance.ZxMinimalGlancePrefs
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.runBlocking
 
 private val Context.zxWidgetSuiteDataStore: DataStore<Preferences> by preferencesDataStore(
     name = "zx_widget_suite_prefs",
@@ -19,12 +17,16 @@ private val Context.zxWidgetSuiteDataStore: DataStore<Preferences> by preference
 
 object ZxWidgetPreferences {
     private val KEY_GLOBAL_REFRESH_INTERVAL = stringPreferencesKey("global_refresh_interval")
+    private val KEY_DEFAULT_PINNED_VAULT_NOTE_ID = stringPreferencesKey("default_pinned_vault_note_id")
 
     private fun widgetIntervalKey(appWidgetId: Int) =
         stringPreferencesKey("widget_refresh_interval_$appWidgetId")
 
     private fun quickNoteKey(appWidgetId: Int) =
         stringPreferencesKey("widget_quick_note_$appWidgetId")
+
+    private fun linkedVaultNoteIdKey(appWidgetId: Int) =
+        stringPreferencesKey("widget_quick_note_vault_id_$appWidgetId")
 
     // Reuses the existing background opacity system from ZX Minimal Glance (read-only integration)
     fun getBgOpacity(context: Context, appWidgetId: Int): Float {
@@ -45,12 +47,6 @@ object ZxWidgetPreferences {
     suspend fun getGlobalRefreshInterval(context: Context): WidgetRefreshInterval {
         val prefs = context.applicationContext.zxWidgetSuiteDataStore.data.first()
         return WidgetRefreshInterval.fromKey(prefs[KEY_GLOBAL_REFRESH_INTERVAL])
-    }
-
-    fun getGlobalRefreshIntervalBlocking(context: Context): WidgetRefreshInterval {
-        return runBlocking(Dispatchers.IO) {
-            getGlobalRefreshInterval(context)
-        }
     }
 
     suspend fun setGlobalRefreshInterval(context: Context, interval: WidgetRefreshInterval) {
@@ -80,15 +76,6 @@ object ZxWidgetPreferences {
         return WidgetRefreshInterval.fromKey(prefs[KEY_GLOBAL_REFRESH_INTERVAL])
     }
 
-    fun getEffectiveRefreshIntervalBlocking(
-        context: Context,
-        appWidgetId: Int,
-    ): WidgetRefreshInterval {
-        return runBlocking(Dispatchers.IO) {
-            getEffectiveRefreshInterval(context, appWidgetId)
-        }
-    }
-
     suspend fun setWidgetRefreshIntervalOverride(
         context: Context,
         appWidgetId: Int,
@@ -109,25 +96,101 @@ object ZxWidgetPreferences {
         return prefs[quickNoteKey(appWidgetId)].orEmpty()
     }
 
-    fun getQuickNoteBlocking(context: Context, appWidgetId: Int): String {
-        return runBlocking(Dispatchers.IO) {
-            getQuickNote(context, appWidgetId)
-        }
-    }
-
     suspend fun setQuickNote(context: Context, appWidgetId: Int, text: String) {
         context.applicationContext.zxWidgetSuiteDataStore.edit { prefs ->
             prefs[quickNoteKey(appWidgetId)] = text
         }
     }
 
-    fun deleteWidgetConfigBlocking(context: Context, appWidgetId: Int) {
-        ZxMinimalGlancePrefs.deleteConfig(context, appWidgetId)
-        runBlocking(Dispatchers.IO) {
-            context.applicationContext.zxWidgetSuiteDataStore.edit { prefs ->
-                prefs.remove(widgetIntervalKey(appWidgetId))
-                prefs.remove(quickNoteKey(appWidgetId))
+    suspend fun getLinkedVaultNoteId(context: Context, appWidgetId: Int): String? {
+        val prefs = context.applicationContext.zxWidgetSuiteDataStore.data.first()
+        return prefs[linkedVaultNoteIdKey(appWidgetId)]?.takeIf { it.isNotBlank() }
+    }
+
+    suspend fun setLinkedVaultNoteId(context: Context, appWidgetId: Int, noteId: String?) {
+        context.applicationContext.zxWidgetSuiteDataStore.edit { prefs ->
+            val key = linkedVaultNoteIdKey(appWidgetId)
+            if (noteId.isNullOrBlank()) {
+                prefs.remove(key)
+            } else {
+                prefs[key] = noteId
             }
+        }
+    }
+
+    suspend fun getDefaultPinnedVaultNoteId(context: Context): String? {
+        val prefs = context.applicationContext.zxWidgetSuiteDataStore.data.first()
+        return prefs[KEY_DEFAULT_PINNED_VAULT_NOTE_ID]?.takeIf { it.isNotBlank() }
+    }
+
+    suspend fun setDefaultPinnedVaultNoteId(context: Context, noteId: String?) {
+        context.applicationContext.zxWidgetSuiteDataStore.edit { prefs ->
+            if (noteId.isNullOrBlank()) {
+                prefs.remove(KEY_DEFAULT_PINNED_VAULT_NOTE_ID)
+            } else {
+                prefs[KEY_DEFAULT_PINNED_VAULT_NOTE_ID] = noteId
+            }
+        }
+    }
+
+    suspend fun getAllLinkedVaultNoteIds(
+        context: Context,
+        activeQuickNoteWidgetIds: IntArray,
+    ): Set<String> {
+        val prefs = context.applicationContext.zxWidgetSuiteDataStore.data.first()
+        return buildSet {
+            for (id in activeQuickNoteWidgetIds) {
+                prefs[linkedVaultNoteIdKey(id)]?.takeIf { it.isNotBlank() }?.let(::add)
+            }
+            if (activeQuickNoteWidgetIds.isEmpty()) {
+                prefs[KEY_DEFAULT_PINNED_VAULT_NOTE_ID]?.takeIf { it.isNotBlank() }?.let(::add)
+            }
+        }
+    }
+
+    suspend fun pinVaultNoteToWidgets(
+        context: Context,
+        noteId: String,
+        activeQuickNoteWidgetIds: IntArray,
+    ): Boolean {
+        var linkedToExistingWidget = false
+        context.applicationContext.zxWidgetSuiteDataStore.edit { prefs ->
+            prefs[KEY_DEFAULT_PINNED_VAULT_NOTE_ID] = noteId
+            if (activeQuickNoteWidgetIds.isNotEmpty()) {
+                val targetId = activeQuickNoteWidgetIds.firstOrNull { id ->
+                    prefs[linkedVaultNoteIdKey(id)].isNullOrBlank()
+                } ?: activeQuickNoteWidgetIds.first()
+                prefs[linkedVaultNoteIdKey(targetId)] = noteId
+                linkedToExistingWidget = true
+            }
+        }
+        return linkedToExistingWidget
+    }
+
+    suspend fun unpinVaultNoteFromWidgets(
+        context: Context,
+        noteId: String,
+        activeQuickNoteWidgetIds: IntArray,
+    ) {
+        context.applicationContext.zxWidgetSuiteDataStore.edit { prefs ->
+            if (prefs[KEY_DEFAULT_PINNED_VAULT_NOTE_ID] == noteId) {
+                prefs.remove(KEY_DEFAULT_PINNED_VAULT_NOTE_ID)
+            }
+            for (id in activeQuickNoteWidgetIds) {
+                val key = linkedVaultNoteIdKey(id)
+                if (prefs[key] == noteId) {
+                    prefs.remove(key)
+                }
+            }
+        }
+    }
+
+    suspend fun deleteWidgetConfig(context: Context, appWidgetId: Int) {
+        ZxMinimalGlancePrefs.deleteConfig(context, appWidgetId)
+        context.applicationContext.zxWidgetSuiteDataStore.edit { prefs ->
+            prefs.remove(widgetIntervalKey(appWidgetId))
+            prefs.remove(quickNoteKey(appWidgetId))
+            prefs.remove(linkedVaultNoteIdKey(appWidgetId))
         }
     }
 }

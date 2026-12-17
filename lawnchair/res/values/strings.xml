@@ -1247,6 +1247,13 @@
     <string name="zx_widget_quick_note_editor_title">Edit Quick Note</string>
     <string name="zx_widget_quick_note_clear">Clear</string>
     <string name="zx_widget_quick_note_save">Save</string>
+    <string name="zx_widget_quick_note_vault_header">Smart Vault</string>
+    <string name="zx_widget_quick_note_toggle_todo">Toggle to-do completion</string>
+    <string name="zx_widget_quick_note_vault_sync_chip">Sync to Smart App Vault</string>
+    <string name="zx_widget_quick_note_vault_linked_badge">Synced with Smart App Vault</string>
+    <string name="zx_widget_quick_note_vault_unlink">Unlink</string>
+    <string name="zx_widget_quick_note_vault_pick_label">From Smart App Vault</string>
+    <string name="zx_widget_quick_note_open_vault">Open Vault</string>
 
     <!-- 8. Battery Circle Gauge -->
     <string name="zx_widget_battery_gauge_name">Battery Gauge</string>
@@ -1394,6 +1401,11 @@
     <string name="zx_vault_type_todo">To-Do</string>
     <string name="zx_vault_type_note">Note</string>
     <string name="zx_vault_notes_empty">No notes yet. Add a quick note or to-do item above.</string>
+    <string name="zx_vault_pin_to_widget">Pin to Quick Note widget</string>
+    <string name="zx_vault_unpin_from_widget">Unpin from Quick Note widget</string>
+    <string name="zx_vault_pinned_to_widget_toast">Pinned to Quick Note widget</string>
+    <string name="zx_vault_pinned_for_next_widget_toast">Pinned — add a Quick Note widget to view on Home</string>
+    <string name="zx_vault_unpinned_from_widget_toast">Unpinned from Quick Note widget</string>
     <string name="zx_vault_copied_toast">Copied to clipboard</string>
     <string name="zx_vault_share_chooser">Share via</string>
     <!-- Effects: Edge Glow & Shake to Action -->
@@ -1585,6 +1597,7 @@
     <string name="zx_hidden_space_pin_hint">4–8 digit PIN</string>
     <string name="zx_hidden_space_pin_rule_hint">Enter 4 to 8 digits. Master PIN and Decoy PIN must be different.</string>
     <string name="zx_hidden_space_pin_invalid">Incorrect PIN</string>
+    <string name="zx_hidden_space_pin_lockout">Too many attempts. Try again in %1$ds.</string>
     <string name="zx_hidden_space_pin_collision_error">Master PIN and Decoy PIN cannot be the same</string>
     <string name="zx_hidden_space_pin_clear">Remove PIN</string>
     <string name="zx_hidden_space_decoy_apps_title">Decoy Mode apps</string>
@@ -1831,4 +1844,162 @@
     <string name="background_blur_system_disabled_desc">Window-level blurs are currently turned off in Developer Options (Allow window-level blurs) or system battery settings.</string>
     <string name="background_blur_battery_saver_title">Paused by Smart Battery Saver</string>
     <string name="background_blur_battery_saver_desc">Background blur is temporarily disabled to save power while Smart Battery Saver is active.</string>
+
+    <!-- Quick Command Palette -->
+    <string name="zx_palette_title">Quick Command Palette</string>
+    <string name="zx_palette_description">Instant calculator, unit converter, unified app/note/web-app search, and launcher commands</string>
+    <string name="zx_palette_search_hint">Search apps, math (1490*1.07), units (10 km to mi), commands…</string>
+    <string name="zx_palette_quick_actions_title">Quick actions</string>
+    <string name="zx_palette_tips_title">Try typing</string>
+    <string name="zx_palette_tips_body">• Math: 1490 * 1.07 or (250 + 75) / 2\n• Units: 10 km to mi, 37 c to f, 70 kg to lb, 2 gb to mb\n• Commands: focus, boost, vault, panic, blur, presets</string>
+    <string name="zx_palette_no_results">No matches found for \"%1$s\"</string>
+    <string name="zx_palette_section_commands">Commands</string>
+    <string name="zx_palette_section_apps">Apps</string>
+    <string name="zx_palette_cmd_focus_on">Turn on Focus Mode</string>
+    <string name="zx_palette_cmd_focus_off">Turn off Focus Mode</string>
+    <string name="zx_palette_cmd_focus_desc">Pause distracting apps and silence their notifications</string>
+    <string name="zx_palette_cmd_flashlight_desc">Toggle device flashlight immediately</string>
+    <string name="zx_palette_cmd_settings_desc">Open ZX Launcher settings</string>
+    <string name="zx_palette_tap_to_copy">Tap to copy</string>
+    <string name="zx_sidebar_action_palette">Search</string>
+    <string name="zx_sidebar_action_panic_lock">Panic Lock</string>
+
+    <!-- Smart App Vault: Pinned Snippets & Instant QR Share -->
+    <string name="zx_vault_tab_snippets">Snippets</string>
+    <string name="zx_vault_snippet_add_button">Add Pinned Snippet</string>
+    <string name="zx_vault_snippets_empty">Save frequently used text like addresses, emails, or account numbers for one-tap copy or QR sharing.</string>
+    <string name="zx_vault_snippet_locked_hint">Protected with Biometric / PIN — tap to reveal</string>
+    <string name="zx_vault_snippet_unlock">Unlock</string>
+    <string name="zx_vault_snippet_edit">Edit snippet</string>
+    <string name="zx_vault_snippet_create_title">New Pinned Snippet</string>
+    <string name="zx_vault_snippet_edit_title">Edit Pinned Snippet</string>
+    <string name="zx_vault_snippet_title_label">Label</string>
+    <string name="zx_vault_snippet_title_hint">e.g. Home address, Email, PromptPay</string>
+    <string name="zx_vault_snippet_content_label">Text content</string>
+    <string name="zx_vault_snippet_content_hint">Text to copy or share via QR</string>
+    <string name="zx_vault_snippet_biometric_title">Protect with Biometrics</string>
+    <string name="zx_vault_snippet_biometric_desc">Hide content until unlocked with fingerprint, face, or device PIN</string>
+    <string name="zx_qr_dialog_title">QR Code Share</string>
+    <string name="zx_qr_action_show">Show QR Code</string>
+    <string name="zx_qr_too_long_error">Text is too long to encode into an offline QR code (max %1$d bytes).</string>
+
+    <!-- New Quick Settings Tiles -->
+    <string name="qs_tile_palette_label">Command Palette</string>
+    <string name="qs_tile_palette_subtitle">Search &amp; math</string>
+    <string name="qs_tile_palette_description">Open Quick Command Palette from any screen for instant math, unit conversion, and unified search</string>
+    <string name="qs_tile_panic_lock_label">Panic Lock</string>
+    <string name="qs_tile_panic_lock_subtitle">Lock all now</string>
+    <string name="qs_tile_panic_lock_description">Immediately re-lock all unlocked apps and close Hidden Space &amp; Smart App Vault</string>
+
+    <!-- New Native Widgets (Screen Time, Habit/Countdown, Now Playing) -->
+    <string name="zx_widget_screen_time_name">ZX Screen Time &amp; Focus</string>
+    <string name="zx_widget_screen_time_desc">Today\'s screen time, top 3 apps, and one-tap Focus Mode toggle</string>
+    <string name="zx_widget_screen_time_header">Screen Time Today</string>
+    <string name="zx_widget_screen_time_a11y">Screen Time and Focus Glance widget, tap to open weekly report</string>
+    <string name="zx_widget_screen_time_toggle_focus_a11y">Toggle Focus Mode</string>
+    <string name="zx_widget_focus_on_pill">Focus ON</string>
+    <string name="zx_widget_focus_off_pill">Focus OFF</string>
+    <string name="zx_widget_screen_time_grant_title">Enable Access</string>
+    <string name="zx_widget_screen_time_grant_desc">Tap to grant Usage Access for daily screen time insights</string>
+    <string name="zx_widget_screen_time_no_usage">No app usage recorded yet today</string>
+    <string name="zx_widget_screen_time_preview_sample">YouTube 48m • Chrome 32m • Messages 20m</string>
+    <string name="zx_widget_duration_hm">%1$dh %2$dm</string>
+    <string name="zx_widget_duration_h">%1$dh</string>
+    <string name="zx_widget_duration_m">%1$dm</string>
+
+    <string name="zx_widget_habit_countdown_name">ZX Habit &amp; Countdown</string>
+    <string name="zx_widget_habit_countdown_desc">Track a daily habit streak with one-tap check-in or count down to an important date</string>
+    <string name="zx_widget_habit_mode_habit">Daily Habit</string>
+    <string name="zx_widget_habit_mode_countdown">Countdown</string>
+    <string name="zx_widget_habit_default_title">Daily Reading</string>
+    <string name="zx_widget_countdown_default_title">Upcoming Trip</string>
+    <string name="zx_widget_habit_preview_title">Read 20 mins</string>
+    <string name="zx_widget_habit_streak_short">%1$dd</string>
+    <string name="zx_widget_habit_checked_today">Checked in today</string>
+    <string name="zx_widget_habit_tap_to_checkin">Tap box to check in</string>
+    <string name="zx_widget_habit_tap_to_configure">Tap to pick a date</string>
+    <string name="zx_widget_countdown_d_minus">D-%1$d</string>
+    <string name="zx_widget_countdown_today">Today!</string>
+    <string name="zx_widget_countdown_d_plus">D+%1$d</string>
+    <string name="zx_widget_habit_edit_a11y">Edit Habit or Countdown widget</string>
+    <string name="zx_widget_habit_checkin_a11y">Toggle today\'s habit check-in</string>
+    <string name="zx_widget_habit_editor_title_label">Title</string>
+    <string name="zx_widget_countdown_pick_date">Target date: %1$s</string>
+    <string name="zx_widget_habit_reset_streak">Reset current %1$d-day streak</string>
+
+    <string name="zx_widget_now_playing_name">ZX Now Playing</string>
+    <string name="zx_widget_now_playing_desc">Minimal Material You music player widget with album art and playback controls</string>
+    <string name="zx_widget_now_playing_idle_title">Nothing playing</string>
+    <string name="zx_widget_now_playing_idle_subtitle">Play music to control it here</string>
+    <string name="zx_widget_now_playing_playing">Now playing</string>
+    <string name="zx_widget_now_playing_preview_artist">Material You Media</string>
+    <string name="zx_widget_now_playing_grant_title">Enable Media Access</string>
+    <string name="zx_widget_now_playing_grant_subtitle">Tap to allow Notification Access</string>
+    <string name="zx_widget_now_playing_art_a11y">Album artwork</string>
+    <string name="zx_widget_now_playing_prev_a11y">Previous track</string>
+    <string name="zx_widget_now_playing_play_pause_a11y">Play or pause</string>
+    <string name="zx_widget_now_playing_next_a11y">Next track</string>
+
+    <!-- Encrypted .zxbackup -->
+    <string name="zx_backup_encryption_section">Backup Encryption</string>
+    <string name="zx_backup_encrypt_toggle_title">Encrypt backup with password</string>
+    <string name="zx_backup_encrypt_toggle_desc">Protects your .zxbackup archive with AES-256-GCM encryption</string>
+    <string name="zx_backup_password_label">Password</string>
+    <string name="zx_backup_password_confirm_label">Confirm password</string>
+    <string name="zx_backup_password_min_length">Password must be at least 4 characters</string>
+    <string name="zx_backup_password_mismatch">Passwords do not match</string>
+    <string name="zx_backup_encrypted_prompt_title">Encrypted Backup</string>
+    <string name="zx_backup_encrypted_prompt_desc">Enter the password used when creating this .zxbackup file to decrypt and preview it.</string>
+    <string name="zx_backup_wrong_password">Incorrect password. Please try again.</string>
+    <string name="zx_backup_decrypt_button">Unlock Backup</string>
+
+    <!-- Security Log & Panic Lock -->
+    <string name="zx_security_log_title">Security Log &amp; Panic Lock</string>
+    <string name="zx_security_log_description">Review failed unlock attempts and trigger instant Panic Lock</string>
+    <string name="zx_security_log_locked_title">Protected Security Log</string>
+    <string name="zx_security_log_locked_desc">Verify your identity to view failed unlock attempts and privacy alerts.</string>
+    <string name="zx_security_log_events_section">Recent Security Events</string>
+    <string name="zx_security_log_empty">No failed unlock attempts or security alerts recorded.</string>
+    <string name="zx_security_log_clear_all">Clear log</string>
+    <string name="zx_security_log_unread_banner">%1$d new failed unlock alert(s) — tap to review</string>
+    <string name="zx_security_event_hidden_pin">Failed Hidden Space PIN attempt</string>
+    <string name="zx_security_event_hidden_bio">Failed Biometric verification</string>
+    <string name="zx_security_event_applock_app">Failed App Lock attempt: %1$s</string>
+    <string name="zx_security_event_applock_generic">Failed App Lock attempt</string>
+    <string name="zx_security_event_panic_lock">Panic Lock triggered</string>
+    <string name="zx_security_event_attempts">%1$d attempts</string>
+    <string name="zx_panic_lock_section">Instant Panic Lock</string>
+    <string name="zx_panic_lock_title">Panic Lock</string>
+    <string name="zx_panic_lock_desc">Lock all temporarily unlocked apps and close Hidden Space &amp; Smart Vault immediately</string>
+    <string name="zx_panic_lock_hint">Also available from Quick Settings Tile, Edge Sidebar, Shake to Action, and Command Palette.</string>
+    <string name="zx_panic_lock_action_now">Lock Now</string>
+    <string name="zx_panic_lock_triggered_toast">Panic Lock activated — protected apps locked</string>
+    <string name="zx_shake_action_panic_lock">Panic Lock</string>
+
+    <!-- One-Tap Preset Modes & One-Shot Edge Glow Triggers -->
+    <string name="zx_presets_title">One-Tap Preset Modes</string>
+    <string name="zx_presets_description">Switch Edge Glow, Background Blur, Motion, and Power profiles in one tap</string>
+    <string name="zx_presets_builtin_section">Curated Presets</string>
+    <string name="zx_presets_custom_section">Custom Presets</string>
+    <string name="zx_presets_custom_empty">Save your current visual and performance setup as a custom one-tap preset.</string>
+    <string name="zx_presets_custom_summary">Edge Glow: %1$s • Blur: %2$s</string>
+    <string name="zx_presets_save_current">Save Current Setup</string>
+    <string name="zx_presets_save_dialog_title">Save Custom Preset</string>
+    <string name="zx_presets_name_label">Preset name</string>
+    <string name="zx_presets_name_hint">e.g. Night Desk, Gaming, Study</string>
+    <string name="zx_presets_apply">Apply</string>
+    <string name="zx_presets_reapply">Active</string>
+    <string name="zx_presets_applied_toast">Applied preset: %1$s</string>
+    <string name="zx_preset_balanced_title">Balanced Default</string>
+    <string name="zx_preset_balanced_desc">Dynamic Ambient Bloom, 45% Blur, Expressive Motion &amp; Smart Battery Saver</string>
+    <string name="zx_preset_minimalist_title">Minimalist Focus</string>
+    <string name="zx_preset_minimalist_desc">Edge Glow off, subtle 20% Blur, calm Expressive Motion</string>
+    <string name="zx_preset_neon_title">Expressive Neon</string>
+    <string name="zx_preset_neon_desc">Aurora Sweep Neon Edge Glow, rich 75% Blur, full Expressive Motion</string>
+    <string name="zx_preset_ultra_battery_title">Ultra Battery</string>
+    <string name="zx_preset_ultra_battery_desc">Edge Glow &amp; Blur off, minimal animations, Manual widgets &amp; Battery Saver</string>
+    <string name="zx_edge_glow_battery_reactive_title">Battery-reactive charging color</string>
+    <string name="zx_edge_glow_battery_reactive_desc">One-shot color shifts by battery level (red &lt;20%, amber 20–50%, emerald &gt;50%)</string>
+    <string name="zx_edge_glow_trigger_notification">Pulse on incoming notifications</string>
+    <string name="zx_edge_glow_trigger_notification_desc">One-shot glow on Home Screen when a notification arrives (requires Notification Access, zero idle drain)</string>
 </resources>

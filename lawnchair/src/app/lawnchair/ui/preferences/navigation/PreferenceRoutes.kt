@@ -133,6 +133,11 @@ data object BackgroundBlur : PreferenceRoute, PreferenceDeepLink {
 }
 
 @Serializable
+data object PresetModes : PreferenceRoute, PreferenceDeepLink {
+    override val deepLink = "$URI/preset-modes"
+}
+
+@Serializable
 data object ShakeActionSettings : PreferenceRoute, PreferenceDeepLink {
     override val deepLink = "$URI/shake-action"
 }
@@ -170,6 +175,11 @@ data object ProtectedApps : PreferenceRoute, PreferenceDeepLink {
 @Serializable
 data object PermissionAudit : PreferenceRoute, PreferenceDeepLink {
     override val deepLink = "$URI/permission-audit"
+}
+
+@Serializable
+data object SecurityLog : PreferenceRoute, PreferenceDeepLink {
+    override val deepLink = "$URI/security-log"
 }
 
 @Serializable

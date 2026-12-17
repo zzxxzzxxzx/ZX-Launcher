@@ -38,7 +38,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.BatteryChargingFull
+import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.LockOpen
+import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.Remove
 import androidx.compose.material.icons.rounded.Vibration
 import androidx.compose.material3.Card
@@ -75,6 +77,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.lawnchair.ui.preferences.LocalIsExpandedScreen
 import com.android.launcher3.R
+import com.zzxxzzxxzx.zxlauncher.media_notify.ZXNotificationService
 import com.zzxxzzxxzx.zxlauncher.ui.m3.M3FilterChipSelector
 import com.zzxxzzxxzx.zxlauncher.ui.m3.M3GroupDivider
 import com.zzxxzzxxzx.zxlauncher.ui.m3.M3Option
@@ -146,6 +149,21 @@ fun ZxEffectsPreferences(
                     },
                 )
 
+                if (edgeGlow.triggerOnCharging) {
+                    M3GroupDivider()
+                    EffectSwitchRow(
+                        title = stringResource(R.string.zx_edge_glow_battery_reactive_title),
+                        subtitle = stringResource(R.string.zx_edge_glow_battery_reactive_desc),
+                        icon = Icons.Rounded.Bolt,
+                        checked = edgeGlow.batteryReactiveChargingColor,
+                        onCheckedChange = { checked ->
+                            ZxEffectsStorage.updateEdgeGlow(context) {
+                                it.copy(batteryReactiveChargingColor = checked)
+                            }
+                        },
+                    )
+                }
+
                 M3GroupDivider()
                 EffectSwitchRow(
                     title = stringResource(R.string.zx_edge_glow_trigger_unlock),
@@ -154,6 +172,21 @@ fun ZxEffectsPreferences(
                     checked = edgeGlow.triggerOnUnlock,
                     onCheckedChange = { checked ->
                         ZxEffectsStorage.updateEdgeGlow(context) { it.copy(triggerOnUnlock = checked) }
+                    },
+                )
+
+                M3GroupDivider()
+                EffectSwitchRow(
+                    title = stringResource(R.string.zx_edge_glow_trigger_notification),
+                    subtitle = stringResource(R.string.zx_edge_glow_trigger_notification_desc),
+                    icon = Icons.Rounded.NotificationsActive,
+                    checked = edgeGlow.triggerOnNotification,
+                    onCheckedChange = { checked ->
+                        ZxEffectsStorage.updateEdgeGlow(context) { it.copy(triggerOnNotification = checked) }
+                        ZXNotificationService.syncServiceNeed(context)
+                        if (checked && !ZXNotificationService.isNotificationAccessGranted(context)) {
+                            ZXNotificationService.openNotificationAccessSettings(context)
+                        }
                     },
                 )
 
@@ -303,6 +336,7 @@ fun ZxEffectsPreferences(
                         M3Option(ShakeActionType.OPEN_CAMERA, stringResource(R.string.zx_shake_action_camera)),
                         M3Option(ShakeActionType.LOCK_SCREEN, stringResource(R.string.zx_shake_action_lock_screen)),
                         M3Option(ShakeActionType.GO_TO_FIRST_HOME, stringResource(R.string.zx_shake_action_first_home)),
+                        M3Option(ShakeActionType.PANIC_LOCK, stringResource(R.string.zx_shake_action_panic_lock)),
                     ),
                     selected = shakeAction.action,
                     onSelect = { type ->

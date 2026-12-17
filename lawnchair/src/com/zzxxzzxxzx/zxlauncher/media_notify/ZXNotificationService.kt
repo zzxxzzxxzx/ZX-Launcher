@@ -6,12 +6,16 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.media.session.MediaSessionManager
 import android.provider.Settings
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import androidx.annotation.Keep
 import app.lawnchair.applock.AppLockManager
+import com.zzxxzzxxzx.zxlauncher.effects.EdgeGlowController
+import com.zzxxzzxxzx.zxlauncher.effects.ZxEffectsStorage
 import com.zzxxzzxxzx.zxlauncher.tools.wellbeing.AppWellbeingStorage
+import com.zzxxzzxxzx.zxlauncher.widgets.core.WidgetUpdateScheduler
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -27,26 +31,53 @@ import kotlinx.coroutines.flow.asStateFlow
 @Keep
 class ZXNotificationService : NotificationListenerService() {
 
+    private var mediaSessionListener: MediaSessionManager.OnActiveSessionsChangedListener? = null
+
     override fun onListenerConnected() {
         super.onListenerConnected()
-        val persisted = MediaNotifyStorage.ensureLoaded(applicationContext)
-        if (!persisted.settings.notificationVaultEnabled) {
+        if (!isAnyFeatureNeedingListener(applicationContext)) {
             _isServiceConnected.value = false
             // Unbind cleanly without disabling the component mid-grant while user is in Settings.
             runCatching { requestUnbind() }
             return
         }
         _isServiceConnected.value = true
+        registerMediaSessionListenerIfNeeded()
     }
 
     override fun onListenerDisconnected() {
         super.onListenerDisconnected()
+        unregisterMediaSessionListener()
         _isServiceConnected.value = false
     }
 
     override fun onDestroy() {
+        unregisterMediaSessionListener()
         _isServiceConnected.value = false
         super.onDestroy()
+    }
+
+    private fun registerMediaSessionListenerIfNeeded() {
+        if (mediaSessionListener != null) return
+        if (WidgetUpdateScheduler.getActiveNowPlayingWidgetIds(applicationContext).isEmpty()) return
+        runCatching {
+            val msm = getSystemService(Context.MEDIA_SESSION_SERVICE) as? MediaSessionManager ?: return
+            val listener = MediaSessionManager.OnActiveSessionsChangedListener {
+                WidgetUpdateScheduler.refreshNowPlayingWidgetsAsync(applicationContext)
+            }
+            msm.addOnActiveSessionsChangedListener(listener, componentName(applicationContext))
+            mediaSessionListener = listener
+            WidgetUpdateScheduler.refreshNowPlayingWidgetsAsync(applicationContext)
+        }
+    }
+
+    private fun unregisterMediaSessionListener() {
+        val listener = mediaSessionListener ?: return
+        mediaSessionListener = null
+        runCatching {
+            val msm = getSystemService(Context.MEDIA_SESSION_SERVICE) as? MediaSessionManager
+            msm?.removeOnActiveSessionsChangedListener(listener)
+        }
     }
 
     override fun onNotificationPosted(sbn: StatusBarNotification?) {
@@ -55,8 +86,24 @@ class ZXNotificationService : NotificationListenerService() {
         if (pkg == packageName) return
 
         val notification = sbn.notification ?: return
+
+        // Refresh Now Playing widgets if media notification updates
+        if (notification.category == Notification.CATEGORY_TRANSPORT ||
+            notification.extras?.containsKey(Notification.EXTRA_MEDIA_SESSION) == true
+        ) {
+            if (WidgetUpdateScheduler.getActiveNowPlayingWidgetIds(applicationContext).isNotEmpty()) {
+                WidgetUpdateScheduler.refreshNowPlayingWidgetsAsync(applicationContext)
+            }
+        }
+
         if (sbn.isOngoing || (notification.flags and Notification.FLAG_GROUP_SUMMARY) != 0) {
             return
+        }
+
+        // Trigger One-Shot Edge Glow for incoming notifications only when Home Screen is active
+        val edgeGlow = ZxEffectsStorage.ensureLoaded(applicationContext).edgeGlow
+        if (edgeGlow.enabled && edgeGlow.triggerOnNotification) {
+            EdgeGlowController.notifyNotificationArrived(applicationContext)
         }
 
         val persisted = MediaNotifyStorage.ensureLoaded(applicationContext)
@@ -123,9 +170,23 @@ class ZXNotificationService : NotificationListenerService() {
         fun componentName(context: Context): ComponentName =
             ComponentName(context.applicationContext, ZXNotificationService::class.java)
 
+        @JvmStatic
+        fun isAnyFeatureNeedingListener(context: Context): Boolean {
+            val vaultEnabled = MediaNotifyStorage.ensureLoaded(context).settings.notificationVaultEnabled
+            if (vaultEnabled) return true
+            val edgeGlow = ZxEffectsStorage.ensureLoaded(context).edgeGlow
+            if (edgeGlow.enabled && edgeGlow.triggerOnNotification) return true
+            return WidgetUpdateScheduler.getActiveNowPlayingWidgetIds(context).isNotEmpty()
+        }
+
+        @JvmStatic
+        fun syncServiceNeed(context: Context) {
+            syncComponentState(context, isAnyFeatureNeedingListener(context))
+        }
+
         /**
          * Enables or disables ZXNotificationService at the PackageManager component level
-         * so Android never binds or wakes it in the background when Notification Vault is off.
+         * so Android never binds or wakes it in the background when no listener feature is active.
          */
         @JvmStatic
         fun syncComponentState(context: Context, enabled: Boolean) {

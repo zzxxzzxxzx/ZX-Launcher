@@ -10,14 +10,24 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.Visibility
+import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -34,6 +44,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.lawnchair.backup.LawnchairBackup
@@ -44,6 +56,7 @@ import app.lawnchair.ui.preferences.components.WallpaperAccessPermissionDialog
 import app.lawnchair.ui.preferences.components.WallpaperPreview
 import app.lawnchair.ui.preferences.components.WithWallpaper
 import app.lawnchair.ui.preferences.components.controls.FlagSwitchPreference
+import app.lawnchair.ui.preferences.components.controls.SwitchPreference
 import app.lawnchair.ui.preferences.components.layout.PreferenceGroup
 import app.lawnchair.ui.preferences.components.layout.PreferenceLayout
 import app.lawnchair.util.BackHandler
@@ -72,6 +85,12 @@ fun CreateBackupScreen(
     val hasWallpaperPermission = wallpaperAccessState == FileAccessState.Full
 
     var showPermissionDialog by remember { mutableStateOf(false) }
+    var encryptBackup by remember { mutableStateOf(false) }
+    var backupPassword by remember { mutableStateOf("") }
+    var confirmPassword by remember { mutableStateOf("") }
+    var showPassword by remember { mutableStateOf(false) }
+
+    val passwordValid = !encryptBackup || (backupPassword.length >= 4 && backupPassword == confirmPassword)
 
     val scope = rememberCoroutineScope()
     var creatingBackup by remember { mutableStateOf(false) }
@@ -87,7 +106,8 @@ fun CreateBackupScreen(
         scope.launch {
             creatingBackup = true
             try {
-                LawnchairBackup.create(context, contents, screenshot, uri)
+                val activePassword = if (encryptBackup) backupPassword else null
+                LawnchairBackup.create(context, contents, screenshot, uri, password = activePassword)
                 navController.popBackStack()
                 Toast.makeText(context, R.string.backup_create_success, Toast.LENGTH_SHORT).show()
             } catch (t: Throwable) {
@@ -184,6 +204,70 @@ fun CreateBackupScreen(
                 enabled = !hasLiveWallpaper,
             )
         }
+
+        PreferenceGroup(heading = stringResource(id = R.string.zx_backup_encryption_section)) {
+            SwitchPreference(
+                checked = encryptBackup,
+                onCheckedChange = {
+                    encryptBackup = it
+                    if (!it) {
+                        backupPassword = ""
+                        confirmPassword = ""
+                    }
+                },
+                label = stringResource(id = R.string.zx_backup_encrypt_toggle_title),
+                description = stringResource(id = R.string.zx_backup_encrypt_toggle_desc),
+                icon = Icons.Rounded.Lock,
+            )
+            if (encryptBackup) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 10.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    val visual = if (showPassword) VisualTransformation.None else PasswordVisualTransformation()
+                    OutlinedTextField(
+                        value = backupPassword,
+                        onValueChange = { backupPassword = it },
+                        label = { Text(stringResource(id = R.string.zx_backup_password_label)) },
+                        singleLine = true,
+                        visualTransformation = visual,
+                        shape = RoundedCornerShape(14.dp),
+                        trailingIcon = {
+                            IconButton(onClick = { showPassword = !showPassword }) {
+                                Icon(
+                                    imageVector = if (showPassword) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
+                                    contentDescription = null,
+                                )
+                            }
+                        },
+                        isError = backupPassword.isNotEmpty() && backupPassword.length < 4,
+                        supportingText = if (backupPassword.isNotEmpty() && backupPassword.length < 4) {
+                            { Text(stringResource(id = R.string.zx_backup_password_min_length)) }
+                        } else {
+                            null
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    OutlinedTextField(
+                        value = confirmPassword,
+                        onValueChange = { confirmPassword = it },
+                        label = { Text(stringResource(id = R.string.zx_backup_password_confirm_label)) },
+                        singleLine = true,
+                        visualTransformation = visual,
+                        shape = RoundedCornerShape(14.dp),
+                        isError = confirmPassword.isNotEmpty() && confirmPassword != backupPassword,
+                        supportingText = if (confirmPassword.isNotEmpty() && confirmPassword != backupPassword) {
+                            { Text(stringResource(id = R.string.zx_backup_password_mismatch)) }
+                        } else {
+                            null
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            }
+        }
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -195,7 +279,7 @@ fun CreateBackupScreen(
                 modifier = Modifier
                     .align(Alignment.CenterEnd)
                     .fillMaxWidth(),
-                enabled = contents != 0 && screenshotDone && !creatingBackup,
+                enabled = contents != 0 && screenshotDone && !creatingBackup && passwordValid,
                 shapes = ButtonDefaults.shapes(),
             ) {
                 Text(text = stringResource(id = R.string.action_create))

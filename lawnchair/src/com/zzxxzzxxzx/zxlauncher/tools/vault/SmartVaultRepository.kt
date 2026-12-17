@@ -12,6 +12,7 @@ import android.widget.Toast
 import app.lawnchair.applock.AppLockManager
 import app.lawnchair.util.kotlinxJson
 import com.android.launcher3.R
+import com.zzxxzzxxzx.zxlauncher.widgets.core.WidgetUpdateScheduler
 import java.util.UUID
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -128,9 +129,18 @@ object SmartVaultRepository {
         }
     }
 
+    fun getQuickNoteById(context: Context, id: String): QuickNoteEntry? {
+        if (id.isBlank()) return null
+        return ensureLoaded(context).quickNotes.firstOrNull { it.id == id }
+    }
+
     fun addQuickNote(context: Context, content: String, isTodo: Boolean) {
+        addQuickNoteReturning(context, content, isTodo)
+    }
+
+    fun addQuickNoteReturning(context: Context, content: String, isTodo: Boolean): QuickNoteEntry? {
         val trimmed = content.trim()
-        if (trimmed.isEmpty()) return
+        if (trimmed.isEmpty()) return null
         val entry = QuickNoteEntry(
             id = UUID.randomUUID().toString(),
             content = trimmed,
@@ -141,6 +151,41 @@ object SmartVaultRepository {
         update(context) { current ->
             current.copy(quickNotes = listOf(entry) + current.quickNotes)
         }
+        WidgetUpdateScheduler.refreshQuickNoteWidgetsAsync(context)
+        return entry
+    }
+
+    fun updateQuickNote(
+        context: Context,
+        id: String,
+        content: String,
+        isTodo: Boolean? = null,
+    ): QuickNoteEntry? {
+        val trimmed = content.trim()
+        if (id.isBlank() || trimmed.isEmpty()) return null
+        var updatedEntry: QuickNoteEntry? = null
+        update(context) { current ->
+            current.copy(
+                quickNotes = current.quickNotes.map { note ->
+                    if (note.id == id) {
+                        val nextTodo = isTodo ?: note.isTodo
+                        val next = note.copy(
+                            content = trimmed,
+                            isTodo = nextTodo,
+                            isDone = if (nextTodo) note.isDone else false,
+                        )
+                        updatedEntry = next
+                        next
+                    } else {
+                        note
+                    }
+                },
+            )
+        }
+        if (updatedEntry != null) {
+            WidgetUpdateScheduler.refreshQuickNoteWidgetsAsync(context)
+        }
+        return updatedEntry
     }
 
     fun toggleNoteDone(context: Context, id: String) {
@@ -151,11 +196,72 @@ object SmartVaultRepository {
                 },
             )
         }
+        WidgetUpdateScheduler.refreshQuickNoteWidgetsAsync(context)
     }
 
     fun deleteQuickNote(context: Context, id: String) {
         update(context) { current ->
             current.copy(quickNotes = current.quickNotes.filterNot { it.id == id })
+        }
+        WidgetUpdateScheduler.refreshQuickNoteWidgetsAsync(context)
+    }
+
+    fun addPinnedSnippet(
+        context: Context,
+        title: String,
+        content: String,
+        requireBiometric: Boolean,
+    ): PinnedSnippetEntry? {
+        val trimmedTitle = title.trim()
+        val trimmedContent = content.trim()
+        if (trimmedTitle.isEmpty() || trimmedContent.isEmpty()) return null
+        val entry = PinnedSnippetEntry(
+            id = UUID.randomUUID().toString(),
+            title = trimmedTitle,
+            content = trimmedContent,
+            requireBiometric = requireBiometric,
+            createdAtMillis = System.currentTimeMillis(),
+        )
+        update(context) { current ->
+            current.copy(pinnedSnippets = listOf(entry) + current.pinnedSnippets)
+        }
+        return entry
+    }
+
+    fun updatePinnedSnippet(
+        context: Context,
+        id: String,
+        title: String,
+        content: String,
+        requireBiometric: Boolean,
+    ): PinnedSnippetEntry? {
+        val trimmedTitle = title.trim()
+        val trimmedContent = content.trim()
+        if (id.isBlank() || trimmedTitle.isEmpty() || trimmedContent.isEmpty()) return null
+        var updated: PinnedSnippetEntry? = null
+        update(context) { current ->
+            current.copy(
+                pinnedSnippets = current.pinnedSnippets.map { existing ->
+                    if (existing.id == id) {
+                        val next = existing.copy(
+                            title = trimmedTitle,
+                            content = trimmedContent,
+                            requireBiometric = requireBiometric,
+                        )
+                        updated = next
+                        next
+                    } else {
+                        existing
+                    }
+                },
+            )
+        }
+        return updated
+    }
+
+    fun deletePinnedSnippet(context: Context, id: String) {
+        update(context) { current ->
+            current.copy(pinnedSnippets = current.pinnedSnippets.filterNot { it.id == id })
         }
     }
 

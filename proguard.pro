@@ -163,6 +163,8 @@
 # Keep Background Blur controller, settings UI, backup model & QuickstepLauncher depth field
 -keep class com.zzxxzzxxzx.zxlauncher.effects.** { *; }
 -keepclassmembers class com.zzxxzzxxzx.zxlauncher.effects.** { *; }
+-keep class com.zzxxzzxxzx.zxlauncher.palette.** { *; }
+-keepclassmembers class com.zzxxzzxxzx.zxlauncher.palette.** { *; }
 -keep class com.zzxxzzxxzx.zxlauncher.backup.ZxBackgroundBlurBackup { *; }
 -keep class com.zzxxzzxxzx.zxlauncher.backup.ZxBackgroundBlurBackup$$serializer { *; }
 -keep class com.zzxxzzxxzx.zxlauncher.backup.ZxBackgroundBlurBackup$Companion { *; }

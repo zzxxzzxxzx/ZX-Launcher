@@ -27,6 +27,7 @@ import androidx.compose.material.icons.rounded.ColorLens
 import androidx.compose.material.icons.rounded.FontDownload
 import androidx.compose.material.icons.rounded.FormatSize
 import androidx.compose.material.icons.rounded.Notifications
+import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.ScreenRotation
 import androidx.compose.material.icons.rounded.Style
 import androidx.compose.material.icons.rounded.SystemUpdate
@@ -73,6 +74,7 @@ import app.lawnchair.ui.preferences.navigation.GeneralIconPack
 import app.lawnchair.ui.preferences.navigation.GeneralIconShape
 import app.lawnchair.ui.preferences.navigation.GeneralThemedIcons
 import app.lawnchair.ui.preferences.navigation.BackgroundBlur
+import app.lawnchair.ui.preferences.navigation.PresetModes
 import app.lawnchair.ui.preferences.navigation.ZxEffects
 import com.android.launcher3.BuildConfig
 import com.android.launcher3.R
@@ -257,6 +259,12 @@ fun GeneralPreferences(modifier: Modifier = Modifier) {
                 destination = BackgroundBlur,
                 subtitle = backgroundBlurSummary,
                 icon = Icons.Rounded.BlurOn,
+            )
+            NavigationActionPreference(
+                label = stringResource(id = R.string.zx_presets_title),
+                destination = PresetModes,
+                subtitle = stringResource(id = R.string.zx_presets_description),
+                icon = Icons.Rounded.Palette,
             )
         }
 

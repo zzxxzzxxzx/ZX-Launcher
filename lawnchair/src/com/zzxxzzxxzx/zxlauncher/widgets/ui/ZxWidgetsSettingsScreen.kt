@@ -73,7 +73,7 @@ fun ZxWidgetsSettingsScreen(
                     scope.launch {
                         WidgetUpdateScheduler.sync(context)
                         withContext(Dispatchers.IO) {
-                            WidgetUpdateScheduler.refreshAllWidgets(context, onlyAutoEligible = false)
+                            WidgetUpdateScheduler.refreshAllWidgetsSuspend(context, onlyAutoEligible = false)
                         }
                         Toast.makeText(
                             context,

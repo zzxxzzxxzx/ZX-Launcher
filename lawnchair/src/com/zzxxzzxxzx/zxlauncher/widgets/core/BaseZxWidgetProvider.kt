@@ -22,7 +22,13 @@ abstract class BaseZxWidgetProvider : AppWidgetProvider() {
         appWidgetIds: IntArray,
     ) {
         WidgetUpdateScheduler.sync(context)
-        updateWidgets(context, appWidgetManager, appWidgetIds)
+        val pendingResult = runCatching { goAsync() }.getOrNull()
+        WidgetUpdateScheduler.runProviderUpdateAsync(
+            context = context,
+            appWidgetIds = appWidgetIds,
+            provider = this,
+            pendingResult = pendingResult,
+        )
     }
 
     override fun onReceive(context: Context, intent: Intent) {
@@ -34,8 +40,13 @@ abstract class BaseZxWidgetProvider : AppWidgetProvider() {
                     AppWidgetManager.INVALID_APPWIDGET_ID,
                 )
                 if (appWidgetId != AppWidgetManager.INVALID_APPWIDGET_ID) {
-                    val manager = AppWidgetManager.getInstance(context) ?: return
-                    updateWidgets(context, manager, intArrayOf(appWidgetId))
+                    val pendingResult = runCatching { goAsync() }.getOrNull()
+                    WidgetUpdateScheduler.runProviderUpdateAsync(
+                        context = context,
+                        appWidgetIds = intArrayOf(appWidgetId),
+                        provider = this,
+                        pendingResult = pendingResult,
+                    )
                 } else {
                     WidgetUpdateScheduler.refreshAllWidgetsAsync(context, onlyAutoEligible = false)
                 }
@@ -75,6 +86,20 @@ abstract class BaseZxWidgetProvider : AppWidgetProvider() {
         }
     }
 
+    suspend fun updateWidgetsSuspend(
+        context: Context,
+        appWidgetManager: AppWidgetManager,
+        appWidgetIds: IntArray,
+    ) {
+        for (appWidgetId in appWidgetIds) {
+            runCatching {
+                val views = buildRemoteViewsSuspend(context, appWidgetId)
+                applyBackgroundOpacity(context, appWidgetId, views)
+                appWidgetManager.updateAppWidget(appWidgetId, views)
+            }
+        }
+    }
+
     protected fun applyBackgroundOpacity(
         context: Context,
         appWidgetId: Int,
@@ -83,6 +108,10 @@ abstract class BaseZxWidgetProvider : AppWidgetProvider() {
         val opacity = ZxWidgetPreferences.getBgOpacity(context, appWidgetId)
         val alphaInt = (opacity * 255f).toInt().coerceIn(0, 255)
         views.setInt(R.id.zx_widget_bg, "setImageAlpha", alphaInt)
+    }
+
+    open suspend fun buildRemoteViewsSuspend(context: Context, appWidgetId: Int): RemoteViews {
+        return buildRemoteViews(context, appWidgetId)
     }
 
     abstract fun buildRemoteViews(context: Context, appWidgetId: Int): RemoteViews

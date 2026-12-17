@@ -31,7 +31,9 @@ import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Coffee
 import androidx.compose.material.icons.rounded.Inventory2
 import androidx.compose.material.icons.rounded.ScreenLockPortrait
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.SelfImprovement
+import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -114,6 +116,20 @@ fun QuickTilesSettingsScreen(
                 descriptionRes = R.string.qs_tile_ram_booster_description,
                 tileIconRes = R.drawable.ic_qs_ram_booster,
                 settingsIcon = Icons.Rounded.Bolt,
+            ),
+            QuickTileDescriptor(
+                serviceClass = CommandPaletteTileService::class.java,
+                labelRes = R.string.qs_tile_palette_label,
+                descriptionRes = R.string.qs_tile_palette_description,
+                tileIconRes = R.drawable.ic_qs_command_palette,
+                settingsIcon = Icons.Rounded.Search,
+            ),
+            QuickTileDescriptor(
+                serviceClass = PanicLockTileService::class.java,
+                labelRes = R.string.qs_tile_panic_lock_label,
+                descriptionRes = R.string.qs_tile_panic_lock_description,
+                tileIconRes = R.drawable.ic_qs_panic_lock,
+                settingsIcon = Icons.Rounded.Shield,
             ),
         )
     }

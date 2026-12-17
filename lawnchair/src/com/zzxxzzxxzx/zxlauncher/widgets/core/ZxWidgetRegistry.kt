@@ -6,8 +6,11 @@ import android.content.Context
 import com.zzxxzzxxzx.zxlauncher.widgets.providers.ZxAnalogClockWidgetProvider
 import com.zzxxzzxxzx.zxlauncher.widgets.providers.ZxBatteryGaugeWidgetProvider
 import com.zzxxzzxxzx.zxlauncher.widgets.providers.ZxCalendarCardWidgetProvider
+import com.zzxxzzxxzx.zxlauncher.widgets.providers.ZxHabitCountdownWidgetProvider
+import com.zzxxzzxxzx.zxlauncher.widgets.providers.ZxNowPlayingWidgetProvider
 import com.zzxxzzxxzx.zxlauncher.widgets.providers.ZxQuickNoteWidgetProvider
 import com.zzxxzzxxzx.zxlauncher.widgets.providers.ZxQuickTogglesWidgetProvider
+import com.zzxxzzxxzx.zxlauncher.widgets.providers.ZxScreenTimeWidgetProvider
 import com.zzxxzzxxzx.zxlauncher.widgets.providers.ZxSearchPillWidgetProvider
 import com.zzxxzzxxzx.zxlauncher.widgets.providers.ZxSystemMonitorWidgetProvider
 import com.zzxxzzxxzx.zxlauncher.widgets.providers.ZxVerticalClockWidgetProvider
@@ -23,6 +26,9 @@ object ZxWidgetRegistry {
         ZxCalendarCardWidgetProvider::class.java,
         ZxQuickNoteWidgetProvider::class.java,
         ZxBatteryGaugeWidgetProvider::class.java,
+        ZxScreenTimeWidgetProvider::class.java,
+        ZxHabitCountdownWidgetProvider::class.java,
+        ZxNowPlayingWidgetProvider::class.java,
     )
 
     fun getAllActiveWidgetIds(context: Context): List<Pair<Class<out BaseZxWidgetProvider>, IntArray>> {

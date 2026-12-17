@@ -1,0 +1,226 @@
+package com.zzxxzzxxzx.zxlauncher.effects
+
+import android.content.Context
+import android.content.SharedPreferences
+import androidx.annotation.Keep
+import androidx.compose.runtime.Immutable
+import app.lawnchair.preferences2.PreferenceManager2
+import app.lawnchair.util.kotlinxJson
+import com.zzxxzzxxzx.zxlauncher.tools.power.SmartBatterySaverManager
+import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXMotionPreferences
+import com.zzxxzzxxzx.zxlauncher.widgets.core.WidgetRefreshInterval
+import com.zzxxzzxxzx.zxlauncher.widgets.core.WidgetUpdateScheduler
+import com.zzxxzzxxzx.zxlauncher.widgets.core.ZxWidgetPreferences
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.serialization.Serializable
+import java.util.UUID
+
+@Keep
+@Immutable
+@Serializable
+data class ZxPresetMode(
+    val id: String,
+    val name: String,
+    val isBuiltIn: Boolean = false,
+    val edgeGlowEnabled: Boolean,
+    val edgeGlowStyle: EdgeGlowStyle = EdgeGlowStyle.AMBIENT_BLOOM,
+    val edgeGlowColorMode: EdgeGlowColorMode = EdgeGlowColorMode.SYSTEM_DYNAMIC,
+    val edgeGlowColorPreset: EdgeGlowColorPreset = EdgeGlowColorPreset.CYBER_BLUE,
+    val edgeGlowStrokeWidthDp: Float = 5f,
+    val backgroundBlurEnabled: Boolean = true,
+    val backgroundBlurIntensity: Int = 40,
+    val expressiveMotionEnabled: Boolean = true,
+    val smartBatterySaverEnabled: Boolean = true,
+    val widgetRefreshIntervalKey: String = WidgetRefreshInterval.SMART_SCREEN_ON.key,
+)
+
+@Keep
+@Immutable
+@Serializable
+data class PresetModeStoreState(
+    val activePresetId: String? = null,
+    val customPresets: List<ZxPresetMode> = emptyList(),
+)
+
+/**
+ * Manages One-Tap Visual & Experience Preset Modes combining Edge Glow, Background Blur,
+ * Expressive Motion & Haptics, Smart Battery Saver, and Widget Refresh cadence.
+ */
+@Keep
+object PresetModeManager {
+
+    private const val PREFS_NAME = "zx_preset_modes"
+    private const val KEY_STATE_JSON = "preset_modes_state_json"
+
+    const val ID_BALANCED = "builtin_balanced"
+    const val ID_MINIMALIST = "builtin_minimalist"
+    const val ID_EXPRESSIVE_NEON = "builtin_expressive_neon"
+    const val ID_ULTRA_BATTERY = "builtin_ultra_battery"
+
+    val builtInPresets: List<ZxPresetMode> = listOf(
+        ZxPresetMode(
+            id = ID_BALANCED,
+            name = "Balanced",
+            isBuiltIn = true,
+            edgeGlowEnabled = true,
+            edgeGlowStyle = EdgeGlowStyle.AMBIENT_BLOOM,
+            edgeGlowColorMode = EdgeGlowColorMode.SYSTEM_DYNAMIC,
+            edgeGlowStrokeWidthDp = 5f,
+            backgroundBlurEnabled = true,
+            backgroundBlurIntensity = 45,
+            expressiveMotionEnabled = true,
+            smartBatterySaverEnabled = true,
+            widgetRefreshIntervalKey = WidgetRefreshInterval.SMART_SCREEN_ON.key,
+        ),
+        ZxPresetMode(
+            id = ID_MINIMALIST,
+            name = "Minimalist Focus",
+            isBuiltIn = true,
+            edgeGlowEnabled = false,
+            edgeGlowStyle = EdgeGlowStyle.AMBIENT_BLOOM,
+            edgeGlowColorMode = EdgeGlowColorMode.SYSTEM_DYNAMIC,
+            edgeGlowStrokeWidthDp = 3f,
+            backgroundBlurEnabled = true,
+            backgroundBlurIntensity = 20,
+            expressiveMotionEnabled = true,
+            smartBatterySaverEnabled = true,
+            widgetRefreshIntervalKey = WidgetRefreshInterval.SMART_SCREEN_ON.key,
+        ),
+        ZxPresetMode(
+            id = ID_EXPRESSIVE_NEON,
+            name = "Expressive Neon",
+            isBuiltIn = true,
+            edgeGlowEnabled = true,
+            edgeGlowStyle = EdgeGlowStyle.AURORA_SWEEP,
+            edgeGlowColorMode = EdgeGlowColorMode.PRESET,
+            edgeGlowColorPreset = EdgeGlowColorPreset.NEON_AURORA,
+            edgeGlowStrokeWidthDp = 7f,
+            backgroundBlurEnabled = true,
+            backgroundBlurIntensity = 75,
+            expressiveMotionEnabled = true,
+            smartBatterySaverEnabled = false,
+            widgetRefreshIntervalKey = WidgetRefreshInterval.MINUTES_30.key,
+        ),
+        ZxPresetMode(
+            id = ID_ULTRA_BATTERY,
+            name = "Ultra Battery",
+            isBuiltIn = true,
+            edgeGlowEnabled = false,
+            edgeGlowStyle = EdgeGlowStyle.AMBIENT_BLOOM,
+            edgeGlowColorMode = EdgeGlowColorMode.SYSTEM_DYNAMIC,
+            edgeGlowStrokeWidthDp = 3f,
+            backgroundBlurEnabled = false,
+            backgroundBlurIntensity = 0,
+            expressiveMotionEnabled = false,
+            smartBatterySaverEnabled = true,
+            widgetRefreshIntervalKey = WidgetRefreshInterval.MANUAL_ONLY.key,
+        ),
+    )
+
+    @Volatile
+    private var initialized = false
+
+    private val _state = MutableStateFlow(PresetModeStoreState())
+    val state: StateFlow<PresetModeStoreState> = _state.asStateFlow()
+
+    private fun prefs(context: Context): SharedPreferences =
+        context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+
+    @Synchronized
+    fun ensureLoaded(context: Context): PresetModeStoreState {
+        if (!initialized) {
+            val raw = prefs(context).getString(KEY_STATE_JSON, null)
+            val parsed = if (raw.isNullOrBlank()) {
+                PresetModeStoreState()
+            } else {
+                runCatching {
+                    kotlinxJson.decodeFromString<PresetModeStoreState>(raw)
+                }.getOrDefault(PresetModeStoreState())
+            }
+            _state.value = parsed
+            initialized = true
+        }
+        return _state.value
+    }
+
+    @Synchronized
+    private fun update(context: Context, transform: (PresetModeStoreState) -> PresetModeStoreState) {
+        val current = ensureLoaded(context)
+        val next = transform(current)
+        _state.value = next
+        val encoded = kotlinxJson.encodeToString(next)
+        prefs(context).edit().putString(KEY_STATE_JSON, encoded).apply()
+    }
+
+    suspend fun applyPreset(context: Context, preset: ZxPresetMode) {
+        val appContext = context.applicationContext
+        val prefs2 = PreferenceManager2.getInstance(appContext)
+
+        ZxEffectsStorage.updateEdgeGlow(appContext) { current ->
+            current.copy(
+                enabled = preset.edgeGlowEnabled,
+                style = preset.edgeGlowStyle,
+                colorMode = preset.edgeGlowColorMode,
+                colorPreset = preset.edgeGlowColorPreset,
+                strokeWidthDp = preset.edgeGlowStrokeWidthDp.coerceIn(2f, 12f),
+            )
+        }
+
+        prefs2.backgroundBlurEnabled.set(preset.backgroundBlurEnabled)
+        prefs2.backgroundBlurIntensity.set(preset.backgroundBlurIntensity.coerceIn(0, 100))
+
+        ZXMotionPreferences.setEnabled(appContext, preset.expressiveMotionEnabled)
+        SmartBatterySaverManager.setEnabled(appContext, preset.smartBatterySaverEnabled)
+
+        val interval = WidgetRefreshInterval.fromKey(preset.widgetRefreshIntervalKey)
+        ZxWidgetPreferences.setGlobalRefreshInterval(appContext, interval)
+        WidgetUpdateScheduler.sync(appContext)
+
+        update(appContext) { it.copy(activePresetId = preset.id) }
+    }
+
+    suspend fun captureCurrentAsCustomPreset(context: Context, name: String): ZxPresetMode? {
+        val trimmed = name.trim()
+        if (trimmed.isEmpty()) return null
+        val appContext = context.applicationContext
+        val prefs2 = PreferenceManager2.getInstance(appContext)
+        val edgeGlow = ZxEffectsStorage.ensureLoaded(appContext).edgeGlow
+        ZXMotionPreferences.ensureLoaded(appContext)
+        SmartBatterySaverManager.initialize(appContext)
+
+        val preset = ZxPresetMode(
+            id = "custom_${UUID.randomUUID()}",
+            name = trimmed,
+            isBuiltIn = false,
+            edgeGlowEnabled = edgeGlow.enabled,
+            edgeGlowStyle = edgeGlow.style,
+            edgeGlowColorMode = edgeGlow.colorMode,
+            edgeGlowColorPreset = edgeGlow.colorPreset,
+            edgeGlowStrokeWidthDp = edgeGlow.strokeWidthDp,
+            backgroundBlurEnabled = prefs2.backgroundBlurEnabled.get().first(),
+            backgroundBlurIntensity = prefs2.backgroundBlurIntensity.get().first().coerceIn(0, 100),
+            expressiveMotionEnabled = ZXMotionPreferences.expressiveEnabled.value,
+            smartBatterySaverEnabled = SmartBatterySaverManager.enabled.value,
+            widgetRefreshIntervalKey = ZxWidgetPreferences.getGlobalRefreshInterval(appContext).key,
+        )
+        update(appContext) { current ->
+            current.copy(
+                activePresetId = preset.id,
+                customPresets = listOf(preset) + current.customPresets,
+            )
+        }
+        return preset
+    }
+
+    fun deleteCustomPreset(context: Context, presetId: String) {
+        update(context) { current ->
+            current.copy(
+                activePresetId = if (current.activePresetId == presetId) null else current.activePresetId,
+                customPresets = current.customPresets.filterNot { it.id == presetId },
+            )
+        }
+    }
+}

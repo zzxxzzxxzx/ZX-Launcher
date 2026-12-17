@@ -1,6 +1,7 @@
 package com.zzxxzzxxzx.zxlauncher.privacy
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.GppGood
 import androidx.compose.material.icons.rounded.Key
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Notifications
@@ -27,6 +28,7 @@ import app.lawnchair.ui.preferences.navigation.MediaNotifySettings
 import app.lawnchair.ui.preferences.navigation.NotificationVault
 import app.lawnchair.ui.preferences.navigation.PermissionAudit
 import app.lawnchair.ui.preferences.navigation.ProtectedApps
+import app.lawnchair.ui.preferences.navigation.SecurityLog
 import com.android.launcher3.R
 import com.zzxxzzxxzx.zxlauncher.media_notify.MediaNotifyStorage
 import com.zzxxzzxxzx.zxlauncher.ui.m3.M3GroupDivider
@@ -48,10 +50,15 @@ fun PrivacySecurityPreferences(
     LaunchedEffect(Unit) {
         HiddenSpaceStorage.ensureLoaded(context)
         MediaNotifyStorage.ensureLoaded(context)
+        SecurityLogStorage.ensureLoaded(context)
     }
 
     val hiddenSpaceConfig by HiddenSpaceStorage.state.collectAsState()
     val mediaNotifyState by MediaNotifyStorage.state.collectAsState()
+    val securityEntries by SecurityLogStorage.entries.collectAsState()
+    val unreadSecurityAlerts = securityEntries.count {
+        it.unread && it.source != SecurityEventSource.PANIC_LOCK
+    }
 
     val totalProtectedApps = (
         lockedApps +
@@ -108,6 +115,18 @@ fun PrivacySecurityPreferences(
                 summary = stringResource(id = R.string.privacy_audit_description),
                 icon = Icons.Rounded.Security,
                 onClick = { navController.navigate(PermissionAudit) },
+            )
+            M3GroupDivider(insetStart = 72.dp)
+            M3PreferenceItem(
+                title = stringResource(id = R.string.zx_security_log_title),
+                summary = if (unreadSecurityAlerts > 0) {
+                    stringResource(id = R.string.zx_security_log_unread_banner, unreadSecurityAlerts)
+                } else {
+                    stringResource(id = R.string.zx_security_log_description)
+                },
+                icon = Icons.Rounded.GppGood,
+                emphasizedIcon = unreadSecurityAlerts > 0,
+                onClick = { navController.navigate(SecurityLog) },
             )
         }
 

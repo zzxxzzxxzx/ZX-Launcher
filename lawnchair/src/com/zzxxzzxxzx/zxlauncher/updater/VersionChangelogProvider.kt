@@ -236,12 +236,61 @@ object VersionChangelogProvider {
 
     private val thaiCuratedEntries: List<VersionChangelogEntry> = listOf(
         VersionChangelogEntry(
+            version = "16.5.0",
+            releaseDate = "2026-12-18",
+            sections = ChangelogSections(
+                added = listOf(
+                    "เพิ่ม Quick Command Palette ค้นหาด่วนพร้อมคิดเลข แปลงหน่วย และค้นหาแอป เว็บแอป โน้ต ข้อความด่วน และคำสั่งลอนเชอร์ในที่เดียว เปิดได้จากแถบข้างขอบจอ ปุ่มลัดแถบแจ้งเตือน และเครื่องมือ",
+                    "เพิ่มแท็บข้อความด่วน (Snippets) ใน Smart App Vault พร้อมล็อกด้วยชีวมิติ และสร้าง QR Code ออฟไลน์เพื่อแชร์ข้อความ ลิงก์ และเว็บแอป",
+                    "เพิ่มวิดเจ็ตใหม่ 3 แบบ: เวลาหน้าจอและโฟกัส, นับถอยหลังและนิสัยประจำวัน, และกำลังเล่นเพลง",
+                    "เพิ่มการเข้ารหัสไฟล์สำรอง .zxbackup ด้วยรหัสผ่าน (AES-256-GCM), ประวัติความปลอดภัย และ Panic Lock (ปุ่มลัดแถบแจ้งเตือน แถบข้างขอบจอ เขย่าเครื่อง)",
+                    "เพิ่มโปรไฟล์ Preset Modes สลับแสงขอบจอ ความเบลอ แอนิเมชัน และพลังงานในคลิกเดียว พร้อมแสงขอบจอตอนชาร์จตามระดับแบตและวาบแสงเมื่อมีแจ้งเตือน",
+                ),
+            ),
+        ),
+        VersionChangelogEntry(
+            version = "16.4.9",
+            releaseDate = "2026-12-17",
+            sections = ChangelogSections(
+                improved = listOf(
+                    "ยกเครื่องหน้าตาและแอนิเมชันทั้งแอปสู่ Material 3 Expressive เต็มรูปแบบ พร้อมฟิสิกส์สปริง ZXMotionSpecs, การเปลี่ยนหน้า Settings แบบเลื่อน+ย่อขยาย, การ์ดมุมโค้ง 28dp, ไอคอนและชิปเปลี่ยนรูปทรงเมื่อกด และตัวเลขกลิ้งบน Slider และ RAM Booster",
+                    "ปรับแต่งหน้าจอหลักและเครื่องมือทั้งหมด: จัดกลุ่ม Settings Dashboard เป็น 3 หมวด, เพิ่มรัศมีหมุนในหน้า About, กราฟรายงานการใช้งานรายสัปดาห์เติบโตแบบสปริง, จุดรหัส PIN พื้นที่ลับเด้งตอบสนอง และฟิสิกส์ SpringAnimation บนเมนูกดค้างหน้าโฮมและแถบขอบจอ",
+                    "อัปเกรดความปลอดภัยรหัส PIN พื้นที่ลับเป็น PBKDF2-HMAC-SHA256 พร้อมระบบหน่วงเวลาป้องกันการเดารหัส, สำรองข้อมูล .zxbackup ครบทุกฟีเจอร์ของ ZX Launcher, เชื่อมวิดเจ็ต Quick Note กับโน้ต/To-Do ใน Smart App Vault และยกเลิกการบล็อกเธรดหลักในวิดเจ็ต",
+                ),
+            ),
+        ),
+        VersionChangelogEntry(
+            version = "16.4.8",
+            releaseDate = "2026-12-14",
+            sections = ChangelogSections(
+                fixed = listOf(
+                    "แก้ปัญหาแถบค้นหาบน Dock, ลิ้นชักแอป และแท็บกำหนดเองหายไปเมื่อสลับโหมดมืด/สว่าง โดยรีเซ็ต LifecycleOwner และ WindowRecomposer บน DecorView อย่างปลอดภัยเมื่อ Activity ถูกสร้างใหม่",
+                ),
+            ),
+        ),
+        VersionChangelogEntry(
+            version = "16.4.7",
+            releaseDate = "2026-12-14",
+            sections = ChangelogSections(
+                added = listOf(
+                    "เพิ่มการตั้งค่าความเบลอพื้นหลังตอนปัดเปิดลิ้นชักแอป (0%–100%) ในหมวดรูปลักษณ์และเอฟเฟกต์ เชื่อมต่อตรงกับ DepthController ของระบบ พร้อมหยุดอัตโนมัติในโหมดประหยัดแบตอัจฉริยะและรองรับ .zxbackup",
+                    "เพิ่มระบบจัดการแอปติดตั้งใหม่ในแท็บลิ้นชักแอป (คิวแอปยังไม่จัดหมวดหมู่ หรือจัดเข้าแท็บอัตโนมัติตามหมวดหมู่แอป) พร้อมลบรายชื่อแอปที่ถอนการติดตั้งออกอัตโนมัติแบบไม่กินแบตเบื้องหลัง",
+                ),
+                improved = listOf(
+                    "เร่งความเร็วการสลับโหมดมืด/สว่างด้วย Dual-Theme Icon LRU Cache, รวมเหตุการณ์เปลี่ยนธีมที่เกิดซ้อนกัน (Debounce 100ms), คงแคชไอคอนปกติไว้ไม่ต้องถอดรหัสใหม่ และลดการค้างบนเธรดหลักระหว่างสร้าง Activity ใหม่",
+                ),
+            ),
+        ),
+        VersionChangelogEntry(
             version = "16.4.6",
             releaseDate = "2026-12-11",
             sections = ChangelogSections(
                 added = listOf(
                     "เพิ่มชุดปุ่มลัดแถบแจ้งเตือน (Quick Settings Tiles) 4 ปุ่มที่เรียกใช้ได้จากทุกแอป: เปิดจอค้างไว้ (Caffeine), โหมดโฟกัส, แผงเก็บข้อความและโน้ตด่วน และเร่งความเร็วเครื่อง (อ่าน RAM คงเหลือแบบ On-Demand ไม่กินแบตเบื้องหลัง)",
                     "เพิ่มหน้าตั้งค่า ปุ่มลัดแถบแจ้งเตือน ในหมวดเครื่องมือและสุขภาพดิจิทัล พร้อมปุ่มเพิ่มอัตโนมัติบน Android 13+, ตัวเลือกช่วงเวลากดวนของ Caffeine และสวิตช์ปิดอัตโนมัติเมื่อหน้าจอดับ",
+                ),
+                improved = listOf(
+                    "รวมศูนย์แอนิเมชัน M3 Expressive, ปรับปรุงการเรนเดอร์ 90Hz/120Hz ไม่ให้กระตุก, เพิ่มปุ่มย้อนกลับทรงกลมมาตรฐานครบทุกหน้า และแปลคำอธิบายการตั้งค่าเป็นภาษาไทยครบ 100%",
                 ),
             ),
         ),
@@ -259,13 +308,12 @@ object VersionChangelogProvider {
             version = "16.4.4",
             releaseDate = "2026-12-10",
             sections = ChangelogSections(
-                added = listOf(
-                    "ระบบ Floating Pill Dock และ Multi-Page Dock (1–3 หน้า) พร้อมสวิตช์สลับโหมดดั้งเดิม/ลอยตัวในหมวดหน้าจอหลัก ปรับความโปร่งแสง (0%–100%) และความโค้งมุมแคปซูล (16dp–36dp) ได้อิสระ",
-                    "รองรับการคำนวณระยะขอบล่างของ Workspace และ Page Indicator อัตโนมัติ, กรองแอปจาก Hidden Space แบบไม่ลบข้อมูล, ผ่านระบบล็อกแอปด้วยไบโอเมตริกซ์, เมนูกดค้างเปลี่ยน/สลับ/ลบ/ล็อกแอป และสำรองร่วมกับไฟล์ .zxbackup และ Layout Profiles",
-                ),
                 improved = listOf(
                     "อัปเกรดแอนิเมชัน Edge Sidebar เป็น Velocity-Aware Spring Slide พร้อม Staggered Entrance ของไอคอนและเครื่องมือด่วน รวมถึง Haptic Feedback และ Micro-Interaction ของแถบดึงขอบจอ",
                     "จัดลำดับ Z-Index ให้ Edge Glow อยู่ด้านหลังแถบดึงขอบจออย่างกลมกลืน รองรับ Smart Battery Saver (ลดเป็น Simple Fade) และหยุดแอนิเมชันทันทีเมื่อจอดับหรือออกจาก Launcher",
+                ),
+                removed = listOf(
+                    "นำโหมดทดลอง Layout Deck, Floating Pill / Multi-Page Dock, App Drawer Caddy และปุ่มซ่อนแถบค้นหาแบบกำหนดเองออก เพื่อคืนค่าความเสถียรและผังหน้าจอมาตรฐานของ Lawnchair 16",
                 ),
             ),
         ),
@@ -333,6 +381,63 @@ object VersionChangelogProvider {
 
     private val englishFallbackEntries: List<VersionChangelogEntry> = listOf(
         VersionChangelogEntry(
+            version = "16.5.0",
+            releaseDate = "2026-12-18",
+            sections = ChangelogSections(
+                added = listOf(
+                    "Quick Command Palette with instant math, unit conversion, and unified search across apps, Web Apps, notes, snippets, and launcher commands.",
+                    "Smart App Vault Pinned Snippets (optional biometric lock) and offline QR Code sharing for text, links, and Web Apps.",
+                    "3 new widgets: Screen Time & Focus, Habit & Countdown, and Now Playing.",
+                    "Password-encrypted .zxbackup (AES-256-GCM), Security Log for failed unlocks, and Panic Lock via Quick Settings Tile, Edge Sidebar, and Shake to Action.",
+                    "One-Tap Preset Modes plus battery-reactive charging glow and one-shot Edge Glow on incoming notifications.",
+                ),
+            ),
+        ),
+        VersionChangelogEntry(
+            version = "16.4.9",
+            releaseDate = "2026-12-17",
+            sections = ChangelogSections(
+                improved = listOf(
+                    "Complete Material 3 Expressive UI & spring animation overhaul across Settings, tools, App Drawer Custom Tabs, Home Screen long-press popup, and Edge Sidebar handle.",
+                    "Upgraded Hidden Space PIN security to salted PBKDF2-HMAC-SHA256 with failed-attempt cooldown, completed .zxbackup coverage across all ZX Launcher stores, linked Quick Note Widget with Smart App Vault notes/to-dos, and removed main-thread blocking from widget updates.",
+                ),
+            ),
+        ),
+        VersionChangelogEntry(
+            version = "16.4.8",
+            releaseDate = "2026-12-14",
+            sections = ChangelogSections(
+                fixed = listOf(
+                    "Fixed Dock QSB, App Drawer Search Bar, and Custom Tabs disappearing after Dark/Light mode switches by refreshing DecorView lifecycle owners and clearing stale WindowRecomposer instances cleanly.",
+                ),
+            ),
+        ),
+        VersionChangelogEntry(
+            version = "16.4.7",
+            releaseDate = "2026-12-14",
+            sections = ChangelogSections(
+                added = listOf(
+                    "Added Slide-Up Background Blur controls (0%–100%) under Appearance & Effects wired directly to DepthController with automatic Smart Battery Saver pause and .zxbackup support.",
+                    "Added Custom Tabs New App Handling (Uncategorized Queue or Auto-Assign) and zero-idle-drain Uninstall Auto-Cleanup via LauncherApps.Callback.",
+                ),
+                improved = listOf(
+                    "Accelerated Dark/Light mode switching with Dual-Theme Compose Icon LRU Cache, 100ms event debouncing, preserved non-themed icon caches, and off-main-thread recreation work.",
+                ),
+            ),
+        ),
+        VersionChangelogEntry(
+            version = "16.4.6",
+            releaseDate = "2026-12-11",
+            sections = ChangelogSections(
+                added = listOf(
+                    "Added 4 system Quick Settings Tiles (Caffeine, Focus Mode, Smart App Vault, RAM Booster) with one-tap Android 13+ setup and zero idle battery drain.",
+                ),
+                improved = listOf(
+                    "Unified Material 3 Expressive motion, 90Hz/120Hz zero-jank rendering, consistent circular back buttons, and complete Thai localization.",
+                ),
+            ),
+        ),
+        VersionChangelogEntry(
             version = "16.4.5",
             releaseDate = "2026-12-11",
             sections = ChangelogSections(
@@ -346,13 +451,12 @@ object VersionChangelogProvider {
             version = "16.4.4",
             releaseDate = "2026-12-10",
             sections = ChangelogSections(
-                added = listOf(
-                    "Floating Pill Dock & Multi-Page Dock (1–3 pages) with Classic/Floating mode switch, opacity (0%–100%), corner radius (16dp–36dp), and live preview.",
-                    "Automatic Workspace bottom padding & Page Indicator offset, Biometric App Lock, non-destructive Hidden Space filtering, long-press Replace/Swap/Lock/Remove actions honoring Home Layout Lock, and .zxbackup / Layout Profiles support.",
-                ),
                 improved = listOf(
                     "Upgraded Edge Sidebar with velocity-aware spring slide, staggered icon & quick-tool entrance, proportional drag micro-interaction, and Haptic Feedback.",
                     "Fixed Edge Glow Z-Index behind the Edge Handle, added Smart Battery Saver Simple Fade mode, and immediate animation stop on ACTION_SCREEN_OFF / ON_PAUSE.",
+                ),
+                removed = listOf(
+                    "Removed experimental Home Layout Deck, Floating Pill / Multi-Page Dock, App Drawer Caddy, and custom Hide Search Bar toggle to restore clean standard Lawnchair 16 layouts.",
                 ),
             ),
         ),

@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="https://github.com/zzxxzzxxzx/ZX-Launcher/releases">
-    <img src="https://img.shields.io/badge/Version-v16.4.9%20Pre--release-F59E0B?style=for-the-badge" alt="Version v16.4.9 Pre-release" />
+    <img src="https://img.shields.io/badge/Version-v16.5.0%20Pre--release-F59E0B?style=for-the-badge" alt="Version v16.5.0 Pre-release" />
   </a>
   <img src="https://img.shields.io/badge/Android-8.0%2B%20(API%2026%2B)-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android 8.0+" />
   <img src="https://img.shields.io/badge/Base-Lawnchair%2016--dev-0B0F19?style=for-the-badge" alt="Lawnchair 16-dev" />
@@ -21,7 +21,7 @@
 </p>
 
 <p align="center">
-  <a href="#whats-new-in-v1649--มีอะไรใหม่ใน-v1649">What's New</a> •
+  <a href="#whats-new-in-v1650--มีอะไรใหม่ใน-v1650">What's New</a> •
   <a href="#highlights--features--จุดเด่นและฟีเจอร์หลัก">Features</a> •
   <a href="#installation--permissions--การติดตั้งและการขอสิทธิ์">Installation &amp; Permissions</a> •
   <a href="#building-from-source--การคอมไพล์จากซอร์สโค้ด">Build</a> •
@@ -30,24 +30,22 @@
 
 ---
 
-## What's New in v16.4.9 / มีอะไรใหม่ใน v16.4.9
+## What's New in v16.5.0 / มีอะไรใหม่ใน v16.5.0
 
-- **Complete Material 3 Expressive UI & Animation Overhaul:** Upgraded the entire app to full **Material 3 Expressive** with organic spring physics (`ZXMotionSpecs`), spring + depth-scale Settings navigation, `28.dp` expressive card clusters, shape-morphing tonal icons & chips, rolling value pills on Sliders/RAM Booster, morphing `MainSwitchPreference` banners, modal bottom-sheet depth scaling, rotating About Hero aura, spring-growing Weekly Usage bar chart, animated Hidden Space PIN dots, spring-filtered Settings Search, elastic App Drawer tab pill, and AndroidX `SpringAnimation` physics on Home Screen popups & Edge Sidebar handle.
+- **Quick Command Palette:** Instant calculator & unit converter (English/Thai) plus unified search across apps, Web Apps, notes, snippets, and launcher commands — open it from the Edge Sidebar, a Quick Settings Tile, or Tools.
+- **Snippets & Offline QR Share:** Pinned Snippets in Smart App Vault (optional biometric lock) and pure-Kotlin offline QR Codes for text, links, notes, and Web Apps.
+- **3 New Widgets:** Screen Time & Focus, Habit & Countdown, and Now Playing (now 12 native widgets).
+- **Encrypted `.zxbackup`, Security Log & Panic Lock:** AES-256-GCM password-protected backups, a local log of failed unlock attempts, and one-tap Panic Lock from a Quick Settings Tile, Edge Sidebar, Shake, or Command Palette.
+- **One-Tap Preset Modes & Smarter Edge Glow:** Balanced / Minimalist / Expressive Neon / Ultra Battery presets (plus your own), battery-reactive charging glow, and a one-shot glow on incoming notifications.
+
+### Previously in v16.4.9 / ก่อนหน้านี้ใน v16.4.9
+
+- **Complete Material 3 Expressive UI & Animation Overhaul:** Upgraded the entire app to full **Material 3 Expressive** with organic spring physics (`ZXMotionSpecs`), spring + depth-scale Settings navigation, `28.dp` expressive card clusters, shape-morphing tonal icons & chips, rolling value pills on Sliders & RAM Booster, morphing `MainSwitchPreference` banners, modal bottom-sheet depth scaling, rotating About Hero aura, spring-growing Weekly Usage bar chart, animated Hidden Space PIN dots, spring-filtered Settings Search, elastic App Drawer tab pill, and AndroidX `SpringAnimation` physics on Home Screen popups & Edge Sidebar handle.
+- **Hardened Privacy, Complete `.zxbackup` & Smart Vault Widget Sync:** Upgraded Hidden Space PIN hashing to salted **PBKDF2-HMAC-SHA256** (with seamless migration & failed-attempt cooldown), completed `.zxbackup` coverage across all ZX Launcher stores (including Web Apps, Motion/Haptics, Smart Battery Saver, Auto-Backup & Quick Settings Tiles), eliminated main-thread `runBlocking` in Quick Note widgets, and added two-way syncing between **Quick Note Widget** and **Smart App Vault** notes & to-dos.
 - **Slide-Up Background Blur Controls:** Adjust App Drawer / slide-up workspace blur (`0%–100%` intensity slider, toggle, and Reset to Default) under **Appearance & Effects** via a single-pass `DepthController` pipeline with automatic **Smart Battery Saver** pause, English/Thai localization, Settings Search, and `.zxbackup` support.
-- **Faster Dark/Light Mode Switching & Dual-Theme Icon Cache:** Preserves non-themed icon caches across Light/Dark switches, coalesces rapid theme/overlay/wallpaper callbacks (`100ms` debounce), keeps side-by-side Light/Dark Compose icon cache keys (`:n` / `:l` / `:d`), and eliminates main-thread stalls on Activity recreate and widget broadcasts.
-- **Custom Tabs New App Handling & Uninstall Auto-Cleanup:** Choose whether newly installed apps are queued in an **Uncategorized Apps** card (one-tap tab assignment or Skip) or **Auto-Assigned** to matching existing tabs via `ApplicationInfo.category` without moving manually sorted apps—paired with automatic ghost-entry pruning on uninstall via `LauncherApps.Callback` (zero idle drain), safe empty-tab display, Hidden Space exclusion, and backward-compatible `.zxbackup` support.
-- **Quick Settings Tiles & Caffeine:** Access **Caffeine** (keep screen awake with configurable durations & auto-off on screen lock), **Focus Mode**, **Smart App Vault**, and **RAM Booster** directly from Android's Quick Settings panel from any app—with one-tap Add on Android 13+ and zero idle battery drain.
-- **Non-Overlapping Bottom Custom Tab Bar & Fast Scroller:** App Drawer list (`AllAppsRecyclerView` / `ViewPager`), search results, and Fast Scroller now terminate cleanly (`8.dp` gap) above the bottom Custom Tab Bar with full `WindowInsets.navigationBars` support while preserving Top tab placement.
-- **Smoother Home Screen & Overlay Rendering:** Fixed 1-frame Compose Search Bar attach flashes, added smooth hardware-accelerated alpha transitions to the Edge Sidebar Handle, removed redundant `DragLayer` Z-order/relayout triggers, and guarded `LawnchairScrimView` & `FullScreenOverlayView` against flicker.
-
-- **Edge Sidebar Smooth Spring Animations & Smart Battery Saver:** Velocity-aware spring drawer slide, staggered icon & quick-tool entrance, proportional drag handle feedback with Haptics, proper Z-Index separation with Edge Glow, System Back Gesture safety, and automatic Simple Fade + instant animation stop on `ACTION_SCREEN_OFF` / `ON_PAUSE`.
-- **100% Unified M3 Tonal Icons Across All Settings:** Enforced `40.dp` circular Material 3 Tonal Icon Containers with automatic fallback icons and semantic Material Rounded icons across **every** main and sub-settings screen (both ZX Launcher features and legacy Lawnchair preferences) for consistent `72.dp` text alignment throughout the app, plus latest upstream `LawnchairLauncher:16-dev` sync.
-- **100% Material Design 3 (Material You / M3 Expressive) UI/UX Overhaul:** Unified M3 design system across **both custom features and all legacy Lawnchair Settings screens & base preference components** (`PreferenceGroup` `24.dp` expressive tonal cards without heavy dividers, 40dp Tonal Icon Containers, M3 Switches with thumb checkmarks, M3 Sliders with capsule value badges, `SingleChoiceSegmentedButtonRow` for Theme & Color tabs, M3 Selectable Surfaces for Accent Swatches / Icon Packs / Fonts / Icon Shapes, capsule Search Bar with live filtering in Gesture App Picker & Settings Search, `28.dp` `ModalBottomSheet`/`AlertDialog` styling, Hero Card About page, and responsive `840dp` tablet/landscape centering).
-- **Streamlined Ultra-Smooth Edge Glow (3 Core Styles):** Focused on **Ambient Bloom** (default), **Aurora Sweep**, and **Ripple Pulse** with 600ms/800ms Cubic Ease-In-Out lifecycle, Dual-Layer Bloom synced to physical screen corners, and automatic safe fallback to **Ambient Bloom** for legacy saved preferences.
-- **Lighter, Cleaner Core Architecture:** Removed **Home Screen Layout Deck (Beta)**, **Dock Style (Floating & Multi-Page Dock)**, **App Drawer Layout Caddy (Beta)**, custom **Hide Search Bar** toggle, **Adaptive Landscape Grid**, **Circle to Search / Digital Assistant**, and **Background Blur & Contrast** to restore standard Lawnchair 16 Home Screen, Hotseat, App Drawer, rotation, and text contrast cleanly.
-- **Permission & Privacy Audit:** On-demand scanner grouping apps with **Location**, **Camera**, **Microphone**, **Contacts**, and **Install Unknown Apps** permissions, with one-tap **Add to Protected Apps** and **Manage Permissions**.
-- **Web App Shortcuts & Quick Pinning:** Pin saved links as Web Apps to the Home Screen or App Drawer Custom Tabs with auto-fetched Favicons, custom icons/colors, and Custom Tabs or browser selection.
-- **Upgraded In-App Updater & APK Verification:** Categorized release notes, importance badges, file size/date metadata, and automatic **SHA-256 APK signature & integrity verification** before installing.
+- **Faster Dark/Light Mode Switching & Dual-Theme Icon Cache:** Preserves non-themed icon caches across Light/Dark switches, coalesces rapid theme/overlay/wallpaper callbacks (`100ms` debounce), keeps side-by-side Light/Dark Compose icon cache keys (`:n` / `:l` / `:d`), and prevents search bar disappearing on theme recreation.
+- **Custom Tabs New App Handling & Uninstall Auto-Cleanup:** Choose between **Uncategorized Queue** and **Auto-Assign** for newly installed apps, paired with zero-idle-drain uninstall cleanup via `LauncherApps.Callback`, Hidden Space exclusion, and non-overlapping bottom tab bar bounds.
+- **Quick Settings Tiles & Caffeine:** Access **Caffeine** (keep screen awake with configurable durations & auto-off on screen lock), **Focus Mode**, **Smart App Vault**, and **RAM Booster** directly from Android's Quick Settings panel from any app.
 
 > See [CHANGELOG.md](CHANGELOG.md) for the complete version history.
 
@@ -62,7 +60,7 @@
 - **Streamlined 8-Category Settings:** Organized into **Home Screen**, **App Drawer**, **Appearance & Effects**, **Privacy & Security**, **Tools & Digital Wellbeing**, **Gestures & Actions**, **Backup & Restore**, and **About** with built-in English & Thai search.
 - **รองรับภาษาไทยเต็มรูปแบบ:** แปลเมนูการตั้งค่า วิดเจ็ต และเครื่องมือทั้งหมดเป็นภาษาไทย (`res/values-th/strings.xml`).
 
-### 2. Native Widget Suite (9 Widgets) / ชุดวิดเจ็ตในตัว 9 รูปแบบ
+### 2. Native Widget Suite (12 Widgets) / ชุดวิดเจ็ตในตัว 12 รูปแบบ
 Lightweight, Material You-themed widgets with configurable transparency, TalkBack labels, and battery-aware updates:
 
 | # | Widget | คำอธิบาย |
@@ -76,6 +74,9 @@ Lightweight, Material You-themed widgets with configurable transparency, TalkBac
 | 7 | **Quick Toggles** | ปุ่มลัดสลับการตั้งค่าด่วนพร้อมแรงสั่นตอบสนอง |
 | 8 | **Search Pill** | แถบค้นหาทรงแคปซูลมินิมอล |
 | 9 | **System Monitor** | แสดงสถานะทรัพยากรเครื่องบนหน้าโฮม |
+| 10 | **Screen Time & Focus** | เวลาหน้าจอวันนี้ แอปยอดนิยม และสวิตช์โหมดโฟกัส |
+| 11 | **Habit & Countdown** | เช็กอินนิสัยประจำวันหรือนับถอยหลังวันสำคัญ |
+| 12 | **Now Playing** | ควบคุมเพลงพร้อมปกอัลบั้ม |
 
 ### 3. Privacy, Security & Digital Wellbeing / ความเป็นส่วนตัวและสุขภาพดิจิทัล
 - **Permission & Privacy Audit:** On-demand scanner (zero background drain) listing installed apps granted sensitive permissions (**Location**, **Camera**, **Microphone**, **Contacts**, **Install Unknown Apps**) with one-tap **Add to Protected Apps** and **Manage Permissions** shortcuts.

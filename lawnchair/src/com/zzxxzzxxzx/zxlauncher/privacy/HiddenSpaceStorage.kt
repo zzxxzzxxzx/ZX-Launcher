@@ -12,6 +12,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import java.security.MessageDigest
+import java.security.SecureRandom
+import javax.crypto.SecretKeyFactory
+import javax.crypto.spec.PBEKeySpec
 
 @Keep
 @Stable
@@ -23,13 +26,30 @@ data class InstalledAppItem(
 
 /**
  * Thread-safe storage for Hidden Space & Decoy Mode configuration.
- * PINs are stored exclusively as SHA-256 digests.
+ * PINs are stored as salted PBKDF2-HMAC-SHA256 digests with seamless auto-migration
+ * from legacy SHA-256 hashes and persisted failed-attempt cooldown protection.
  */
 @Keep
 object HiddenSpaceStorage {
 
     private const val PREFS_NAME = "zx_hidden_space_prefs"
     private const val KEY_CONFIG_JSON = "hidden_space_config_json"
+    private const val KEY_PIN_FAILED_ATTEMPTS = "pin_failed_attempts"
+    private const val KEY_PIN_LOCKOUT_UNTIL_MS = "pin_lockout_until_ms"
+
+    private const val PBKDF2_PREFIX = "pbkdf2_sha256"
+    private const val PBKDF2_ALGORITHM = "PBKDF2WithHmacSHA256"
+    private const val PBKDF2_ITERATIONS = 100_000
+    private const val PBKDF2_SALT_BYTES = 16
+    private const val PBKDF2_KEY_BITS = 256
+
+    private const val MAX_FREE_ATTEMPTS = 5
+    private const val LOCKOUT_TIER_1_MS = 30_000L
+    private const val LOCKOUT_TIER_2_MS = 60_000L
+    private const val LOCKOUT_TIER_3_MS = 180_000L
+    private const val MAX_LOCKOUT_MS = 300_000L
+
+    private val secureRandom = SecureRandom()
 
     @Volatile
     private var initialized = false
@@ -88,22 +108,178 @@ object HiddenSpaceStorage {
     fun hashPin(pin: String): String {
         val trimmed = pin.trim()
         if (trimmed.isEmpty()) return ""
-        val digest = MessageDigest.getInstance("SHA-256")
-            .digest("zx_hidden_space:$trimmed".toByteArray(Charsets.UTF_8))
-        return digest.joinToString("") { "%02x".format(it) }
+        val salt = ByteArray(PBKDF2_SALT_BYTES).also { secureRandom.nextBytes(it) }
+        val derived = derivePbkdf2(trimmed, salt, PBKDF2_ITERATIONS, PBKDF2_KEY_BITS)
+        return if (derived != null) {
+            listOf(
+                PBKDF2_PREFIX,
+                PBKDF2_ITERATIONS.toString(),
+                salt.toHexString(),
+                derived.toHexString(),
+            ).joinToString("$")
+        } else {
+            legacySha256Bytes(trimmed).toHexString()
+        }
+    }
+
+    fun verifyPin(pin: String, storedHash: String): Boolean {
+        val trimmed = pin.trim()
+        val stored = storedHash.trim()
+        if (trimmed.isEmpty() || stored.isEmpty()) return false
+
+        if (stored.startsWith(PBKDF2_PREFIX + "$")) {
+            val parts = stored.split('$')
+            if (parts.size != 4) return false
+            val iterations = parts[1].toIntOrNull() ?: return false
+            if (iterations !in 10_000..1_000_000) return false
+            val salt = hexToBytes(parts[2]) ?: return false
+            val expected = hexToBytes(parts[3]) ?: return false
+            if (salt.isEmpty() || expected.isEmpty()) return false
+            val actual = derivePbkdf2(trimmed, salt, iterations, expected.size * 8) ?: return false
+            return MessageDigest.isEqual(actual, expected)
+        }
+
+        // Backward-compatible constant-time verification for legacy SHA-256 hex digests
+        val expectedLegacy = hexToBytes(stored) ?: return false
+        val actualLegacy = legacySha256Bytes(trimmed)
+        return MessageDigest.isEqual(actualLegacy, expectedLegacy)
+    }
+
+    private fun isLegacyHash(storedHash: String): Boolean {
+        return storedHash.isNotEmpty() && !storedHash.startsWith(PBKDF2_PREFIX + "$")
+    }
+
+    fun getRemainingLockoutMs(context: Context): Long {
+        val p = prefs(context)
+        val lockoutUntil = p.getLong(KEY_PIN_LOCKOUT_UNTIL_MS, 0L)
+        if (lockoutUntil <= 0L) return 0L
+        val now = System.currentTimeMillis()
+        val remaining = lockoutUntil - now
+        if (remaining <= 0L) {
+            p.edit().remove(KEY_PIN_LOCKOUT_UNTIL_MS).apply()
+            return 0L
+        }
+        // Guard against backward device-clock jumps locking the user out indefinitely
+        if (remaining > MAX_LOCKOUT_MS) {
+            p.edit().putLong(KEY_PIN_LOCKOUT_UNTIL_MS, now + MAX_LOCKOUT_MS).apply()
+            return MAX_LOCKOUT_MS
+        }
+        return remaining
+    }
+
+    fun recordFailedPinAttempt(context: Context): Long {
+        val p = prefs(context)
+        val attempts = p.getInt(KEY_PIN_FAILED_ATTEMPTS, 0) + 1
+        val cooldownMs = when {
+            attempts < MAX_FREE_ATTEMPTS -> 0L
+            attempts < 8 -> LOCKOUT_TIER_1_MS
+            attempts < 10 -> LOCKOUT_TIER_2_MS
+            else -> LOCKOUT_TIER_3_MS
+        }
+        val editor = p.edit().putInt(KEY_PIN_FAILED_ATTEMPTS, attempts)
+        if (cooldownMs > 0L) {
+            editor.putLong(KEY_PIN_LOCKOUT_UNTIL_MS, System.currentTimeMillis() + cooldownMs)
+        }
+        editor.apply()
+        return cooldownMs
+    }
+
+    fun clearPinLockout(context: Context) {
+        prefs(context).edit()
+            .remove(KEY_PIN_FAILED_ATTEMPTS)
+            .remove(KEY_PIN_LOCKOUT_UNTIL_MS)
+            .apply()
     }
 
     fun evaluatePin(context: Context, inputPin: String): HiddenSpaceUnlockResult {
+        if (getRemainingLockoutMs(context) > 0L) {
+            return HiddenSpaceUnlockResult.DENIED
+        }
         val config = ensureLoaded(context)
-        val hashed = hashPin(inputPin)
-        if (hashed.isEmpty()) return HiddenSpaceUnlockResult.DENIED
-        if (config.masterPinHash.isNotEmpty() && hashed == config.masterPinHash) {
+        val trimmed = inputPin.trim()
+        if (trimmed.isEmpty()) return HiddenSpaceUnlockResult.DENIED
+
+        if (config.masterPinHash.isNotEmpty() && verifyPin(trimmed, config.masterPinHash)) {
+            clearPinLockout(context)
+            if (isLegacyHash(config.masterPinHash)) {
+                val upgraded = hashPin(trimmed)
+                update(context) { it.copy(masterPinHash = upgraded) }
+            }
             return HiddenSpaceUnlockResult.REAL_SPACE
         }
-        if (config.decoyPinHash.isNotEmpty() && hashed == config.decoyPinHash) {
+        if (config.decoyPinHash.isNotEmpty() && verifyPin(trimmed, config.decoyPinHash)) {
+            clearPinLockout(context)
+            if (isLegacyHash(config.decoyPinHash)) {
+                val upgraded = hashPin(trimmed)
+                update(context) { it.copy(decoyPinHash = upgraded) }
+            }
             return HiddenSpaceUnlockResult.DECOY_SPACE
         }
+        recordFailedPinAttempt(context)
+        SecurityLogStorage.recordFailedAttempt(context, SecurityEventSource.HIDDEN_SPACE_PIN)
         return HiddenSpaceUnlockResult.DENIED
+    }
+
+    fun verifyMasterPin(context: Context, inputPin: String): Boolean {
+        if (getRemainingLockoutMs(context) > 0L) return false
+        val config = ensureLoaded(context)
+        val trimmed = inputPin.trim()
+        if (trimmed.isEmpty() || config.masterPinHash.isEmpty()) return false
+        if (verifyPin(trimmed, config.masterPinHash)) {
+            clearPinLockout(context)
+            if (isLegacyHash(config.masterPinHash)) {
+                val upgraded = hashPin(trimmed)
+                update(context) { it.copy(masterPinHash = upgraded) }
+            }
+            return true
+        }
+        recordFailedPinAttempt(context)
+        SecurityLogStorage.recordFailedAttempt(context, SecurityEventSource.HIDDEN_SPACE_PIN)
+        return false
+    }
+
+    private fun derivePbkdf2(
+        pin: String,
+        salt: ByteArray,
+        iterations: Int,
+        keyBits: Int,
+    ): ByteArray? {
+        val spec = PBEKeySpec(pin.toCharArray(), salt, iterations, keyBits)
+        return try {
+            SecretKeyFactory.getInstance(PBKDF2_ALGORITHM).generateSecret(spec).encoded
+        } catch (_: Exception) {
+            null
+        } finally {
+            spec.clearPassword()
+        }
+    }
+
+    private fun legacySha256Bytes(trimmedPin: String): ByteArray {
+        return MessageDigest.getInstance("SHA-256")
+            .digest("zx_hidden_space:$trimmedPin".toByteArray(Charsets.UTF_8))
+    }
+
+    private fun ByteArray.toHexString(): String {
+        val chars = CharArray(size * 2)
+        val hexDigits = "0123456789abcdef"
+        for (i in indices) {
+            val v = this[i].toInt() and 0xFF
+            chars[i * 2] = hexDigits[v ushr 4]
+            chars[i * 2 + 1] = hexDigits[v and 0x0F]
+        }
+        return String(chars)
+    }
+
+    private fun hexToBytes(hex: String): ByteArray? {
+        if (hex.length % 2 != 0) return null
+        val out = ByteArray(hex.length / 2)
+        for (i in out.indices) {
+            val hi = Character.digit(hex[i * 2], 16)
+            val lo = Character.digit(hex[i * 2 + 1], 16)
+            if (hi < 0 || lo < 0) return null
+            out[i] = ((hi shl 4) or lo).toByte()
+        }
+        return out
     }
 
     fun toggleHiddenPackage(context: Context, packageName: String) {

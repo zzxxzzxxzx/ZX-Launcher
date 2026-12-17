@@ -45,11 +45,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -84,11 +88,25 @@ fun HiddenSpaceSettingsScreen(
     var gateLaunched by remember { mutableStateOf(false) }
     var gatePinInput by remember { mutableStateOf("") }
     var gatePinError by remember { mutableStateOf(false) }
+    var gateVerifying by remember { mutableStateOf(false) }
+    var gateLockoutSec by remember {
+        mutableIntStateOf(((HiddenSpaceStorage.getRemainingLockoutMs(context) + 999L) / 1000L).toInt())
+    }
+    val coroutineScope = rememberCoroutineScope()
+
+    LaunchedEffect(gateLockoutSec) {
+        if (gateLockoutSec > 0) {
+            delay(1000L)
+            gateLockoutSec = ((HiddenSpaceStorage.getRemainingLockoutMs(context) + 999L) / 1000L).toInt()
+        }
+    }
 
     val authLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.StartActivityForResult(),
     ) { result ->
         if (result.resultCode == Activity.RESULT_OK) {
+            HiddenSpaceStorage.clearPinLockout(context)
+            gateLockoutSec = 0
             isAuthorized = true
         }
     }
@@ -119,19 +137,34 @@ fun HiddenSpaceSettingsScreen(
                             .padding(horizontal = 16.dp, vertical = 12.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
+                        val isGateLockedOut = gateLockoutSec > 0
                         OutlinedTextField(
                             value = gatePinInput,
                             onValueChange = {
-                                gatePinInput = it.filter(Char::isDigit).take(8)
-                                gatePinError = false
+                                if (!isGateLockedOut && !gateVerifying) {
+                                    gatePinInput = it.filter(Char::isDigit).take(8)
+                                    gatePinError = false
+                                }
                             },
+                            enabled = !isGateLockedOut && !gateVerifying,
                             label = { Text(stringResource(R.string.zx_hidden_space_master_pin_title)) },
                             singleLine = true,
-                            isError = gatePinError,
-                            supportingText = if (gatePinError) {
-                                { Text(stringResource(R.string.zx_hidden_space_pin_invalid)) }
-                            } else {
-                                null
+                            isError = gatePinError || isGateLockedOut,
+                            supportingText = when {
+                                isGateLockedOut -> {
+                                    {
+                                        Text(
+                                            stringResource(
+                                                R.string.zx_hidden_space_pin_lockout,
+                                                gateLockoutSec,
+                                            ),
+                                        )
+                                    }
+                                }
+                                gatePinError -> {
+                                    { Text(stringResource(R.string.zx_hidden_space_pin_invalid)) }
+                                }
+                                else -> null
                             },
                             visualTransformation = PasswordVisualTransformation(),
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),
@@ -139,14 +172,32 @@ fun HiddenSpaceSettingsScreen(
                         )
                         Button(
                             onClick = {
-                                if (HiddenSpaceStorage.hashPin(gatePinInput) == config.masterPinHash) {
-                                    gatePinError = false
-                                    isAuthorized = true
-                                } else {
+                                if (gateVerifying || gatePinInput.length < 4) return@Button
+                                val remaining = ((HiddenSpaceStorage.getRemainingLockoutMs(context) + 999L) / 1000L).toInt()
+                                if (remaining > 0) {
+                                    gateLockoutSec = remaining
                                     gatePinError = true
+                                    return@Button
+                                }
+                                val submitted = gatePinInput
+                                gateVerifying = true
+                                coroutineScope.launch {
+                                    val ok = withContext(Dispatchers.Default) {
+                                        HiddenSpaceStorage.verifyMasterPin(context, submitted)
+                                    }
+                                    gateVerifying = false
+                                    if (ok) {
+                                        gateLockoutSec = 0
+                                        gatePinError = false
+                                        isAuthorized = true
+                                    } else {
+                                        gateLockoutSec = ((HiddenSpaceStorage.getRemainingLockoutMs(context) + 999L) / 1000L).toInt()
+                                        gatePinInput = ""
+                                        gatePinError = true
+                                    }
                                 }
                             },
-                            enabled = gatePinInput.length >= 4,
+                            enabled = !isGateLockedOut && !gateVerifying && gatePinInput.length >= 4,
                             modifier = Modifier.fillMaxWidth(),
                         ) {
                             Text(stringResource(R.string.zx_hidden_space_unlock_pin_btn))
@@ -323,6 +374,7 @@ fun HiddenSpaceSettingsScreen(
     val activePinMode = pinDialogMode
     if (activePinMode != null) {
         var pinText by remember(activePinMode) { mutableStateOf("") }
+        var savingPin by remember(activePinMode) { mutableStateOf(false) }
         val isMaster = activePinMode == PinDialogMode.MASTER
         val pinSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
         val hasExisting = if (isMaster) config.masterPinHash.isNotEmpty() else config.decoyPinHash.isNotEmpty()
@@ -396,31 +448,41 @@ fun HiddenSpaceSettingsScreen(
                         Text(stringResource(android.R.string.cancel))
                     }
                     Button(
-                        enabled = pinText.length >= 4,
+                        enabled = !savingPin && pinText.length >= 4,
                         shape = CircleShape,
                         onClick = {
-                            val newHash = HiddenSpaceStorage.hashPin(pinText)
-                            val collides = if (isMaster) {
-                                config.decoyPinHash.isNotEmpty() && newHash == config.decoyPinHash
-                            } else {
-                                config.masterPinHash.isNotEmpty() && newHash == config.masterPinHash
-                            }
-                            if (collides) {
-                                Toast.makeText(
-                                    context,
-                                    R.string.zx_hidden_space_pin_collision_error,
-                                    Toast.LENGTH_SHORT,
-                                ).show()
-                                return@Button
-                            }
-                            HiddenSpaceStorage.update(context) { current ->
-                                if (isMaster) {
-                                    current.copy(masterPinHash = newHash)
-                                } else {
-                                    current.copy(decoyPinHash = newHash)
+                            if (savingPin) return@Button
+                            val candidate = pinText
+                            val otherHash = if (isMaster) config.decoyPinHash else config.masterPinHash
+                            savingPin = true
+                            coroutineScope.launch {
+                                val (collides, newHash) = withContext(Dispatchers.Default) {
+                                    val isCollision = otherHash.isNotEmpty() &&
+                                        HiddenSpaceStorage.verifyPin(candidate, otherHash)
+                                    if (isCollision) {
+                                        true to ""
+                                    } else {
+                                        false to HiddenSpaceStorage.hashPin(candidate)
+                                    }
                                 }
+                                savingPin = false
+                                if (collides) {
+                                    Toast.makeText(
+                                        context,
+                                        R.string.zx_hidden_space_pin_collision_error,
+                                        Toast.LENGTH_SHORT,
+                                    ).show()
+                                    return@launch
+                                }
+                                HiddenSpaceStorage.update(context) { current ->
+                                    if (isMaster) {
+                                        current.copy(masterPinHash = newHash)
+                                    } else {
+                                        current.copy(decoyPinHash = newHash)
+                                    }
+                                }
+                                pinDialogMode = null
                             }
-                            pinDialogMode = null
                         },
                     ) {
                         Text(stringResource(android.R.string.ok))

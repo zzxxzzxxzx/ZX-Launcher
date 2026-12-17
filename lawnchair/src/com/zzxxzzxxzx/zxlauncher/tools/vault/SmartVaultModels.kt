@@ -32,7 +32,19 @@ data class QuickNoteEntry(
 @Keep
 @Immutable
 @Serializable
+data class PinnedSnippetEntry(
+    val id: String,
+    val title: String,
+    val content: String,
+    val requireBiometric: Boolean = false,
+    val createdAtMillis: Long,
+)
+
+@Keep
+@Immutable
+@Serializable
 data class SmartVaultData(
     val clipboardHistory: List<ClipboardEntry> = emptyList(),
     val quickNotes: List<QuickNoteEntry> = emptyList(),
+    val pinnedSnippets: List<PinnedSnippetEntry> = emptyList(),
 )

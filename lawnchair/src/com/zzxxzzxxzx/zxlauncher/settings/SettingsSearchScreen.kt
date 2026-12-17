@@ -53,6 +53,8 @@ import app.lawnchair.ui.preferences.navigation.AppWellbeing
 import app.lawnchair.ui.preferences.navigation.BackgroundBlur
 import app.lawnchair.ui.preferences.navigation.BackupAndRestore
 import app.lawnchair.ui.preferences.navigation.CreateBackup
+import app.lawnchair.ui.preferences.navigation.PresetModes
+import app.lawnchair.ui.preferences.navigation.SecurityLog
 import app.lawnchair.ui.preferences.navigation.Dock
 import app.lawnchair.ui.preferences.navigation.EdgeSidebarSettings
 import app.lawnchair.ui.preferences.navigation.ExperimentalFeatures
@@ -84,6 +86,7 @@ import app.lawnchair.ui.preferences.navigation.Widgets
 import app.lawnchair.ui.preferences.navigation.ZxEffects
 import app.lawnchair.ui.preferences.navigation.ZxTools
 import com.android.launcher3.R
+import com.zzxxzzxxzx.zxlauncher.palette.QuickCommandPaletteActivity
 import com.zzxxzzxxzx.zxlauncher.tools.booster.RamBoosterActivity
 import com.zzxxzzxxzx.zxlauncher.tools.vault.SmartVaultActivity
 import com.zzxxzzxxzx.zxlauncher.ui.m3.M3BadgePill
@@ -165,7 +168,7 @@ private val SETTINGS_SEARCH_ENTRIES: List<SettingsSearchEntry> = listOf(
         titleRes = R.string.zx_widgets_settings_title,
         subtitleRes = R.string.zx_widgets_settings_description,
         categoryRes = R.string.home_screen_label,
-        keywords = "widgets native clock analog vertical battery gauge calendar quick note toggles search pill system monitor minimal glance refresh interval opacity วิดเจ็ต นาฬิกา แบตเตอรี่ ปฏิทิน โน้ต โปร่งใส ความถี่อัปเดต",
+        keywords = "widgets native clock analog vertical battery gauge calendar quick note toggles search pill system monitor minimal glance screen time focus habit countdown now playing music media refresh interval opacity วิดเจ็ต นาฬิกา แบตเตอรี่ ปฏิทิน โน้ต โปร่งใส ความถี่อัปเดต เวลาหน้าจอ นับถอยหลัง นิสัย เพลง",
         route = Widgets,
     ),
 
@@ -253,6 +256,14 @@ private val SETTINGS_SEARCH_ENTRIES: List<SettingsSearchEntry> = listOf(
         route = BackgroundBlur,
     ),
     SettingsSearchEntry(
+        id = "preset_modes",
+        titleRes = R.string.zx_presets_title,
+        subtitleRes = R.string.zx_presets_description,
+        categoryRes = R.string.general_label,
+        keywords = "preset mode theme profile minimalist neon ultra battery balanced one tap โปรไฟล์อารมณ์ โหมดสำเร็จรูป มินิมอล ประหยัดแบต",
+        route = PresetModes,
+    ),
+    SettingsSearchEntry(
         id = "icon_pack",
         titleRes = R.string.icon_pack,
         subtitleRes = R.string.general_label,
@@ -309,6 +320,14 @@ private val SETTINGS_SEARCH_ENTRIES: List<SettingsSearchEntry> = listOf(
         categoryRes = R.string.privacy_security_label,
         keywords = "permission privacy audit location gps camera microphone contacts install unknown apps scan ตรวจสอบสิทธิ์ ความเป็นส่วนตัว ตำแหน่ง กล้อง ไมโครโฟน รายชื่อติดต่อ ติดตั้งแอปภายนอก",
         route = PermissionAudit,
+    ),
+    SettingsSearchEntry(
+        id = "security_log_panic_lock",
+        titleRes = R.string.zx_security_log_title,
+        subtitleRes = R.string.zx_security_log_description,
+        categoryRes = R.string.privacy_security_label,
+        keywords = "security log intruder failed pin biometric panic lock emergency ประวัติความปลอดภัย ล็อกด่วน รหัสผิด",
+        route = SecurityLog,
     ),
     SettingsSearchEntry(
         id = "app_lock",
@@ -393,11 +412,19 @@ private val SETTINGS_SEARCH_ENTRIES: List<SettingsSearchEntry> = listOf(
         customAction = { ctx -> RamBoosterActivity.launch(ctx) },
     ),
     SettingsSearchEntry(
+        id = "command_palette",
+        titleRes = R.string.zx_palette_title,
+        subtitleRes = R.string.zx_palette_description,
+        categoryRes = R.string.zx_tools_label,
+        keywords = "command palette spotlight calculator math unit converter search quick actions ค้นหาด่วน เครื่องคิดเลข แปลงหน่วย คำสั่งลัด",
+        customAction = { ctx -> QuickCommandPaletteActivity.launch(ctx) },
+    ),
+    SettingsSearchEntry(
         id = "smart_vault",
         titleRes = R.string.zx_vault_title,
         subtitleRes = R.string.zx_vault_description,
         categoryRes = R.string.zx_tools_label,
-        keywords = "smart app vault clipboard notes todo links คลิปบอร์ด โน้ต บันทึก ลิงก์",
+        keywords = "smart app vault clipboard notes todo links snippets qr code คลิปบอร์ด โน้ต บันทึก ลิงก์ ข้อความใช้บ่อย คิวอาร์โค้ด",
         customAction = { ctx -> SmartVaultActivity.launch(ctx) },
     ),
     SettingsSearchEntry(
@@ -423,7 +450,7 @@ private val SETTINGS_SEARCH_ENTRIES: List<SettingsSearchEntry> = listOf(
         titleRes = R.string.qs_tiles_settings_title,
         subtitleRes = R.string.qs_tiles_settings_description,
         categoryRes = R.string.zx_tools_label,
-        keywords = "quick settings tiles caffeine keep screen awake focus mode smart vault ram booster ปุ่มลัดแถบแจ้งเตือน เปิดจอค้างไว้ คาเฟอีน โหมดโฟกัส",
+        keywords = "quick settings tiles caffeine keep screen awake focus mode smart vault ram booster command palette panic lock ปุ่มลัดแถบแจ้งเตือน เปิดจอค้างไว้ คาเฟอีน โหมดโฟกัส ค้นหาด่วน ล็อกด่วน",
         route = QuickSettingsTiles,
     ),
 

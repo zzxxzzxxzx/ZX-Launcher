@@ -183,6 +183,14 @@
             android:theme="@style/Theme.Transparent" />
 
         <activity
+            android:name="com.zzxxzzxxzx.zxlauncher.palette.QuickCommandPaletteActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:label="@string/zx_palette_title"
+            android:windowSoftInputMode="adjustResize"
+            android:theme="@style/Theme.Transparent" />
+
+        <activity
             android:name="com.zzxxzzxxzx.zxlauncher.webapps.WebAppLauncherActivity"
             android:excludeFromRecents="true"
             android:exported="true"
@@ -416,6 +424,50 @@
                 android:resource="@xml/zx_widget_battery_gauge_info" />
         </receiver>
 
+        <receiver
+            android:name="com.zzxxzzxxzx.zxlauncher.widgets.providers.ZxScreenTimeWidgetProvider"
+            android:exported="true"
+            android:label="@string/zx_widget_screen_time_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="com.zzxxzzxxzx.zxlauncher.widgets.ACTION_SCREEN_TIME_TOGGLE_FOCUS" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/zx_widget_screen_time_info" />
+        </receiver>
+
+        <receiver
+            android:name="com.zzxxzzxxzx.zxlauncher.widgets.providers.ZxHabitCountdownWidgetProvider"
+            android:exported="true"
+            android:label="@string/zx_widget_habit_countdown_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="com.zzxxzzxxzx.zxlauncher.widgets.ACTION_HABIT_TOGGLE_CHECKIN" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/zx_widget_habit_countdown_info" />
+        </receiver>
+
+        <receiver
+            android:name="com.zzxxzzxxzx.zxlauncher.widgets.providers.ZxNowPlayingWidgetProvider"
+            android:exported="true"
+            android:label="@string/zx_widget_now_playing_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="com.zzxxzzxxzx.zxlauncher.widgets.ACTION_NOW_PLAYING_PREV" />
+                <action android:name="com.zzxxzzxxzx.zxlauncher.widgets.ACTION_NOW_PLAYING_PLAY_PAUSE" />
+                <action android:name="com.zzxxzzxxzx.zxlauncher.widgets.ACTION_NOW_PLAYING_NEXT" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/zx_widget_now_playing_info" />
+        </receiver>
+
         <activity
             android:name="com.zzxxzzxxzx.zxlauncher.widgets.ui.ZxWidgetConfigureActivity"
             android:exported="true"
@@ -432,6 +484,14 @@
             android:excludeFromRecents="true"
             android:exported="false"
             android:label="@string/zx_widget_quick_note_editor_title"
+            android:theme="@style/Theme.Transparent"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name="com.zzxxzzxxzx.zxlauncher.widgets.ui.ZxHabitCountdownEditorActivity"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:label="@string/zx_widget_habit_countdown_name"
             android:theme="@style/Theme.Transparent"
             android:windowSoftInputMode="adjustResize" />
 
@@ -509,6 +569,28 @@
             android:exported="true"
             android:icon="@drawable/ic_qs_ram_booster"
             android:label="@string/qs_tile_ram_booster_label"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <service
+            android:name="com.zzxxzzxxzx.zxlauncher.tiles.CommandPaletteTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_qs_command_palette"
+            android:label="@string/qs_tile_palette_label"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <service
+            android:name="com.zzxxzzxxzx.zxlauncher.tiles.PanicLockTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_qs_panic_lock"
+            android:label="@string/qs_tile_panic_lock_label"
             android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
             <intent-filter>
                 <action android:name="android.service.quicksettings.action.QS_TILE" />

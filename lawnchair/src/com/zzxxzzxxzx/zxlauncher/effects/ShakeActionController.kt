@@ -19,6 +19,7 @@ import app.lawnchair.LawnchairLauncher
 import app.lawnchair.gestures.handlers.SleepGestureHandler
 import com.android.launcher3.LauncherState
 import com.android.launcher3.R
+import com.zzxxzzxxzx.zxlauncher.privacy.PanicLockManager
 import com.zzxxzzxxzx.zxlauncher.tools.power.SmartBatterySaverManager
 import kotlin.math.sqrt
 import kotlinx.coroutines.launch
@@ -197,6 +198,7 @@ class ShakeActionController(
             ShakeActionType.OPEN_CAMERA -> openCamera()
             ShakeActionType.LOCK_SCREEN -> lockScreen()
             ShakeActionType.GO_TO_FIRST_HOME -> goToFirstHomePage()
+            ShakeActionType.PANIC_LOCK -> PanicLockManager.triggerPanicLock(launcher)
         }
     }
 

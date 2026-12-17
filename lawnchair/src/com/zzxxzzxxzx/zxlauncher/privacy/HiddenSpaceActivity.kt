@@ -46,7 +46,9 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.Fingerprint
+import androidx.compose.material.icons.rounded.GppMaybe
 import androidx.compose.material.icons.rounded.Lock
+import java.lang.ref.WeakReference
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -69,7 +71,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -111,7 +118,9 @@ class HiddenSpaceActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        activeInstance = WeakReference(this)
         HiddenSpaceStorage.ensureLoaded(this)
+        SecurityLogStorage.ensureLoaded(this)
 
         setContent {
             LawnchairTheme {
@@ -120,7 +129,26 @@ class HiddenSpaceActivity : ComponentActivity() {
         }
     }
 
+    override fun onDestroy() {
+        if (activeInstance?.get() === this) {
+            activeInstance = null
+        }
+        super.onDestroy()
+    }
+
     companion object {
+        @Volatile
+        private var activeInstance: WeakReference<HiddenSpaceActivity>? = null
+
+        @JvmStatic
+        fun closeActiveInstance() {
+            activeInstance?.get()?.let { activity ->
+                if (!activity.isFinishing && !activity.isDestroyed) {
+                    activity.runOnUiThread { activity.finish() }
+                }
+            }
+        }
+
         @JvmStatic
         fun launch(context: Context) {
             runCatching {
@@ -156,7 +184,19 @@ private fun HiddenSpaceRoot(
     var pinError by remember { mutableStateOf(false) }
     var shakeTrigger by remember { mutableIntStateOf(0) }
     var autoBiometricLaunched by remember { mutableStateOf(false) }
+    var isVerifyingPin by remember { mutableStateOf(false) }
+    var lockoutRemainingSec by remember {
+        mutableIntStateOf(((HiddenSpaceStorage.getRemainingLockoutMs(context) + 999L) / 1000L).toInt())
+    }
+    val coroutineScope = rememberCoroutineScope()
     val lifecycleOwner = LocalLifecycleOwner.current
+
+    LaunchedEffect(lockoutRemainingSec) {
+        if (lockoutRemainingSec > 0) {
+            delay(1000L)
+            lockoutRemainingSec = ((HiddenSpaceStorage.getRemainingLockoutMs(context) + 999L) / 1000L).toInt()
+        }
+    }
 
     // Re-lock Hidden Space whenever the Activity goes to background or screen turns off.
     DisposableEffect(lifecycleOwner, requiresGate) {
@@ -176,6 +216,8 @@ private fun HiddenSpaceRoot(
         contract = ActivityResultContracts.StartActivityForResult(),
     ) { result ->
         if (result.resultCode == Activity.RESULT_OK) {
+            HiddenSpaceStorage.clearPinLockout(context)
+            lockoutRemainingSec = 0
             ZXHaptics.confirm(view)
             unlockState = HiddenSpaceUnlockResult.REAL_SPACE
         } else {
@@ -243,21 +285,44 @@ private fun HiddenSpaceRoot(
                 showBiometricButton = config.requireBiometric,
                 pinInput = pinInput,
                 pinError = pinError,
+                lockoutRemainingSec = lockoutRemainingSec,
+                isVerifyingPin = isVerifyingPin,
                 shakeTrigger = shakeTrigger,
                 onPinChange = {
-                    pinInput = it.filter(Char::isDigit).take(8)
-                    pinError = false
+                    if (lockoutRemainingSec == 0 && !isVerifyingPin) {
+                        pinInput = it.filter(Char::isDigit).take(8)
+                        pinError = false
+                    }
                 },
                 onSubmitPin = {
-                    val eval = HiddenSpaceStorage.evaluatePin(context, pinInput)
-                    if (eval == HiddenSpaceUnlockResult.DENIED) {
+                    if (isVerifyingPin || pinInput.length < 4) return@HiddenSpaceUnlockGate
+                    val currentRemaining = ((HiddenSpaceStorage.getRemainingLockoutMs(context) + 999L) / 1000L).toInt()
+                    if (currentRemaining > 0) {
+                        lockoutRemainingSec = currentRemaining
                         pinError = true
                         shakeTrigger++
                         ZXHaptics.reject(view)
-                    } else {
-                        pinError = false
-                        ZXHaptics.confirm(view)
-                        unlockState = eval
+                        return@HiddenSpaceUnlockGate
+                    }
+                    val submitted = pinInput
+                    isVerifyingPin = true
+                    coroutineScope.launch {
+                        val eval = withContext(Dispatchers.Default) {
+                            HiddenSpaceStorage.evaluatePin(context, submitted)
+                        }
+                        isVerifyingPin = false
+                        if (eval == HiddenSpaceUnlockResult.DENIED) {
+                            lockoutRemainingSec = ((HiddenSpaceStorage.getRemainingLockoutMs(context) + 999L) / 1000L).toInt()
+                            pinError = true
+                            pinInput = ""
+                            shakeTrigger++
+                            ZXHaptics.reject(view)
+                        } else {
+                            lockoutRemainingSec = 0
+                            pinError = false
+                            ZXHaptics.confirm(view)
+                            unlockState = eval
+                        }
                     }
                 },
                 onLaunchBiometric = {
@@ -279,12 +344,66 @@ private fun HiddenSpaceRoot(
             val apps = remember(targetPackages) {
                 HiddenSpaceStorage.resolveAppsByPackages(context, targetPackages)
             }
+            val securityEntries by SecurityLogStorage.entries.collectAsState()
+            val unreadAlertCount = remember(securityEntries, currentUnlockState) {
+                if (currentUnlockState == HiddenSpaceUnlockResult.REAL_SPACE) {
+                    securityEntries.count { it.unread && it.source != SecurityEventSource.PANIC_LOCK }
+                } else {
+                    0
+                }
+            }
 
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding),
+            ) {
+                if (unreadAlertCount > 0) {
+                    Surface(
+                        shape = RoundedCornerShape(18.dp),
+                        color = MaterialTheme.colorScheme.errorContainer,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 8.dp)
+                            .clip(RoundedCornerShape(18.dp))
+                            .clickable {
+                                SecurityLogStorage.markAllRead(context)
+                                val intent = Intent(
+                                    Intent.ACTION_VIEW,
+                                    android.net.Uri.parse("zxlauncher://settings/security-log"),
+                                ).apply {
+                                    `package` = context.packageName
+                                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                }
+                                runCatching { context.startActivity(intent) }
+                            },
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 14.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.GppMaybe,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onErrorContainer,
+                            )
+                            Text(
+                                text = stringResource(R.string.zx_security_log_unread_banner, unreadAlertCount),
+                                style = MaterialTheme.typography.bodySmall,
+                                fontWeight = FontWeight.Medium,
+                                color = MaterialTheme.colorScheme.onErrorContainer,
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
+                    }
+                }
             if (apps.isEmpty()) {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(innerPadding)
                         .padding(24.dp),
                     contentAlignment = Alignment.Center,
                 ) {
@@ -301,9 +420,7 @@ private fun HiddenSpaceRoot(
                     contentPadding = PaddingValues(16.dp),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp),
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(innerPadding),
+                    modifier = Modifier.fillMaxSize(),
                 ) {
                     itemsIndexed(apps, key = { _, app -> app.packageName }) { index, app ->
                         HiddenSpaceAppTile(
@@ -326,6 +443,7 @@ private fun HiddenSpaceRoot(
                     }
                 }
             }
+            }
         }
         }
     }
@@ -338,6 +456,8 @@ private fun HiddenSpaceUnlockGate(
     showBiometricButton: Boolean,
     pinInput: String,
     pinError: Boolean,
+    lockoutRemainingSec: Int,
+    isVerifyingPin: Boolean,
     shakeTrigger: Int,
     onPinChange: (String) -> Unit,
     onSubmitPin: () -> Unit,
@@ -454,16 +574,29 @@ private fun HiddenSpaceUnlockGate(
                         }
                     }
 
+                    val isLockedOut = lockoutRemainingSec > 0
                     OutlinedTextField(
                         value = pinInput,
                         onValueChange = onPinChange,
+                        enabled = !isLockedOut && !isVerifyingPin,
                         label = { Text(stringResource(R.string.zx_hidden_space_pin_hint)) },
                         singleLine = true,
-                        isError = pinError,
-                        supportingText = if (pinError) {
-                            { Text(stringResource(R.string.zx_hidden_space_pin_invalid)) }
-                        } else {
-                            null
+                        isError = pinError || isLockedOut,
+                        supportingText = when {
+                            isLockedOut -> {
+                                {
+                                    Text(
+                                        stringResource(
+                                            R.string.zx_hidden_space_pin_lockout,
+                                            lockoutRemainingSec,
+                                        ),
+                                    )
+                                }
+                            }
+                            pinError -> {
+                                { Text(stringResource(R.string.zx_hidden_space_pin_invalid)) }
+                            }
+                            else -> null
                         },
                         visualTransformation = PasswordVisualTransformation(),
                         keyboardOptions = KeyboardOptions(
@@ -478,7 +611,7 @@ private fun HiddenSpaceUnlockGate(
                     val pinBtnInteraction = remember { MutableInteractionSource() }
                     Button(
                         onClick = onSubmitPin,
-                        enabled = pinInput.length >= 4,
+                        enabled = !isLockedOut && !isVerifyingPin && pinInput.length >= 4,
                         interactionSource = pinBtnInteraction,
                         shapes = ButtonDefaults.shapes(),
                         modifier = Modifier

@@ -2,6 +2,16 @@
 
 All notable changes to **ZX Launcher** are listed here.
 
+## [16.5.0] - 2026-12-18
+### Added
+- **Quick Command Palette**: instant calculator and unit converter (length, weight, temperature, data, volume; English & Thai), plus unified search across apps, Web Apps, notes, snippets, and launcher commands. Open from the Edge Sidebar, a new Quick Settings Tile, or Tools & Digital Wellbeing.
+- **Smart App Vault Pinned Snippets & QR Share**: save frequently used text with optional biometric lock, and show an offline QR Code (pure Kotlin) for clipboard items, notes, snippets, and Web Apps.
+- **3 New Widgets**: Screen Time & Focus (today's usage, top 3 apps, Focus toggle), Habit & Countdown (streak check-in or date countdown), and Now Playing (album art and playback controls).
+- **Encrypted `.zxbackup`**: optional password protection with AES-256-GCM + PBKDF2-HMAC-SHA256; encrypted backups prompt for the password on restore, and existing backups still open normally.
+- **Security Log & Panic Lock**: local log of failed Hidden Space PIN / biometric attempts with an unread banner, and Panic Lock (Quick Settings Tile, Edge Sidebar, Shake to Action, Command Palette) to re-lock apps and close Hidden Space & Smart App Vault instantly.
+- **One-Tap Preset Modes**: Balanced, Minimalist Focus, Expressive Neon, Ultra Battery, plus custom presets covering Edge Glow, Background Blur, Expressive Motion, Smart Battery Saver, and widget refresh.
+- **One-Shot Edge Glow Triggers**: battery-reactive charging color and a glow pulse on incoming notifications while on the Home Screen (zero idle drain, paused by Smart Battery Saver).
+
 ## [16.4.9] - 2026-12-17
 ### Improved
 - **Complete Material 3 Expressive UI & Animation Overhaul (App-Wide)**:

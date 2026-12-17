@@ -40,7 +40,7 @@ class ZxWidgetUpdateJobService : JobService() {
         scope.launch {
             try {
                 runCatching {
-                    WidgetUpdateScheduler.refreshAllWidgets(
+                    WidgetUpdateScheduler.refreshAllWidgetsSuspend(
                         context = appContext,
                         onlyAutoEligible = true,
                         smartOnly = false,

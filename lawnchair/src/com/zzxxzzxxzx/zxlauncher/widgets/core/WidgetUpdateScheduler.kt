@@ -13,6 +13,9 @@ import androidx.annotation.Keep
 import androidx.core.content.ContextCompat
 import app.lawnchair.widget.zxglance.ZxMinimalGlanceProvider
 import com.zzxxzzxxzx.zxlauncher.tools.power.SmartBatterySaverManager
+import com.zzxxzzxxzx.zxlauncher.widgets.providers.ZxNowPlayingWidgetProvider
+import com.zzxxzzxxzx.zxlauncher.widgets.providers.ZxQuickNoteWidgetProvider
+import com.zzxxzzxxzx.zxlauncher.widgets.providers.ZxScreenTimeWidgetProvider
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -96,6 +99,95 @@ object WidgetUpdateScheduler {
         }
     }
 
+    fun runProviderUpdateAsync(
+        context: Context,
+        appWidgetIds: IntArray,
+        provider: BaseZxWidgetProvider,
+        pendingResult: BroadcastReceiver.PendingResult?,
+    ) {
+        if (appWidgetIds.isEmpty()) {
+            runCatching { pendingResult?.finish() }
+            return
+        }
+        val appContext = context.applicationContext
+        val idsCopy = appWidgetIds.copyOf()
+        ioScope.launch {
+            try {
+                val manager = AppWidgetManager.getInstance(appContext) ?: return@launch
+                provider.updateWidgetsSuspend(appContext, manager, idsCopy)
+            } finally {
+                runCatching { pendingResult?.finish() }
+            }
+        }
+    }
+
+    fun runAsyncWithPendingResult(
+        pendingResult: BroadcastReceiver.PendingResult?,
+        block: suspend () -> Unit,
+    ) {
+        ioScope.launch {
+            try {
+                runCatching { block() }
+            } finally {
+                runCatching { pendingResult?.finish() }
+            }
+        }
+    }
+
+    fun getActiveQuickNoteWidgetIds(context: Context): IntArray {
+        val appContext = context.applicationContext
+        val manager = AppWidgetManager.getInstance(appContext) ?: return IntArray(0)
+        return runCatching {
+            manager.getAppWidgetIds(ComponentName(appContext, ZxQuickNoteWidgetProvider::class.java))
+        }.getOrDefault(IntArray(0))
+    }
+
+    fun refreshQuickNoteWidgetsAsync(context: Context) {
+        val appContext = context.applicationContext
+        val ids = getActiveQuickNoteWidgetIds(appContext)
+        if (ids.isEmpty()) return
+        ioScope.launch {
+            runCatching {
+                val manager = AppWidgetManager.getInstance(appContext) ?: return@launch
+                ZxQuickNoteWidgetProvider().updateWidgetsSuspend(appContext, manager, ids)
+            }
+        }
+    }
+
+    fun getActiveNowPlayingWidgetIds(context: Context): IntArray {
+        val appContext = context.applicationContext
+        val manager = AppWidgetManager.getInstance(appContext) ?: return IntArray(0)
+        return runCatching {
+            manager.getAppWidgetIds(ComponentName(appContext, ZxNowPlayingWidgetProvider::class.java))
+        }.getOrDefault(IntArray(0))
+    }
+
+    fun refreshNowPlayingWidgetsAsync(context: Context) {
+        val appContext = context.applicationContext
+        val ids = getActiveNowPlayingWidgetIds(appContext)
+        if (ids.isEmpty()) return
+        ioScope.launch {
+            runCatching {
+                val manager = AppWidgetManager.getInstance(appContext) ?: return@launch
+                ZxNowPlayingWidgetProvider().updateWidgetsSuspend(appContext, manager, ids)
+            }
+        }
+    }
+
+    fun refreshScreenTimeWidgetsAsync(context: Context) {
+        val appContext = context.applicationContext
+        val manager = AppWidgetManager.getInstance(appContext) ?: return
+        val ids = runCatching {
+            manager.getAppWidgetIds(ComponentName(appContext, ZxScreenTimeWidgetProvider::class.java))
+        }.getOrDefault(IntArray(0))
+        if (ids.isEmpty()) return
+        ioScope.launch {
+            runCatching {
+                ZxScreenTimeWidgetProvider().updateWidgetsSuspend(appContext, manager, ids)
+            }
+        }
+    }
+
     fun deleteWidgetsConfigAsync(context: Context, appWidgetIds: IntArray) {
         if (appWidgetIds.isEmpty()) return
         val appContext = context.applicationContext
@@ -103,7 +195,7 @@ object WidgetUpdateScheduler {
         ioScope.launch {
             for (appWidgetId in idsCopy) {
                 runCatching {
-                    ZxWidgetPreferences.deleteWidgetConfigBlocking(appContext, appWidgetId)
+                    ZxWidgetPreferences.deleteWidgetConfig(appContext, appWidgetId)
                 }
             }
         }
@@ -199,7 +291,7 @@ object WidgetUpdateScheduler {
             }.getOrNull() ?: continue
 
             runCatching {
-                provider.updateWidgets(appContext, manager, filteredIds)
+                provider.updateWidgetsSuspend(appContext, manager, filteredIds)
             }
         }
 
@@ -210,55 +302,7 @@ object WidgetUpdateScheduler {
         }
     }
 
-    fun refreshAllWidgets(
-        context: Context,
-        onlyAutoEligible: Boolean = false,
-        smartOnly: Boolean = false,
-    ) {
-        val appContext = context.applicationContext
-        val manager = AppWidgetManager.getInstance(appContext) ?: return
-        val activeGroups = ZxWidgetRegistry.getAllActiveWidgetIds(appContext)
-
-        val smartBatterySaverActive = SmartBatterySaverManager.isPowerSavingActive(appContext)
-
-        for ((providerClass, ids) in activeGroups) {
-            val filteredIds = ids.filter { id ->
-                if (!onlyAutoEligible && !smartOnly) {
-                    true
-                } else {
-                    val configuredInterval = ZxWidgetPreferences.getEffectiveRefreshIntervalBlocking(appContext, id)
-                    val interval = if (smartBatterySaverActive && configuredInterval != WidgetRefreshInterval.MANUAL_ONLY) {
-                        WidgetRefreshInterval.SMART_SCREEN_ON
-                    } else {
-                        configuredInterval
-                    }
-                    when {
-                        smartOnly -> interval == WidgetRefreshInterval.SMART_SCREEN_ON
-                        onlyAutoEligible -> interval != WidgetRefreshInterval.MANUAL_ONLY
-                        else -> true
-                    }
-                }
-            }.toIntArray()
-
-            if (filteredIds.isEmpty()) continue
-
-            val provider = runCatching {
-                providerClass.getDeclaredConstructor().newInstance()
-            }.getOrNull() ?: continue
-
-            runCatching {
-                provider.updateWidgets(appContext, manager, filteredIds)
-            }
-        }
-
-        if (!smartOnly) {
-            runCatching {
-                ZxMinimalGlanceProvider.updateAllWidgets(appContext)
-            }
-        }
-    }
-
-    fun refreshSingleWidget(context: Context, appWidgetId: Int) {
+    suspend fun refreshSingleWidgetSuspend(context: Context, appWidgetId: Int) {
         val appContext = context.applicationContext
         val manager = AppWidgetManager.getInstance(appContext) ?: return
         val providerClass = ZxWidgetRegistry.resolveProviderForWidget(appContext, appWidgetId) ?: return
@@ -266,7 +310,16 @@ object WidgetUpdateScheduler {
             providerClass.getDeclaredConstructor().newInstance()
         }.getOrNull() ?: return
         runCatching {
-            provider.updateWidgets(appContext, manager, intArrayOf(appWidgetId))
+            provider.updateWidgetsSuspend(appContext, manager, intArrayOf(appWidgetId))
+        }
+    }
+
+    fun refreshSingleWidget(context: Context, appWidgetId: Int) {
+        val appContext = context.applicationContext
+        ioScope.launch {
+            runCatching {
+                refreshSingleWidgetSuspend(appContext, appWidgetId)
+            }
         }
     }
 

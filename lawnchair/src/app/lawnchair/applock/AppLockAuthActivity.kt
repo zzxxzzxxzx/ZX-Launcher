@@ -17,6 +17,8 @@ import androidx.biometric.BiometricPrompt
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.FragmentActivity
 import com.android.launcher3.R
+import com.zzxxzzxxzx.zxlauncher.privacy.SecurityEventSource
+import com.zzxxzzxxzx.zxlauncher.privacy.SecurityLogStorage
 import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXHaptics
 
 @Keep
@@ -81,6 +83,20 @@ class AppLockAuthActivity : FragmentActivity() {
                 override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
                     super.onAuthenticationSucceeded(result)
                     handleAuthSuccess()
+                }
+
+                override fun onAuthenticationFailed() {
+                    super.onAuthenticationFailed()
+                    val source = if (mode == MODE_APP_LAUNCH) {
+                        SecurityEventSource.APP_LOCK
+                    } else {
+                        SecurityEventSource.HIDDEN_SPACE_BIOMETRIC
+                    }
+                    SecurityLogStorage.recordFailedAttempt(
+                        context = this@AppLockAuthActivity,
+                        source = source,
+                        packageName = if (mode == MODE_APP_LAUNCH) packageNameTarget else null,
+                    )
                 }
 
                 override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {

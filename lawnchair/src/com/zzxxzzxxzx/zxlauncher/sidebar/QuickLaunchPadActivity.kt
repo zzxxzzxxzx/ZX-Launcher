@@ -69,6 +69,8 @@ import androidx.compose.material.icons.rounded.Inventory2
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.Notifications
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -110,9 +112,11 @@ import androidx.core.graphics.drawable.toBitmap
 import app.lawnchair.applock.AppLockManager
 import app.lawnchair.ui.theme.LawnchairTheme
 import com.android.launcher3.R
+import com.zzxxzzxxzx.zxlauncher.palette.QuickCommandPaletteActivity
 import com.zzxxzzxxzx.zxlauncher.privacy.HiddenSpaceActivity
 import com.zzxxzzxxzx.zxlauncher.privacy.HiddenSpaceStorage
 import com.zzxxzzxxzx.zxlauncher.privacy.InstalledAppItem
+import com.zzxxzzxxzx.zxlauncher.privacy.PanicLockManager
 import com.zzxxzzxxzx.zxlauncher.tools.booster.RamBoosterActivity
 import com.zzxxzzxxzx.zxlauncher.tools.power.SmartBatterySaverManager
 import com.zzxxzzxxzx.zxlauncher.tools.vault.SmartVaultActivity
@@ -672,11 +676,54 @@ private fun QuickLaunchPadOverlay(
                     }
                 }
 
+                // Quick Command Palette & Panic Lock row
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    StaggeredPadItem(
+                        visible = panelVisible,
+                        staggerIndex = shortcutBaseIndex + 4,
+                        expressiveEnabled = expressiveEnabled,
+                        lowPowerMode = isLowPowerMode,
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        SidebarQuickActionTile(
+                            icon = Icons.Rounded.Search,
+                            label = stringResource(R.string.zx_sidebar_action_palette),
+                            active = false,
+                            modifier = Modifier.fillMaxWidth(),
+                            onClick = {
+                                QuickCommandPaletteActivity.launch(context)
+                                dismissWithSpring()
+                            },
+                        )
+                    }
+                    StaggeredPadItem(
+                        visible = panelVisible,
+                        staggerIndex = shortcutBaseIndex + 5,
+                        expressiveEnabled = expressiveEnabled,
+                        lowPowerMode = isLowPowerMode,
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        SidebarQuickActionTile(
+                            icon = Icons.Rounded.Shield,
+                            label = stringResource(R.string.zx_sidebar_action_panic_lock),
+                            active = false,
+                            modifier = Modifier.fillMaxWidth(),
+                            onClick = {
+                                PanicLockManager.triggerPanicLock(context)
+                                dismissWithSpring()
+                            },
+                        )
+                    }
+                }
+
                 // Optional Hidden Space shortcut when enabled in Hidden Space settings
                 if (hiddenConfig.enabled && hiddenConfig.accessByEdgeShortcut) {
                     StaggeredPadItem(
                         visible = panelVisible,
-                        staggerIndex = shortcutBaseIndex + 4,
+                        staggerIndex = shortcutBaseIndex + 6,
                         expressiveEnabled = expressiveEnabled,
                         lowPowerMode = isLowPowerMode,
                         modifier = Modifier.fillMaxWidth(),

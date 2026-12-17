@@ -5,6 +5,8 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.os.Handler
+import android.os.Looper
 import android.os.PowerManager
 import android.os.SystemClock
 import android.view.ViewGroup
@@ -15,6 +17,8 @@ import app.lawnchair.LawnchairLauncher
 import com.android.launcher3.views.BaseDragLayer
 import com.zzxxzzxxzx.zxlauncher.sidebar.EdgeSidebarHandleView
 import com.zzxxzzxxzx.zxlauncher.tools.power.SmartBatterySaverManager
+import com.zzxxzzxxzx.zxlauncher.widgets.core.ZxWidgetSystemInfo
+import java.lang.ref.WeakReference
 
 /**
  * Manages Edge Glow & Charging Aura strictly while LawnchairLauncher is resumed.
@@ -37,6 +41,7 @@ class EdgeGlowController(
     private var receiverRegistered = false
     private var wasLockedOrScreenOff = false
     private var lastUnlockTriggerMs = 0L
+    private var lastNotificationTriggerMs = 0L
 
     private val eventReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
@@ -53,7 +58,7 @@ class EdgeGlowController(
             when (action) {
                 Intent.ACTION_POWER_CONNECTED -> {
                     if (config.triggerOnCharging) {
-                        triggerGlow(config)
+                        triggerChargingGlow(config)
                     }
                 }
                 Intent.ACTION_USER_PRESENT -> {
@@ -66,6 +71,7 @@ class EdgeGlowController(
     }
 
     fun onResume() {
+        activeController = WeakReference(this)
         val config = ZxEffectsStorage.ensureLoaded(launcher).edgeGlow
         if (!config.enabled) {
             unregisterReceiverIfNeeded()
@@ -83,6 +89,9 @@ class EdgeGlowController(
     }
 
     fun onPause() {
+        if (activeController?.get() === this) {
+            activeController = null
+        }
         val isLocked = runCatching { keyguardManager?.isKeyguardLocked == true }.getOrDefault(false)
         val isScreenOff = runCatching { powerManager?.isInteractive == false }.getOrDefault(false)
         if (isLocked || isScreenOff) {
@@ -93,6 +102,9 @@ class EdgeGlowController(
     }
 
     fun onStop() {
+        if (activeController?.get() === this) {
+            activeController = null
+        }
         val isScreenOff = runCatching { powerManager?.isInteractive == false }.getOrDefault(false)
         if (isScreenOff) {
             wasLockedOrScreenOff = true
@@ -102,8 +114,40 @@ class EdgeGlowController(
     }
 
     fun onDestroy() {
+        if (activeController?.get() === this) {
+            activeController = null
+        }
         unregisterReceiverIfNeeded()
         detachOverlay()
+    }
+
+    private fun triggerChargingGlow(config: EdgeGlowConfig) {
+        if (!config.batteryReactiveChargingColor) {
+            triggerGlow(config)
+            return
+        }
+        val level = ZxWidgetSystemInfo.readBatteryState(launcher).levelPercent
+        val reactiveColors = when {
+            level < 20 -> listOf(0xFFFF5252.toInt(), 0xFFFF8A65.toInt())
+            level <= 50 -> listOf(0xFFFFB300.toInt(), 0xFFFFD54F.toInt())
+            else -> listOf(0xFF00E676.toInt(), 0xFF1DE9B6.toInt())
+        }
+        val oneShotConfig = config.copy(
+            colorMode = EdgeGlowColorMode.CUSTOM_GRADIENT,
+            customGradientColors = reactiveColors,
+            durationMs = 3000L,
+        )
+        triggerGlow(oneShotConfig)
+    }
+
+    private fun triggerNotificationGlowDebounced() {
+        val config = ZxEffectsStorage.ensureLoaded(launcher).edgeGlow
+        if (!config.enabled || !config.triggerOnNotification) return
+        val now = SystemClock.elapsedRealtime()
+        if (now - lastNotificationTriggerMs < NOTIFICATION_DEBOUNCE_MS) return
+        lastNotificationTriggerMs = now
+        val oneShotConfig = config.copy(durationMs = 3000L)
+        triggerGlow(oneShotConfig)
     }
 
     private fun triggerUnlockGlowDebounced(config: EdgeGlowConfig) {
@@ -218,5 +262,19 @@ class EdgeGlowController(
 
     companion object {
         private const val UNLOCK_DEBOUNCE_MS = 1_500L
+        private const val NOTIFICATION_DEBOUNCE_MS = 2_500L
+        private val mainHandler = Handler(Looper.getMainLooper())
+
+        @Volatile
+        private var activeController: WeakReference<EdgeGlowController>? = null
+
+        @JvmStatic
+        fun notifyNotificationArrived(context: Context) {
+            if (SmartBatterySaverManager.isPowerSavingActive(context)) return
+            val controller = activeController?.get() ?: return
+            mainHandler.post {
+                controller.triggerNotificationGlowDebounced()
+            }
+        }
     }
 }

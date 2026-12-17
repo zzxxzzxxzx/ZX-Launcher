@@ -182,6 +182,13 @@
     <string name="zx_widget_quick_note_editor_title">แก้ไขโน้ตด่วน</string>
     <string name="zx_widget_quick_note_clear">ล้างข้อความ</string>
     <string name="zx_widget_quick_note_save">บันทึก</string>
+    <string name="zx_widget_quick_note_vault_header">สมาร์ตวอลต์</string>
+    <string name="zx_widget_quick_note_toggle_todo">สลับสถานะรายการสิ่งที่ต้องทำ</string>
+    <string name="zx_widget_quick_note_vault_sync_chip">ซิงก์กับ Smart App Vault</string>
+    <string name="zx_widget_quick_note_vault_linked_badge">ซิงก์กับ Smart App Vault แล้ว</string>
+    <string name="zx_widget_quick_note_vault_unlink">ยกเลิกการเชื่อม</string>
+    <string name="zx_widget_quick_note_vault_pick_label">เลือกจาก Smart App Vault</string>
+    <string name="zx_widget_quick_note_open_vault">เปิดวอลต์</string>
 
     <!-- 8. Battery Circle Gauge -->
     <string name="zx_widget_battery_gauge_name">เกจแบตเตอรี่</string>
@@ -332,6 +339,11 @@
     <string name="zx_vault_type_todo">To-Do</string>
     <string name="zx_vault_type_note">โน้ตด่วน</string>
     <string name="zx_vault_notes_empty">ยังไม่มีโน้ตด่วน เพิ่มรายการใหม่ได้จากช่องด้านบน</string>
+    <string name="zx_vault_pin_to_widget">ปักหมุดขึ้นวิดเจ็ตโน้ตด่วน</string>
+    <string name="zx_vault_unpin_from_widget">ถอดหมุดจากวิดเจ็ตโน้ตด่วน</string>
+    <string name="zx_vault_pinned_to_widget_toast">ปักหมุดขึ้นวิดเจ็ตโน้ตด่วนแล้ว</string>
+    <string name="zx_vault_pinned_for_next_widget_toast">ปักหมุดแล้ว เพิ่มวิดเจ็ตโน้ตด่วนบนหน้าโฮมเพื่อแสดงผล</string>
+    <string name="zx_vault_unpinned_from_widget_toast">ถอดหมุดจากวิดเจ็ตโน้ตด่วนแล้ว</string>
     <string name="zx_vault_copied_toast">คัดลอกไปยังคลิปบอร์ดแล้ว</string>
     <string name="zx_vault_share_chooser">แชร์ผ่าน</string>
     <!-- Effects: Edge Glow & Shake to Action -->
@@ -523,6 +535,7 @@
     <string name="zx_hidden_space_pin_hint">รหัส PIN 4–8 หลัก</string>
     <string name="zx_hidden_space_pin_rule_hint">กรอกตัวเลข 4 ถึง 8 หลัก โดยรหัสหลักและรหัสหลอกต้องไม่ซ้ำกัน</string>
     <string name="zx_hidden_space_pin_invalid">รหัส PIN ไม่ถูกต้อง</string>
+    <string name="zx_hidden_space_pin_lockout">กรอกรหัสผิดหลายครั้ง กรุณาลองใหม่ใน %1$d วินาที</string>
     <string name="zx_hidden_space_pin_collision_error">รหัส PIN หลักและรหัสหลอกต้องไม่ซ้ำกัน</string>
     <string name="zx_hidden_space_pin_clear">ลบรหัส PIN</string>
     <string name="zx_hidden_space_decoy_apps_title">แอปสำหรับโหมดรหัสหลอก</string>
@@ -1215,4 +1228,162 @@
     <string name="background_blur_system_disabled_desc">เอฟเฟกต์เบลอระดับหน้าต่างถูกปิดอยู่ในตัวเลือกสำหรับนักพัฒนา (อนุญาตให้เบลอระดับหน้าต่าง) หรือโหมดประหยัดพลังงานของระบบ</string>
     <string name="background_blur_battery_saver_title">หยุดพักชั่วคราวโดยโหมดประหยัดแบตเตอรี่อัจฉริยะ</string>
     <string name="background_blur_battery_saver_desc">ความเบลอพื้นหลังถูกปิดไว้ชั่วคราวเพื่อช่วยประหยัดพลังงานระหว่างที่โหมดประหยัดแบตเตอรี่อัจฉริยะทำงานอยู่</string>
+
+    <!-- Quick Command Palette -->
+    <string name="zx_palette_title">ค้นหาด่วนและคำสั่งลัด</string>
+    <string name="zx_palette_description">คิดเลขทันที แปลงหน่วย ค้นหาแอป โน้ต เว็บแอป และสั่งงานลอนเชอร์ในที่เดียว</string>
+    <string name="zx_palette_search_hint">ค้นหาแอป, คิดเลข (1490*1.07), แปลงหน่วย (10 กม เป็น ไมล์)…</string>
+    <string name="zx_palette_quick_actions_title">คำสั่งด่วน</string>
+    <string name="zx_palette_tips_title">ลองพิมพ์ดูสิ</string>
+    <string name="zx_palette_tips_body">• คิดเลข: 1490 * 1.07 หรือ (250 + 75) / 2\n• แปลงหน่วย: 10 กม เป็น ไมล์, 37 c เป็น f, 70 กก เป็น ปอนด์, 2 gb เป็น mb\n• คำสั่งลัด: โฟกัส, แรม, คลิปบอร์ด, ล็อกด่วน, เบลอ, โปรไฟล์</string>
+    <string name="zx_palette_no_results">ไม่พบผลลัพธ์สำหรับ \"%1$s\"</string>
+    <string name="zx_palette_section_commands">คำสั่งลัด</string>
+    <string name="zx_palette_section_apps">แอปพลิเคชัน</string>
+    <string name="zx_palette_cmd_focus_on">เปิดโหมดโฟกัส</string>
+    <string name="zx_palette_cmd_focus_off">ปิดโหมดโฟกัส</string>
+    <string name="zx_palette_cmd_focus_desc">พักแอปที่รบกวนสมาธิและปิดเสียงแจ้งเตือน</string>
+    <string name="zx_palette_cmd_flashlight_desc">เปิดหรือปิดไฟฉายของเครื่องทันที</string>
+    <string name="zx_palette_cmd_settings_desc">เปิดหน้าตั้งค่า ZX Launcher</string>
+    <string name="zx_palette_tap_to_copy">แตะเพื่อคัดลอก</string>
+    <string name="zx_sidebar_action_palette">ค้นหาด่วน</string>
+    <string name="zx_sidebar_action_panic_lock">ล็อกด่วน</string>
+
+    <!-- Smart App Vault: Pinned Snippets & Instant QR Share -->
+    <string name="zx_vault_tab_snippets">ข้อความด่วน</string>
+    <string name="zx_vault_snippet_add_button">เพิ่มข้อความใช้บ่อย</string>
+    <string name="zx_vault_snippets_empty">บันทึกข้อความที่ใช้บ่อย เช่น ที่อยู่ อีเมล หรือเลขบัญชี เพื่อกดคัดลอกหรือสร้าง QR Code แชร์ได้ทันที</string>
+    <string name="zx_vault_snippet_locked_hint">ปกป้องด้วยสแกนนิ้ว/ใบหน้า หรือรหัส — แตะเพื่อปลดล็อก</string>
+    <string name="zx_vault_snippet_unlock">ปลดล็อก</string>
+    <string name="zx_vault_snippet_edit">แก้ไขข้อความ</string>
+    <string name="zx_vault_snippet_create_title">สร้างข้อความใช้บ่อย</string>
+    <string name="zx_vault_snippet_edit_title">แก้ไขข้อความใช้บ่อย</string>
+    <string name="zx_vault_snippet_title_label">ชื่อรายการ</string>
+    <string name="zx_vault_snippet_title_hint">เช่น ที่อยู่จัดส่ง, อีเมล, พร้อมเพย์</string>
+    <string name="zx_vault_snippet_content_label">เนื้อหาข้อความ</string>
+    <string name="zx_vault_snippet_content_hint">ข้อความสำหรับคัดลอกหรือแชร์ผ่าน QR Code</string>
+    <string name="zx_vault_snippet_biometric_title">ซ่อนไว้หลังการยืนยันตัวตน</string>
+    <string name="zx_vault_snippet_biometric_desc">ซ่อนเนื้อหาจนกว่าจะปลดล็อกด้วยลายนิ้วมือ ใบหน้า หรือรหัสเครื่อง</string>
+    <string name="zx_qr_dialog_title">แชร์ผ่าน QR Code</string>
+    <string name="zx_qr_action_show">แสดง QR Code</string>
+    <string name="zx_qr_too_long_error">ข้อความยาวเกินกว่าที่จะสร้างเป็น QR Code แบบออฟไลน์ได้ (สูงสุด %1$d ไบต์)</string>
+
+    <!-- New Quick Settings Tiles -->
+    <string name="qs_tile_palette_label">ค้นหาด่วน</string>
+    <string name="qs_tile_palette_subtitle">คิดเลขและค้นหา</string>
+    <string name="qs_tile_palette_description">เปิดหน้าต่างค้นหาด่วนจากทุกหน้าจอเพื่อคิดเลข แปลงหน่วย และสั่งงานลอนเชอร์ทันที</string>
+    <string name="qs_tile_panic_lock_label">ล็อกด่วน</string>
+    <string name="qs_tile_panic_lock_subtitle">ล็อกทั้งหมดทันที</string>
+    <string name="qs_tile_panic_lock_description">ล็อกแอปที่ปลดล็อกค้างไว้ทั้งหมดและปิดพื้นที่ลับกับแผงเก็บข้อความทันที</string>
+
+    <!-- New Native Widgets (Screen Time, Habit/Countdown, Now Playing) -->
+    <string name="zx_widget_screen_time_name">ZX เวลาหน้าจอและโฟกัส</string>
+    <string name="zx_widget_screen_time_desc">แสดงเวลาใช้หน้าจอวันนี้ 3 แอปยอดนิยม และปุ่มสลับโหมดโฟกัส</string>
+    <string name="zx_widget_screen_time_header">เวลาหน้าจอวันนี้</string>
+    <string name="zx_widget_screen_time_a11y">วิดเจ็ตเวลาหน้าจอและโหมดโฟกัส แตะเพื่อดูรายงานรายสัปดาห์</string>
+    <string name="zx_widget_screen_time_toggle_focus_a11y">สลับโหมดโฟกัส</string>
+    <string name="zx_widget_focus_on_pill">โฟกัส เปิด</string>
+    <string name="zx_widget_focus_off_pill">โฟกัส ปิด</string>
+    <string name="zx_widget_screen_time_grant_title">อนุญาตสิทธิ์</string>
+    <string name="zx_widget_screen_time_grant_desc">แตะเพื่ออนุญาตสิทธิ์การเข้าถึงการใช้งานเพื่อดูเวลาหน้าจอ</string>
+    <string name="zx_widget_screen_time_no_usage">ยังไม่มีบันทึกเวลาใช้งานวันนี้</string>
+    <string name="zx_widget_screen_time_preview_sample">YouTube 48 น. • Chrome 32 น. • ข้อความ 20 น.</string>
+    <string name="zx_widget_duration_hm">%1$d ชม. %2$d น.</string>
+    <string name="zx_widget_duration_h">%1$d ชม.</string>
+    <string name="zx_widget_duration_m">%1$d น.</string>
+
+    <string name="zx_widget_habit_countdown_name">ZX นับถอยหลังและนิสัย</string>
+    <string name="zx_widget_habit_countdown_desc">เช็กอินนิสัยประจำวันพร้อมนับสถิติต่อเนื่อง หรือนับถอยหลังวันสำคัญ</string>
+    <string name="zx_widget_habit_mode_habit">นิสัยประจำวัน</string>
+    <string name="zx_widget_habit_mode_countdown">นับถอยหลัง</string>
+    <string name="zx_widget_habit_default_title">อ่านหนังสือทุกวัน</string>
+    <string name="zx_widget_countdown_default_title">ทริปถัดไป</string>
+    <string name="zx_widget_habit_preview_title">อ่านหนังสือ 20 นาที</string>
+    <string name="zx_widget_habit_streak_short">%1$d วัน</string>
+    <string name="zx_widget_habit_checked_today">เช็กอินวันนี้แล้ว</string>
+    <string name="zx_widget_habit_tap_to_checkin">แตะช่องเพื่อเช็กอิน</string>
+    <string name="zx_widget_habit_tap_to_configure">แตะเพื่อเลือกวันที่</string>
+    <string name="zx_widget_countdown_d_minus">อีก %1$d วัน</string>
+    <string name="zx_widget_countdown_today">วันนี้!</string>
+    <string name="zx_widget_countdown_d_plus">ผ่านมา %1$d วัน</string>
+    <string name="zx_widget_habit_edit_a11y">แก้ไขวิดเจ็ตนิสัยหรือนับถอยหลัง</string>
+    <string name="zx_widget_habit_checkin_a11y">สลับสถานะเช็กอินวันนี้</string>
+    <string name="zx_widget_habit_editor_title_label">ชื่อรายการ</string>
+    <string name="zx_widget_countdown_pick_date">วันเป้าหมาย: %1$s</string>
+    <string name="zx_widget_habit_reset_streak">รีเซ็ตสถิติต่อเนื่อง %1$d วัน</string>
+
+    <string name="zx_widget_now_playing_name">ZX กำลังเล่นเพลง</string>
+    <string name="zx_widget_now_playing_desc">วิดเจ็ตควบคุมเพลงสไตล์ Material You พร้อมปกอัลบั้ม</string>
+    <string name="zx_widget_now_playing_idle_title">ไม่ได้เล่นสื่ออยู่</string>
+    <string name="zx_widget_now_playing_idle_subtitle">เปิดเพลงเพื่อควบคุมจากหน้าโฮม</string>
+    <string name="zx_widget_now_playing_playing">กำลังเล่น</string>
+    <string name="zx_widget_now_playing_preview_artist">ตัวเล่นสื่อ Material You</string>
+    <string name="zx_widget_now_playing_grant_title">อนุญาตการเข้าถึงสื่อ</string>
+    <string name="zx_widget_now_playing_grant_subtitle">แตะเพื่อเปิดสิทธิ์เข้าถึงการแจ้งเตือน</string>
+    <string name="zx_widget_now_playing_art_a11y">ปกอัลบั้ม</string>
+    <string name="zx_widget_now_playing_prev_a11y">เพลงก่อนหน้า</string>
+    <string name="zx_widget_now_playing_play_pause_a11y">เล่นหรือหยุดชั่วคราว</string>
+    <string name="zx_widget_now_playing_next_a11y">เพลงถัดไป</string>
+
+    <!-- Encrypted .zxbackup -->
+    <string name="zx_backup_encryption_section">การเข้ารหัสไฟล์สำรองข้อมูล</string>
+    <string name="zx_backup_encrypt_toggle_title">เข้ารหัสไฟล์สำรองข้อมูลด้วยรหัสผ่าน</string>
+    <string name="zx_backup_encrypt_toggle_desc">ปกป้องไฟล์ .zxbackup ด้วยการเข้ารหัสมาตรฐาน AES-256-GCM</string>
+    <string name="zx_backup_password_label">รหัสผ่าน</string>
+    <string name="zx_backup_password_confirm_label">ยืนยันรหัสผ่าน</string>
+    <string name="zx_backup_password_min_length">รหัสผ่านต้องมีความยาวอย่างน้อย 4 ตัวอักษร</string>
+    <string name="zx_backup_password_mismatch">รหัสผ่านไม่ตรงกัน</string>
+    <string name="zx_backup_encrypted_prompt_title">ไฟล์สำรองข้อมูลถูกเข้ารหัส</string>
+    <string name="zx_backup_encrypted_prompt_desc">กรอกรหัสผ่านที่ตั้งไว้ตอนสร้างไฟล์ .zxbackup เพื่อถอดรหัสและกู้คืนข้อมูล</string>
+    <string name="zx_backup_wrong_password">รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง</string>
+    <string name="zx_backup_decrypt_button">ปลดล็อกไฟล์สำรอง</string>
+
+    <!-- Security Log & Panic Lock -->
+    <string name="zx_security_log_title">ประวัติความปลอดภัยและล็อกด่วน</string>
+    <string name="zx_security_log_description">ตรวจสอบประวัติการกรอกรหัสผิดและสั่งล็อกด่วนได้ทันที</string>
+    <string name="zx_security_log_locked_title">ประวัติความปลอดภัยถูกปกป้อง</string>
+    <string name="zx_security_log_locked_desc">ยืนยันตัวตนเพื่อดูประวัติการปลดล็อกที่ล้มเหลวและการแจ้งเตือนความปลอดภัย</string>
+    <string name="zx_security_log_events_section">เหตุการณ์ความปลอดภัยล่าสุด</string>
+    <string name="zx_security_log_empty">ยังไม่มีประวัติการกรอกรหัสผิดหรือการแจ้งเตือนความปลอดภัย</string>
+    <string name="zx_security_log_clear_all">ล้างประวัติ</string>
+    <string name="zx_security_log_unread_banner">พบการปลดล็อกผิดพลาดใหม่ %1$d รายการ — แตะเพื่อตรวจสอบ</string>
+    <string name="zx_security_event_hidden_pin">กรอกรหัส PIN พื้นที่ลับผิด</string>
+    <string name="zx_security_event_hidden_bio">ยืนยันตัวตนด้วยชีวมิติไม่สำเร็จ</string>
+    <string name="zx_security_event_applock_app">ปลดล็อกแอปไม่สำเร็จ: %1$s</string>
+    <string name="zx_security_event_applock_generic">ปลดล็อกแอปไม่สำเร็จ</string>
+    <string name="zx_security_event_panic_lock">สั่งใช้งานล็อกด่วน (Panic Lock)</string>
+    <string name="zx_security_event_attempts">ลองผิด %1$d ครั้ง</string>
+    <string name="zx_panic_lock_section">ล็อกด่วน (Panic Lock)</string>
+    <string name="zx_panic_lock_title">ล็อกด่วนทันที</string>
+    <string name="zx_panic_lock_desc">ล็อกแอปที่ปลดล็อกค้างไว้ทั้งหมดและปิดพื้นที่ลับกับแผงเก็บข้อความทันที</string>
+    <string name="zx_panic_lock_hint">เรียกใช้ได้จากแถบแจ้งเตือน (Quick Settings), แถบข้างขอบจอ, เขย่าเครื่อง และค้นหาด่วน</string>
+    <string name="zx_panic_lock_action_now">ล็อกทันที</string>
+    <string name="zx_panic_lock_triggered_toast">เปิดล็อกด่วนแล้ว — ล็อกแอปที่ปกป้องทั้งหมดเรียบร้อย</string>
+    <string name="zx_shake_action_panic_lock">ล็อกด่วน (Panic Lock)</string>
+
+    <!-- One-Tap Preset Modes & One-Shot Edge Glow Triggers -->
+    <string name="zx_presets_title">โปรไฟล์อารมณ์ลอนเชอร์ (Preset Modes)</string>
+    <string name="zx_presets_description">สลับชุดตั้งค่าแสงขอบจอ ความเบลอ แอนิเมชัน และพลังงานได้ในคลิกเดียว</string>
+    <string name="zx_presets_builtin_section">โปรไฟล์แนะนำ</string>
+    <string name="zx_presets_custom_section">โปรไฟล์ของคุณ</string>
+    <string name="zx_presets_custom_empty">บันทึกการตั้งค่าภาพและประสิทธิภาพปัจจุบันไว้เป็นโปรไฟล์ส่วนตัวเพื่อสลับได้ทันที</string>
+    <string name="zx_presets_custom_summary">แสงขอบจอ: %1$s • ความเบลอ: %2$s</string>
+    <string name="zx_presets_save_current">บันทึกค่าปัจจุบัน</string>
+    <string name="zx_presets_save_dialog_title">บันทึกโปรไฟล์ใหม่</string>
+    <string name="zx_presets_name_label">ชื่อโปรไฟล์</string>
+    <string name="zx_presets_name_hint">เช่น โต๊ะทำงาน, เล่นเกม, อ่านหนังสือ</string>
+    <string name="zx_presets_apply">ใช้งาน</string>
+    <string name="zx_presets_reapply">ใช้อยู่</string>
+    <string name="zx_presets_applied_toast">เปลี่ยนเป็นโปรไฟล์: %1$s แล้ว</string>
+    <string name="zx_preset_balanced_title">สมดุล (ค่าเริ่มต้น)</string>
+    <string name="zx_preset_balanced_desc">แสงฟุ้งตามธีม, เบลอ 45%, แอนิเมชันสปริง และประหยัดแบตอัจฉริยะ</string>
+    <string name="zx_preset_minimalist_title">มินิมอลเน้นสมาธิ</string>
+    <string name="zx_preset_minimalist_desc">ปิดแสงขอบจอ, เบลอนุ่ม 20%, เน้นความสะอาดตา</string>
+    <string name="zx_preset_neon_title">นีออนจัดเต็ม</string>
+    <string name="zx_preset_neon_desc">คลื่นแสง Aurora Neon, เบลอ 75%, แอนิเมชันและแรงสั่นครบชุด</string>
+    <string name="zx_preset_ultra_battery_title">ประหยัดแบตสูงสุด</string>
+    <string name="zx_preset_ultra_battery_desc">ปิดแสงขอบจอและความเบลอ ลดแอนิเมชัน และอัปเดตวิดเจ็ตแบบกดเอง</string>
+    <string name="zx_edge_glow_battery_reactive_title">สีแสงตอนชาร์จตามระดับแบต</string>
+    <string name="zx_edge_glow_battery_reactive_desc">เปลี่ยนสีอัตโนมัติตามแบตเตอรี่เมื่อเสียบสาย (แดง &lt;20%, เหลือง 20–50%, เขียว &gt;50%)</string>
+    <string name="zx_edge_glow_trigger_notification">วาบแสงเมื่อมีแจ้งเตือนเข้า</string>
+    <string name="zx_edge_glow_trigger_notification_desc">แสดงแสงขอบจอครั้งเดียวเฉพาะขณะอยู่หน้าโฮม (ต้องเปิดสิทธิ์แจ้งเตือน, ไม่กินแบตตอน idle)</string>
 </resources>

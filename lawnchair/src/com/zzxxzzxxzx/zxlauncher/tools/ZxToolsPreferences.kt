@@ -8,6 +8,7 @@ import androidx.compose.material.icons.rounded.DashboardCustomize
 import androidx.compose.material.icons.rounded.Dock
 import androidx.compose.material.icons.rounded.Inventory2
 import androidx.compose.material.icons.rounded.Language
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.SelfImprovement
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -24,6 +25,7 @@ import app.lawnchair.ui.preferences.navigation.EdgeSidebarSettings
 import app.lawnchair.ui.preferences.navigation.QuickSettingsTiles
 import app.lawnchair.ui.preferences.navigation.WeeklyUsageReport
 import com.android.launcher3.R
+import com.zzxxzzxxzx.zxlauncher.palette.QuickCommandPaletteActivity
 import com.zzxxzzxxzx.zxlauncher.sidebar.EdgeSidebarStorage
 import com.zzxxzzxxzx.zxlauncher.tools.booster.RamBoosterActivity
 import com.zzxxzzxxzx.zxlauncher.tools.power.SmartBatterySaverManager
@@ -131,6 +133,14 @@ fun ZxToolsPreferences(
         M3PreferenceGroup(
             heading = stringResource(R.string.zx_tools_productivity_section),
         ) {
+            M3PreferenceItem(
+                title = stringResource(R.string.zx_palette_title),
+                summary = stringResource(R.string.zx_palette_description),
+                icon = Icons.Rounded.Search,
+                emphasizedIcon = true,
+                onClick = { QuickCommandPaletteActivity.launch(context) },
+            )
+            M3GroupDivider(insetStart = 72.dp)
             M3PreferenceItem(
                 title = stringResource(R.string.zx_vault_title),
                 summary = stringResource(R.string.zx_vault_description),

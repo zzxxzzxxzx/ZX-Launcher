@@ -63,6 +63,7 @@ import app.lawnchair.ui.preferences.destinations.icons.ThemedIconsPreferences
 import com.android.launcher3.util.ComponentKey
 import com.zzxxzzxxzx.zxlauncher.backup.LayoutProfilesScreen
 import com.zzxxzzxxzx.zxlauncher.effects.BackgroundBlurPreferences
+import com.zzxxzzxxzx.zxlauncher.effects.PresetModesScreen
 import com.zzxxzzxxzx.zxlauncher.effects.ZxEffectsPreferences
 import com.zzxxzzxxzx.zxlauncher.media_notify.MediaNotifySettingsScreen
 import com.zzxxzzxxzx.zxlauncher.media_notify.NotificationVaultScreen
@@ -70,6 +71,7 @@ import com.zzxxzzxxzx.zxlauncher.privacy.HiddenSpaceSettingsScreen
 import com.zzxxzzxxzx.zxlauncher.privacy.PermissionAuditScreen
 import com.zzxxzzxxzx.zxlauncher.privacy.PrivacySecurityPreferences
 import com.zzxxzzxxzx.zxlauncher.privacy.ProtectedAppsScreen
+import com.zzxxzzxxzx.zxlauncher.privacy.SecurityLogScreen
 import com.zzxxzzxxzx.zxlauncher.settings.SettingsSearchScreen
 import com.zzxxzzxxzx.zxlauncher.sidebar.EdgeSidebarSettingsScreen
 import com.zzxxzzxxzx.zxlauncher.tiles.QuickTilesSettingsScreen
@@ -222,6 +224,10 @@ fun PreferenceNavigation(
             deepLinks = getDeepLink(BackgroundBlur),
         ) { BackgroundBlurPreferences() }
 
+        composable<PresetModes>(
+            deepLinks = getDeepLink(PresetModes),
+        ) { PresetModesScreen() }
+
         composable<ShakeActionSettings>(
             deepLinks = getDeepLink(ShakeActionSettings),
         ) { ZxEffectsPreferences(showEdgeGlow = false, showShakeAction = true) }
@@ -349,6 +355,10 @@ fun PreferenceNavigation(
         composable<PermissionAudit>(
             deepLinks = getDeepLink(PermissionAudit),
         ) { PermissionAuditScreen() }
+
+        composable<SecurityLog>(
+            deepLinks = getDeepLink(SecurityLog),
+        ) { SecurityLogScreen() }
 
         restoreBackupGraph()
         restoreNovaBackupGraph()
