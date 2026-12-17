@@ -19,6 +19,7 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutLinearInEasing
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -28,6 +29,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.graphicsLayer
@@ -788,6 +790,14 @@ private fun SidebarAppButton(
         sizeDp = 40.dp,
     )
     val interactionSource = remember { MutableInteractionSource() }
+    val expressiveEnabled = rememberExpressiveMotionEnabled()
+    val durationScale = rememberAnimatorDurationScale()
+    val isPressed by interactionSource.collectIsPressedAsState()
+    val tileCorner by animateDpAsState(
+        targetValue = if (isPressed && expressiveEnabled) 10.dp else 18.dp,
+        animationSpec = ZXMotionSpecs.expressivePopSpec(expressiveEnabled, durationScale),
+        label = "sidebar_app_corner",
+    )
 
     Surface(
         modifier = modifier
@@ -795,13 +805,13 @@ private fun SidebarAppButton(
                 interactionSource = interactionSource,
                 pressedScale = ZXMotionSpecs.PRESS_SCALE_TILE,
             )
-            .clip(RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(tileCorner))
             .clickable(
                 interactionSource = interactionSource,
                 indication = androidx.compose.material3.ripple(),
                 onClick = onClick,
             ),
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(tileCorner),
         color = MaterialTheme.colorScheme.surfaceColorAtElevation(1.dp).copy(alpha = 0.78f),
     ) {
         Column(
@@ -857,7 +867,18 @@ private fun SidebarQuickActionTile(
 ) {
     val view = LocalView.current
     val expressiveEnabled = rememberExpressiveMotionEnabled()
+    val durationScale = rememberAnimatorDurationScale()
     val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+    val tileCorner by animateDpAsState(
+        targetValue = when {
+            isPressed && expressiveEnabled -> 10.dp
+            active -> 24.dp
+            else -> 18.dp
+        },
+        animationSpec = ZXMotionSpecs.expressivePopSpec(expressiveEnabled, durationScale),
+        label = "sidebar_quick_corner",
+    )
     val bg by animateColorAsState(
         targetValue = if (active) {
             MaterialTheme.colorScheme.primaryContainer
@@ -883,7 +904,7 @@ private fun SidebarQuickActionTile(
                 interactionSource = interactionSource,
                 pressedScale = ZXMotionSpecs.PRESS_SCALE_TILE,
             )
-            .clip(RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(tileCorner))
             .clickable(
                 interactionSource = interactionSource,
                 indication = androidx.compose.material3.ripple(),
@@ -892,7 +913,7 @@ private fun SidebarQuickActionTile(
                     onClick()
                 },
             ),
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(tileCorner),
         color = bg,
     ) {
         Column(

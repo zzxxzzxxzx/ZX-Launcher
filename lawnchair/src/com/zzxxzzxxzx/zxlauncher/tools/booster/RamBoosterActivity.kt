@@ -11,8 +11,15 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.annotation.Keep
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -38,11 +45,14 @@ import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.SdStorage
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -69,8 +79,11 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import app.lawnchair.ui.theme.LawnchairTheme
 import com.android.launcher3.R
+import com.zzxxzzxxzx.zxlauncher.ui.motion.ExpressiveRollingValue
 import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXHaptics
 import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXMotionSpecs
+import com.zzxxzzxxzx.zxlauncher.ui.motion.expressiveBreathe
+import com.zzxxzzxxzx.zxlauncher.ui.motion.expressiveEntrance
 import com.zzxxzzxxzx.zxlauncher.ui.motion.expressivePressScale
 import com.zzxxzzxxzx.zxlauncher.ui.motion.rememberAnimatorDurationScale
 import com.zzxxzzxxzx.zxlauncher.ui.motion.rememberExpressiveMotionEnabled
@@ -157,6 +170,7 @@ class RamBoosterActivity : ComponentActivity() {
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun RamBoosterPopup(
     onDismiss: () -> Unit,
@@ -270,11 +284,12 @@ private fun RamBoosterPopup(
                     interactionSource = remember { MutableInteractionSource() },
                     onClick = {},
                 ),
-            shape = RoundedCornerShape(24.dp),
+            shape = RoundedCornerShape(28.dp),
             colors = CardDefaults.cardColors(
                 containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
             ),
         ) {
+            val refreshSpin = remember { Animatable(0f) }
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -287,8 +302,14 @@ private fun RamBoosterPopup(
                 ) {
                     Box(
                         modifier = Modifier
-                            .size(44.dp)
-                            .clip(CircleShape)
+                            .size(46.dp)
+                            .expressiveBreathe(
+                                minScale = if (isBoosting) 0.92f else 0.97f,
+                                maxScale = if (isBoosting) 1.09f else 1.04f,
+                                durationMs = if (isBoosting) 650 else 2400,
+                                enabled = expressiveEnabled,
+                            )
+                            .clip(RoundedCornerShape(16.dp))
                             .background(MaterialTheme.colorScheme.primaryContainer),
                         contentAlignment = Alignment.Center,
                     ) {
@@ -303,8 +324,7 @@ private fun RamBoosterPopup(
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = stringResource(R.string.zx_booster_title),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold,
+                            style = MaterialTheme.typography.titleMediumEmphasized,
                             color = MaterialTheme.colorScheme.onSurface,
                         )
                         Text(
@@ -315,8 +335,19 @@ private fun RamBoosterPopup(
                     }
                     FilledTonalIconButton(
                         enabled = !isBoosting,
+                        shapes = IconButtonDefaults.shapes(),
                         onClick = {
+                            ZXHaptics.clockTick(view)
                             coroutineScope.launch {
+                                if (expressiveEnabled && durationScale > 0f) {
+                                    launch {
+                                        refreshSpin.snapTo(0f)
+                                        refreshSpin.animateTo(
+                                            targetValue = 360f,
+                                            animationSpec = ZXMotionSpecs.defaultSpatial(durationScale = durationScale),
+                                        )
+                                    }
+                                }
                                 snapshot = withContext(Dispatchers.IO) {
                                     runCatching { SystemHealthMonitor.captureSnapshot(context) }
                                         .getOrDefault(snapshot)
@@ -327,10 +358,14 @@ private fun RamBoosterPopup(
                         Icon(
                             imageVector = Icons.Rounded.Refresh,
                             contentDescription = null,
+                            modifier = Modifier.graphicsLayer { rotationZ = refreshSpin.value },
                         )
                     }
                     Spacer(modifier = Modifier.width(6.dp))
-                    FilledTonalIconButton(onClick = { dismissAnimated() }) {
+                    FilledTonalIconButton(
+                        shapes = IconButtonDefaults.shapes(),
+                        onClick = { dismissAnimated() },
+                    ) {
                         Icon(
                             imageVector = Icons.Rounded.Close,
                             contentDescription = stringResource(android.R.string.cancel),
@@ -351,6 +386,7 @@ private fun RamBoosterPopup(
                         SystemHealthMonitor.formatBytesGb(snapshot.availRamBytes),
                     ),
                     progress = animatedRam,
+                    modifier = Modifier.expressiveEntrance(index = 1, slideDistanceDp = 12.dp),
                 )
 
                 MetricProgressCard(
@@ -363,12 +399,15 @@ private fun RamBoosterPopup(
                     ),
                     subText = null,
                     progress = animatedStorage,
+                    modifier = Modifier.expressiveEntrance(index = 2, slideDistanceDp = 12.dp),
                 )
 
                 Surface(
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(20.dp),
                     color = MaterialTheme.colorScheme.surfaceContainer,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .expressiveEntrance(index = 3, slideDistanceDp = 12.dp),
                 ) {
                     Row(
                         modifier = Modifier
@@ -391,42 +430,63 @@ private fun RamBoosterPopup(
                                 style = MaterialTheme.typography.titleSmall,
                             )
                         }
-                        Text(
+                        ExpressiveRollingValue(
                             text = stringResource(
                                 R.string.zx_booster_battery_value,
                                 String.format("%.1f", snapshot.batteryTempCelsius),
                                 snapshot.batteryLevelPercent,
                             ),
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.Medium,
-                            color = MaterialTheme.colorScheme.onSurface,
-                        )
+                        ) { batteryText ->
+                            Text(
+                                text = batteryText,
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.Medium,
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                        }
                     }
                 }
 
-                lastBoostResult?.let { result ->
-                    Surface(
-                        shape = RoundedCornerShape(16.dp),
-                        color = MaterialTheme.colorScheme.secondaryContainer,
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Text(
-                            text = if (result.freedBytes > 0L) {
-                                stringResource(
-                                    R.string.zx_booster_result_freed,
-                                    SystemHealthMonitor.formatBytesMb(result.freedBytes),
-                                    result.clearedProcessCount,
-                                )
-                            } else {
-                                stringResource(
-                                    R.string.zx_booster_result_optimized,
-                                    result.clearedProcessCount,
-                                )
-                            },
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSecondaryContainer,
-                            modifier = Modifier.padding(14.dp),
-                        )
+                AnimatedVisibility(
+                    visible = lastBoostResult != null,
+                    enter = expandVertically(
+                        animationSpec = ZXMotionSpecs.defaultSpatialSpec(expressiveEnabled, durationScale),
+                    ) + scaleIn(
+                        initialScale = 0.92f,
+                        animationSpec = ZXMotionSpecs.expressivePopSpec(expressiveEnabled, durationScale),
+                    ) + fadeIn(
+                        animationSpec = ZXMotionSpecs.fastEffectsSpec(expressiveEnabled, durationScale),
+                    ),
+                    exit = shrinkVertically(
+                        animationSpec = ZXMotionSpecs.fastSpatialSpec(expressiveEnabled, durationScale),
+                    ) + fadeOut(
+                        animationSpec = ZXMotionSpecs.fastEffectsSpec(expressiveEnabled, durationScale),
+                    ),
+                ) {
+                    lastBoostResult?.let { result ->
+                        Surface(
+                            shape = RoundedCornerShape(20.dp),
+                            color = MaterialTheme.colorScheme.secondaryContainer,
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Text(
+                                text = if (result.freedBytes > 0L) {
+                                    stringResource(
+                                        R.string.zx_booster_result_freed,
+                                        SystemHealthMonitor.formatBytesMb(result.freedBytes),
+                                        result.clearedProcessCount,
+                                    )
+                                } else {
+                                    stringResource(
+                                        R.string.zx_booster_result_optimized,
+                                        result.clearedProcessCount,
+                                    )
+                                },
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                modifier = Modifier.padding(14.dp),
+                            )
+                        }
                     }
                 }
 
@@ -448,6 +508,7 @@ private fun RamBoosterPopup(
                     },
                     enabled = !isBoosting,
                     interactionSource = boostInteractionSource,
+                    shapes = ButtonDefaults.shapes(),
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(52.dp)
@@ -455,28 +516,40 @@ private fun RamBoosterPopup(
                             interactionSource = boostInteractionSource,
                             enabled = expressiveEnabled,
                         ),
-                    shape = CircleShape,
                 ) {
-                    if (isBoosting) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(20.dp),
-                            strokeWidth = 2.dp,
-                            color = MaterialTheme.colorScheme.onPrimary,
-                        )
-                        Spacer(modifier = Modifier.width(10.dp))
-                        Text(stringResource(R.string.zx_booster_boosting))
-                    } else {
-                        Icon(
-                            imageVector = Icons.Rounded.Bolt,
-                            contentDescription = null,
-                            modifier = Modifier
-                                .padding(end = 8.dp)
-                                .size(20.dp),
-                        )
-                        Text(
-                            text = stringResource(R.string.zx_booster_action_button),
-                            fontWeight = FontWeight.SemiBold,
-                        )
+                    AnimatedContent(
+                        targetState = isBoosting,
+                        transitionSpec = {
+                            ZXMotionSpecs.expressiveScaleFadeTransform(
+                                enabled = expressiveEnabled,
+                                durationScale = durationScale,
+                            )
+                        },
+                        label = "boost_btn_content",
+                    ) { boosting ->
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            if (boosting) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(20.dp),
+                                    strokeWidth = 2.dp,
+                                    color = MaterialTheme.colorScheme.onPrimary,
+                                )
+                                Spacer(modifier = Modifier.width(10.dp))
+                                Text(stringResource(R.string.zx_booster_boosting))
+                            } else {
+                                Icon(
+                                    imageVector = Icons.Rounded.Bolt,
+                                    contentDescription = null,
+                                    modifier = Modifier
+                                        .padding(end = 8.dp)
+                                        .size(20.dp),
+                                )
+                                Text(
+                                    text = stringResource(R.string.zx_booster_action_button),
+                                    fontWeight = FontWeight.SemiBold,
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -491,11 +564,12 @@ private fun MetricProgressCard(
     valueText: String,
     subText: String?,
     progress: Float,
+    modifier: Modifier = Modifier,
 ) {
     Surface(
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(22.dp),
         color = MaterialTheme.colorScheme.surfaceContainer,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = modifier.fillMaxWidth(),
     ) {
         Column(
             modifier = Modifier
@@ -523,11 +597,13 @@ private fun MetricProgressCard(
                         style = MaterialTheme.typography.titleSmall,
                     )
                 }
-                Text(
-                    text = valueText,
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
+                ExpressiveRollingValue(text = valueText) { v ->
+                    Text(
+                        text = v,
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                }
             }
             LinearProgressIndicator(
                 progress = { progress },

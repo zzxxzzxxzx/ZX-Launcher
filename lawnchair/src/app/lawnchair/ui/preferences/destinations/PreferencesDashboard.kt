@@ -23,15 +23,19 @@ import android.content.Intent
 import android.content.pm.LauncherApps
 import android.os.Process
 import android.provider.Settings
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -41,7 +45,6 @@ import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Science
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.TipsAndUpdates
-import androidx.compose.ui.Alignment
 import androidx.compose.material3.DropdownMenuGroup
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -50,31 +53,29 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.ripple
 import androidx.compose.material3.surfaceColorAtElevation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.core.content.getSystemService
-import app.lawnchair.LawnchairApp
 import app.lawnchair.LawnchairLauncher
-import app.lawnchair.preferences.getAdapter
 import app.lawnchair.preferences.observeAsState
 import app.lawnchair.preferences.preferenceManager
-import app.lawnchair.preferences2.preferenceManager2
 import app.lawnchair.ui.OverflowMenuGrouped
 import app.lawnchair.ui.preferences.LocalIsExpandedScreen
 import app.lawnchair.ui.preferences.LocalNavController
-import app.lawnchair.ui.preferences.components.controls.PreferenceCategory
 import app.lawnchair.ui.preferences.components.controls.WarningPreference
 import app.lawnchair.ui.preferences.components.layout.ClickableIcon
-import app.lawnchair.ui.preferences.components.layout.PreferenceGroup
-import app.lawnchair.ui.preferences.components.layout.PreferenceLayout
 import app.lawnchair.ui.preferences.components.layout.PreferenceTemplate
 import app.lawnchair.ui.preferences.components.layout.ProvideDescriptionTextStyle
 import app.lawnchair.ui.preferences.data.liveinfo.SyncLiveInformation
@@ -102,7 +103,12 @@ import com.zzxxzzxxzx.zxlauncher.ui.m3.M3GroupDivider
 import com.zzxxzzxxzx.zxlauncher.ui.m3.M3PreferenceGroup
 import com.zzxxzzxxzx.zxlauncher.ui.m3.M3PreferenceItem
 import com.zzxxzzxxzx.zxlauncher.ui.m3.M3SettingsColumnScreen
+import com.zzxxzzxxzx.zxlauncher.ui.m3.M3SettingsTokens
 import com.zzxxzzxxzx.zxlauncher.ui.m3.M3TonalIconContainer
+import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXHaptics
+import com.zzxxzzxxzx.zxlauncher.ui.motion.expressiveEntrance
+import com.zzxxzzxxzx.zxlauncher.ui.motion.expressivePressMorph
+import com.zzxxzzxxzx.zxlauncher.ui.motion.expressivePressScale
 
 @Composable
 fun PreferencesDashboard(
@@ -111,12 +117,12 @@ fun PreferencesDashboard(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
+    val view = LocalView.current
     val navController = LocalNavController.current
     SyncLiveInformation()
     val prefs = preferenceManager()
-    val prefs2 = preferenceManager2()
 
-    val aboutDescrption = if (prefs.hideVersionInfo.get()) {
+    val aboutDescription = if (prefs.hideVersionInfo.get()) {
         prefs.pseudonymVersion.get()
     } else {
         "${context.getString(R.string.derived_app_name)} ${BuildConfig.MAJOR_VERSION}"
@@ -127,7 +133,7 @@ fun PreferencesDashboard(
         modifier = modifier,
         backArrowVisible = false,
         useLargeTopAppBar = true,
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
         actions = { PreferencesOverflowMenu(currentRoute = currentRoute, onNavigate = onNavigate) },
     ) {
         if (BuildConfig.APPLICATION_ID.contains("nightly") || BuildConfig.DEBUG) {
@@ -138,12 +144,26 @@ fun PreferencesDashboard(
             PreferencesSetDefaultLauncherWarning()
         }
 
+        val searchInteraction = remember { MutableInteractionSource() }
+        val searchBorder = highContrastBorderStroke()
+            ?: BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.30f))
+
         Surface(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(56.dp)
-                .clip(CircleShape)
-                .clickable(role = Role.Button) {
+                .expressiveEntrance(index = 0)
+                .expressivePressMorph(
+                    interactionSource = searchInteraction,
+                    restingRadius = 28.dp,
+                    pressedRadius = 18.dp,
+                )
+                .clickable(
+                    interactionSource = searchInteraction,
+                    indication = ripple(),
+                    role = Role.Button,
+                ) {
+                    ZXHaptics.contextClick(view)
                     runCatching {
                         navController.navigate(SettingsSearch) {
                             launchSingleTop = true
@@ -152,20 +172,29 @@ fun PreferencesDashboard(
                 },
             shape = CircleShape,
             color = MaterialTheme.colorScheme.surfaceContainerHigh,
-            border = highContrastBorderStroke(),
+            border = searchBorder,
         ) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 18.dp),
+                    .padding(horizontal = 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Icon(
-                    imageVector = Icons.Rounded.Search,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                Box(
+                    modifier = Modifier
+                        .size(34.dp)
+                        .clip(CircleShape)
+                        .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.72f)),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Search,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                        modifier = Modifier.size(19.dp),
+                    )
+                }
                 Text(
                     text = stringResource(R.string.settings_search_placeholder),
                     style = MaterialTheme.typography.bodyLarge,
@@ -186,7 +215,9 @@ fun PreferencesDashboard(
         } else {
             null
         }
-        M3PreferenceGroup {
+
+        // Cluster 1: Visual Personalization
+        M3PreferenceGroup(entranceIndex = 1) {
             // 1. Home Screen
             M3PreferenceItem(
                 title = stringResource(R.string.home_screen_label),
@@ -198,7 +229,7 @@ fun PreferencesDashboard(
             )
 
             // 2. App Drawer
-            M3GroupDivider(insetStart = 72.dp)
+            M3GroupDivider()
             M3PreferenceItem(
                 title = stringResource(R.string.app_drawer_label),
                 summary = stringResource(R.string.app_drawer_description),
@@ -209,7 +240,7 @@ fun PreferencesDashboard(
             )
 
             // 3. Appearance & Effects
-            M3GroupDivider(insetStart = 72.dp)
+            M3GroupDivider()
             M3PreferenceItem(
                 title = stringResource(R.string.general_label),
                 summary = stringResource(R.string.general_description),
@@ -218,9 +249,11 @@ fun PreferencesDashboard(
                 trailingContent = trailingChevron,
                 onClick = { onNavigate(General) },
             )
+        }
 
+        // Cluster 2: Privacy, Tools & Gestures
+        M3PreferenceGroup(entranceIndex = 2) {
             // 4. Privacy & Security
-            M3GroupDivider(insetStart = 72.dp)
             M3PreferenceItem(
                 title = stringResource(R.string.privacy_security_label),
                 summary = stringResource(R.string.privacy_security_description),
@@ -231,7 +264,7 @@ fun PreferencesDashboard(
             )
 
             // 5. Tools & Digital Wellbeing
-            M3GroupDivider(insetStart = 72.dp)
+            M3GroupDivider()
             M3PreferenceItem(
                 title = stringResource(id = R.string.zx_tools_label),
                 summary = stringResource(R.string.zx_tools_description),
@@ -242,7 +275,7 @@ fun PreferencesDashboard(
             )
 
             // 6. Gestures & Actions
-            M3GroupDivider(insetStart = 72.dp)
+            M3GroupDivider()
             M3PreferenceItem(
                 title = stringResource(id = R.string.gestures_label),
                 summary = stringResource(R.string.gestures_description),
@@ -251,9 +284,11 @@ fun PreferencesDashboard(
                 trailingContent = trailingChevron,
                 onClick = { onNavigate(Gestures) },
             )
+        }
 
+        // Cluster 3: System & About
+        M3PreferenceGroup(entranceIndex = 3) {
             // 7. Backup & Restore
-            M3GroupDivider(insetStart = 72.dp)
             M3PreferenceItem(
                 title = stringResource(R.string.backup_and_restore_label),
                 summary = stringResource(R.string.backup_and_restore_description),
@@ -264,10 +299,10 @@ fun PreferencesDashboard(
             )
 
             // 8. About
-            M3GroupDivider(insetStart = 72.dp)
+            M3GroupDivider()
             M3PreferenceItem(
                 title = stringResource(R.string.about_label),
-                summary = aboutDescrption,
+                summary = aboutDescription,
                 iconRes = R.drawable.ic_about,
                 selected = currentRoute is About,
                 trailingContent = trailingChevron,
@@ -391,14 +426,19 @@ fun PreferencesSetDefaultLauncherWarning(
 ) {
     val context = LocalContext.current
     val mMSDLPlayerWrapper = MSDLPlayerWrapper.INSTANCE.get(context)
+    val interactionSource = remember { MutableInteractionSource() }
     Surface(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
+        modifier = modifier
+            .fillMaxWidth()
+            .expressiveEntrance(index = 0)
+            .expressivePressScale(interactionSource = interactionSource),
+        shape = RoundedCornerShape(M3SettingsTokens.CardCornerRadius),
         color = MaterialTheme.colorScheme.secondaryContainer,
         border = highContrastBorderStroke(),
     ) {
         PreferenceTemplate(
             modifier = Modifier,
+            interactionSource = interactionSource,
             colors = ListItemDefaults.segmentedColors(
                 containerColor = MaterialTheme.colorScheme.secondaryContainer,
                 disabledContainerColor = MaterialTheme.colorScheme.secondaryContainer,

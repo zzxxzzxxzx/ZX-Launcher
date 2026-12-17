@@ -16,6 +16,18 @@
 
 package app.lawnchair.ui.preferences.components.controls
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.shrinkHorizontally
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsDraggedAsState
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -40,6 +52,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -57,6 +70,11 @@ import com.android.launcher3.R
 import com.android.launcher3.Utilities
 import com.android.launcher3.util.MSDLPlayerWrapper
 import com.google.android.msdl.data.model.MSDLToken
+import com.zzxxzzxxzx.zxlauncher.ui.motion.ExpressiveRollingValue
+import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXMotionSpecs
+import com.zzxxzzxxzx.zxlauncher.ui.motion.expressivePressScale
+import com.zzxxzzxxzx.zxlauncher.ui.motion.rememberAnimatorDurationScale
+import com.zzxxzzxxzx.zxlauncher.ui.motion.rememberExpressiveMotionEnabled
 import kotlin.math.roundToInt
 
 private enum class SliderThreshold {
@@ -145,6 +163,13 @@ private fun SliderPreference(
     var sliderValue by remember { mutableFloatStateOf(value) }
     var thresholdReached by remember { mutableStateOf<SliderThreshold?>(null) }
     val mMSDLPlayerWrapper = MSDLPlayerWrapper.INSTANCE.get(LocalContext.current)
+    val expressiveEnabled = rememberExpressiveMotionEnabled()
+    val durationScale = rememberAnimatorDurationScale()
+    val sliderInteractionSource = remember { MutableInteractionSource() }
+    val isDragged by sliderInteractionSource.collectIsDraggedAsState()
+    val isPressed by sliderInteractionSource.collectIsPressedAsState()
+    val isActive = isDragged || isPressed
+
     val getAppropriateHaptic = if (step == 0f) {
         MSDLToken.DRAG_INDICATOR_CONTINUOUS
     } else {
@@ -156,6 +181,30 @@ private fun SliderPreference(
         thresholdReached = null
         onDispose { }
     }
+
+    val badgeScaleState = animateFloatAsState(
+        targetValue = if (isActive && expressiveEnabled) 1.09f else 1f,
+        animationSpec = ZXMotionSpecs.expressivePopSpec(expressiveEnabled, durationScale),
+        label = "slider_pref_badge_scale",
+    )
+    val badgeBg by animateColorAsState(
+        targetValue = if (isActive) {
+            MaterialTheme.colorScheme.primaryContainer
+        } else {
+            MaterialTheme.colorScheme.surfaceContainerHighest
+        },
+        animationSpec = ZXMotionSpecs.fastEffectsSpec(expressiveEnabled, durationScale),
+        label = "slider_pref_badge_bg",
+    )
+    val badgeFg by animateColorAsState(
+        targetValue = if (isActive) {
+            MaterialTheme.colorScheme.onPrimaryContainer
+        } else {
+            MaterialTheme.colorScheme.primary
+        },
+        animationSpec = ZXMotionSpecs.fastEffectsSpec(expressiveEnabled, durationScale),
+        label = "slider_pref_badge_fg",
+    )
 
     PreferenceTemplate(
         title = {
@@ -181,18 +230,49 @@ private fun SliderPreference(
                     val base = snappedValue.roundToInt().toString()
                     if (showUnit.isNotBlank()) "$base $showUnit" else base
                 }
+                val showReset = defaultValue != null &&
+                    kotlin.math.abs(snappedValue - defaultValue) > 0.001f &&
+                    enabled
+
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    if (defaultValue != null && kotlin.math.abs(snappedValue - defaultValue) > 0.001f && enabled) {
+                    AnimatedVisibility(
+                        visible = showReset,
+                        enter = scaleIn(
+                            initialScale = 0.6f,
+                            animationSpec = ZXMotionSpecs.expressivePopSpec(expressiveEnabled, durationScale),
+                        ) + fadeIn(
+                            animationSpec = ZXMotionSpecs.fastEffectsSpec(expressiveEnabled, durationScale),
+                        ) + expandHorizontally(
+                            animationSpec = ZXMotionSpecs.fastSpatialSpec(expressiveEnabled, durationScale),
+                        ),
+                        exit = scaleOut(
+                            targetScale = 0.6f,
+                            animationSpec = ZXMotionSpecs.fastEffectsSpec(expressiveEnabled, durationScale),
+                        ) + fadeOut(
+                            animationSpec = ZXMotionSpecs.fastEffectsSpec(expressiveEnabled, durationScale),
+                        ) + shrinkHorizontally(
+                            animationSpec = ZXMotionSpecs.fastSpatialSpec(expressiveEnabled, durationScale),
+                        ),
+                    ) {
+                        val resetInteraction = remember { MutableInteractionSource() }
                         IconButton(
                             onClick = {
-                                mMSDLPlayerWrapper.playToken(MSDLToken.TAP_LOW_EMPHASIS)
-                                sliderValue = defaultValue
-                                onValueChangeFinished(defaultValue)
+                                if (defaultValue != null) {
+                                    mMSDLPlayerWrapper.playToken(MSDLToken.TAP_LOW_EMPHASIS)
+                                    sliderValue = defaultValue
+                                    onValueChangeFinished(defaultValue)
+                                }
                             },
-                            modifier = Modifier.size(32.dp),
+                            interactionSource = resetInteraction,
+                            modifier = Modifier
+                                .size(32.dp)
+                                .expressivePressScale(
+                                    interactionSource = resetInteraction,
+                                    pressedScale = ZXMotionSpecs.PRESS_SCALE_ICON,
+                                ),
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.RestartAlt,
@@ -204,15 +284,24 @@ private fun SliderPreference(
                     }
                     Surface(
                         shape = CircleShape,
-                        color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                        color = badgeBg,
+                        modifier = Modifier.graphicsLayer {
+                            val s = badgeScaleState.value
+                            scaleX = s
+                            scaleY = s
+                        },
                     ) {
-                        Text(
+                        ExpressiveRollingValue(
                             text = formattedValue,
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.Medium,
-                            color = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                        )
+                        ) { valueLabel ->
+                            Text(
+                                text = valueLabel,
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.Medium,
+                                color = badgeFg,
+                            )
+                        }
                     }
                 }
             }
@@ -220,6 +309,7 @@ private fun SliderPreference(
         modifier = modifier,
         icon = icon,
         defaultIcon = Icons.Rounded.Tune,
+        emphasizedIcon = isActive,
         description = {
             Slider(
                 value = sliderValue,
@@ -259,6 +349,7 @@ private fun SliderPreference(
                 onValueChangeFinished = { onValueChangeFinished(sliderValue) },
                 valueRange = valueRange,
                 steps = getSteps(valueRange, step),
+                interactionSource = sliderInteractionSource,
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = 4.dp),

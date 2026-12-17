@@ -1,10 +1,15 @@
 package com.zzxxzzxxzx.zxlauncher.tools.wellbeing
 
 import android.graphics.drawable.Drawable
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,7 +32,8 @@ import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ContainedLoadingIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -36,6 +42,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -63,11 +70,19 @@ import app.lawnchair.ui.preferences.components.layout.PreferenceLazyColumn
 import app.lawnchair.ui.preferences.components.layout.PreferenceScaffold
 import com.android.launcher3.R
 import com.zzxxzzxxzx.zxlauncher.ui.cache.rememberCachedAppIcon
+import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXHaptics
+import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXMotionSpecs
+import com.zzxxzzxxzx.zxlauncher.ui.motion.expressiveEntrance
+import com.zzxxzzxxzx.zxlauncher.ui.motion.expressivePressScale
+import com.zzxxzzxxzx.zxlauncher.ui.motion.rememberAnimatorDurationScale
+import com.zzxxzzxxzx.zxlauncher.ui.motion.rememberExpressiveMotionEnabled
+import androidx.compose.ui.platform.LocalView
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun WeeklyUsageReportScreen(
     modifier: Modifier = Modifier,
@@ -132,10 +147,10 @@ fun WeeklyUsageReportScreen(
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(vertical = 48.dp),
+                            .padding(vertical = 56.dp),
                         contentAlignment = Alignment.Center,
                     ) {
-                        CircularProgressIndicator()
+                        ContainedLoadingIndicator(modifier = Modifier.size(72.dp))
                     }
                 }
             } else {
@@ -156,7 +171,20 @@ fun WeeklyUsageReportScreen(
 
                 if (selectedDay != null) {
                     item(key = "selected_day_detail") {
-                        SelectedDayDetailCard(day = selectedDay)
+                        val expressiveEnabled = rememberExpressiveMotionEnabled()
+                        val durationScale = rememberAnimatorDurationScale()
+                        AnimatedContent(
+                            targetState = selectedDay,
+                            transitionSpec = {
+                                ZXMotionSpecs.expressiveScaleFadeTransform(
+                                    enabled = expressiveEnabled,
+                                    durationScale = durationScale,
+                                )
+                            },
+                            label = "usage_selected_day_detail",
+                        ) { day ->
+                            SelectedDayDetailCard(day = day)
+                        }
                     }
                 }
 
@@ -204,7 +232,9 @@ private fun WeeklySummaryKpiRow(
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         KpiCard(
-            modifier = Modifier.weight(1f),
+            modifier = Modifier
+                .weight(1f)
+                .expressiveEntrance(index = 0),
             icon = Icons.Rounded.AccessTime,
             label = stringResource(R.string.zx_usage_insights_weekly_total),
             value = formatDurationShort(report.totalWeekScreenTimeMs),
@@ -212,7 +242,9 @@ private fun WeeklySummaryKpiRow(
             contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
         )
         KpiCard(
-            modifier = Modifier.weight(1f),
+            modifier = Modifier
+                .weight(1f)
+                .expressiveEntrance(index = 1),
             icon = Icons.Rounded.BarChart,
             label = stringResource(R.string.zx_usage_insights_daily_avg),
             value = formatDurationShort(report.averageDailyScreenTimeMs),
@@ -220,7 +252,9 @@ private fun WeeklySummaryKpiRow(
             contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
         )
         KpiCard(
-            modifier = Modifier.weight(1f),
+            modifier = Modifier
+                .weight(1f)
+                .expressiveEntrance(index = 2),
             icon = Icons.Rounded.LockOpen,
             label = stringResource(R.string.zx_usage_insights_total_unlocks),
             value = report.totalWeekUnlocks.toString(),
@@ -279,19 +313,36 @@ private fun WeeklyBarChartCard(
     selectedIndex: Int,
     onSelectDay: (Int) -> Unit,
 ) {
+    val view = LocalView.current
+    val expressiveEnabled = rememberExpressiveMotionEnabled()
+    val durationScale = rememberAnimatorDurationScale()
     val maxMs = (days.maxOfOrNull { it.totalScreenTimeMs } ?: 0L).coerceAtLeast(60_000L)
     val primaryColor = MaterialTheme.colorScheme.primary
     val inactiveBarColor = MaterialTheme.colorScheme.primaryContainer
     val gridLineColor = MaterialTheme.colorScheme.outlineVariant
 
+    val chartGrowth = remember { Animatable(if (expressiveEnabled) 0f else 1f) }
+    LaunchedEffect(days, expressiveEnabled) {
+        if (expressiveEnabled && durationScale > 0f) {
+            chartGrowth.snapTo(0f)
+            chartGrowth.animateTo(
+                targetValue = 1f,
+                animationSpec = ZXMotionSpecs.slowSpatial(durationScale = durationScale),
+            )
+        } else {
+            chartGrowth.snapTo(1f)
+        }
+    }
+
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 6.dp),
+            .padding(horizontal = 16.dp, vertical = 6.dp)
+            .expressiveEntrance(index = 1),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         ),
-        shape = RoundedCornerShape(20.dp),
+        shape = RoundedCornerShape(28.dp),
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -340,15 +391,18 @@ private fun WeeklyBarChartCard(
 
                 days.forEachIndexed { index, day ->
                     val ratio = (day.totalScreenTimeMs.toFloat() / maxMs.toFloat()).coerceIn(0f, 1f)
-                    val barHeight = (chartHeight * ratio).coerceAtLeast(6.dp.toPx())
-                    val left = slotWidth * index + (slotWidth - barWidth) / 2f
+                    val growth = chartGrowth.value.coerceAtLeast(0f)
+                    val isSelected = index == selectedIndex
+                    val effectiveBarWidth = if (isSelected) barWidth * 1.12f else barWidth
+                    val barHeight = (chartHeight * ratio * growth).coerceAtLeast(6.dp.toPx())
+                    val left = slotWidth * index + (slotWidth - effectiveBarWidth) / 2f
                     val top = chartHeight - barHeight
-                    val color = if (index == selectedIndex) primaryColor else inactiveBarColor
+                    val color = if (isSelected) primaryColor else inactiveBarColor
 
                     drawRoundRect(
                         color = color,
                         topLeft = Offset(left, top),
-                        size = Size(barWidth, barHeight),
+                        size = Size(effectiveBarWidth, barHeight),
                         cornerRadius = CornerRadius(cornerPx, cornerPx),
                     )
                 }
@@ -361,18 +415,32 @@ private fun WeeklyBarChartCard(
             ) {
                 days.forEachIndexed { index, day ->
                     val isSelected = index == selectedIndex
+                    val dayInteraction = remember { MutableInteractionSource() }
+                    val pillBg by animateColorAsState(
+                        targetValue = if (isSelected) {
+                            MaterialTheme.colorScheme.primaryContainer
+                        } else {
+                            MaterialTheme.colorScheme.surfaceContainerLow
+                        },
+                        animationSpec = ZXMotionSpecs.fastEffectsSpec(expressiveEnabled, durationScale),
+                        label = "day_pill_bg_$index",
+                    )
                     Box(
                         modifier = Modifier
                             .weight(1f)
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(
-                                if (isSelected) {
-                                    MaterialTheme.colorScheme.primaryContainer
-                                } else {
-                                    MaterialTheme.colorScheme.surfaceContainerLow
-                                },
+                            .expressivePressScale(
+                                interactionSource = dayInteraction,
+                                pressedScale = ZXMotionSpecs.PRESS_SCALE_TILE,
                             )
-                            .clickable { onSelectDay(index) }
+                            .clip(CircleShape)
+                            .background(pillBg)
+                            .clickable(
+                                interactionSource = dayInteraction,
+                                indication = null,
+                            ) {
+                                ZXHaptics.clockTick(view)
+                                onSelectDay(index)
+                            }
                             .padding(vertical = 6.dp),
                         contentAlignment = Alignment.Center,
                     ) {
@@ -542,12 +610,20 @@ private fun TopWeeklyAppsCard(
                                     fontWeight = FontWeight.SemiBold,
                                 )
                             }
+                            val animatedBarProgress by animateFloatAsState(
+                                targetValue = barProgress,
+                                animationSpec = ZXMotionSpecs.defaultSpatialSpec(
+                                    enabled = rememberExpressiveMotionEnabled(),
+                                    durationScale = rememberAnimatorDurationScale(),
+                                ),
+                                label = "top_app_bar_$index",
+                            )
                             LinearProgressIndicator(
-                                progress = { barProgress },
+                                progress = { animatedBarProgress },
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(6.dp)
-                                    .clip(RoundedCornerShape(4.dp)),
+                                    .height(7.dp)
+                                    .clip(CircleShape),
                                 color = MaterialTheme.colorScheme.primary,
                                 trackColor = MaterialTheme.colorScheme.surfaceVariant,
                             )

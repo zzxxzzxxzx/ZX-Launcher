@@ -1,4 +1,3 @@
-
 /*
  * Copyright 2022, Lawnchair
  *
@@ -28,6 +27,9 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXMotionSpecs
+import com.zzxxzzxxzx.zxlauncher.ui.motion.rememberAnimatorDurationScale
+import com.zzxxzzxxzx.zxlauncher.ui.motion.rememberExpressiveMotionEnabled
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -40,7 +42,18 @@ fun PreferenceScaffold(
     bottomBar: @Composable () -> Unit = { BottomSpacer() },
     content: @Composable (PaddingValues) -> Unit,
 ) {
-    val scrollBehavior = if (isExpandedScreen) TopAppBarDefaults.pinnedScrollBehavior() else TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+    val expressiveEnabled = rememberExpressiveMotionEnabled()
+    val durationScale = rememberAnimatorDurationScale()
+    val scrollBehavior = if (isExpandedScreen) {
+        TopAppBarDefaults.pinnedScrollBehavior()
+    } else {
+        TopAppBarDefaults.exitUntilCollapsedScrollBehavior(
+            snapAnimationSpec = ZXMotionSpecs.defaultSpatialSpec(
+                enabled = expressiveEnabled,
+                durationScale = durationScale,
+            ),
+        )
+    }
     Scaffold(
         modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,

@@ -16,25 +16,36 @@
 
 package app.lawnchair.ui.preferences.components.layout
 
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zzxxzzxxzx.zxlauncher.ui.accessibility.highContrastBorderStroke
 import com.zzxxzzxxzx.zxlauncher.ui.m3.M3SettingsTokens
+import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXMotionSpecs
+import com.zzxxzzxxzx.zxlauncher.ui.motion.expressiveEntrance
+import com.zzxxzzxxzx.zxlauncher.ui.motion.rememberAnimatorDurationScale
+import com.zzxxzzxxzx.zxlauncher.ui.motion.rememberExpressiveMotionEnabled
 
 @Composable
 fun PreferenceGroup(
@@ -45,18 +56,28 @@ fun PreferenceGroup(
     itemSpacing: Dp = 0.dp,
     content: @Composable () -> Unit,
 ) {
+    val expressiveEnabled = rememberExpressiveMotionEnabled()
+    val durationScale = rememberAnimatorDurationScale()
     val border = highContrastBorderStroke()
         ?: BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
 
     Column(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .expressiveEntrance(index = 0),
     ) {
         PreferenceGroupHeading(heading)
 
         Surface(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = M3SettingsTokens.ScreenHorizontalPadding),
+                .padding(horizontal = M3SettingsTokens.ScreenHorizontalPadding)
+                .animateContentSize(
+                    animationSpec = ZXMotionSpecs.defaultSpatialSpec(
+                        enabled = expressiveEnabled,
+                        durationScale = durationScale,
+                    ),
+                ),
             shape = RoundedCornerShape(M3SettingsTokens.CardCornerRadius),
             color = MaterialTheme.colorScheme.surfaceContainerLow,
             border = border,
@@ -84,17 +105,14 @@ fun PreferenceGroup(
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun PreferenceGroupHeading(
     heading: String?,
     modifier: Modifier = Modifier,
 ) {
     if (!heading.isNullOrBlank()) {
-        Text(
-            text = heading,
-            style = MaterialTheme.typography.titleSmall,
-            fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.primary,
+        Row(
             modifier = modifier
                 .fillMaxWidth()
                 .padding(
@@ -103,7 +121,21 @@ fun PreferenceGroupHeading(
                     bottom = M3SettingsTokens.CategoryHeaderBottomSpacing,
                 )
                 .semantics { this.heading() },
-        )
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(6.dp)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.primary),
+            )
+            Text(
+                text = heading,
+                style = MaterialTheme.typography.titleSmallEmphasized,
+                color = MaterialTheme.colorScheme.primary,
+            )
+        }
     }
 }
 

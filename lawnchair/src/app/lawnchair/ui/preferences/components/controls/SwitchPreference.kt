@@ -16,7 +16,14 @@
 
 package app.lawnchair.ui.preferences.components.controls
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -45,6 +52,9 @@ import app.lawnchair.ui.util.preview.PreferenceGroupPreviewContainer
 import app.lawnchair.ui.util.preview.PreviewLawnchair
 import com.android.launcher3.util.MSDLPlayerWrapper
 import com.google.android.msdl.data.model.MSDLToken
+import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXMotionSpecs
+import com.zzxxzzxxzx.zxlauncher.ui.motion.rememberAnimatorDurationScale
+import com.zzxxzzxxzx.zxlauncher.ui.motion.rememberExpressiveMotionEnabled
 
 @Composable
 fun SwitchPreference(
@@ -70,7 +80,8 @@ fun SwitchPreference(
 }
 
 /**
- * A Preference that provides a two-state toggleable option.
+ * A Material 3 Expressive Preference that provides a two-state toggleable option
+ * with animated thumb icon pop and reactive leading tonal icon emphasis.
  */
 @Composable
 fun SwitchPreference(
@@ -85,6 +96,8 @@ fun SwitchPreference(
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val mMSDLPlayerWrapper = MSDLPlayerWrapper.INSTANCE.get(LocalContext.current)
+    val expressiveEnabled = rememberExpressiveMotionEnabled()
+    val durationScale = rememberAnimatorDurationScale()
 
     val wrappedOnCheckedChange: (Boolean) -> Unit = { newValue ->
         mMSDLPlayerWrapper.playToken(if (newValue) MSDLToken.SWITCH_ON else MSDLToken.SWITCH_OFF)
@@ -98,6 +111,7 @@ fun SwitchPreference(
         description = description?.let { { Text(text = it) } },
         icon = icon,
         defaultIcon = Icons.Rounded.ToggleOn,
+        emphasizedIcon = checked,
         endWidget = {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -114,16 +128,34 @@ fun SwitchPreference(
                     onCheckedChange = wrappedOnCheckedChange,
                     enabled = enabled,
                     interactionSource = interactionSource,
-                    thumbContent = if (checked) {
-                        {
-                            Icon(
-                                imageVector = Icons.Rounded.Check,
-                                contentDescription = null,
-                                modifier = Modifier.size(SwitchDefaults.IconSize),
-                            )
+                    thumbContent = {
+                        AnimatedContent(
+                            targetState = checked,
+                            transitionSpec = {
+                                (scaleIn(
+                                    initialScale = 0.5f,
+                                    animationSpec = ZXMotionSpecs.expressivePopSpec(expressiveEnabled, durationScale),
+                                ) + fadeIn(
+                                    animationSpec = ZXMotionSpecs.fastEffectsSpec(expressiveEnabled, durationScale),
+                                )) togetherWith (scaleOut(
+                                    targetScale = 0.5f,
+                                    animationSpec = ZXMotionSpecs.fastEffectsSpec(expressiveEnabled, durationScale),
+                                ) + fadeOut(
+                                    animationSpec = ZXMotionSpecs.fastEffectsSpec(expressiveEnabled, durationScale),
+                                ))
+                            },
+                            label = "switch_pref_thumb",
+                        ) { isChecked ->
+                            if (isChecked) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Check,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(SwitchDefaults.IconSize),
+                                )
+                            } else {
+                                Box(modifier = Modifier.size(0.dp))
+                            }
                         }
-                    } else {
-                        null
                     },
                 )
             }

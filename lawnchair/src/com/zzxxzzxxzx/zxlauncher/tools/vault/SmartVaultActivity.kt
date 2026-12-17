@@ -95,6 +95,7 @@ import com.android.launcher3.R
 import com.zzxxzzxxzx.zxlauncher.media_notify.NotificationVaultContent
 import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXHaptics
 import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXMotionSpecs
+import com.zzxxzzxxzx.zxlauncher.ui.motion.rememberAnimatorDurationScale
 import com.zzxxzzxxzx.zxlauncher.ui.motion.rememberExpressiveMotionEnabled
 import com.zzxxzzxxzx.zxlauncher.webapps.PinShortcutResult
 import com.zzxxzzxxzx.zxlauncher.webapps.WebAppEditorDialog
@@ -161,6 +162,7 @@ private fun SmartVaultBottomSheet(
     val context = LocalContext.current
     val view = LocalView.current
     val expressiveEnabled = rememberExpressiveMotionEnabled()
+    val durationScale = rememberAnimatorDurationScale()
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val vaultData by SmartVaultRepository.data.collectAsState()
     val webApps by WebAppRepository.shortcuts.collectAsState()
@@ -177,7 +179,7 @@ private fun SmartVaultBottomSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+        shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp),
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         dragHandle = { androidx.compose.material3.BottomSheetDefaults.DragHandle() },
     ) {
@@ -274,13 +276,10 @@ private fun SmartVaultBottomSheet(
             AnimatedContent(
                 targetState = selectedTab,
                 transitionSpec = {
-                    (scaleIn(
-                        initialScale = 0.96f,
-                        animationSpec = ZXMotionSpecs.spatialSpec(expressiveEnabled),
-                    ) + fadeIn(
-                        animationSpec = ZXMotionSpecs.effectsSpec(expressiveEnabled),
-                    )) togetherWith fadeOut(
-                        animationSpec = ZXMotionSpecs.effectsSpec(expressiveEnabled),
+                    ZXMotionSpecs.expressiveTabTransform(
+                        forward = targetState >= initialState,
+                        enabled = expressiveEnabled,
+                        durationScale = durationScale,
                     )
                 },
                 label = "smart_vault_tab_content",

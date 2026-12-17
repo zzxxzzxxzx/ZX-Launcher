@@ -11,6 +11,7 @@ import android.view.View
 import android.view.ViewOutlineProvider
 import android.widget.RelativeLayout
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.foundation.background
@@ -65,6 +66,8 @@ import com.zzxxzzxxzx.zxlauncher.tabs.CustomTabLifecycleManager
 import com.zzxxzzxxzx.zxlauncher.ui.m3.M3TonalIconContainer
 import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXHaptics
 import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXMotionSpecs
+import com.zzxxzzxxzx.zxlauncher.ui.motion.expressiveBreathe
+import com.zzxxzzxxzx.zxlauncher.ui.motion.expressiveEntrance
 import com.zzxxzzxxzx.zxlauncher.ui.motion.expressivePressScale
 import com.zzxxzzxxzx.zxlauncher.ui.motion.rememberAnimatorDurationScale
 import com.zzxxzzxxzx.zxlauncher.ui.motion.rememberExpressiveMotionEnabled
@@ -923,6 +926,24 @@ private fun DrawerTabBarContent(
         label = "drawer_tab_pill_width",
     )
 
+    val pillPopScale = remember { Animatable(1f) }
+    LaunchedEffect(selectedTabId) {
+        if (expressiveEnabled && durationScale > 0f) {
+            pillPopScale.snapTo(0.88f)
+            pillPopScale.animateTo(
+                targetValue = 1f,
+                animationSpec = ZXMotionSpecs.expressivePop(durationScale = durationScale),
+            )
+        } else {
+            pillPopScale.snapTo(1f)
+        }
+        val m = chipMetrics[selectedTabId]
+        if (m != null) {
+            val targetScroll = (m.xPx - 120f).roundToInt().coerceAtLeast(0)
+            scrollState.animateScrollTo(targetScroll)
+        }
+    }
+
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -943,11 +964,14 @@ private fun DrawerTabBarContent(
                         val w = pillWidthState.value
                         val h = metrics.heightPx.toFloat()
                         if (w > 0f && h > 0f) {
-                            val corner = h / 2f
+                            val pop = pillPopScale.value
+                            val scaledH = h * (0.85f + 0.15f * pop)
+                            val topOffset = (h - scaledH) / 2f
+                            val corner = scaledH / 2f
                             drawRoundRect(
                                 color = pillColor,
-                                topLeft = Offset(pillXState.value, 0f),
-                                size = Size(w, h),
+                                topLeft = Offset(pillXState.value, topOffset),
+                                size = Size(w, scaledH),
                                 cornerRadius = CornerRadius(corner, corner),
                             )
                         }
@@ -1067,7 +1091,8 @@ private fun DrawerTabEmptyState() {
         contentAlignment = Alignment.Center,
     ) {
         Surface(
-            shape = RoundedCornerShape(24.dp),
+            modifier = Modifier.expressiveEntrance(index = 0),
+            shape = RoundedCornerShape(28.dp),
             color = MaterialTheme.colorScheme.surfaceContainerLow,
         ) {
             Column(
@@ -1080,6 +1105,8 @@ private fun DrawerTabEmptyState() {
                 M3TonalIconContainer(
                     icon = Icons.Rounded.Tab,
                     emphasized = false,
+                    size = 52.dp,
+                    modifier = Modifier.expressiveBreathe(minScale = 0.96f, maxScale = 1.05f),
                 )
                 Spacer(modifier = Modifier.height(2.dp))
                 Text(

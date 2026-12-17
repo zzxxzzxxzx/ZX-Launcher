@@ -10,7 +10,10 @@ import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.Keep
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -35,7 +38,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
@@ -45,6 +48,8 @@ import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.Fingerprint
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -88,8 +93,12 @@ import com.android.launcher3.R
 import com.zzxxzzxxzx.zxlauncher.ui.cache.rememberCachedAppIcon
 import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXHaptics
 import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXMotionSpecs
+import com.zzxxzzxxzx.zxlauncher.ui.motion.expressiveBreathe
+import com.zzxxzzxxzx.zxlauncher.ui.motion.expressiveEntrance
 import com.zzxxzzxxzx.zxlauncher.ui.motion.expressivePressScale
+import com.zzxxzzxxzx.zxlauncher.ui.motion.rememberAnimatorDurationScale
 import com.zzxxzzxxzx.zxlauncher.ui.motion.rememberExpressiveMotionEnabled
+import androidx.compose.ui.graphics.graphicsLayer
 import kotlin.math.roundToInt
 
 /**
@@ -296,9 +305,10 @@ private fun HiddenSpaceRoot(
                         .fillMaxSize()
                         .padding(innerPadding),
                 ) {
-                    items(apps, key = { it.packageName }) { app ->
+                    itemsIndexed(apps, key = { _, app -> app.packageName }) { index, app ->
                         HiddenSpaceAppTile(
                             app = app,
+                            modifier = Modifier.expressiveEntrance(index = index, staggerDelayMs = 24L),
                             onClick = {
                                 ZXHaptics.clockTick(view)
                                 val appContext = context.applicationContext
@@ -321,6 +331,7 @@ private fun HiddenSpaceRoot(
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun HiddenSpaceUnlockGate(
     showPinInput: Boolean,
@@ -334,6 +345,7 @@ private fun HiddenSpaceUnlockGate(
     modifier: Modifier = Modifier,
 ) {
     val expressiveEnabled = rememberExpressiveMotionEnabled()
+    val durationScale = rememberAnimatorDurationScale()
     val shakeOffsetPx = remember { Animatable(0f) }
 
     LaunchedEffect(shakeTrigger) {
@@ -357,8 +369,9 @@ private fun HiddenSpaceUnlockGate(
         Surface(
             modifier = Modifier
                 .fillMaxWidth()
+                .expressiveEntrance(index = 0)
                 .offset { IntOffset(shakeOffsetPx.value.roundToInt(), 0) },
-            shape = RoundedCornerShape(24.dp),
+            shape = RoundedCornerShape(28.dp),
             color = MaterialTheme.colorScheme.surfaceColorAtElevation(2.dp),
         ) {
             Column(
@@ -370,23 +383,25 @@ private fun HiddenSpaceUnlockGate(
             ) {
                 Box(
                     modifier = Modifier
-                        .size(56.dp)
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.primaryContainer),
+                        .size(60.dp)
+                        .expressiveBreathe(minScale = 0.96f, maxScale = 1.05f, durationMs = 2400)
+                        .clip(RoundedCornerShape(18.dp))
+                        .background(
+                            if (pinError) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.primaryContainer,
+                        ),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Lock,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                        tint = if (pinError) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onPrimaryContainer,
                         modifier = Modifier.size(28.dp),
                     )
                 }
 
                 Text(
                     text = stringResource(R.string.zx_hidden_space_unlock_title),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
+                    style = MaterialTheme.typography.titleLargeEmphasized,
                     color = MaterialTheme.colorScheme.onSurface,
                 )
 
@@ -398,6 +413,47 @@ private fun HiddenSpaceUnlockGate(
                 )
 
                 if (showPinInput) {
+                    // Expressive spring-popping PIN dots indicator
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.padding(vertical = 4.dp),
+                    ) {
+                        val dotCount = maxOf(4, pinInput.length)
+                        repeat(dotCount) { idx ->
+                            val filled = idx < pinInput.length
+                            val dotScale by animateFloatAsState(
+                                targetValue = if (filled) 1.25f else 0.85f,
+                                animationSpec = ZXMotionSpecs.expressivePopSpec(expressiveEnabled, durationScale),
+                                label = "pin_dot_scale_$idx",
+                            )
+                            val dotColor by animateColorAsState(
+                                targetValue = when {
+                                    pinError -> MaterialTheme.colorScheme.error
+                                    filled -> MaterialTheme.colorScheme.primary
+                                    else -> MaterialTheme.colorScheme.outlineVariant
+                                },
+                                animationSpec = ZXMotionSpecs.fastEffectsSpec(expressiveEnabled, durationScale),
+                                label = "pin_dot_color_$idx",
+                            )
+                            val dotCorner by animateDpAsState(
+                                targetValue = if (filled) 5.dp else 7.dp,
+                                animationSpec = ZXMotionSpecs.expressivePopSpec(expressiveEnabled, durationScale),
+                                label = "pin_dot_corner_$idx",
+                            )
+                            Box(
+                                modifier = Modifier
+                                    .size(12.dp)
+                                    .graphicsLayer {
+                                        scaleX = dotScale
+                                        scaleY = dotScale
+                                    }
+                                    .clip(RoundedCornerShape(dotCorner))
+                                    .background(dotColor),
+                            )
+                        }
+                    }
+
                     OutlinedTextField(
                         value = pinInput,
                         onValueChange = onPinChange,
@@ -415,14 +471,19 @@ private fun HiddenSpaceUnlockGate(
                             imeAction = ImeAction.Done,
                         ),
                         keyboardActions = KeyboardActions(onDone = { onSubmitPin() }),
+                        shape = RoundedCornerShape(18.dp),
                         modifier = Modifier.fillMaxWidth(),
                     )
 
+                    val pinBtnInteraction = remember { MutableInteractionSource() }
                     Button(
                         onClick = onSubmitPin,
                         enabled = pinInput.length >= 4,
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(14.dp),
+                        interactionSource = pinBtnInteraction,
+                        shapes = ButtonDefaults.shapes(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .expressivePressScale(interactionSource = pinBtnInteraction),
                     ) {
                         Text(stringResource(R.string.zx_hidden_space_unlock_pin_btn))
                     }
@@ -430,10 +491,14 @@ private fun HiddenSpaceUnlockGate(
 
                 if (showBiometricButton) {
                     Spacer(modifier = Modifier.height(2.dp))
+                    val bioBtnInteraction = remember { MutableInteractionSource() }
                     FilledTonalButton(
                         onClick = onLaunchBiometric,
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(14.dp),
+                        interactionSource = bioBtnInteraction,
+                        shapes = ButtonDefaults.shapes(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .expressivePressScale(interactionSource = bioBtnInteraction),
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Fingerprint,
@@ -454,6 +519,7 @@ private fun HiddenSpaceUnlockGate(
 private fun HiddenSpaceAppTile(
     app: InstalledAppItem,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val iconBitmap = rememberCachedAppIcon(
         packageName = app.packageName,
@@ -463,7 +529,7 @@ private fun HiddenSpaceAppTile(
     val interactionSource = remember { MutableInteractionSource() }
 
     Column(
-        modifier = Modifier
+        modifier = modifier
             .expressivePressScale(
                 interactionSource = interactionSource,
                 pressedScale = ZXMotionSpecs.PRESS_SCALE_TILE,

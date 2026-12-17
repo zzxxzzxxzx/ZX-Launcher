@@ -6,21 +6,27 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import androidx.annotation.Keep
+import androidx.dynamicanimation.animation.DynamicAnimation
+import androidx.dynamicanimation.animation.SpringAnimation
+import androidx.dynamicanimation.animation.SpringForce
 import app.lawnchair.launcherNullable
 import app.lawnchair.preferences2.PreferenceManager2
 import app.lawnchair.preferences2.firstCached
 import com.android.launcher3.popup.PopupContainerWithArrow
 import com.android.launcher3.views.ActivityContext
+import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXMotionPreferences
+import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXMotionSpecs
 import kotlin.math.abs
 
 /**
  * Custom [PopupContainerWithArrow] instantiated via LawnchairLayoutFactory.
  *
- * Fixes:
+ * Fixes & Enhancements:
  * 1. Prevents NullPointerException in AOSP LauncherPopupItemDragHandler when long-pressing
  *    a deep shortcut while Home Layout Lock is active (Workspace.beginDragShared returns null).
  * 2. Prevents bottom shortcut buttons from clipping off-screen in compact/landscape layouts.
  * 3. Keeps the popup arrow aligned with the popup bounds (or hidden when vertically clamped).
+ * 4. Applies Material 3 Expressive AndroidX [SpringAnimation] pop-in physics when opening.
  */
 @Keep
 class ZxPopupContainerWithArrow<T> @JvmOverloads constructor(
@@ -28,6 +34,10 @@ class ZxPopupContainerWithArrow<T> @JvmOverloads constructor(
     attrs: AttributeSet? = null,
     defStyleAttr: Int = 0,
 ) : PopupContainerWithArrow<T>(context, attrs, defStyleAttr) where T : Context, T : ActivityContext {
+
+    private var hasPlayedExpressiveOpen = false
+    private var openScaleXAnim: SpringAnimation? = null
+    private var openScaleYAnim: SpringAnimation? = null
 
     override fun setPopupItemDragHandler(popupItemDragHandler: PopupItemDragHandler?) {
         if (popupItemDragHandler == null) {
@@ -51,6 +61,49 @@ class ZxPopupContainerWithArrow<T> @JvmOverloads constructor(
             }
         }
         super.setPopupItemDragHandler(wrapped)
+    }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        if (!hasPlayedExpressiveOpen &&
+            ZXMotionPreferences.isEnabled(context) &&
+            ZXMotionSpecs.isSystemMotionEnabled(context)
+        ) {
+            hasPlayedExpressiveOpen = true
+            post { playExpressiveOpenSpring() }
+        }
+    }
+
+    override fun onDetachedFromWindow() {
+        openScaleXAnim?.cancel()
+        openScaleXAnim = null
+        openScaleYAnim?.cancel()
+        openScaleYAnim = null
+        super.onDetachedFromWindow()
+    }
+
+    private fun playExpressiveOpenSpring() {
+        if (!isAttachedToWindow || width == 0 || height == 0) return
+        scaleX = 0.88f
+        scaleY = 0.88f
+
+        val springForce = SpringForce(1f).apply {
+            dampingRatio = SpringForce.DAMPING_RATIO_LOW_BOUNCY
+            stiffness = 520f
+        }
+        openScaleXAnim?.cancel()
+        openScaleYAnim?.cancel()
+        openScaleXAnim = SpringAnimation(this, DynamicAnimation.SCALE_X, 1f).apply {
+            spring = SpringForce(1f).apply {
+                dampingRatio = springForce.dampingRatio
+                stiffness = springForce.stiffness
+            }
+            start()
+        }
+        openScaleYAnim = SpringAnimation(this, DynamicAnimation.SCALE_Y, 1f).apply {
+            spring = springForce
+            start()
+        }
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {

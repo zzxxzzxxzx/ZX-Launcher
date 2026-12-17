@@ -18,17 +18,20 @@ package app.lawnchair.ui.preferences.components
 
 import android.graphics.Bitmap
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.unit.dp
 import app.lawnchair.ui.placeholder.PlaceholderHighlight
@@ -47,16 +50,20 @@ fun AppItem(
     widget: (@Composable () -> Unit)? = null,
     endWidget: (@Composable () -> Unit)? = null,
 ) {
+    val interactionSource = remember { MutableInteractionSource() }
     AppItemLayout(
-        modifier = modifier
-            .clickable(onClick = onClick),
+        modifier = modifier,
+        onClick = onClick,
+        interactionSource = interactionSource,
         widget = widget,
         endWidget = endWidget,
         icon = {
             Image(
                 bitmap = icon.asImageBitmap(),
                 contentDescription = null,
-                modifier = Modifier.size(30.dp),
+                modifier = Modifier
+                    .size(34.dp)
+                    .clip(RoundedCornerShape(10.dp)),
             )
         },
         title = { Text(text = label) },
@@ -104,7 +111,8 @@ fun AppItemPlaceholder(
         icon = {
             Spacer(
                 modifier = Modifier
-                    .size(30.dp)
+                    .size(34.dp)
+                    .clip(RoundedCornerShape(10.dp))
                     .placeholder(
                         visible = true,
                         highlight = PlaceholderHighlight.fade(),
@@ -115,7 +123,8 @@ fun AppItemPlaceholder(
             Spacer(
                 modifier = Modifier
                     .width(120.dp)
-                    .height(24.dp)
+                    .height(22.dp)
+                    .clip(RoundedCornerShape(8.dp))
                     .placeholder(
                         visible = true,
                         highlight = PlaceholderHighlight.fade(),
@@ -132,12 +141,16 @@ private fun AppItemLayout(
     icon: @Composable () -> Unit,
     title: @Composable () -> Unit,
     modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
+    interactionSource: MutableInteractionSource? = null,
     widget: (@Composable () -> Unit)? = null,
     endWidget: (@Composable () -> Unit)? = null,
 ) {
     PreferenceTemplate(
         title = title,
         modifier = modifier,
+        onClick = onClick,
+        interactionSource = interactionSource,
         startWidget = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 widget?.let {

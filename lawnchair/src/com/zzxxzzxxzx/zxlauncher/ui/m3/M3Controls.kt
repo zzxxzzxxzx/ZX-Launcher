@@ -2,8 +2,22 @@ package com.zzxxzzxxzx.zxlauncher.ui.m3
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.Keep
-import androidx.compose.animation.Crossfade
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.shrinkHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsDraggedAsState
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,7 +35,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Search
@@ -41,14 +54,19 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.lawnchair.preferences.PreferenceAdapter
@@ -56,10 +74,14 @@ import com.android.launcher3.util.MSDLPlayerWrapper
 import com.google.android.msdl.data.model.MSDLToken
 import com.zzxxzzxxzx.zxlauncher.ui.accessibility.highContrastBorderStroke
 import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXHaptics
+import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXMotionSpecs
+import com.zzxxzzxxzx.zxlauncher.ui.motion.expressivePressScale
+import com.zzxxzzxxzx.zxlauncher.ui.motion.rememberAnimatorDurationScale
+import com.zzxxzzxxzx.zxlauncher.ui.motion.rememberExpressiveMotionEnabled
 
 /**
- * Standard Material 3 Switch displaying [Icons.Rounded.Check] inside the thumb when checked,
- * with MSDL/ZXHaptics toggle feedback.
+ * Expressive Material 3 Switch displaying an animated spring-pop [Icons.Rounded.Check]
+ * inside the thumb when checked, with MSDL/ZXHaptics toggle feedback.
  */
 @Keep
 @Composable
@@ -71,6 +93,8 @@ fun M3Switch(
 ) {
     val context = LocalContext.current
     val view = LocalView.current
+    val expressiveEnabled = rememberExpressiveMotionEnabled()
+    val durationScale = rememberAnimatorDurationScale()
 
     Switch(
         checked = checked,
@@ -85,22 +109,41 @@ fun M3Switch(
         },
         modifier = modifier,
         enabled = enabled,
-        thumbContent = if (checked) {
-            {
-                Icon(
-                    imageVector = Icons.Rounded.Check,
-                    contentDescription = null,
-                    modifier = Modifier.size(SwitchDefaults.IconSize),
-                )
+        thumbContent = {
+            AnimatedContent(
+                targetState = checked,
+                transitionSpec = {
+                    (scaleIn(
+                        initialScale = 0.5f,
+                        animationSpec = ZXMotionSpecs.expressivePopSpec(expressiveEnabled, durationScale),
+                    ) + fadeIn(
+                        animationSpec = ZXMotionSpecs.fastEffectsSpec(expressiveEnabled, durationScale),
+                    )) togetherWith (scaleOut(
+                        targetScale = 0.5f,
+                        animationSpec = ZXMotionSpecs.fastEffectsSpec(expressiveEnabled, durationScale),
+                    ) + fadeOut(
+                        animationSpec = ZXMotionSpecs.fastEffectsSpec(expressiveEnabled, durationScale),
+                    ))
+                },
+                label = "m3_switch_thumb",
+            ) { isChecked ->
+                if (isChecked) {
+                    Icon(
+                        imageVector = Icons.Rounded.Check,
+                        contentDescription = null,
+                        modifier = Modifier.size(SwitchDefaults.IconSize),
+                    )
+                } else {
+                    Box(modifier = Modifier.size(0.dp))
+                }
             }
-        } else {
-            null
         },
     )
 }
 
 /**
- * Standard Material 3 Switch Preference row combining [M3PreferenceItem] and [M3Switch].
+ * Standard Material 3 Expressive Switch Preference row combining [M3PreferenceItem] and [M3Switch].
+ * Toggling dynamically illuminates & shape-morphs the leading tonal icon container.
  */
 @Keep
 @Composable
@@ -121,7 +164,7 @@ fun M3SwitchPreference(
         icon = icon,
         iconRes = iconRes,
         defaultIcon = Icons.Rounded.ToggleOn,
-        emphasizedIcon = emphasizedIcon,
+        emphasizedIcon = emphasizedIcon || checked,
         enabled = enabled,
         modifier = modifier,
         onClick = { onCheckedChange(!checked) },
@@ -174,8 +217,8 @@ data class M3Option<T>(
 )
 
 /**
- * Material 3 [SingleChoiceSegmentedButtonRow] for 2–4 mutually exclusive options
- * (e.g., Top/Bottom tab bar position, widget refresh interval, Edge Glow color mode).
+ * Material 3 Expressive [SingleChoiceSegmentedButtonRow] for 2–4 mutually exclusive options
+ * with tactile press scale and spring icon transitions.
  */
 @Keep
 @OptIn(ExperimentalMaterial3Api::class)
@@ -190,6 +233,8 @@ fun <T> M3SegmentedSelector(
     enabled: Boolean = true,
 ) {
     val view = LocalView.current
+    val expressiveEnabled = rememberExpressiveMotionEnabled()
+    val durationScale = rememberAnimatorDurationScale()
 
     Column(
         modifier = modifier
@@ -219,6 +264,7 @@ fun <T> M3SegmentedSelector(
         ) {
             options.forEachIndexed { index, option ->
                 val isSelected = option.value == selected
+                val interactionSource = remember { MutableInteractionSource() }
                 SegmentedButton(
                     selected = isSelected,
                     onClick = {
@@ -228,17 +274,37 @@ fun <T> M3SegmentedSelector(
                         }
                     },
                     enabled = enabled,
+                    interactionSource = interactionSource,
+                    modifier = Modifier.expressivePressScale(
+                        interactionSource = interactionSource,
+                        pressedScale = ZXMotionSpecs.PRESS_SCALE_SUBTLE,
+                    ),
                     shape = SegmentedButtonDefaults.itemShape(
                         index = index,
                         count = options.size,
                     ),
                     icon = {
                         SegmentedButtonDefaults.Icon(active = isSelected) {
-                            Icon(
-                                imageVector = option.icon ?: Icons.Rounded.Check,
-                                contentDescription = null,
-                                modifier = Modifier.size(SegmentedButtonDefaults.IconSize),
-                            )
+                            AnimatedContent(
+                                targetState = isSelected,
+                                transitionSpec = {
+                                    (scaleIn(
+                                        initialScale = 0.6f,
+                                        animationSpec = ZXMotionSpecs.expressivePopSpec(expressiveEnabled, durationScale),
+                                    ) + fadeIn(
+                                        animationSpec = ZXMotionSpecs.fastEffectsSpec(expressiveEnabled, durationScale),
+                                    )) togetherWith fadeOut(
+                                        animationSpec = ZXMotionSpecs.fastEffectsSpec(expressiveEnabled, durationScale),
+                                    )
+                                },
+                                label = "m3_segmented_icon",
+                            ) { active ->
+                                Icon(
+                                    imageVector = if (active) (option.icon ?: Icons.Rounded.Check) else (option.icon ?: Icons.Rounded.Check),
+                                    contentDescription = null,
+                                    modifier = Modifier.size(SegmentedButtonDefaults.IconSize),
+                                )
+                            }
                         }
                     },
                     label = {
@@ -255,7 +321,9 @@ fun <T> M3SegmentedSelector(
 }
 
 /**
- * Material 3 [FlowRow] of [FilterChip]s for multi-option or wrapping selectors.
+ * Material 3 Expressive [FlowRow] of morphing [FilterChip]s:
+ * unselected chips have rounded-rect geometry (`12.dp`) and spring-morph into a full pill (`24.dp`)
+ * with animated pop-in checkmark and press feedback when selected.
  */
 @Keep
 @OptIn(ExperimentalLayoutApi::class)
@@ -270,6 +338,8 @@ fun <T> M3FilterChipSelector(
     enabled: Boolean = true,
 ) {
     val view = LocalView.current
+    val expressiveEnabled = rememberExpressiveMotionEnabled()
+    val durationScale = rememberAnimatorDurationScale()
 
     Column(
         modifier = modifier
@@ -293,31 +363,61 @@ fun <T> M3FilterChipSelector(
         ) {
             options.forEach { option ->
                 val isSelected = option.value == selected
+                val interactionSource = remember { MutableInteractionSource() }
+                val isPressed by interactionSource.collectIsPressedAsState()
+                val cornerRadius by animateDpAsState(
+                    targetValue = when {
+                        isPressed -> 10.dp
+                        isSelected -> 24.dp
+                        else -> 12.dp
+                    },
+                    animationSpec = ZXMotionSpecs.expressivePopSpec(expressiveEnabled, durationScale),
+                    label = "m3_chip_corner_morph",
+                )
+
                 FilterChip(
                     selected = isSelected,
                     enabled = enabled,
+                    interactionSource = interactionSource,
+                    modifier = Modifier.expressivePressScale(
+                        interactionSource = interactionSource,
+                        pressedScale = ZXMotionSpecs.PRESS_SCALE_TILE,
+                    ),
                     onClick = {
                         if (!isSelected) {
                             ZXHaptics.clockTick(view)
                             onSelect(option.value)
                         }
                     },
-                    shape = RoundedCornerShape(12.dp),
-                    leadingIcon = if (isSelected) {
+                    shape = RoundedCornerShape(cornerRadius),
+                    leadingIcon = if (isSelected || option.icon != null) {
                         {
-                            Icon(
-                                imageVector = Icons.Rounded.Check,
-                                contentDescription = null,
-                                modifier = Modifier.size(FilterChipDefaults.IconSize),
-                            )
-                        }
-                    } else if (option.icon != null) {
-                        {
-                            Icon(
-                                imageVector = option.icon,
-                                contentDescription = null,
-                                modifier = Modifier.size(FilterChipDefaults.IconSize),
-                            )
+                            AnimatedContent(
+                                targetState = isSelected,
+                                transitionSpec = {
+                                    (scaleIn(
+                                        initialScale = 0.55f,
+                                        animationSpec = ZXMotionSpecs.expressivePopSpec(expressiveEnabled, durationScale),
+                                    ) + fadeIn(
+                                        animationSpec = ZXMotionSpecs.fastEffectsSpec(expressiveEnabled, durationScale),
+                                    )) togetherWith (scaleOut(
+                                        targetScale = 0.6f,
+                                        animationSpec = ZXMotionSpecs.fastEffectsSpec(expressiveEnabled, durationScale),
+                                    ) + fadeOut(
+                                        animationSpec = ZXMotionSpecs.fastEffectsSpec(expressiveEnabled, durationScale),
+                                    ))
+                                },
+                                label = "m3_chip_leading_icon",
+                            ) { active ->
+                                val iconVec = if (active) Icons.Rounded.Check else option.icon
+                                if (iconVec != null) {
+                                    Icon(
+                                        imageVector = iconVec,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(FilterChipDefaults.IconSize),
+                                    )
+                                }
+                            }
                         }
                     } else {
                         null
@@ -337,7 +437,8 @@ fun <T> M3FilterChipSelector(
 }
 
 /**
- * Material 3 Slider control with a capsule value badge in [surfaceContainerHighest].
+ * Material 3 Expressive Slider control with a live rolling value pill that highlights and
+ * subtly scales up with spring physics while dragging.
  */
 @Keep
 @Composable
@@ -354,6 +455,19 @@ fun M3SliderControl(
     enabled: Boolean = true,
     onValueChangeFinished: (() -> Unit)? = null,
 ) {
+    val expressiveEnabled = rememberExpressiveMotionEnabled()
+    val durationScale = rememberAnimatorDurationScale()
+    val sliderInteractionSource = remember { MutableInteractionSource() }
+    val isDragged by sliderInteractionSource.collectIsDraggedAsState()
+    val isPressed by sliderInteractionSource.collectIsPressedAsState()
+    val isActive = isDragged || isPressed
+
+    val badgeScaleState = animateFloatAsState(
+        targetValue = if (isActive && expressiveEnabled) 1.09f else 1f,
+        animationSpec = ZXMotionSpecs.expressivePopSpec(expressiveEnabled, durationScale),
+        label = "m3_slider_badge_scale",
+    )
+
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -365,7 +479,11 @@ fun M3SliderControl(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) {
-            M3TonalIconContainer(icon = icon)
+            M3TonalIconContainer(
+                icon = icon,
+                emphasized = isActive,
+                pressed = isActive,
+            )
             Spacer(modifier = Modifier.width(M3SettingsTokens.IconToTextSpacing))
         }
         Column(
@@ -397,8 +515,21 @@ fun M3SliderControl(
                 Spacer(modifier = Modifier.width(M3SettingsTokens.TextToTrailingSpacing))
                 M3BadgePill(
                     text = valueText,
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                    contentColor = MaterialTheme.colorScheme.primary,
+                    containerColor = if (isActive) {
+                        MaterialTheme.colorScheme.primaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.surfaceContainerHighest
+                    },
+                    contentColor = if (isActive) {
+                        MaterialTheme.colorScheme.onPrimaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.primary
+                    },
+                    modifier = Modifier.graphicsLayer {
+                        val s = badgeScaleState.value
+                        scaleX = s
+                        scaleY = s
+                    },
                 )
             }
             Slider(
@@ -407,6 +538,7 @@ fun M3SliderControl(
                 valueRange = valueRange,
                 steps = steps,
                 enabled = enabled,
+                interactionSource = sliderInteractionSource,
                 onValueChangeFinished = onValueChangeFinished,
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -415,8 +547,8 @@ fun M3SliderControl(
 }
 
 /**
- * Full-width Material 3 capsule Search Bar ([CircleShape], [surfaceContainerHigh])
- * for Settings Search, Protected Apps, and other searchable lists.
+ * Full-width Material 3 Expressive capsule Search Bar ([CircleShape]) with focus-reactive
+ * border glow, surface elevation tint, subtle focus scale, and spring-animated clear button.
  */
 @Keep
 @Composable
@@ -429,15 +561,57 @@ fun M3CapsuleSearchBar(
     onBackClick: (() -> Unit)? = null,
     trailingActions: @Composable () -> Unit = {},
 ) {
+    val expressiveEnabled = rememberExpressiveMotionEnabled()
+    val durationScale = rememberAnimatorDurationScale()
+    var isFocused by remember { mutableStateOf(false) }
+
+    val activeBorderColor by animateColorAsState(
+        targetValue = if (isFocused || query.isNotEmpty()) {
+            MaterialTheme.colorScheme.primary.copy(alpha = 0.65f)
+        } else {
+            MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.30f)
+        },
+        animationSpec = ZXMotionSpecs.fastEffectsSpec(expressiveEnabled, durationScale),
+        label = "m3_search_border",
+    )
+    val containerColor by animateColorAsState(
+        targetValue = if (isFocused) {
+            MaterialTheme.colorScheme.surfaceContainerHighest
+        } else {
+            MaterialTheme.colorScheme.surfaceContainerHigh
+        },
+        animationSpec = ZXMotionSpecs.fastEffectsSpec(expressiveEnabled, durationScale),
+        label = "m3_search_bg",
+    )
+    val iconTint by animateColorAsState(
+        targetValue = if (isFocused || query.isNotEmpty()) {
+            MaterialTheme.colorScheme.primary
+        } else {
+            MaterialTheme.colorScheme.onSurfaceVariant
+        },
+        animationSpec = ZXMotionSpecs.fastEffectsSpec(expressiveEnabled, durationScale),
+        label = "m3_search_icon_tint",
+    )
+    val focusScaleState = animateFloatAsState(
+        targetValue = if (isFocused && expressiveEnabled) 1.012f else 1f,
+        animationSpec = ZXMotionSpecs.fastSpatialSpec(expressiveEnabled, durationScale),
+        label = "m3_search_focus_scale",
+    )
+
     val border = highContrastBorderStroke()
-        ?: BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f))
+        ?: BorderStroke(if (isFocused) 1.5.dp else 1.dp, activeBorderColor)
 
     Surface(
         modifier = modifier
             .fillMaxWidth()
-            .height(56.dp),
+            .height(56.dp)
+            .graphicsLayer {
+                val s = focusScaleState.value
+                scaleX = s
+                scaleY = s
+            },
         shape = CircleShape,
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        color = containerColor,
         border = border,
     ) {
         Row(
@@ -449,14 +623,14 @@ fun M3CapsuleSearchBar(
             if (showBackButton && onBackClick != null) {
                 SettingsBackButton(
                     onClick = onBackClick,
-                    containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                    containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
                     modifier = Modifier.padding(end = 8.dp),
                 )
             } else {
                 Icon(
                     imageVector = Icons.Rounded.Search,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    tint = iconTint,
                     modifier = Modifier.padding(start = 10.dp, end = 8.dp),
                 )
             }
@@ -482,19 +656,45 @@ fun M3CapsuleSearchBar(
                         color = MaterialTheme.colorScheme.onSurface,
                     ),
                     cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .onFocusChanged { isFocused = it.isFocused },
                 )
             }
 
-            Crossfade(targetState = query.isNotEmpty(), label = "m3_search_clear") { hasText ->
-                if (hasText) {
-                    IconButton(onClick = { onQueryChange("") }) {
-                        Icon(
-                            imageVector = Icons.Rounded.Close,
-                            contentDescription = stringResource(android.R.string.cancel),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
+            AnimatedVisibility(
+                visible = query.isNotEmpty(),
+                enter = scaleIn(
+                    initialScale = 0.6f,
+                    animationSpec = ZXMotionSpecs.expressivePopSpec(expressiveEnabled, durationScale),
+                ) + fadeIn(
+                    animationSpec = ZXMotionSpecs.fastEffectsSpec(expressiveEnabled, durationScale),
+                ) + expandHorizontally(
+                    animationSpec = ZXMotionSpecs.fastSpatialSpec(expressiveEnabled, durationScale),
+                ),
+                exit = scaleOut(
+                    targetScale = 0.6f,
+                    animationSpec = ZXMotionSpecs.fastEffectsSpec(expressiveEnabled, durationScale),
+                ) + fadeOut(
+                    animationSpec = ZXMotionSpecs.fastEffectsSpec(expressiveEnabled, durationScale),
+                ) + shrinkHorizontally(
+                    animationSpec = ZXMotionSpecs.fastSpatialSpec(expressiveEnabled, durationScale),
+                ),
+            ) {
+                val clearInteraction = remember { MutableInteractionSource() }
+                IconButton(
+                    onClick = { onQueryChange("") },
+                    interactionSource = clearInteraction,
+                    modifier = Modifier.expressivePressScale(
+                        interactionSource = clearInteraction,
+                        pressedScale = ZXMotionSpecs.PRESS_SCALE_ICON,
+                    ),
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Close,
+                        contentDescription = stringResource(android.R.string.cancel),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
             }
             trailingActions()

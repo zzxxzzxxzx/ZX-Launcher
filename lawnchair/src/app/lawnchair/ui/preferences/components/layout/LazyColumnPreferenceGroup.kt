@@ -29,9 +29,10 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import app.lawnchair.ui.theme.preferenceGroupColor
 import com.zzxxzzxxzx.zxlauncher.ui.m3.M3SettingsTokens
+import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXMotionSpecs
 
 fun LazyListScope.preferenceGroupItems(
     count: Int,
@@ -53,7 +54,15 @@ fun LazyListScope.preferenceGroupItems(
         PreferenceGroupHeading(heading?.let { it() })
     }
     items(count, key, contentType) {
-        PreferenceGroupItem(cutTop = it > 0, cutBottom = it < count - 1) {
+        PreferenceGroupItem(
+            modifier = Modifier.animateItem(
+                fadeInSpec = ZXMotionSpecs.fastEffects(),
+                fadeOutSpec = ZXMotionSpecs.fastEffects(),
+                placementSpec = ZXMotionSpecs.defaultSpatial(visibilityThreshold = IntOffset(1, 1)),
+            ),
+            cutTop = it > 0,
+            cutBottom = it < count - 1,
+        ) {
             Column {
                 if (showDividers && it > 0) {
                     HorizontalDivider(
@@ -103,13 +112,14 @@ fun PreferenceGroupItem(
     cutBottom: Boolean = false,
     content: @Composable () -> Unit,
 ) {
-    val shape = remember(cutTop, cutBottom) {
-        val top = if (cutTop) 0.dp else 24.dp
-        val bottom = if (cutBottom) 0.dp else 24.dp
+    val radius = M3SettingsTokens.CardCornerRadius
+    val shape = remember(cutTop, cutBottom, radius) {
+        val top = if (cutTop) 0.dp else radius
+        val bottom = if (cutBottom) 0.dp else radius
         RoundedCornerShape(top, top, bottom, bottom)
     }
     Surface(
-        modifier = modifier.padding(horizontal = 16.dp),
+        modifier = modifier.padding(horizontal = M3SettingsTokens.ScreenHorizontalPadding),
         shape = shape,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
     ) {

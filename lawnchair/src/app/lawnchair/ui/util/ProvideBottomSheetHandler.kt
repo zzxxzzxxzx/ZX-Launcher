@@ -16,9 +16,7 @@
 
 package app.lawnchair.ui.util
 
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
@@ -43,10 +41,14 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.unit.dp
 import com.android.launcher3.R
 import com.android.systemui.shared.system.BlurUtils
+import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXMotionSpecs
+import com.zzxxzzxxzx.zxlauncher.ui.motion.rememberAnimatorDurationScale
+import com.zzxxzzxxzx.zxlauncher.ui.motion.rememberExpressiveMotionEnabled
 import kotlinx.coroutines.launch
 
 internal val LocalBottomSheetHandler = staticCompositionLocalOf { BottomSheetHandler() }
@@ -57,7 +59,8 @@ val bottomSheetHandler: BottomSheetHandler
     get() = LocalBottomSheetHandler.current
 
 /**
- * Provides the handler for managing the bottom sheets in preferences.
+ * Provides the Material 3 Expressive handler for managing bottom sheets in preferences,
+ * with spring-driven background depth scaling, window blur, and expressive 32.dp sheet corners.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -66,6 +69,8 @@ fun ProvideBottomSheetHandler(
     content: @Composable () -> Unit,
 ) {
     val coroutineScope = rememberCoroutineScope()
+    val expressiveEnabled = rememberExpressiveMotionEnabled()
+    val durationScale = rememberAnimatorDurationScale()
     var onDismiss by remember { mutableStateOf({}) }
     val bottomSheetState = rememberModalBottomSheetState(
         confirmValueChange = {
@@ -98,26 +103,37 @@ fun ProvideBottomSheetHandler(
 
         val animatedFraction by animateFloatAsState(
             targetValue = if (
-                bottomSheetState.targetValue == SheetValue.PartiallyExpanded ||
-                bottomSheetState.targetValue == SheetValue.Expanded
+                showBottomSheet && (
+                    bottomSheetState.targetValue == SheetValue.PartiallyExpanded ||
+                        bottomSheetState.targetValue == SheetValue.Expanded
+                    )
             ) {
                 1f
             } else {
                 0f
             },
-            animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
-            label = "BottomSheetBlurFraction",
+            animationSpec = ZXMotionSpecs.defaultSpatialSpec(
+                enabled = expressiveEnabled,
+                durationScale = durationScale,
+            ),
+            label = "BottomSheetDepthFraction",
         )
 
+        val clampedFraction = animatedFraction.coerceIn(0f, 1f)
         val supportsBlur = BlurUtils.supportsBlursOnWindows()
-        val blur = dimensionResource(R.dimen.max_depth_blur_radius_enhanced) * animatedFraction
-        val scrimAlpha = 0.32f * animatedFraction
+        val blur = dimensionResource(R.dimen.max_depth_blur_radius_enhanced) * clampedFraction
+        val scrimAlpha = 0.34f * clampedFraction
+        val depthScale = if (expressiveEnabled) 1f - (0.032f * clampedFraction) else 1f
 
         Box(modifier = modifier.fillMaxSize()) {
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .addIf(supportsBlur) {
+                    .graphicsLayer {
+                        scaleX = depthScale
+                        scaleY = depthScale
+                    }
+                    .addIf(supportsBlur && clampedFraction > 0.005f) {
                         blur(blur)
                     },
             ) {
@@ -129,7 +145,7 @@ fun ProvideBottomSheetHandler(
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
-                            .background(MaterialTheme.colorScheme.onSurface.copy(alpha = scrimAlpha)),
+                            .background(MaterialTheme.colorScheme.scrim.copy(alpha = scrimAlpha)),
                     )
                 }
 
@@ -138,7 +154,7 @@ fun ProvideBottomSheetHandler(
                     onDismissRequest = {
                         showBottomSheet = false
                     },
-                    shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+                    shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp),
                     containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
                     contentColor = MaterialTheme.colorScheme.onSurface,
                     dragHandle = { BottomSheetDefaults.DragHandle() },

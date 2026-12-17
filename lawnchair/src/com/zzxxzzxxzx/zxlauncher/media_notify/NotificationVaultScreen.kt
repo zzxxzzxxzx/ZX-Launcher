@@ -5,6 +5,7 @@ import android.text.format.DateUtils
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -25,12 +26,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.DeleteSweep
-import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.NotificationsOff
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -72,7 +74,10 @@ import com.zzxxzzxxzx.zxlauncher.ui.m3.M3SettingsColumnScreen
 import com.zzxxzzxxzx.zxlauncher.ui.m3.M3TonalIconContainer
 import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXHaptics
 import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXMotionSpecs
+import com.zzxxzzxxzx.zxlauncher.ui.motion.expressiveBreathe
+import com.zzxxzzxxzx.zxlauncher.ui.motion.rememberAnimatorDurationScale
 import com.zzxxzzxxzx.zxlauncher.ui.motion.rememberExpressiveMotionEnabled
+import androidx.compose.ui.graphics.graphicsLayer
 
 @Composable
 fun NotificationVaultScreen(
@@ -94,7 +99,7 @@ fun NotificationVaultScreen(
  * Enforces Biometric App Lock verification when locked apps are configured,
  * groups notifications by app, and provides Clear All + per-item delete actions.
  */
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun NotificationVaultContent(
     modifier: Modifier = Modifier,
@@ -102,6 +107,7 @@ fun NotificationVaultContent(
     val context = LocalContext.current
     val view = LocalView.current
     val expressiveEnabled = rememberExpressiveMotionEnabled()
+    val durationScale = rememberAnimatorDurationScale()
     val persisted by MediaNotifyStorage.state.collectAsState()
     val entries = persisted.entries
     val requiresBiometric = remember { MediaNotifyStorage.requiresBiometricForVault(context) }
@@ -166,6 +172,7 @@ fun NotificationVaultContent(
                         icon = Icons.Rounded.Lock,
                         emphasized = true,
                         size = 56.dp,
+                        modifier = Modifier.expressiveBreathe(minScale = 0.96f, maxScale = 1.05f),
                     )
                     Text(
                         text = stringResource(R.string.zx_notif_vault_locked_title),
@@ -183,7 +190,7 @@ fun NotificationVaultContent(
                         onClick = {
                             authLauncher.launch(AppLockAuthActivity.createSettingsGateIntent(context))
                         },
-                        shape = androidx.compose.foundation.shape.CircleShape,
+                        shapes = ButtonDefaults.shapes(),
                     ) {
                         Text(stringResource(R.string.zx_notif_vault_unlock_btn))
                     }
@@ -243,7 +250,8 @@ fun NotificationVaultContent(
                     M3TonalIconContainer(
                         icon = Icons.Rounded.NotificationsOff,
                         emphasized = false,
-                        size = 48.dp,
+                        size = 52.dp,
+                        modifier = Modifier.expressiveBreathe(minScale = 0.96f, maxScale = 1.05f),
                     )
                     Text(
                         text = stringResource(R.string.zx_notif_vault_empty),
@@ -315,10 +323,16 @@ fun NotificationVaultContent(
                                 )
                             }
 
+                            val chevronRotation by animateFloatAsState(
+                                targetValue = if (isExpanded) 180f else 0f,
+                                animationSpec = ZXMotionSpecs.expressivePopSpec(expressiveEnabled, durationScale),
+                                label = "notif_group_chevron_$packageName",
+                            )
                             Icon(
-                                imageVector = if (isExpanded) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore,
+                                imageVector = Icons.Rounded.ExpandMore,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.graphicsLayer { rotationZ = chevronRotation },
                             )
                         }
 

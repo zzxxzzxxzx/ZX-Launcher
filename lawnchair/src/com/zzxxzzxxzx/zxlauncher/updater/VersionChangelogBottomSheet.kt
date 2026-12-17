@@ -25,7 +25,9 @@ import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.NewReleases
 import androidx.compose.material.icons.rounded.RemoveCircleOutline
 import androidx.compose.material3.BottomSheetDefaults
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -46,8 +48,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.android.launcher3.R
+import com.zzxxzzxxzx.zxlauncher.ui.motion.expressiveEntrance
+import com.zzxxzzxxzx.zxlauncher.ui.motion.expressivePressScale
+import androidx.compose.foundation.interaction.MutableInteractionSource
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun VersionChangelogBottomSheet(
     versionDisplay: String,
@@ -62,7 +67,7 @@ fun VersionChangelogBottomSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+        shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp),
         containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         contentColor = MaterialTheme.colorScheme.onSurface,
         dragHandle = { BottomSheetDefaults.DragHandle() },
@@ -227,12 +232,15 @@ fun VersionChangelogBottomSheet(
             Spacer(modifier = Modifier.height(18.dp))
 
             // Close button
+            val closeInteraction = remember { MutableInteractionSource() }
             FilledTonalButton(
                 onClick = onDismiss,
+                interactionSource = closeInteraction,
+                shapes = ButtonDefaults.shapes(),
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(48.dp),
-                shape = RoundedCornerShape(16.dp),
+                    .height(48.dp)
+                    .expressivePressScale(interactionSource = closeInteraction),
             ) {
                 Text(
                     text = stringResource(id = R.string.zx_updater_action_close),
@@ -285,8 +293,10 @@ private fun ChangelogCategoryCard(
     items: List<String>,
 ) {
     Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .expressiveEntrance(index = 1, slideDistanceDp = 14.dp),
+        shape = RoundedCornerShape(24.dp),
         color = MaterialTheme.colorScheme.surfaceContainer,
     ) {
         Column(

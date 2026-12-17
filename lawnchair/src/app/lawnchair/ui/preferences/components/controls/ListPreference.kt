@@ -17,13 +17,16 @@
 package app.lawnchair.ui.preferences.components.controls
 
 import android.R as AndroidR
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -31,6 +34,7 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -46,6 +50,10 @@ import app.lawnchair.ui.util.preview.PreferenceGroupPreviewContainer
 import app.lawnchair.ui.util.preview.PreviewLawnchair
 import com.android.launcher3.util.MSDLPlayerWrapper
 import com.google.android.msdl.data.model.MSDLToken
+import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXMotionSpecs
+import com.zzxxzzxxzx.zxlauncher.ui.motion.expressiveEntrance
+import com.zzxxzzxxzx.zxlauncher.ui.motion.rememberAnimatorDurationScale
+import com.zzxxzzxxzx.zxlauncher.ui.motion.rememberExpressiveMotionEnabled
 
 @Composable
 fun <T> ListPreference(
@@ -72,6 +80,7 @@ fun <T> ListPreference(
     )
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun <T> ListPreference(
     entries: List<ListPreferenceEntry<T>>,
@@ -102,6 +111,8 @@ fun <T> ListPreference(
             {
                 mMSDLPlayerWrapper.playToken(MSDLToken.TAP_MEDIUM_EMPHASIS)
                 bottomSheetHandler.show {
+                    val expressiveEnabled = rememberExpressiveMotionEnabled()
+                    val durationScale = rememberAnimatorDurationScale()
                     ModalBottomSheetContent(
                         title = { Text(label) },
                         buttons = {
@@ -114,16 +125,28 @@ fun <T> ListPreference(
                         },
                     ) {
                         LazyColumn {
-                            items(entries) { item ->
+                            itemsIndexed(entries) { index, item ->
                                 val isSelected = item.value == value
-                                Surface(
-                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 2.dp),
-                                    shape = RoundedCornerShape(16.dp),
-                                    color = if (isSelected) {
-                                        MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.55f)
+                                val itemCorner by animateDpAsState(
+                                    targetValue = if (isSelected) 24.dp else 16.dp,
+                                    animationSpec = ZXMotionSpecs.expressivePopSpec(expressiveEnabled, durationScale),
+                                    label = "list_pref_item_corner",
+                                )
+                                val itemColor by animateColorAsState(
+                                    targetValue = if (isSelected) {
+                                        MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.65f)
                                     } else {
                                         Color.Transparent
                                     },
+                                    animationSpec = ZXMotionSpecs.fastEffectsSpec(expressiveEnabled, durationScale),
+                                    label = "list_pref_item_color",
+                                )
+                                Surface(
+                                    modifier = Modifier
+                                        .padding(horizontal = 12.dp, vertical = 3.dp)
+                                        .expressiveEntrance(index = index, staggerDelayMs = 24L, slideDistanceDp = 12.dp),
+                                    shape = RoundedCornerShape(itemCorner),
+                                    color = itemColor,
                                 ) {
                                     PreferenceTemplate(
                                         enabled = item.enabled,

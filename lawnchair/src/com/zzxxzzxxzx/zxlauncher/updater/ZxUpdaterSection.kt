@@ -5,7 +5,10 @@ import android.os.Build
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -38,6 +41,8 @@ import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ContainedLoadingIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -70,6 +75,10 @@ import com.zzxxzzxxzx.zxlauncher.ui.m3.M3GroupDivider
 import com.zzxxzzxxzx.zxlauncher.ui.m3.M3PreferenceGroup
 import com.zzxxzzxxzx.zxlauncher.ui.m3.M3SwitchPreference
 import com.zzxxzzxxzx.zxlauncher.ui.m3.M3TonalIconContainer
+import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXMotionSpecs
+import com.zzxxzzxxzx.zxlauncher.ui.motion.expressivePressScale
+import com.zzxxzzxxzx.zxlauncher.ui.motion.rememberAnimatorDurationScale
+import com.zzxxzzxxzx.zxlauncher.ui.motion.rememberExpressiveMotionEnabled
 
 @Composable
 fun ZxUpdaterSection(
@@ -112,6 +121,7 @@ fun ZxUpdaterSection(
 
     M3PreferenceGroup(
         heading = stringResource(id = R.string.zx_updater_section_title),
+        entranceIndex = 1,
         modifier = modifier,
     ) {
         // 1. Check for Updates row
@@ -162,6 +172,7 @@ fun ZxUpdaterSection(
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun CheckUpdatesRow(
     isChecking: Boolean,
@@ -169,6 +180,10 @@ private fun CheckUpdatesRow(
     onClick: () -> Unit,
 ) {
     val highContrast = rememberIsHighContrastEnabled()
+    val expressiveEnabled = rememberExpressiveMotionEnabled()
+    val durationScale = rememberAnimatorDurationScale()
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
     val availableRelease = (checkResult as? UpdateCheckResult.UpdateAvailable)?.release
     val importance = remember(availableRelease) {
         availableRelease?.let { ReleaseNotesParser.detectImportance(it) }
@@ -199,13 +214,24 @@ private fun CheckUpdatesRow(
         modifier = Modifier
             .fillMaxWidth()
             .defaultMinSize(minHeight = 64.dp)
-            .clickable(enabled = !isChecking, role = Role.Button, onClick = onClick)
+            .expressivePressScale(
+                interactionSource = interactionSource,
+                enabled = !isChecking && expressiveEnabled,
+            )
+            .clickable(
+                enabled = !isChecking,
+                interactionSource = interactionSource,
+                indication = androidx.compose.material3.ripple(),
+                role = Role.Button,
+                onClick = onClick,
+            )
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         M3TonalIconContainer(
             icon = Icons.Rounded.SystemUpdate,
-            emphasized = checkResult is UpdateCheckResult.UpdateAvailable,
+            emphasized = checkResult is UpdateCheckResult.UpdateAvailable || isChecking,
+            pressed = isPressed && !isChecking,
         )
         Spacer(modifier = Modifier.width(16.dp))
         Column(modifier = Modifier.weight(1f)) {
@@ -231,41 +257,57 @@ private fun CheckUpdatesRow(
 
         Spacer(modifier = Modifier.width(12.dp))
 
-        when {
-            isChecking -> {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(22.dp),
-                    strokeWidth = 2.5.dp,
-                    color = MaterialTheme.colorScheme.primary,
+        val statusKey = when {
+            isChecking -> "checking"
+            checkResult is UpdateCheckResult.UpdateAvailable -> "available"
+            checkResult is UpdateCheckResult.UpToDate -> "uptodate"
+            checkResult is UpdateCheckResult.Error -> "error"
+            else -> "idle"
+        }
+        AnimatedContent(
+            targetState = statusKey,
+            transitionSpec = {
+                ZXMotionSpecs.expressiveScaleFadeTransform(
+                    enabled = expressiveEnabled,
+                    durationScale = durationScale,
                 )
-            }
-            checkResult is UpdateCheckResult.UpdateAvailable -> {
-                Icon(
-                    imageVector = Icons.Rounded.Download,
-                    contentDescription = stringResource(id = R.string.zx_updater_action_download),
-                    tint = MaterialTheme.colorScheme.primary,
-                )
-            }
-            checkResult is UpdateCheckResult.UpToDate -> {
-                Icon(
-                    imageVector = Icons.Rounded.CheckCircle,
-                    contentDescription = stringResource(id = R.string.zx_updater_status_up_to_date_cd),
-                    tint = MaterialTheme.colorScheme.primary,
-                )
-            }
-            checkResult is UpdateCheckResult.Error -> {
-                Icon(
-                    imageVector = Icons.Rounded.ErrorOutline,
-                    contentDescription = stringResource(id = R.string.zx_updater_error_generic),
-                    tint = MaterialTheme.colorScheme.error,
-                )
-            }
-            else -> {
-                Icon(
-                    imageVector = Icons.Rounded.SystemUpdate,
-                    contentDescription = stringResource(id = R.string.zx_updater_check_title),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+            },
+            label = "updater_status_icon",
+        ) { key ->
+            when (key) {
+                "checking" -> {
+                    ContainedLoadingIndicator(
+                        modifier = Modifier.size(32.dp),
+                    )
+                }
+                "available" -> {
+                    Icon(
+                        imageVector = Icons.Rounded.Download,
+                        contentDescription = stringResource(id = R.string.zx_updater_action_download),
+                        tint = MaterialTheme.colorScheme.primary,
+                    )
+                }
+                "uptodate" -> {
+                    Icon(
+                        imageVector = Icons.Rounded.CheckCircle,
+                        contentDescription = stringResource(id = R.string.zx_updater_status_up_to_date_cd),
+                        tint = MaterialTheme.colorScheme.primary,
+                    )
+                }
+                "error" -> {
+                    Icon(
+                        imageVector = Icons.Rounded.ErrorOutline,
+                        contentDescription = stringResource(id = R.string.zx_updater_error_generic),
+                        tint = MaterialTheme.colorScheme.error,
+                    )
+                }
+                else -> {
+                    Icon(
+                        imageVector = Icons.Rounded.SystemUpdate,
+                        contentDescription = stringResource(id = R.string.zx_updater_check_title),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
         }
     }

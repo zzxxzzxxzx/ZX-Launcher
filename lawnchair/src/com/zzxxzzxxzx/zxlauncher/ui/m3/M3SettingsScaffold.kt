@@ -3,6 +3,7 @@ package com.zzxxzzxxzx.zxlauncher.ui.m3
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.annotation.Keep
 import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,11 +24,11 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
@@ -38,18 +39,24 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.lawnchair.ui.preferences.LocalIsExpandedScreen
+import app.lawnchair.ui.preferences.components.layout.NestedScrollStretch
 import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXHaptics
+import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXMotionSpecs
+import com.zzxxzzxxzx.zxlauncher.ui.motion.expressivePressNudge
+import com.zzxxzzxxzx.zxlauncher.ui.motion.expressivePressScale
+import com.zzxxzzxxzx.zxlauncher.ui.motion.rememberAnimatorDurationScale
+import com.zzxxzzxxzx.zxlauncher.ui.motion.rememberExpressiveMotionEnabled
 
 /**
  * Standard Material 3 responsive maximum content width for Settings & sub-screens
@@ -64,27 +71,29 @@ val M3SettingsMaxWidth: Dp = 840.dp
 object M3SettingsTokens {
     val ScreenHorizontalPadding: Dp = 16.dp
     val GroupVerticalSpacing: Dp = 16.dp
-    val CategoryHeaderStartInset: Dp = 8.dp
+    val CategoryHeaderStartInset: Dp = 10.dp
     val CategoryHeaderBottomSpacing: Dp = 8.dp
-    val CardCornerRadius: Dp = 24.dp
+    val CardCornerRadius: Dp = 28.dp
     val RowHorizontalPadding: Dp = 16.dp
     val RowVerticalPadding: Dp = 14.dp
     val RowMinHeight: Dp = 64.dp
-    val IconContainerSize: Dp = 40.dp
+    val IconContainerSize: Dp = 42.dp
     val IconToTextSpacing: Dp = 16.dp
     val TitleToSummarySpacing: Dp = 2.dp
     val TextToTrailingSpacing: Dp = 12.dp
-    val DividerStartInset: Dp = 72.dp
+    val DividerStartInset: Dp = 74.dp
     val DividerEndInset: Dp = 16.dp
     val ContentTopPadding: Dp = 8.dp
-    val ContentBottomPadding: Dp = 24.dp
+    val ContentBottomPadding: Dp = 28.dp
 }
 
 /**
- * Unified Material 3 Expressive circular back button (40.dp, [CircleShape], [surfaceContainerHigh])
- * used across all Settings TopAppBars, Lawnchair legacy preference layouts, and ZX feature screens.
+ * Unified Material 3 Expressive morphing back button (`IconButtonDefaults.shapes()`,
+ * press scale + subtle leftward arrow nudge, [surfaceContainerHigh]) used across
+ * all Settings TopAppBars, Lawnchair legacy preference layouts, and ZX feature screens.
  */
 @Keep
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun SettingsBackButton(
     modifier: Modifier = Modifier,
@@ -95,6 +104,7 @@ fun SettingsBackButton(
 ) {
     val backDispatcher = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
     val view = LocalView.current
+    val interactionSource = remember { MutableInteractionSource() }
 
     FilledTonalIconButton(
         onClick = {
@@ -105,8 +115,14 @@ fun SettingsBackButton(
                 backDispatcher?.onBackPressed()
             }
         },
-        modifier = modifier.size(40.dp),
-        shape = CircleShape,
+        modifier = modifier
+            .size(40.dp)
+            .expressivePressScale(
+                interactionSource = interactionSource,
+                pressedScale = ZXMotionSpecs.PRESS_SCALE_ICON,
+            ),
+        shapes = IconButtonDefaults.shapes(),
+        interactionSource = interactionSource,
         colors = IconButtonDefaults.filledTonalIconButtonColors(
             containerColor = containerColor,
             contentColor = contentColor,
@@ -116,21 +132,26 @@ fun SettingsBackButton(
             imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
             contentDescription = contentDescription,
             tint = contentColor,
-            modifier = Modifier.size(22.dp),
+            modifier = Modifier
+                .size(22.dp)
+                .expressivePressNudge(
+                    interactionSource = interactionSource,
+                    nudgeX = (-2.5).dp,
+                ),
         )
     }
 }
 
 /**
- * Standard Material 3 Edge-to-Edge Settings Scaffold.
+ * Standard Material 3 Expressive Edge-to-Edge Settings Scaffold.
  *
- * Uses [LargeTopAppBar] for primary/phone screens or [TopAppBar] for sub-screens/expanded screens
- * with [TopAppBarDefaults.exitUntilCollapsedScrollBehavior], respects [WindowInsets.safeDrawing],
- * uses [MaterialTheme.colorScheme.surfaceContainerLowest] as the base surface, and centers
- * content within [M3SettingsMaxWidth] on wide displays.
+ * Uses [LargeTopAppBar] with expressive spring collapse snap and emphasized typography
+ * for primary/phone screens, or [TopAppBar] for sub-screens/expanded screens,
+ * respects [WindowInsets.safeDrawing], uses [MaterialTheme.colorScheme.surfaceContainerLowest]
+ * as the base surface, and centers content within [M3SettingsMaxWidth] on wide displays.
  */
 @Keep
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun M3SettingsScaffold(
     title: String,
@@ -144,8 +165,15 @@ fun M3SettingsScaffold(
     snackbarHost: @Composable () -> Unit = {},
     content: @Composable (PaddingValues) -> Unit,
 ) {
+    val expressiveEnabled = rememberExpressiveMotionEnabled()
+    val durationScale = rememberAnimatorDurationScale()
     val scrollBehavior = if (useLargeTopAppBar) {
-        TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
+        TopAppBarDefaults.exitUntilCollapsedScrollBehavior(
+            snapAnimationSpec = ZXMotionSpecs.defaultSpatialSpec(
+                enabled = expressiveEnabled,
+                durationScale = durationScale,
+            ),
+        )
     } else {
         TopAppBarDefaults.pinnedScrollBehavior()
     }
@@ -178,7 +206,7 @@ fun M3SettingsScaffold(
                     title = {
                         Text(
                             text = title,
-                            fontWeight = FontWeight.Medium,
+                            style = MaterialTheme.typography.headlineMediumEmphasized,
                             maxLines = 2,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -193,7 +221,7 @@ fun M3SettingsScaffold(
                     title = {
                         Text(
                             text = title,
-                            fontWeight = FontWeight.SemiBold,
+                            style = MaterialTheme.typography.titleLargeEmphasized,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                         )
@@ -225,8 +253,9 @@ fun M3SettingsScaffold(
 }
 
 /**
- * Convenience scrollable column screen built on [M3SettingsScaffold] with standard 16.dp
- * horizontal margins, 16.dp group spacing, and adaptive tablet/landscape centering.
+ * Convenience scrollable column screen built on [M3SettingsScaffold] with Material 3 Expressive
+ * rubber-band stretch overscroll, 16.dp horizontal margins, 16.dp group spacing, and adaptive
+ * tablet/landscape centering.
  */
 @Keep
 @Composable
@@ -253,25 +282,28 @@ fun M3SettingsColumnScreen(
         bottomBar = bottomBar,
         floatingActionButton = floatingActionButton,
     ) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(scrollState)
-                .padding(innerPadding)
-                .padding(horizontal = M3SettingsTokens.ScreenHorizontalPadding)
-                .padding(
-                    top = M3SettingsTokens.ContentTopPadding,
-                    bottom = M3SettingsTokens.ContentBottomPadding,
-                ),
-            verticalArrangement = verticalArrangement,
-            content = content,
-        )
+        NestedScrollStretch(modifier = Modifier.fillMaxSize()) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .verticalScroll(scrollState)
+                    .padding(innerPadding)
+                    .padding(horizontal = M3SettingsTokens.ScreenHorizontalPadding)
+                    .padding(
+                        top = M3SettingsTokens.ContentTopPadding,
+                        bottom = M3SettingsTokens.ContentBottomPadding,
+                    ),
+                verticalArrangement = verticalArrangement,
+                content = content,
+            )
+        }
     }
 }
 
 /**
- * Convenience [LazyColumn] screen built on [M3SettingsScaffold] with standard 16.dp
- * horizontal margins, 16.dp section spacing, and adaptive tablet/landscape centering.
+ * Convenience [LazyColumn] screen built on [M3SettingsScaffold] with Material 3 Expressive
+ * rubber-band stretch overscroll, 16.dp horizontal margins, 16.dp section spacing, and adaptive
+ * tablet/landscape centering.
  */
 @Keep
 @Composable
@@ -299,17 +331,19 @@ fun M3SettingsLazyColumnScreen(
         floatingActionButton = floatingActionButton,
     ) { innerPadding ->
         val layoutDirection = LocalLayoutDirection.current
-        LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            state = state,
-            contentPadding = PaddingValues(
-                start = innerPadding.calculateStartPadding(layoutDirection) + M3SettingsTokens.ScreenHorizontalPadding,
-                end = innerPadding.calculateEndPadding(layoutDirection) + M3SettingsTokens.ScreenHorizontalPadding,
-                top = innerPadding.calculateTopPadding() + M3SettingsTokens.ContentTopPadding,
-                bottom = innerPadding.calculateBottomPadding() + M3SettingsTokens.ContentBottomPadding,
-            ),
-            verticalArrangement = verticalArrangement,
-            content = content,
-        )
+        NestedScrollStretch(modifier = Modifier.fillMaxSize()) {
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                state = state,
+                contentPadding = PaddingValues(
+                    start = innerPadding.calculateStartPadding(layoutDirection) + M3SettingsTokens.ScreenHorizontalPadding,
+                    end = innerPadding.calculateEndPadding(layoutDirection) + M3SettingsTokens.ScreenHorizontalPadding,
+                    top = innerPadding.calculateTopPadding() + M3SettingsTokens.ContentTopPadding,
+                    bottom = innerPadding.calculateBottomPadding() + M3SettingsTokens.ContentBottomPadding,
+                ),
+                verticalArrangement = verticalArrangement,
+                content = content,
+            )
+        }
     }
 }

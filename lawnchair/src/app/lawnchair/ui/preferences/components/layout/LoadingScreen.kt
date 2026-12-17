@@ -16,7 +16,7 @@
 
 package app.lawnchair.ui.preferences.components.layout
 
-import androidx.compose.animation.Crossfade
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -27,11 +27,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXMotionSpecs
+import com.zzxxzzxxzx.zxlauncher.ui.motion.expressiveBreathe
+import com.zzxxzzxxzx.zxlauncher.ui.motion.rememberAnimatorDurationScale
+import com.zzxxzzxxzx.zxlauncher.ui.motion.rememberExpressiveMotionEnabled
 
 /**
- * Creates a simple loading animation with [Crossfade] and [ContainedLoadingIndicator].
- * @param isLoading Defines whether the content is still loading or not
- * @param content Content to appear or disappear based on the value of [isLoading]
+ * Creates a Material 3 Expressive loading transition with [AnimatedContent] scale+fade
+ * and morphing [ContainedLoadingIndicator].
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -40,19 +43,30 @@ fun LoadingScreen(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
-    Crossfade(
+    val expressiveEnabled = rememberExpressiveMotionEnabled()
+    val durationScale = rememberAnimatorDurationScale()
+
+    AnimatedContent(
         targetState = isLoading,
-        label = "",
+        transitionSpec = {
+            ZXMotionSpecs.expressiveScaleFadeTransform(
+                enabled = expressiveEnabled,
+                durationScale = durationScale,
+            )
+        },
+        label = "expressive_loading_screen",
         modifier = modifier,
-    ) {
-        if (it) {
+    ) { loading ->
+        if (loading) {
             Column(
                 modifier = Modifier.fillMaxSize(),
                 verticalArrangement = Arrangement.Center,
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 ContainedLoadingIndicator(
-                    modifier = Modifier.size(128.dp),
+                    modifier = Modifier
+                        .size(112.dp)
+                        .expressiveBreathe(minScale = 0.96f, maxScale = 1.04f, durationMs = 2000),
                 )
             }
         } else {
@@ -62,9 +76,8 @@ fun LoadingScreen(
 }
 
 /**
- * Creates a simple loading animation with [Crossfade] and [ContainedLoadingIndicator]. [obj] will be passed as a parameter of [content].
- * @param obj A key representing the content object
- * @param content Content to appear or disappear based on the value of [obj].
+ * Creates a Material 3 Expressive loading transition with [ContainedLoadingIndicator].
+ * [obj] will be passed as a parameter of [content].
  */
 @Composable
 fun <T> LoadingScreen(

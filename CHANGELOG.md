@@ -2,6 +2,14 @@
 
 All notable changes to **ZX Launcher** are listed here.
 
+## [16.4.9] - 2026-12-17
+### Improved
+- **Complete Material 3 Expressive UI & Animation Overhaul (App-Wide)**:
+  - **Expressive Motion Physics (`ZXMotionSpecs`)**: Upgraded Spatial Springs (`FastSpatial`, `DefaultSpatial`, `SlowSpatial`, `ExpressivePop`) and Effects Springs with organic spring bounce; upgraded Settings `NavHost` Shared-Axis X transitions to spring glide + subtle depth scale; added reusable GPU-accelerated `expressivePressScale`, `expressivePressMorph`, `expressiveEntrance` (staggered cascade), `expressiveBreathe`, `expressivePressNudge`, and `ExpressiveRollingValue` primitives (all honoring Expressive Motion & system animator duration scale).
+  - **Core M3 Expressive Design System & Shared Preference UI**: Upgraded all Settings cards to `28.dp` expressive containers with spring `animateContentSize`, `NestedScrollStretch` overscroll, emphasized typography (`headlineMediumEmphasized` / `titleSmallEmphasized`) with accent dots, morphing `M3TonalIconContainer` (circle ↔ squircle + pop on press/active), morphing `SettingsBackButton` with leftward arrow nudge, spring `ExpandAndShrink`, `ContainedLoadingIndicator` loading transitions, modal bottom-sheet background depth scaling (`1.0f → 0.968f`) + `32.dp` corners, rotating `OverflowMenuGrouped` icon, and spring sliding pill `TwoTabPreferenceLayout`.
+  - **Interactive Controls & Dialogs**: Added spring-pop checkmark thumbs & reactive icon emphasis to `SwitchPreference`, `TwoTargetSwitchPreference`, and `M3Switch`; transformed `MainSwitchPreference` into a shape-morphing hero toggle banner; added live rolling value badges + active drag highlight + animated Reset button to `SliderPreference` / `M3SliderControl`; added pill shape morphing to `M3FilterChipSelector`, `Chip`, and `ListPreference` options; added focus-reactive border glow and scale to `M3CapsuleSearchBar`.
+  - **Flagship Screens, Tools & Native Launcher Views**: Clustered **Settings Dashboard** into 3 staggered M3 Expressive groups with a morphing search pill; added a rotating scalloped expressive aura to the **About** Hero Card; added `animateItem()` spring filtering to **Settings Search**; upgraded **RAM Booster**, **Smart App Vault** (directional tab transitions), **Hidden Space** (spring-popping PIN dot indicators & staggered app grid), **Weekly Usage Report** (spring-growing bar chart & animated day detail card), **Layout Profiles**, **Notification Vault**, **App Drawer Custom Tabs** (elastic pill bounce + auto-scroll), **Quick Launch Pad** (morphing tiles), **Home Screen Long-Press Popup** (`SpringAnimation` pop-in), and **Edge Sidebar Handle** (AndroidX `SpringAnimation` physics).
+
 ## [16.4.8] - 2026-12-14
 ### Fixed
 - **Search Bar Disappearing on Dark/Light Mode Switch (`LawnchairLauncher`, `LawnQsbLayout`, `AllAppsSearchInput`)**:

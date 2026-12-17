@@ -14,10 +14,12 @@ import android.view.MotionEvent
 import android.view.VelocityTracker
 import android.view.View
 import android.view.animation.DecelerateInterpolator
-import android.view.animation.OvershootInterpolator
 import androidx.annotation.Keep
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
+import androidx.dynamicanimation.animation.FloatValueHolder
+import androidx.dynamicanimation.animation.SpringAnimation
+import androidx.dynamicanimation.animation.SpringForce
 import com.zzxxzzxxzx.zxlauncher.tools.power.SmartBatterySaverManager
 import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXHaptics
 import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXMotionPreferences
@@ -44,7 +46,8 @@ class EdgeSidebarHandleView(
     private var touchExpandFraction = 0f
     private var dragProgress = 0f
     private var idleAlphaMultiplier = 1f
-    private var expandAnimator: ValueAnimator? = null
+    private var expandSpringAnim: SpringAnimation? = null
+    private var dragReleaseSpringAnim: SpringAnimation? = null
     private var idleFadeAnimator: ValueAnimator? = null
     private var velocityTracker: VelocityTracker? = null
 
@@ -146,8 +149,10 @@ class EdgeSidebarHandleView(
 
     fun stopAnimationsImmediately() {
         removeCallbacks(idleFadeRunnable)
-        expandAnimator?.cancel()
-        expandAnimator = null
+        expandSpringAnim?.cancel()
+        expandSpringAnim = null
+        dragReleaseSpringAnim?.cancel()
+        dragReleaseSpringAnim = null
         idleFadeAnimator?.cancel()
         idleFadeAnimator = null
         recycleVelocityTracker()
@@ -192,7 +197,8 @@ class EdgeSidebarHandleView(
 
     private fun animateExpand(expanded: Boolean) {
         val target = if (expanded) 1f else 0f
-        expandAnimator?.cancel()
+        expandSpringAnim?.cancel()
+        dragReleaseSpringAnim?.cancel()
         val lowPower = SmartBatterySaverManager.isPowerSavingActive(context)
         if (!ZXMotionPreferences.isEnabled(context) || lowPower) {
             touchExpandFraction = target
@@ -200,19 +206,31 @@ class EdgeSidebarHandleView(
             invalidate()
             return
         }
-        val startDrag = dragProgress
-        expandAnimator = ValueAnimator.ofFloat(touchExpandFraction, target).apply {
-            duration = if (expanded) 200L else 260L
-            interpolator = OvershootInterpolator(if (expanded) 1.6f else 1.1f)
-            addUpdateListener { anim ->
-                val value = (anim.animatedValue as Float).coerceIn(0f, 1.25f)
-                touchExpandFraction = value
-                if (!expanded) {
-                    dragProgress = startDrag * (1f - anim.animatedFraction).coerceIn(0f, 1f)
-                }
+        val expandHolder = FloatValueHolder(touchExpandFraction * 1000f)
+        expandSpringAnim = SpringAnimation(expandHolder).apply {
+            spring = SpringForce(target * 1000f).apply {
+                dampingRatio = if (expanded) 0.58f else 0.68f
+                stiffness = if (expanded) 620f else 420f
+            }
+            addUpdateListener { _, value, _ ->
+                touchExpandFraction = (value / 1000f).coerceIn(0f, 1.35f)
                 invalidate()
             }
             start()
+        }
+        if (!expanded && dragProgress > 0.001f) {
+            val dragHolder = FloatValueHolder(dragProgress * 1000f)
+            dragReleaseSpringAnim = SpringAnimation(dragHolder).apply {
+                spring = SpringForce(0f).apply {
+                    dampingRatio = 0.70f
+                    stiffness = 460f
+                }
+                addUpdateListener { _, value, _ ->
+                    dragProgress = (value / 1000f).coerceIn(0f, 1.35f)
+                    invalidate()
+                }
+                start()
+            }
         }
     }
 
@@ -223,8 +241,10 @@ class EdgeSidebarHandleView(
 
     override fun onDetachedFromWindow() {
         removeCallbacks(idleFadeRunnable)
-        expandAnimator?.cancel()
-        expandAnimator = null
+        expandSpringAnim?.cancel()
+        expandSpringAnim = null
+        dragReleaseSpringAnim?.cancel()
+        dragReleaseSpringAnim = null
         idleFadeAnimator?.cancel()
         idleFadeAnimator = null
         recycleVelocityTracker()

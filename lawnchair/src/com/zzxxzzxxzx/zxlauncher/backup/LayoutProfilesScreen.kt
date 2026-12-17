@@ -1,7 +1,9 @@
 package com.zzxxzzxxzx.zxlauncher.backup
 
 import android.widget.Toast
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -9,6 +11,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -22,9 +25,11 @@ import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ContainedLoadingIndicator
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -53,16 +58,24 @@ import app.lawnchair.util.restartLauncher
 import com.android.launcher3.R
 import com.zzxxzzxxzx.zxlauncher.ui.m3.M3PreferenceGroup
 import com.zzxxzzxxzx.zxlauncher.ui.m3.M3SettingsColumnScreen
+import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXMotionSpecs
+import com.zzxxzzxxzx.zxlauncher.ui.motion.expressiveEntrance
+import com.zzxxzzxxzx.zxlauncher.ui.motion.expressivePressScale
+import com.zzxxzzxxzx.zxlauncher.ui.motion.rememberAnimatorDurationScale
+import com.zzxxzzxxzx.zxlauncher.ui.motion.rememberExpressiveMotionEnabled
 import java.text.DateFormat
 import java.util.Date
 import kotlinx.coroutines.launch
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun LayoutProfilesScreen(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val expressiveEnabled = rememberExpressiveMotionEnabled()
+    val durationScale = rememberAnimatorDurationScale()
 
     var registry by remember { mutableStateOf(LayoutProfileRegistry()) }
     var isLoading by remember { mutableStateOf(true) }
@@ -97,11 +110,15 @@ fun LayoutProfilesScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Spacer(modifier = Modifier.height(12.dp))
+                val saveBtnInteraction = remember { MutableInteractionSource() }
                 Button(
                     onClick = { showCreateDialog = true },
                     enabled = !isBusy,
-                    shape = CircleShape,
-                    modifier = Modifier.fillMaxWidth(),
+                    interactionSource = saveBtnInteraction,
+                    shapes = ButtonDefaults.shapes(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .expressivePressScale(interactionSource = saveBtnInteraction),
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Add,
@@ -115,47 +132,68 @@ fun LayoutProfilesScreen(
 
         M3PreferenceGroup(
             heading = stringResource(id = R.string.zx_layout_profiles_saved_heading),
+            entranceIndex = 1,
         ) {
-            when {
-                isLoading || isBusy -> {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(24.dp),
-                        horizontalArrangement = Arrangement.Center,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        CircularProgressIndicator()
-                    }
-                }
-
-                registry.profiles.isEmpty() -> {
-                    Text(
-                        text = stringResource(id = R.string.zx_layout_profiles_empty),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 20.dp),
+            val stateKey = when {
+                isLoading || isBusy -> "loading"
+                registry.profiles.isEmpty() -> "empty"
+                else -> "list"
+            }
+            AnimatedContent(
+                targetState = stateKey,
+                transitionSpec = {
+                    ZXMotionSpecs.expressiveScaleFadeTransform(
+                        enabled = expressiveEnabled,
+                        durationScale = durationScale,
                     )
-                }
+                },
+                label = "layout_profiles_state",
+            ) { state ->
+                when (state) {
+                    "loading" -> {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(28.dp),
+                            horizontalArrangement = Arrangement.Center,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            ContainedLoadingIndicator(modifier = Modifier.size(56.dp))
+                        }
+                    }
 
-                else -> {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 12.dp, vertical = 8.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
-                    ) {
-                        registry.profiles.forEach { profile ->
-                            LayoutProfileCard(
-                                profile = profile,
-                                isActive = profile.id == registry.activeProfileId,
-                                enabled = !isBusy,
-                                onSwitch = { profileToSwitch = profile },
-                                onRename = { profileToRename = profile },
-                                onDelete = { profileToDelete = profile },
-                            )
+                    "empty" -> {
+                        Text(
+                            text = stringResource(id = R.string.zx_layout_profiles_empty),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 20.dp),
+                        )
+                    }
+
+                    else -> {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 12.dp, vertical = 8.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            registry.profiles.forEachIndexed { idx, profile ->
+                                androidx.compose.foundation.layout.Box(
+                                    modifier = Modifier.expressiveEntrance(index = idx, staggerDelayMs = 28L),
+                                ) {
+                                    LayoutProfileCard(
+                                        profile = profile,
+                                        isActive = profile.id == registry.activeProfileId,
+                                        enabled = !isBusy,
+                                        onSwitch = { profileToSwitch = profile },
+                                        onRename = { profileToRename = profile },
+                                        onDelete = { profileToDelete = profile },
+                                    )
+                                }
+                            }
                         }
                     }
                 }

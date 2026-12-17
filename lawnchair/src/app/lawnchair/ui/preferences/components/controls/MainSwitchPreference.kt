@@ -1,18 +1,26 @@
 package app.lawnchair.ui.preferences.components.controls
 
-import androidx.compose.animation.Crossfade
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.ToggleOn
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
@@ -21,6 +29,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -35,9 +44,15 @@ import com.android.launcher3.util.MSDLPlayerWrapper
 import com.google.android.msdl.data.model.MSDLToken
 import com.zzxxzzxxzx.zxlauncher.ui.m3.M3SettingsTokens
 import com.zzxxzzxxzx.zxlauncher.ui.m3.M3TonalIconContainer
+import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXMotionSpecs
+import com.zzxxzzxxzx.zxlauncher.ui.motion.expressiveEntrance
+import com.zzxxzzxxzx.zxlauncher.ui.motion.expressivePressScale
+import com.zzxxzzxxzx.zxlauncher.ui.motion.rememberAnimatorDurationScale
+import com.zzxxzzxxzx.zxlauncher.ui.motion.rememberExpressiveMotionEnabled
 
 /**
- * A toggle to enable a list of preferences.
+ * A Material 3 Expressive master toggle banner that morphs shape and color when toggled,
+ * and smoothly unfolds child preferences with spatial spring animation.
  */
 @Composable
 fun MainSwitchPreference(
@@ -98,15 +113,14 @@ fun MainSwitchPreference(
             }
         }
     }
-    Crossfade(targetState = checked, label = "") { targetState ->
-        if (targetState) {
-            Column {
-                content()
-            }
+    ExpandAndShrink(visible = checked) {
+        Column {
+            content()
         }
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun MainSwitchPreference(
     checked: Boolean,
@@ -118,62 +132,127 @@ fun MainSwitchPreference(
 ) {
     val contentPadding = 16.dp // This must match [PreferenceGroup]'s padding
     val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
     val mMSDLPlayerWrapper = MSDLPlayerWrapper.INSTANCE.get(LocalContext.current)
+    val expressiveEnabled = rememberExpressiveMotionEnabled()
+    val durationScale = rememberAnimatorDurationScale()
 
     val wrappedOnCheckedChange: (Boolean) -> Unit = { newValue ->
         mMSDLPlayerWrapper.playToken(if (newValue) MSDLToken.SWITCH_ON else MSDLToken.SWITCH_OFF)
         onCheckedChange(newValue)
     }
 
+    val targetCorner = when {
+        isPressed -> 18.dp
+        checked -> 36.dp
+        else -> M3SettingsTokens.CardCornerRadius
+    }
+    val cornerRadius by animateDpAsState(
+        targetValue = targetCorner,
+        animationSpec = ZXMotionSpecs.expressivePopSpec(expressiveEnabled, durationScale),
+        label = "main_switch_corner_morph",
+    )
+    val morphShape = RoundedCornerShape(cornerRadius)
+
+    val containerColor by animateColorAsState(
+        targetValue = if (checked) {
+            MaterialTheme.colorScheme.primaryContainer
+        } else {
+            MaterialTheme.colorScheme.surfaceContainerHigh
+        },
+        animationSpec = ZXMotionSpecs.defaultEffectsSpec(expressiveEnabled, durationScale),
+        label = "main_switch_bg",
+    )
+
     Column(
-        modifier.padding(horizontal = contentPadding),
+        modifier
+            .padding(horizontal = contentPadding)
+            .expressiveEntrance(index = 0),
     ) {
         SegmentedListItem(
-            modifier = Modifier.defaultMinSize(minHeight = M3SettingsTokens.RowMinHeight),
+            modifier = Modifier
+                .defaultMinSize(minHeight = 72.dp)
+                .expressivePressScale(
+                    interactionSource = interactionSource,
+                    pressedScale = ZXMotionSpecs.PRESS_SCALE_CARD,
+                    enabled = enabled && expressiveEnabled,
+                ),
             onClick = { wrappedOnCheckedChange(!checked) },
             selected = checked,
+            interactionSource = interactionSource,
             shapes = ListItemDefaults.shapes().copy(
-                shape = RoundedCornerShape(M3SettingsTokens.CardCornerRadius),
-                selectedShape = RoundedCornerShape(M3SettingsTokens.CardCornerRadius),
-                pressedShape = RoundedCornerShape(M3SettingsTokens.CardCornerRadius),
-                focusedShape = RoundedCornerShape(M3SettingsTokens.CardCornerRadius),
-                hoveredShape = RoundedCornerShape(M3SettingsTokens.CardCornerRadius),
+                shape = morphShape,
+                selectedShape = morphShape,
+                pressedShape = morphShape,
+                focusedShape = morphShape,
+                hoveredShape = morphShape,
             ),
             enabled = enabled,
             leadingContent = {
                 M3TonalIconContainer(
                     icon = icon ?: Icons.Rounded.ToggleOn,
                     emphasized = checked,
+                    pressed = isPressed,
+                    containerColor = if (checked) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.secondaryContainer
+                    },
+                    contentColor = if (checked) {
+                        MaterialTheme.colorScheme.onPrimary
+                    } else {
+                        MaterialTheme.colorScheme.onSecondaryContainer
+                    },
                 )
             },
             trailingContent = {
                 Switch(
-                    modifier = Modifier
-                        .padding(start = contentPadding),
+                    modifier = Modifier.padding(start = contentPadding),
                     checked = checked,
                     onCheckedChange = wrappedOnCheckedChange,
                     enabled = enabled,
                     interactionSource = interactionSource,
-                    thumbContent = if (checked) {
-                        {
-                            Icon(
-                                imageVector = Icons.Rounded.Check,
-                                contentDescription = null,
-                                modifier = Modifier.size(SwitchDefaults.IconSize),
-                            )
+                    thumbContent = {
+                        AnimatedContent(
+                            targetState = checked,
+                            transitionSpec = {
+                                (scaleIn(
+                                    initialScale = 0.5f,
+                                    animationSpec = ZXMotionSpecs.expressivePopSpec(expressiveEnabled, durationScale),
+                                ) + fadeIn(
+                                    animationSpec = ZXMotionSpecs.fastEffectsSpec(expressiveEnabled, durationScale),
+                                )) togetherWith (scaleOut(
+                                    targetScale = 0.5f,
+                                    animationSpec = ZXMotionSpecs.fastEffectsSpec(expressiveEnabled, durationScale),
+                                ) + fadeOut(
+                                    animationSpec = ZXMotionSpecs.fastEffectsSpec(expressiveEnabled, durationScale),
+                                ))
+                            },
+                            label = "main_switch_thumb",
+                        ) { isChecked ->
+                            if (isChecked) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Check,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(SwitchDefaults.IconSize),
+                                )
+                            } else {
+                                Box(modifier = Modifier.size(0.dp))
+                            }
                         }
-                    } else {
-                        null
                     },
                 )
             },
             colors = ListItemDefaults.colors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                containerColor = containerColor,
+                selectedContainerColor = containerColor,
                 disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
             ),
         ) {
-            Text(text = label, style = MaterialTheme.typography.titleMedium)
+            Text(
+                text = label,
+                style = MaterialTheme.typography.titleMediumEmphasized,
+            )
         }
     }
 }

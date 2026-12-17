@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.annotation.Keep
 import androidx.annotation.StringRes
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -37,6 +38,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import app.lawnchair.ui.preferences.LocalNavController
@@ -90,7 +92,12 @@ import com.zzxxzzxxzx.zxlauncher.ui.m3.M3GroupDivider
 import com.zzxxzzxxzx.zxlauncher.ui.m3.M3PreferenceGroup
 import com.zzxxzzxxzx.zxlauncher.ui.m3.M3PreferenceItem
 import com.zzxxzzxxzx.zxlauncher.ui.m3.M3SettingsMaxWidth
+import com.zzxxzzxxzx.zxlauncher.ui.m3.M3SettingsTokens
 import com.zzxxzzxxzx.zxlauncher.ui.m3.M3TonalIconContainer
+import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXMotionSpecs
+import com.zzxxzzxxzx.zxlauncher.ui.motion.expressiveBreathe
+import com.zzxxzzxxzx.zxlauncher.ui.motion.rememberAnimatorDurationScale
+import com.zzxxzzxxzx.zxlauncher.ui.motion.rememberExpressiveMotionEnabled
 
 @Keep
 private data class SettingsSearchEntry(
@@ -552,91 +559,117 @@ fun SettingsSearchScreen(
             }
         },
     ) { innerPadding ->
+        val expressiveEnabled = rememberExpressiveMotionEnabled()
+        val durationScale = rememberAnimatorDurationScale()
         Box(
             modifier = Modifier.fillMaxSize(),
             contentAlignment = Alignment.TopCenter,
         ) {
-            if (filteredItems.isEmpty()) {
-                Box(
-                    modifier = Modifier
-                        .widthIn(max = M3SettingsMaxWidth)
-                        .fillMaxSize()
-                        .padding(innerPadding)
-                        .padding(horizontal = 24.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
+            AnimatedContent(
+                targetState = filteredItems.isEmpty(),
+                transitionSpec = {
+                    ZXMotionSpecs.expressiveScaleFadeTransform(
+                        enabled = expressiveEnabled,
+                        durationScale = durationScale,
+                    )
+                },
+                label = "settings_search_content",
+            ) { isEmpty ->
+                if (isEmpty) {
+                    Box(
+                        modifier = Modifier
+                            .widthIn(max = M3SettingsMaxWidth)
+                            .fillMaxSize()
+                            .padding(innerPadding)
+                            .padding(horizontal = 24.dp),
+                        contentAlignment = Alignment.Center,
                     ) {
-                        M3TonalIconContainer(
-                            icon = Icons.Rounded.SearchOff,
-                            emphasized = false,
-                        )
-                        Text(
-                            text = stringResource(R.string.settings_search_empty_title),
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onSurface,
-                        )
-                        Text(
-                            text = stringResource(R.string.settings_search_empty_desc),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
-            } else {
-                LazyColumn(
-                    modifier = Modifier
-                        .widthIn(max = M3SettingsMaxWidth)
-                        .fillMaxSize(),
-                    contentPadding = PaddingValues(
-                        start = 16.dp,
-                        end = 16.dp,
-                        top = innerPadding.calculateTopPadding() + 8.dp,
-                        bottom = innerPadding.calculateBottomPadding() + 24.dp,
-                    ),
-                ) {
-                    val lastIdx = filteredItems.lastIndex
-                    itemsIndexed(
-                        items = filteredItems,
-                        key = { _, item -> item.entry.id },
-                        contentType = { _, _ -> "settings_search_result" },
-                    ) { index, item ->
-                        val shape = when {
-                            lastIdx == 0 -> RoundedCornerShape(24.dp)
-                            index == 0 -> RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
-                            index == lastIdx -> RoundedCornerShape(bottomStart = 24.dp, bottomEnd = 24.dp)
-                            else -> RoundedCornerShape(0.dp)
-                        }
-                        Surface(
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = shape,
-                            color = MaterialTheme.colorScheme.surfaceContainerLow,
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
-                            Column(modifier = Modifier.fillMaxWidth()) {
-                                if (index > 0) {
-                                    M3GroupDivider()
+                            M3TonalIconContainer(
+                                icon = Icons.Rounded.SearchOff,
+                                emphasized = false,
+                                size = 56.dp,
+                                modifier = Modifier.expressiveBreathe(minScale = 0.96f, maxScale = 1.05f),
+                            )
+                            Text(
+                                text = stringResource(R.string.settings_search_empty_title),
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                            Text(
+                                text = stringResource(R.string.settings_search_empty_desc),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                } else {
+                    val corner = M3SettingsTokens.CardCornerRadius
+                    LazyColumn(
+                        modifier = Modifier
+                            .widthIn(max = M3SettingsMaxWidth)
+                            .fillMaxSize(),
+                        contentPadding = PaddingValues(
+                            start = 16.dp,
+                            end = 16.dp,
+                            top = innerPadding.calculateTopPadding() + 8.dp,
+                            bottom = innerPadding.calculateBottomPadding() + 24.dp,
+                        ),
+                    ) {
+                        val lastIdx = filteredItems.lastIndex
+                        itemsIndexed(
+                            items = filteredItems,
+                            key = { _, item -> item.entry.id },
+                            contentType = { _, _ -> "settings_search_result" },
+                        ) { index, item ->
+                            val shape = when {
+                                lastIdx == 0 -> RoundedCornerShape(corner)
+                                index == 0 -> RoundedCornerShape(topStart = corner, topEnd = corner)
+                                index == lastIdx -> RoundedCornerShape(bottomStart = corner, bottomEnd = corner)
+                                else -> RoundedCornerShape(0.dp)
+                            }
+                            Surface(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .animateItem(
+                                        fadeInSpec = ZXMotionSpecs.fastEffectsSpec(expressiveEnabled, durationScale),
+                                        fadeOutSpec = ZXMotionSpecs.fastEffectsSpec(expressiveEnabled, durationScale),
+                                        placementSpec = ZXMotionSpecs.defaultSpatialSpec(
+                                            enabled = expressiveEnabled,
+                                            durationScale = durationScale,
+                                            visibilityThreshold = IntOffset(1, 1),
+                                        ),
+                                    ),
+                                shape = shape,
+                                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                            ) {
+                                Column(modifier = Modifier.fillMaxWidth()) {
+                                    if (index > 0) {
+                                        M3GroupDivider()
+                                    }
+                                    val summaryText = if (item.subtitle.isNotBlank() && item.subtitle != item.category) {
+                                        item.subtitle
+                                    } else {
+                                        null
+                                    }
+                                    M3PreferenceItem(
+                                        title = item.title,
+                                        summary = summaryText,
+                                        trailingContent = {
+                                            M3BadgePill(
+                                                text = item.category,
+                                                containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                                            )
+                                        },
+                                        onClick = {
+                                            navigateSafely(navController, context, item.entry)
+                                        },
+                                    )
                                 }
-                                val summaryText = if (item.subtitle.isNotBlank() && item.subtitle != item.category) {
-                                    item.subtitle
-                                } else {
-                                    null
-                                }
-                                M3PreferenceItem(
-                                    title = item.title,
-                                    summary = summaryText,
-                                    trailingContent = {
-                                        M3BadgePill(
-                                            text = item.category,
-                                            containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                                            contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                                        )
-                                    },
-                                    onClick = {
-                                        navigateSafely(navController, context, item.entry)
-                                    },
-                                )
                             }
                         }
                     }
