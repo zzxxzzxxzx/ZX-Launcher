@@ -118,12 +118,22 @@ jobs:
               fi
             } > release_notes.md
 
-            if gh release view "$tag" >/dev/null 2>&1; then
-              gh release upload "$tag" "$apk" --clobber
-              gh release edit "$tag" --notes-file release_notes.md
-            else
-              gh release create "$tag" "$apk" --title "ZX Launcher $tag" --notes-file release_notes.md
-            fi
+            for attempt in 1 2 3; do
+              if gh release view "$tag" >/dev/null 2>&1; then
+                if gh release upload "$tag" "$apk" --clobber && gh release edit "$tag" --notes-file release_notes.md; then
+                  break
+                fi
+              else
+                if gh release create "$tag" "$apk" --title "ZX Launcher $tag" --notes-file release_notes.md; then
+                  break
+                fi
+              fi
+              if [ "$attempt" -eq 3 ]; then
+                exit 1
+              fi
+              echo "Retrying GitHub Release publish (attempt $((attempt + 1))/3)..."
+              sleep 5
+            done
           else
             # Every branch push gets its own pre-release; nothing is deleted.
             short="${GITHUB_SHA::7}"
@@ -145,8 +155,23 @@ jobs:
               echo "**Built at:** $(date -u '+%Y-%m-%d %H:%M UTC')"
               echo "**Latest change:** ${subject}"
             } > release_notes.md
-            gh release create "$tag" "$apk" --target "$GITHUB_SHA" --prerelease \
-              --title "$title" --notes-file release_notes.md
+            for attempt in 1 2 3; do
+              if gh release view "$tag" >/dev/null 2>&1; then
+                if gh release upload "$tag" "$apk" --clobber; then
+                  break
+                fi
+              else
+                if gh release create "$tag" "$apk" --target "$GITHUB_SHA" --prerelease \
+                  --title "$title" --notes-file release_notes.md; then
+                  break
+                fi
+              fi
+              if [ "$attempt" -eq 3 ]; then
+                exit 1
+              fi
+              echo "Retrying GitHub Pre-release publish (attempt $((attempt + 1))/3)..."
+              sleep 5
+            done
           fi
       - name: Remove signing files
         if: always()
