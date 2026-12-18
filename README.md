@@ -1,4 +1,4 @@
-<p align="center">
+﻿<p align="center">
   <img src="ic_launcher_home-playstore.png" alt="ZX Launcher Logo" width="128" height="128" />
 </p>
 
@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="https://github.com/zzxxzzxxzx/ZX-Launcher/releases">
-    <img src="https://img.shields.io/badge/Version-v16.5.0%20Pre--release-F59E0B?style=for-the-badge" alt="Version v16.5.0 Pre-release" />
+    <img src="https://img.shields.io/badge/Version-v16.5.0%20Stable-22C55E?style=for-the-badge" alt="Version v16.5.0 Stable" />
   </a>
   <img src="https://img.shields.io/badge/Android-8.0%2B%20(API%2026%2B)-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android 8.0+" />
   <img src="https://img.shields.io/badge/Base-Lawnchair%2016--dev-0B0F19?style=for-the-badge" alt="Lawnchair 16-dev" />
