@@ -133,6 +133,7 @@ private fun ListItem(
                             painter = painterResource(id = R.drawable.ic_about),
                             onClick = onSponsorDisclaimerClick,
                             tint = MaterialTheme.colorScheme.primary,
+                            contentDescription = stringResource(id = R.string.zx_about_provider_desc),
                             modifier = Modifier.padding(end = 4.dp),
                         )
                     }
@@ -141,6 +142,7 @@ private fun ListItem(
                             painter = painterResource(id = R.drawable.ic_download),
                             onClick = onDownloadClick,
                             tint = MaterialTheme.colorScheme.primary,
+                            contentDescription = stringResource(id = R.string.zx_download_provider_desc),
                             modifier = Modifier.padding(end = 4.dp),
                         )
                     }
@@ -183,6 +185,7 @@ private fun Options(
                         painter = painterResource(R.drawable.ic_download),
                         onClick = onAppDownloadClick,
                         tint = MaterialTheme.colorScheme.primary,
+                        contentDescription = stringResource(id = R.string.zx_download_provider_desc),
                         modifier = Modifier.padding(end = 4.dp),
                     )
                 }

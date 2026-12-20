@@ -109,9 +109,14 @@ object WebAppPinManager {
         if (normalizedUrl.isBlank()) return false
 
         val appContext = context.applicationContext
-        val uri = Uri.parse(normalizedUrl)
+        val uri = runCatching { Uri.parse(normalizedUrl) }.getOrNull() ?: return false
+        val scheme = uri.scheme?.lowercase(java.util.Locale.ROOT)
+        if ((scheme != "http" && scheme != "https") || uri.host.isNullOrBlank()) return false
+
+        val installedBrowserPkgs = getInstalledBrowsers(appContext).map { it.packageName }.toSet()
 
         val baseIntent = Intent(Intent.ACTION_VIEW, uri).apply {
+            addCategory(Intent.CATEGORY_BROWSABLE)
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
 
@@ -126,14 +131,14 @@ object WebAppPinManager {
                     putInt(EXTRA_CUSTOM_TABS_SHOW_TITLE, 1)
                 }
                 baseIntent.putExtras(extras)
-                val targetPkg = shortcut.browserPackage?.takeIf { it.isNotBlank() }
-                    ?: findCustomTabsBrowser(appContext)
+                val requestedPkg = shortcut.browserPackage?.takeIf { it.isNotBlank() && it in installedBrowserPkgs }
+                val targetPkg = requestedPkg ?: findCustomTabsBrowser(appContext)
                 if (!targetPkg.isNullOrBlank()) {
                     baseIntent.setPackage(targetPkg)
                 }
             }
             WebAppShortcut.BROWSER_MODE_SPECIFIC -> {
-                val targetPkg = shortcut.browserPackage?.takeIf { it.isNotBlank() }
+                val targetPkg = shortcut.browserPackage?.takeIf { it.isNotBlank() && it in installedBrowserPkgs }
                 if (!targetPkg.isNullOrBlank()) {
                     baseIntent.setPackage(targetPkg)
                 }
@@ -150,6 +155,7 @@ object WebAppPinManager {
         val finalIntent = if (resolvedPkg == null && baseIntent.`package` != null) {
             // Fallback to default browser if the chosen browser was uninstalled
             Intent(Intent.ACTION_VIEW, uri).apply {
+                addCategory(Intent.CATEGORY_BROWSABLE)
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }
         } else {
@@ -158,7 +164,7 @@ object WebAppPinManager {
 
         val lockTargetPkg = resolvedPkg ?: runCatching {
             finalIntent.resolveActivity(appContext.packageManager)?.packageName
-        }.getOrNull()
+        }.getOrNull() ?: return false
 
         return runCatching {
             AppLockManager.launchWithAppLock(appContext, lockTargetPkg) {

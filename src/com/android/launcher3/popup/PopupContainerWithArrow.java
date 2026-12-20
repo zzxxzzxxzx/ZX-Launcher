@@ -515,6 +515,9 @@ public class PopupContainerWithArrow<T extends Context & ActivityContext>
             v.getLayoutParams().width = mContainerWidth;
             mDeepShortcuts.add(v);
         }
+        if (mDeepShortcuts.isEmpty()) {
+            mDeepShortcutContainer.setVisibility(GONE);
+        }
         updateHiddenShortcuts();
     }
 
@@ -764,6 +767,10 @@ public class PopupContainerWithArrow<T extends Context & ActivityContext>
                     mContainer, itemInfo,
                     new ShortcutDragPreviewProvider(sv.getIconView(), iconShift),
                     new DragOptions());
+            if (dv == null) {
+                sv.setWillDrawIcon(true);
+                return false;
+            }
             dv.animateShift(-iconShift.x, -iconShift.y);
 
             // TODO: support dragging from within folder without having to close it

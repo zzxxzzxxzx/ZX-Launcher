@@ -5,6 +5,7 @@ import android.app.usage.UsageStatsManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.os.PowerManager
 import androidx.annotation.Keep
 import com.zzxxzzxxzx.zxlauncher.privacy.HiddenSpaceStorage
 import java.text.SimpleDateFormat
@@ -64,16 +65,17 @@ object WeeklyUsageInsightsHelper {
         try {
             val events = usageStatsManager.queryEvents(rangeStart, now)
             if (events != null) {
-                val activeStarts = HashMap<String, Long>()
+                val activeStarts = HashMap<Pair<String, String>, Long>()
                 val event = UsageEvents.Event()
                 fun flushActive(endTs: Long) {
-                    for ((activePkg, startTs) in activeStarts) {
-                        if (endTs > startTs && (endTs - startTs) <= maxSessionMs) {
+                    for ((key, startTs) in activeStarts) {
+                        if (endTs > startTs) {
+                            val cappedEnd = minOf(endTs, startTs + maxSessionMs)
                             accumulateInterval(
                                 startTs = startTs,
-                                endTs = endTs,
+                                endTs = cappedEnd,
                                 dayStarts = dayStarts,
-                                pkg = activePkg,
+                                pkg = key.first,
                                 dailyScreenTimeMs = dailyScreenTimeMs,
                                 weeklyAppTimeMs = weeklyAppTimeMs,
                             )
@@ -107,7 +109,8 @@ object WeeklyUsageInsightsHelper {
                         UsageEvents.Event.ACTIVITY_RESUMED -> {
                             val pkg = event.packageName ?: continue
                             if (pkg != context.packageName && pkg in launchablePackages) {
-                                activeStarts.putIfAbsent(pkg, ts)
+                                val key = pkg to (event.className ?: "")
+                                activeStarts.putIfAbsent(key, ts)
                             }
                         }
 
@@ -115,7 +118,8 @@ object WeeklyUsageInsightsHelper {
                         UsageEvents.Event.ACTIVITY_STOPPED,
                         -> {
                             val pkg = event.packageName ?: continue
-                            val startTs = activeStarts.remove(pkg) ?: continue
+                            val key = pkg to (event.className ?: "")
+                            val startTs = activeStarts.remove(key) ?: continue
                             if (ts > startTs) {
                                 val cappedEnd = minOf(ts, startTs + maxSessionMs)
                                 accumulateInterval(
@@ -131,7 +135,12 @@ object WeeklyUsageInsightsHelper {
                     }
                 }
 
-                flushActive(now)
+                val isInteractive = runCatching {
+                    (context.getSystemService(Context.POWER_SERVICE) as? PowerManager)?.isInteractive != false
+                }.getOrDefault(true)
+                if (isInteractive) {
+                    flushActive(now)
+                }
             }
         } catch (_: Exception) {
             // Fallback below if queryEvents is restricted on this device
@@ -139,6 +148,7 @@ object WeeklyUsageInsightsHelper {
 
         // Fallback to INTERVAL_DAILY stats if queryEvents yielded no screen time
         if (dailyScreenTimeMs.all { it == 0L }) {
+            val seenBuckets = HashSet<String>()
             for (dayIdx in 0 until DAYS_COUNT) {
                 val start = dayStarts[dayIdx]
                 val end = if (dayIdx == DAYS_COUNT - 1) now else dayStarts[dayIdx + 1]
@@ -149,7 +159,9 @@ object WeeklyUsageInsightsHelper {
                 for (stat in stats) {
                     val pkg = stat.packageName ?: continue
                     if (pkg == context.packageName || pkg !in launchablePackages) continue
-                    val fg = stat.totalTimeInForeground
+                    val bucketKey = "$pkg:${stat.firstTimeStamp}:${stat.lastTimeStamp}"
+                    if (!seenBuckets.add(bucketKey)) continue
+                    val fg = stat.totalTimeInForeground.coerceAtMost(end - start)
                     if (fg > 0L) {
                         dayTotal += fg
                         weeklyAppTimeMs[pkg] = (weeklyAppTimeMs[pkg] ?: 0L) + fg
@@ -240,10 +252,11 @@ object WeeklyUsageInsightsHelper {
             val nextBoundary = if (dayIdx + 1 < DAYS_COUNT) {
                 dayStarts[dayIdx + 1]
             } else {
-                dayStarts[dayIdx] + DAY_MS
+                endTs
             }
             val segmentEnd = minOf(endTs, nextBoundary)
-            val delta = (segmentEnd - cursor).coerceAtLeast(0L)
+            if (segmentEnd <= cursor) break
+            val delta = segmentEnd - cursor
             dailyScreenTimeMs[dayIdx] += delta
             weeklyAppTimeMs[pkg] = (weeklyAppTimeMs[pkg] ?: 0L) + delta
             cursor = segmentEnd
@@ -279,11 +292,11 @@ object WeeklyUsageInsightsHelper {
     }
 
     private fun emptyReport(): WeeklyUsageReport {
-        val todayStart = startOfDayMillis(System.currentTimeMillis())
+        val dayStarts = buildDayStarts(System.currentTimeMillis())
         val shortFmt = SimpleDateFormat("EEE", Locale.getDefault())
         val fullFmt = SimpleDateFormat("EEE, d MMM", Locale.getDefault())
         val days = List(DAYS_COUNT) { idx ->
-            val ts = todayStart - (DAYS_COUNT - 1 - idx) * DAY_MS
+            val ts = dayStarts[idx]
             val date = Date(ts)
             DailyUsageSummary(
                 dayStartMs = ts,

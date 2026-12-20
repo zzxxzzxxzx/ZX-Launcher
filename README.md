@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="https://github.com/zzxxzzxxzx/ZX-Launcher/releases">
-    <img src="https://img.shields.io/badge/Version-v16.5.0%20Stable-22C55E?style=for-the-badge" alt="Version v16.5.0 Stable" />
+    <img src="https://img.shields.io/badge/Version-v16.5.1%20Pre--release-F59E0B?style=for-the-badge" alt="Version v16.5.1 Pre-release" />
   </a>
   <img src="https://img.shields.io/badge/Android-8.0%2B%20(API%2026%2B)-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android 8.0+" />
   <img src="https://img.shields.io/badge/Base-Lawnchair%2016--dev-0B0F19?style=for-the-badge" alt="Lawnchair 16-dev" />
@@ -21,7 +21,7 @@
 </p>
 
 <p align="center">
-  <a href="#whats-new-in-v1650--มีอะไรใหม่ใน-v1650">What's New</a> •
+  <a href="#whats-new-in-v1651--มีอะไรใหม่ใน-v1651">What's New</a> •
   <a href="#highlights--features--จุดเด่นและฟีเจอร์หลัก">Features</a> •
   <a href="#installation--permissions--การติดตั้งและการขอสิทธิ์">Installation &amp; Permissions</a> •
   <a href="#building-from-source--การคอมไพล์จากซอร์สโค้ด">Build</a> •
@@ -30,7 +30,14 @@
 
 ---
 
-## What's New in v16.5.0 / มีอะไรใหม่ใน v16.5.0
+## What's New in v16.5.1 / มีอะไรใหม่ใน v16.5.1
+
+- **Security Hardening:** Fail-closed APK verification, HTTPS GitHub allowlist & redirect checks, encrypted Notification Vault (AES-256-GCM), `.zxbackup` v2 streaming crypto with full-header AAD, unified `ZxSecurityGate` (`FLAG_SECURE` + auto relock on stop / screen off / Panic Lock), stricter WebApp URL/IP validation, and non-exported internal widget/activity receivers.
+- **Stability & Bug Fixes:** Fixed DST loop in Weekly Usage Insights, main-thread wallpaper `runBlocking`, Home Auto-Pack/Group synchronization, Caffeine service lifecycle, Now Playing hardware-bitmap art & click bindings, Quick Launch Pad torch camera filtering & bounds, and AOSP/Quickstep null-safety + App Lock checks.
+- **Performance, UI & Accessibility:** Singleton motion & high-contrast observers, proper `AppIconCache` invalidation, lazy Protected Apps list, 44–48dp touch targets & TalkBack labels across M3 controls/widgets, and removed legacy nightly updater code.
+- **Complete Thai Localization (`values-th`):** Consolidated & removed legacy `values-th-rTH`, fixed typos, added 40 missing Thai translations + 7 plurals, and localized widget preview layouts.
+
+### Previously in v16.5.0 / ก่อนหน้านี้ใน v16.5.0
 
 - **Quick Command Palette:** Instant calculator & unit converter (English/Thai) plus unified search across apps, Web Apps, notes, snippets, and launcher commands — open it from the Edge Sidebar, a Quick Settings Tile, or Tools.
 - **Snippets & Offline QR Share:** Pinned Snippets in Smart App Vault (optional biometric lock) and pure-Kotlin offline QR Codes for text, links, notes, and Web Apps.
@@ -103,14 +110,14 @@ Lightweight, Material You-themed widgets with configurable transparency, TalkBac
 ### 6. Signature Effects, Expressive Motion & Smart Power / ลูกเล่นแสง แอนิเมชัน และประหยัดพลังงาน
 - **Ultra-Smooth Edge Glow (3 Core Styles):** True edge-to-edge Dual-Layer Bloom matching physical 4-corner screen radii (`WindowInsets.getRoundedCorner()`) with 600ms/800ms Cubic Ease-In-Out transitions across **Ambient Bloom** (default), **Aurora Sweep**, and **Ripple Pulse**, plus 6 presets, System Dynamic color, Custom Solid / 2–3 Stop Gradient picker, and Live Preview.
 - **Material 3 Expressive Motion & Haptics:** Fluid spring physics (`ZXMotionSpecs`) and Android 14–17 standard tactile haptics (`ZXHaptics`) across Custom Tabs, Edge Sidebar, Smart App Vault, Notification Vault, Hidden Space, and Quick Toggles Widget—respecting system vibration settings and toggleable in **Appearance & Effects**.
-- **Zero-Idle-Drain & Smart Battery Saver Mode:** Dynamically detaches visual layers and sensors when idle or screen-off; below 20% battery or during system Battery Saver, automatically pauses Edge Glow and switches all 9 widgets to **Screen-On Only** refresh until charging or ≥ 20%.
+- **Zero-Idle-Drain & Smart Battery Saver Mode:** Dynamically detaches visual layers and sensors when idle or screen-off; below 20% battery or during system Battery Saver, automatically pauses Edge Glow and switches all 12 widgets to **Screen-On Only** refresh until charging or ≥ 20%.
 - **Shake to Action:** Battery-safe Home Screen shake detection (Flashlight, Camera, Lock Screen, or Jump to First Page).
 - **สรุปภาษาไทย:** แสงขอบจอ 3 สไตล์หลัก (**แสงฟุ้งนุ่มรอบจอ**, **คลื่นแสงหมุนวน**, **แสงกะพริบตามจังหวะ**) แอนิเมชันสปริงพร้อมแรงสั่นแบบ Material 3 Expressive โหมดประหยัดแบตอัตโนมัติ และเขย่าเครื่องสั่งงานด่วน
 
 ### 7. Backup, Reliability, Accessibility & Updates / ระบบสำรองข้อมูล ความเสถียร และการอัปเดต
 - **`.zxbackup`, Layout Profiles & Auto-Backup Scheduler:** Export and restore Home layout, Dock, Preferences, App Drawer Custom Tabs, Biometric App Lock, and ZX feature configs with a preview summary; switch between saved **Home Layout Profiles**; and schedule daily or weekly auto-backups to `Downloads` (`ZXLauncher_AutoBackup_YYYYMMDD.zxbackup`), retaining the 3 latest snapshots.
 - **In-App GitHub Updater & SHA-256 Verification:** View categorized release notes, importance badges, release date, and APK size inside **About**, with automatic pre-install package ID, version, and signing certificate (SHA-256) verification.
-- **Accessibility & TalkBack Polish:** Meaningful TalkBack labels across all 9 widgets and Settings screens, High Contrast outline adaptation, and responsive `FontScale` layouts.
+- **Accessibility & TalkBack Polish:** Meaningful TalkBack labels across all 12 widgets and Settings screens, High Contrast outline adaptation, and responsive `FontScale` layouts.
 - **Crash Catcher:** Built-in `CrashActivity` that captures stack traces for easy copying and one-tap launcher recovery.
 - **สรุปภาษาไทย:** สำรองและกู้คืนข้อมูลครบชุดพร้อมตารางสำรองอัตโนมัติ สลับโปรไฟล์หน้าโฮมได้ อัปเดตแอปจาก GitHub พร้อมตรวจลายเซ็น APK อัตโนมัติ รองรับ TalkBack และมีหน้าจอกู้คืนเมื่อแอปขัดข้อง
 
@@ -135,6 +142,8 @@ Lightweight, Material You-themed widgets with configurable transparency, TalkBac
 | **Accessibility / Device Admin** | Lock screen via gestures or **Shake to Action** | สั่งล็อกหน้าจอผ่านท่าทางหรือการเขย่าเครื่อง | Optional / เฉพาะเมื่อใช้งาน |
 | **Background Processes (`KILL_BACKGROUND_PROCESSES`)** | Clear background processes on demand in **RAM & Storage Booster** | เคลียร์แอปเบื้องหลังเมื่อกด Boost RAM | Automatic / อัตโนมัติ |
 | **Flashlight (`FLASHLIGHT`)** | Toggle camera torch via **Shake to Action** or **Edge Sidebar** | เปิด/ปิดไฟฉายเมื่อเขย่าเครื่องหรือกดจากแถบขอบหน้าจอ | Automatic / อัตโนมัติ |
+| **Special Use Foreground Service (`FOREGROUND_SERVICE_SPECIAL_USE`)** | Keep the screen awake while the **Caffeine Quick Settings Tile** is active | เปิดหน้าจอค้างไว้ระหว่างที่ใช้งานไทล์ Caffeine บนแถบตั้งค่าด่วน | Optional / เฉพาะเมื่อใช้งาน |
+| **Notifications (`POST_NOTIFICATIONS`)** | Optional status notifications for **Caffeine**, **Updater**, and **Bug Reports** | การแจ้งเตือนเสริมสำหรับ Caffeine ตัวอัปเดต และรายงานข้อผิดพลาด | Optional / เฉพาะเมื่อใช้งาน |
 
 ---
 

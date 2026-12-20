@@ -54,7 +54,13 @@ object HabitCountdownStorage {
         }
         return runCatching {
             kotlinxJson.decodeFromString<HabitCountdownWidgetConfig>(raw)
-        }.getOrDefault(HabitCountdownWidgetConfig())
+        }.getOrDefault(
+            HabitCountdownWidgetConfig(
+                mode = HabitCountdownMode.DAILY_HABIT,
+                title = "",
+                targetDateIso = LocalDate.now().plusDays(14).toString(),
+            ),
+        )
     }
 
     fun saveConfig(context: Context, appWidgetId: Int, config: HabitCountdownWidgetConfig) {
@@ -74,7 +80,7 @@ object HabitCountdownStorage {
         if (config.lastCheckedDateIso.isBlank()) return 0
         val lastDate = runCatching { LocalDate.parse(config.lastCheckedDateIso) }.getOrNull() ?: return 0
         val gap = ChronoUnit.DAYS.between(lastDate, today)
-        return if (gap <= 1L) config.streakCount.coerceAtLeast(0) else 0
+        return if (gap in 0L..1L) config.streakCount.coerceAtLeast(0) else 0
     }
 
     fun toggleHabitCheckInToday(context: Context, appWidgetId: Int): HabitCountdownWidgetConfig {

@@ -13,6 +13,7 @@ import android.hardware.camera2.CameraManager
 import android.os.SystemClock
 import android.provider.MediaStore
 import android.widget.Toast
+import androidx.annotation.Keep
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import app.lawnchair.LawnchairLauncher
@@ -28,6 +29,7 @@ import kotlinx.coroutines.launch
  * Listens to TYPE_ACCELEROMETER strictly between onResume() and onPause() of LawnchairLauncher
  * so it consumes zero battery while the screen is off or another app is in the foreground.
  */
+@Keep
 class ShakeActionController(
     private val launcher: LawnchairLauncher,
 ) : SensorEventListener {
@@ -68,6 +70,16 @@ class ShakeActionController(
     }
 
     fun onResume() {
+        refreshForPowerState()
+    }
+
+    fun refreshForPowerState() {
+        if (!launcher.lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)) {
+            unregisterSensor()
+            unregisterScreenOffReceiver()
+            unregisterTorchCallbackIfNeeded()
+            return
+        }
         val config = ZxEffectsStorage.ensureLoaded(launcher).shakeAction
         cachedConfig = config
         if (!config.enabled || config.action == ShakeActionType.NONE || SmartBatterySaverManager.isPowerSavingActive(launcher)) {
@@ -192,6 +204,7 @@ class ShakeActionController(
     override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
 
     private fun executeAction(action: ShakeActionType) {
+        if (launcher.isFinishing || launcher.isDestroyed) return
         when (action) {
             ShakeActionType.NONE -> Unit
             ShakeActionType.TOGGLE_FLASHLIGHT -> toggleFlashlight()

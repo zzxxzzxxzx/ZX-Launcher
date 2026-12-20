@@ -9,11 +9,10 @@ import android.view.View
 import android.widget.RemoteViews
 import androidx.annotation.Keep
 import com.android.launcher3.R
-import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXHaptics
 import com.zzxxzzxxzx.zxlauncher.widgets.core.BaseZxWidgetProvider
 import com.zzxxzzxxzx.zxlauncher.widgets.core.HabitCountdownMode
 import com.zzxxzzxxzx.zxlauncher.widgets.core.HabitCountdownStorage
-import com.zzxxzzxxzx.zxlauncher.widgets.core.WidgetUpdateScheduler
+import com.zzxxzzxxzx.zxlauncher.widgets.core.ZxWidgetActionReceiver
 import com.zzxxzzxxzx.zxlauncher.widgets.ui.ZxHabitCountdownEditorActivity
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -22,26 +21,6 @@ import java.util.Locale
 
 @Keep
 class ZxHabitCountdownWidgetProvider : BaseZxWidgetProvider() {
-
-    override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action == ACTION_TOGGLE_HABIT_CHECKIN) {
-            val appWidgetId = intent.getIntExtra(
-                AppWidgetManager.EXTRA_APPWIDGET_ID,
-                AppWidgetManager.INVALID_APPWIDGET_ID,
-            )
-            if (appWidgetId != AppWidgetManager.INVALID_APPWIDGET_ID) {
-                ZXHaptics.widgetToggleClick(context)
-                val appContext = context.applicationContext
-                val pendingResult = runCatching { goAsync() }.getOrNull()
-                WidgetUpdateScheduler.runAsyncWithPendingResult(pendingResult) {
-                    HabitCountdownStorage.toggleHabitCheckInToday(appContext, appWidgetId)
-                    WidgetUpdateScheduler.refreshSingleWidgetSuspend(appContext, appWidgetId)
-                }
-            }
-            return
-        }
-        super.onReceive(context, intent)
-    }
 
     override fun onDeleted(context: Context, appWidgetIds: IntArray) {
         super.onDeleted(context, appWidgetIds)
@@ -113,7 +92,7 @@ class ZxHabitCountdownWidgetProvider : BaseZxWidgetProvider() {
     }
 
     private fun toggleCheckInPendingIntent(context: Context, appWidgetId: Int): PendingIntent {
-        val intent = Intent(context, ZxHabitCountdownWidgetProvider::class.java).apply {
+        val intent = Intent(context, ZxWidgetActionReceiver::class.java).apply {
             action = ACTION_TOGGLE_HABIT_CHECKIN
             data = Uri.parse("zxwidget://habit-checkin/$appWidgetId")
             putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)

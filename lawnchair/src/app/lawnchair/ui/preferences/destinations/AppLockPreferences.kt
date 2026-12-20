@@ -76,6 +76,7 @@ import app.lawnchair.util.App
 import app.lawnchair.util.appComparator
 import app.lawnchair.util.appsState
 import com.android.launcher3.R
+import com.android.launcher3.notification.NotificationListener
 import com.android.launcher3.util.MSDLPlayerWrapper
 import com.google.android.msdl.data.model.MSDLToken
 import java.util.Comparator.comparing
@@ -217,6 +218,11 @@ private fun AppLockContent(
     val timeoutAdapter = prefs2.appLockTimeoutMs.getAdapter()
     val hideFromSearchAdapter = prefs2.appLockHideFromSearch.getAdapter()
     val hideNotificationsAdapter = prefs2.appLockHideNotifications.getAdapter()
+    val hideNotifications by hideNotificationsAdapter.state
+
+    LaunchedEffect(lockedApps, hideNotifications) {
+        NotificationListener.requestNotificationsRefresh()
+    }
 
     var searchQuery by rememberSaveable { mutableStateOf("") }
     val apps by appsState(comparator = lockedAppsComparator(lockedApps))
@@ -320,7 +326,7 @@ private fun AppLockContent(
                                 IconButton(onClick = { searchQuery = "" }) {
                                     Icon(
                                         imageVector = Icons.Rounded.Clear,
-                                        contentDescription = null,
+                                        contentDescription = stringResource(id = R.string.search_input_action_clear_results),
                                     )
                                 }
                             }
@@ -484,7 +490,7 @@ private fun AppLockStatusHeaderCard(
 }
 
 @Composable
-private fun lockedAppsComparator(lockedApps: Set<String>): Comparator<App> = remember {
+private fun lockedAppsComparator(lockedApps: Set<String>): Comparator<App> = remember(lockedApps) {
     comparing<App, Int> {
         if (lockedApps.contains(it.key.componentName.packageName)) 0 else 1
     }.then(appComparator)

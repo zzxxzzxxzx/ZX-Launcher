@@ -27,6 +27,7 @@ import androidx.compose.material3.windowsizeclass.WindowSizeClass
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.movableContentOf
@@ -38,7 +39,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
+import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavHostController
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.window.layout.DisplayFeature
 import app.lawnchair.ui.preferences.destinations.PreferencesDashboard
@@ -70,6 +73,25 @@ val twoPaneBlacklist = setOf(
     SelectIcon::class,
 )
 
+private val PreferenceTopLevelRoutes: List<PreferenceRootRoute> = listOf(
+    Root,
+    General,
+    app.lawnchair.ui.preferences.navigation.HomeScreen,
+    app.lawnchair.ui.preferences.navigation.Dock,
+    app.lawnchair.ui.preferences.navigation.AppDrawer,
+    app.lawnchair.ui.preferences.navigation.Folders,
+    app.lawnchair.ui.preferences.navigation.Quickstep,
+    app.lawnchair.ui.preferences.navigation.BackupAndRestore,
+    app.lawnchair.ui.preferences.navigation.Gestures,
+    app.lawnchair.ui.preferences.navigation.Smartspace,
+    app.lawnchair.ui.preferences.navigation.Widgets,
+    app.lawnchair.ui.preferences.navigation.PrivacySecurity,
+    app.lawnchair.ui.preferences.navigation.ZxTools,
+    app.lawnchair.ui.preferences.navigation.About,
+    app.lawnchair.ui.preferences.navigation.ExperimentalFeatures,
+    app.lawnchair.ui.preferences.navigation.DebugMenu,
+)
+
 @Composable
 fun Preferences(
     windowSizeClass: WindowSizeClass,
@@ -91,6 +113,14 @@ fun Preferences(
     val useTwoPane = !blacklistedRoute && isExpandedScreen
 
     var currentTopRoute by remember { mutableStateOf(defaultStartingRoute) }
+    val backStackEntry by navController.currentBackStackEntryAsState()
+    LaunchedEffect(backStackEntry) {
+        val dest = backStackEntry?.destination ?: return@LaunchedEffect
+        val matched = PreferenceTopLevelRoutes.firstOrNull { route -> dest.hasRoute(route::class) }
+        if (matched != null) {
+            currentTopRoute = matched
+        }
+    }
 
     Providers {
         Surface(

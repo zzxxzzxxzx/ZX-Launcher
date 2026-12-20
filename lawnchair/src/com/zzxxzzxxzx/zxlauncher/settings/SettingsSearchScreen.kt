@@ -10,8 +10,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -36,6 +38,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntOffset
@@ -56,6 +59,7 @@ import app.lawnchair.ui.preferences.navigation.CreateBackup
 import app.lawnchair.ui.preferences.navigation.PresetModes
 import app.lawnchair.ui.preferences.navigation.SecurityLog
 import app.lawnchair.ui.preferences.navigation.Dock
+import app.lawnchair.ui.preferences.navigation.DockSearchProvider
 import app.lawnchair.ui.preferences.navigation.EdgeSidebarSettings
 import app.lawnchair.ui.preferences.navigation.ExperimentalFeatures
 import app.lawnchair.ui.preferences.navigation.Folders
@@ -78,6 +82,7 @@ import app.lawnchair.ui.preferences.navigation.PreferenceRoute
 import app.lawnchair.ui.preferences.navigation.PrivacySecurity
 import app.lawnchair.ui.preferences.navigation.ProtectedApps
 import app.lawnchair.ui.preferences.navigation.QuickSettingsTiles
+import app.lawnchair.ui.preferences.navigation.Quickstep
 import app.lawnchair.ui.preferences.navigation.Search
 import app.lawnchair.ui.preferences.navigation.ShakeActionSettings
 import app.lawnchair.ui.preferences.navigation.Smartspace
@@ -146,6 +151,22 @@ private val SETTINGS_SEARCH_ENTRIES: List<SettingsSearchEntry> = listOf(
         categoryRes = R.string.home_screen_label,
         keywords = "dock hotseat bottom bar search bar แถบ dock ด้านล่าง ช่องค้นหา",
         route = Dock,
+    ),
+    SettingsSearchEntry(
+        id = "dock_search_provider",
+        titleRes = R.string.search_provider,
+        subtitleRes = R.string.dock_label,
+        categoryRes = R.string.dock_label,
+        keywords = "dock search provider google duckduckgo brave bing ecosia แถบค้นหา ผู้ให้บริการค้นหา",
+        route = DockSearchProvider,
+    ),
+    SettingsSearchEntry(
+        id = "quickstep",
+        titleRes = R.string.quickstep_label,
+        subtitleRes = R.string.quickstep_description,
+        categoryRes = R.string.home_screen_label,
+        keywords = "quickstep recents overview multitasking task switcher แอปล่าสุด สลับแอป มัลติทาสก์",
+        route = Quickstep,
     ),
     SettingsSearchEntry(
         id = "folders",
@@ -533,7 +554,8 @@ fun SettingsSearchScreen(
     val navController = LocalNavController.current
     var query by rememberSaveable { mutableStateOf("") }
 
-    val resolvedItems = remember(context) {
+    val configuration = LocalConfiguration.current
+    val resolvedItems = remember(context, configuration) {
         SETTINGS_SEARCH_ENTRIES.map { entry ->
             val title = runCatching { context.getString(entry.titleRes) }.getOrDefault("")
             val subtitle = runCatching { context.getString(entry.subtitleRes) }.getOrDefault("")
@@ -566,7 +588,7 @@ fun SettingsSearchScreen(
     Scaffold(
         modifier = modifier,
         containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
-        contentWindowInsets = WindowInsets.safeDrawing,
+        contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
         topBar = {
             Box(
                 modifier = Modifier

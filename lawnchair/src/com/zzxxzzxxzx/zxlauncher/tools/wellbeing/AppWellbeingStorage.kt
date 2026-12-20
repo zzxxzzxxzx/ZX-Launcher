@@ -61,6 +61,36 @@ object AppWellbeingStorage {
         update(context) { it.copy(focusModePackages = packages) }
     }
 
+    fun addFocusModePackages(context: Context, packages: Set<String>) {
+        if (packages.isEmpty()) return
+        update(context) { it.copy(focusModePackages = it.focusModePackages + packages) }
+    }
+
+    fun updateAppWellbeing(
+        context: Context,
+        packageName: String,
+        limitMinutes: Int,
+        inFocusMode: Boolean,
+    ) {
+        update(context) { current ->
+            val updatedLimits = current.dailyLimitsMinutes.toMutableMap()
+            if (limitMinutes <= 0) {
+                updatedLimits.remove(packageName)
+            } else {
+                updatedLimits[packageName] = limitMinutes
+            }
+            val updatedFocus = if (inFocusMode) {
+                current.focusModePackages + packageName
+            } else {
+                current.focusModePackages - packageName
+            }
+            current.copy(
+                dailyLimitsMinutes = updatedLimits,
+                focusModePackages = updatedFocus,
+            )
+        }
+    }
+
     fun toggleFocusModePackage(context: Context, packageName: String) {
         update(context) { current ->
             val updated = current.focusModePackages.toMutableSet()

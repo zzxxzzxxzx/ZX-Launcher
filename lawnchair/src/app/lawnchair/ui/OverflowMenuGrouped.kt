@@ -12,7 +12,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.res.stringResource
 import app.lawnchair.ui.preferences.components.layout.ClickableIcon
+import com.android.launcher3.R
 import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXMotionSpecs
 import com.zzxxzzxxzx.zxlauncher.ui.motion.rememberAnimatorDurationScale
 import com.zzxxzzxxzx.zxlauncher.ui.motion.rememberExpressiveMotionEnabled
@@ -38,6 +40,7 @@ fun OverflowMenuGrouped(
         ClickableIcon(
             imageVector = Icons.Rounded.MoreVert,
             onClick = { showMenu.value = true },
+            contentDescription = stringResource(id = R.string.action_more_options),
             modifier = Modifier.graphicsLayer { rotationZ = iconRotation },
         )
         DropdownMenuPopup(

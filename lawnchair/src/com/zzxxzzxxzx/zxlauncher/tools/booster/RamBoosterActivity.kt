@@ -10,6 +10,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.annotation.Keep
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -33,10 +34,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.BatteryStd
 import androidx.compose.material.icons.rounded.Bolt
@@ -90,6 +94,7 @@ import com.zzxxzzxxzx.zxlauncher.ui.motion.rememberExpressiveMotionEnabled
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.util.Locale
 
 @Keep
 class RamBoosterActivity : ComponentActivity() {
@@ -106,6 +111,7 @@ class RamBoosterActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
         disableSystemTransition()
         registerScreenOffReceiver()
 
@@ -264,6 +270,7 @@ private fun RamBoosterPopup(
                 interactionSource = remember { MutableInteractionSource() },
                 onClick = { dismissAnimated() },
             )
+            .systemBarsPadding()
             .padding(horizontal = 16.dp, vertical = 20.dp),
         contentAlignment = Alignment.Center,
     ) {
@@ -293,6 +300,7 @@ private fun RamBoosterPopup(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
                     .padding(20.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
@@ -357,7 +365,7 @@ private fun RamBoosterPopup(
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Refresh,
-                            contentDescription = null,
+                            contentDescription = stringResource(R.string.action_refresh),
                             modifier = Modifier.graphicsLayer { rotationZ = refreshSpin.value },
                         )
                     }
@@ -433,7 +441,7 @@ private fun RamBoosterPopup(
                         ExpressiveRollingValue(
                             text = stringResource(
                                 R.string.zx_booster_battery_value,
-                                String.format("%.1f", snapshot.batteryTempCelsius),
+                                String.format(Locale.getDefault(), "%.1f", snapshot.batteryTempCelsius),
                                 snapshot.batteryLevelPercent,
                             ),
                         ) { batteryText ->

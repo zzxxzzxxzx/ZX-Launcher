@@ -91,6 +91,9 @@ public class ItemLongClickListener {
                     folder.close(true);
                 } else {
                     if (isHomeScreenLocked(launcher)) {
+                        if (v instanceof com.android.launcher3.BubbleTextView btv) {
+                            btv.startLongPressAction();
+                        }
                         launcher.getWorkspace().showHomeScreenLockedToast();
                         return;
                     }
@@ -167,7 +170,7 @@ public class ItemLongClickListener {
 
         // Start the drag
         final DragController dragController = launcher.getDragController();
-        dragController.addDragListener(new DragController.DragListener() {
+        final DragController.DragListener dragListener = new DragController.DragListener() {
             @Override
             public void onDragStart(DropTarget.DragObject dragObject, DragOptions options) {
                 v.setVisibility(INVISIBLE);
@@ -178,9 +181,13 @@ public class ItemLongClickListener {
                 v.setVisibility(VISIBLE);
                 dragController.removeDragListener(this);
             }
-        });
+        };
+        dragController.addDragListener(dragListener);
 
-        launcher.getWorkspace().beginDragShared(v, launcher.getAppsView(), new DragOptions());
+        if (launcher.getWorkspace().beginDragShared(v, launcher.getAppsView(), new DragOptions()) == null) {
+            dragController.removeDragListener(dragListener);
+            v.setVisibility(VISIBLE);
+        }
         return false;
     }
 

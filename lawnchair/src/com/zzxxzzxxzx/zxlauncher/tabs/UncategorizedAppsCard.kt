@@ -40,6 +40,7 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -284,7 +285,7 @@ private fun UncategorizedAppRow(
         if (iconBitmap != null) {
             Image(
                 bitmap = iconBitmap,
-                contentDescription = app.label,
+                contentDescription = null,
                 modifier = Modifier
                     .size(40.dp)
                     .clip(CircleShape),
@@ -292,7 +293,7 @@ private fun UncategorizedAppRow(
         } else {
             M3TonalIconContainer(
                 icon = Icons.Rounded.Apps,
-                contentDescription = app.label,
+                contentDescription = null,
             )
         }
         Spacer(modifier = Modifier.width(14.dp))
@@ -331,7 +332,9 @@ private fun UncategorizedAppRow(
                 ZXHaptics.contextClick(view)
                 onSkipClick()
             },
-            modifier = Modifier.size(36.dp),
+            modifier = Modifier
+                .minimumInteractiveComponentSize()
+                .size(36.dp),
         ) {
             Icon(
                 imageVector = Icons.Rounded.Close,

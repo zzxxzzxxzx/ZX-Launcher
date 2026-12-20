@@ -1,6 +1,7 @@
 package com.zzxxzzxxzx.zxlauncher.privacy
 
 import android.app.Activity
+import android.app.KeyguardManager
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -82,8 +83,9 @@ fun HiddenSpaceSettingsScreen(
 
     val config by HiddenSpaceStorage.state.collectAsState()
     val hasMasterPin = initialConfig.masterPinHash.isNotEmpty()
+    val hasAnyPin = hasMasterPin || initialConfig.decoyPinHash.isNotEmpty()
     val requiresBiometric = initialConfig.requireBiometric
-    val requiresGate = initialConfig.enabled && (requiresBiometric || hasMasterPin)
+    val requiresGate = initialConfig.enabled && (requiresBiometric || hasAnyPin)
     var isAuthorized by remember(requiresGate) { mutableStateOf(!requiresGate) }
     var gateLaunched by remember { mutableStateOf(false) }
     var gatePinInput by remember { mutableStateOf("") }
@@ -93,6 +95,15 @@ fun HiddenSpaceSettingsScreen(
         mutableIntStateOf(((HiddenSpaceStorage.getRemainingLockoutMs(context) + 999L) / 1000L).toInt())
     }
     val coroutineScope = rememberCoroutineScope()
+
+    ObserveSecurityLifecycle(enableFlagSecure = true) {
+        if (requiresGate) {
+            isAuthorized = false
+            gateLaunched = false
+            gatePinInput = ""
+            gatePinError = false
+        }
+    }
 
     LaunchedEffect(gateLockoutSec) {
         if (gateLockoutSec > 0) {
@@ -113,8 +124,11 @@ fun HiddenSpaceSettingsScreen(
 
     LaunchedEffect(requiresGate, requiresBiometric, isAuthorized) {
         if (requiresGate && requiresBiometric && !isAuthorized && !gateLaunched) {
-            gateLaunched = true
-            authLauncher.launch(AppLockAuthActivity.createSettingsGateIntent(context))
+            val isDeviceSecure = context.getSystemService(KeyguardManager::class.java)?.isDeviceSecure == true
+            if (isDeviceSecure) {
+                gateLaunched = true
+                authLauncher.launch(AppLockAuthActivity.createSettingsGateIntent(context))
+            }
         }
     }
 

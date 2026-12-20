@@ -19,6 +19,9 @@ import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.annotation.Keep
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import com.android.launcher3.R
 
 /**
@@ -75,11 +78,27 @@ class CrashActivity : Activity() {
             if (isNight) 0xFF49454F.toInt() else 0xFFCAC4D0.toInt(),
         )
 
+        val baseH = 16.dp()
+        val baseTop = 20.dp()
+        val baseBottom = 20.dp()
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(surfaceContainerLowest)
-            setPadding(16.dp(), 36.dp(), 16.dp(), 20.dp())
-            fitsSystemWindows = true
+            setPadding(baseH, baseTop, baseH, baseBottom)
+        }
+        WindowInsetsControllerCompat(window, root).apply {
+            isAppearanceLightStatusBars = !isNight
+            isAppearanceLightNavigationBars = !isNight
+        }
+        ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+            v.setPadding(
+                baseH + bars.left,
+                baseTop + bars.top,
+                baseH + bars.right,
+                baseBottom + bars.bottom,
+            )
+            insets
         }
 
         // Material 3 Error Hero Banner (errorContainer / onErrorContainer)

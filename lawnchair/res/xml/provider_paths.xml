@@ -4,5 +4,4 @@
     <cache-path name="nightly_updates" path="updates" />
     <external-files-path name="zx_updater_downloads" path="Download/" />
     <external-path name="external_files" path="." />
-    <external-path name="external_storage" path="/"/>
 </paths>

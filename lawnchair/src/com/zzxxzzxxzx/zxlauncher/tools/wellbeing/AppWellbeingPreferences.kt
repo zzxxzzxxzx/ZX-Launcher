@@ -105,6 +105,8 @@ fun AppWellbeingPreferences(
                     AppUsageStatsHelper.getTodayUsageMapMs(context)
                 }
             }
+        } else {
+            todayUsageMs = emptyMap()
         }
     }
 
@@ -226,8 +228,7 @@ fun AppWellbeingPreferences(
                                     Toast.LENGTH_SHORT,
                                 ).show()
                             } else {
-                                val merged = wellbeingState.focusModePackages + detected
-                                AppWellbeingStorage.setFocusModePackages(context, merged)
+                                AppWellbeingStorage.addFocusModePackages(context, detected)
                                 Toast.makeText(
                                     context,
                                     context.getString(R.string.zx_wellbeing_focus_auto_select_done, detected.size),
@@ -313,10 +314,12 @@ fun AppWellbeingPreferences(
             currentLimitMinutes = currentLimit,
             inFocusMode = currentInFocus,
             onSave = { newLimit, newInFocus ->
-                AppWellbeingStorage.setDailyLimitMinutes(context, pkg, newLimit)
-                val nextFocus = wellbeingState.focusModePackages.toMutableSet()
-                if (newInFocus) nextFocus.add(pkg) else nextFocus.remove(pkg)
-                AppWellbeingStorage.setFocusModePackages(context, nextFocus)
+                AppWellbeingStorage.updateAppWellbeing(
+                    context = context,
+                    packageName = pkg,
+                    limitMinutes = newLimit,
+                    inFocusMode = newInFocus,
+                )
                 editingApp = null
             },
             onDismiss = { editingApp = null },
@@ -470,8 +473,8 @@ private fun AppLimitEditorDialog(
     onDismiss: () -> Unit,
 ) {
     val presets = remember { listOf(0, 15, 30, 45, 60, 90, 120) }
-    var selectedMinutes by remember { mutableStateOf(currentLimitMinutes) }
-    var selectedFocus by remember { mutableStateOf(inFocusMode) }
+    var selectedMinutes by remember(appLabel, currentLimitMinutes, inFocusMode) { mutableStateOf(currentLimitMinutes) }
+    var selectedFocus by remember(appLabel, currentLimitMinutes, inFocusMode) { mutableStateOf(inFocusMode) }
 
     AlertDialog(
         onDismissRequest = onDismiss,

@@ -71,7 +71,9 @@ object AppIconCache {
     ): ImageBitmap? {
         if (packageName.isBlank() || sizePx <= 0) return null
         val key = cacheKey(packageName, sizePx, isDark)
-        cache.get(key)?.let { return it }
+        if (drawable == null) {
+            cache.get(key)?.let { return it }
+        }
 
         val loaded = withContext(Dispatchers.IO) {
             runCatching {
@@ -80,7 +82,9 @@ object AppIconCache {
             }.getOrNull()
         } ?: return null
 
-        cache.put(key, loaded)
+        if (drawable == null) {
+            cache.put(key, loaded)
+        }
         return loaded
     }
 
@@ -125,12 +129,20 @@ fun rememberCachedAppIcon(
     } else {
         null
     }
-    val cachedNow = remember(packageName, sizePx, isDark) {
-        AppIconCache.get(packageName, sizePx, isDark)
+    val cachedNow = remember(packageName, sizePx, isDark, drawable) {
+        if (drawable == null) AppIconCache.get(packageName, sizePx, isDark) else null
     }
-    if (cachedNow != null) return cachedNow
-
-    val loaded by produceState<ImageBitmap?>(initialValue = null, packageName, sizePx, isDark, drawable) {
+    val loaded by produceState<ImageBitmap?>(
+        initialValue = cachedNow,
+        packageName,
+        sizePx,
+        isDark,
+        drawable,
+    ) {
+        if (cachedNow != null && drawable == null) {
+            value = cachedNow
+            return@produceState
+        }
         value = AppIconCache.getOrLoad(
             context = context,
             packageName = packageName,
@@ -139,5 +151,5 @@ fun rememberCachedAppIcon(
             isDark = isDark,
         )
     }
-    return loaded
+    return cachedNow ?: loaded
 }

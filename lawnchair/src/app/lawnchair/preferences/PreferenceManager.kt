@@ -40,6 +40,7 @@ import com.android.launcher3.util.SafeCloseable
 import com.android.quickstep.RecentsModel
 import com.google.android.msdl.data.model.FeedbackLevel
 import com.google.android.msdl.domain.MSDLPlayer
+import com.zzxxzzxxzx.zxlauncher.ui.cache.AppIconCache
 import javax.inject.Inject
 
 @LauncherAppSingleton
@@ -52,6 +53,7 @@ class PreferenceManager @Inject constructor(
     private val mRecentsModel get() = RecentsModel.INSTANCE.get(context)
     private val las get() = LauncherAppState.INSTANCE.get(context)
     private val reloadIcons: () -> Unit = {
+        AppIconCache.clear()
         mRecentsModel.onThemeChanged()
         Executors.MODEL_EXECUTOR.execute {
             // All of this is like refreshAndReloadLauncher in ModelInitializer

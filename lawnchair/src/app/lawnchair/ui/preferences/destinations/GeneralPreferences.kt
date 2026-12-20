@@ -30,11 +30,11 @@ import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.ScreenRotation
 import androidx.compose.material.icons.rounded.Style
-import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material.icons.rounded.TextFields
 import androidx.compose.material.icons.rounded.Title
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -45,6 +45,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.lawnchair.preferences.PreferenceAdapter
 import app.lawnchair.preferences.getAdapter
+import app.lawnchair.preferences.observeAsState
 import app.lawnchair.preferences.preferenceManager
 import app.lawnchair.preferences2.asState
 import app.lawnchair.preferences2.preferenceManager2
@@ -76,7 +77,6 @@ import app.lawnchair.ui.preferences.navigation.GeneralThemedIcons
 import app.lawnchair.ui.preferences.navigation.BackgroundBlur
 import app.lawnchair.ui.preferences.navigation.PresetModes
 import app.lawnchair.ui.preferences.navigation.ZxEffects
-import com.android.launcher3.BuildConfig
 import com.android.launcher3.R
 import com.android.launcher3.Utilities
 import com.zzxxzzxxzx.zxlauncher.effects.EdgeGlowStyle
@@ -95,15 +95,17 @@ fun GeneralPreferences(modifier: Modifier = Modifier) {
     val drawerThemedIconsAdapter = prefs.drawerThemedIcons.getAdapter()
     val iconShapeAdapter = prefs2.iconShape.getAdapter()
 
+    val iconPackPackage by prefs.iconPackPackage.observeAsState()
     val currentIconPackName = iconPacks
-        .find { it.packageName == preferenceManager().iconPackPackage.get() }
+        .find { it.packageName == iconPackPackage }
         ?.name
     val themedIconsState = ThemedIconsState.getForSettings(
         themedIcons = themedIconsAdapter.state.value,
         drawerThemedIcons = drawerThemedIconsAdapter.state.value,
     )
     val themedIconsSubtitle = stringResource(id = themedIconsState.labelResourceId)
-    val iconShapeSubtitle = iconShapeEntries(context)
+    val shapeEntries = remember(context) { iconShapeEntries(context) }
+    val iconShapeSubtitle = shapeEntries
         .firstOrNull { it.value == iconShapeAdapter.state.value }
         ?.label?.invoke()
         ?: stringResource(id = R.string.custom)
@@ -121,15 +123,7 @@ fun GeneralPreferences(modifier: Modifier = Modifier) {
                 icon = Icons.Rounded.ScreenRotation,
             )
         }
-        PreferenceGroup(heading = stringResource(id = R.string.updater)) {
-            if (BuildConfig.APPLICATION_ID.contains("nightly")) {
-                SwitchPreference(
-                    adapter = prefs2.autoUpdaterNightly.getAdapter(),
-                    label = stringResource(id = R.string.auto_updater_label),
-                    description = stringResource(id = R.string.auto_updater_description),
-                    icon = Icons.Rounded.SystemUpdate,
-                )
-            }
+        PreferenceGroup {
             SwitchPreference(
                 adapter = liveInfoManager.enabled.getAdapter(),
                 label = stringResource(id = R.string.live_information_label),
@@ -213,7 +207,10 @@ fun GeneralPreferences(modifier: Modifier = Modifier) {
 
         PreferenceGroup(heading = stringResource(id = R.string.zx_effects_section)) {
             val view = LocalView.current
-            ZXMotionPreferences.ensureLoaded(context)
+            LaunchedEffect(Unit) {
+                ZXMotionPreferences.ensureLoaded(context)
+                ZxEffectsStorage.ensureLoaded(context)
+            }
             val expressiveEnabled by ZXMotionPreferences.expressiveEnabled.collectAsState()
             SwitchPreference(
                 checked = expressiveEnabled,
@@ -228,9 +225,6 @@ fun GeneralPreferences(modifier: Modifier = Modifier) {
                 icon = Icons.Rounded.Animation,
             )
             val effectsState by ZxEffectsStorage.state.collectAsState()
-            androidx.compose.runtime.LaunchedEffect(Unit) {
-                ZxEffectsStorage.ensureLoaded(context)
-            }
             val edgeGlowSummary = if (effectsState.edgeGlow.enabled) {
                 val styleName = when (effectsState.edgeGlow.style) {
                     EdgeGlowStyle.AMBIENT_BLOOM -> stringResource(R.string.zx_edge_glow_style_ambient_bloom)

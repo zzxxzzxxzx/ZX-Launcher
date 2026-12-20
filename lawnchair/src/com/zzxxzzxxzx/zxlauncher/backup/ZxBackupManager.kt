@@ -3,6 +3,7 @@ package com.zzxxzzxxzx.zxlauncher.backup
 import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
+import androidx.annotation.Keep
 import app.lawnchair.allapps.tabs.DrawerTabPosition
 import app.lawnchair.backup.LawnchairBackup
 import app.lawnchair.preferences2.PreferenceManager2
@@ -15,6 +16,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
+@Keep
 object ZxBackupManager {
 
     const val METADATA_FILE_NAME = "zx_metadata.json"

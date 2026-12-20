@@ -36,6 +36,8 @@ class FolderScrimAnimationListener(
     private val isOpening: Boolean,
     private val launcher: Launcher,
 ) : AnimatorListenerAdapter() {
+    private var hasRestored = false
+
     override fun onAnimationEnd(animation: Animator) {
         super.onAnimationEnd(animation)
         if (!isOpening) {
@@ -45,12 +47,12 @@ class FolderScrimAnimationListener(
 
     override fun onAnimationCancel(animation: Animator) {
         super.onAnimationCancel(animation)
-        if (!isOpening) {
-            restoreScrimAfterFolderClose()
-        }
+        restoreScrimAfterFolderClose()
     }
 
     private fun restoreScrimAfterFolderClose() {
+        if (hasRestored) return
+        hasRestored = true
         // Restore scrim colors before setting alpha to 1f to prevent a 1-frame black flash.
         scrimView.setScrimColors(
             launcher.stateManager.state.getWorkspaceScrimColor(launcher),

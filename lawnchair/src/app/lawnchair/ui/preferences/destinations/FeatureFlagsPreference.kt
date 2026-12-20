@@ -77,14 +77,14 @@ fun FeatureFlagsPreference(modifier: Modifier = Modifier) {
                         .edit {
                             item.keys.forEach { key -> remove(key) }
                         }
-                    Toast.makeText(context, "Reset $item.title", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, "Reset ${item.title}", Toast.LENGTH_SHORT).show()
                 },
             )
         }
 
         preferenceCategory(
             "Workspace grid layout",
-            "To share your current workspace, use Lawnchair's backup and restore system.",
+            "To share your current workspace, use ZX Launcher's backup and restore system.",
         )
         item(key = "open_backup_system") {
             val navController = LocalNavController.current

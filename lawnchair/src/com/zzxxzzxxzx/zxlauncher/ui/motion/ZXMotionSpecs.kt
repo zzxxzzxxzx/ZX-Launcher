@@ -36,14 +36,14 @@ import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.TransformOrigin
@@ -475,38 +475,48 @@ object ZXMotionSpecs {
 }
 
 /**
+ * Process-wide singleton holding a single [ContentObserver] for
+ * [Settings.Global.ANIMATOR_DURATION_SCALE] so Compose components share one observer.
+ */
+private object AnimatorDurationScaleMonitor {
+    private val _scale = MutableStateFlow(1f)
+    val scale: StateFlow<Float> = _scale
+
+    @Volatile
+    private var registered = false
+
+    fun ensureRegistered(context: Context) {
+        if (registered) return
+        synchronized(this) {
+            if (registered) return
+            val appContext = context.applicationContext
+            _scale.value = ZXMotionSpecs.animatorDurationScale(appContext)
+            val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
+                override fun onChange(selfChange: Boolean) {
+                    _scale.value = ZXMotionSpecs.animatorDurationScale(appContext)
+                }
+            }
+            val ok = runCatching {
+                appContext.contentResolver.registerContentObserver(
+                    Settings.Global.getUriFor(Settings.Global.ANIMATOR_DURATION_SCALE),
+                    false,
+                    observer,
+                )
+                true
+            }.getOrDefault(false)
+            registered = ok
+        }
+    }
+}
+
+/**
  * Observes Android's [Settings.Global.ANIMATOR_DURATION_SCALE] reactively in Compose.
  */
 @Composable
 fun rememberAnimatorDurationScale(): Float {
     val context = LocalContext.current
-    var scale by remember(context) {
-        mutableFloatStateOf(ZXMotionSpecs.animatorDurationScale(context))
-    }
-
-    DisposableEffect(context) {
-        val resolver = context.contentResolver
-        val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
-            override fun onChange(selfChange: Boolean) {
-                scale = ZXMotionSpecs.animatorDurationScale(context)
-            }
-        }
-        val registered = runCatching {
-            resolver.registerContentObserver(
-                Settings.Global.getUriFor(Settings.Global.ANIMATOR_DURATION_SCALE),
-                false,
-                observer,
-            )
-            true
-        }.getOrDefault(false)
-
-        onDispose {
-            if (registered) {
-                runCatching { resolver.unregisterContentObserver(observer) }
-            }
-        }
-    }
-
+    AnimatorDurationScaleMonitor.ensureRegistered(context)
+    val scale by AnimatorDurationScaleMonitor.scale.collectAsStateWithLifecycle()
     return scale
 }
 

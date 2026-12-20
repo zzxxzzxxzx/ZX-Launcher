@@ -31,9 +31,13 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
@@ -70,6 +74,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.lawnchair.preferences.PreferenceAdapter
+import com.android.launcher3.R
 import com.android.launcher3.util.MSDLPlayerWrapper
 import com.google.android.msdl.data.model.MSDLToken
 import com.zzxxzzxxzx.zxlauncher.ui.accessibility.highContrastBorderStroke
@@ -87,7 +92,7 @@ import com.zzxxzzxxzx.zxlauncher.ui.motion.rememberExpressiveMotionEnabled
 @Composable
 fun M3Switch(
     checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit,
+    onCheckedChange: ((Boolean) -> Unit)?,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
@@ -98,14 +103,18 @@ fun M3Switch(
 
     Switch(
         checked = checked,
-        onCheckedChange = { newValue ->
-            runCatching {
-                MSDLPlayerWrapper.INSTANCE.get(context).playToken(
-                    if (newValue) MSDLToken.SWITCH_ON else MSDLToken.SWITCH_OFF,
-                )
+        onCheckedChange = if (onCheckedChange != null) {
+            { newValue ->
+                runCatching {
+                    MSDLPlayerWrapper.INSTANCE.get(context).playToken(
+                        if (newValue) MSDLToken.SWITCH_ON else MSDLToken.SWITCH_OFF,
+                    )
+                }
+                ZXHaptics.clockTick(view)
+                onCheckedChange(newValue)
             }
-            ZXHaptics.clockTick(view)
-            onCheckedChange(newValue)
+        } else {
+            null
         },
         modifier = modifier,
         enabled = enabled,
@@ -158,6 +167,8 @@ fun M3SwitchPreference(
     emphasizedIcon: Boolean = false,
     enabled: Boolean = true,
 ) {
+    val context = LocalContext.current
+    val view = LocalView.current
     M3PreferenceItem(
         title = title,
         summary = summary,
@@ -166,12 +177,26 @@ fun M3SwitchPreference(
         defaultIcon = Icons.Rounded.ToggleOn,
         emphasizedIcon = emphasizedIcon || checked,
         enabled = enabled,
-        modifier = modifier,
-        onClick = { onCheckedChange(!checked) },
+        nudgeTrailingOnPress = false,
+        modifier = modifier.toggleable(
+            value = checked,
+            enabled = enabled,
+            role = Role.Switch,
+            onValueChange = { newValue ->
+                runCatching {
+                    MSDLPlayerWrapper.INSTANCE.get(context).playToken(
+                        if (newValue) MSDLToken.SWITCH_ON else MSDLToken.SWITCH_OFF,
+                    )
+                }
+                ZXHaptics.clockTick(view)
+                onCheckedChange(newValue)
+            },
+        ),
+        onClick = null,
         trailingContent = {
             M3Switch(
                 checked = checked,
-                onCheckedChange = onCheckedChange,
+                onCheckedChange = null,
                 enabled = enabled,
             )
         },
@@ -298,9 +323,9 @@ fun <T> M3SegmentedSelector(
                                     )
                                 },
                                 label = "m3_segmented_icon",
-                            ) { active ->
+                            ) { _ ->
                                 Icon(
-                                    imageVector = if (active) (option.icon ?: Icons.Rounded.Check) else (option.icon ?: Icons.Rounded.Check),
+                                    imageVector = option.icon ?: Icons.Rounded.Check,
                                     contentDescription = null,
                                     modifier = Modifier.size(SegmentedButtonDefaults.IconSize),
                                 )
@@ -652,6 +677,7 @@ fun M3CapsuleSearchBar(
                     value = query,
                     onValueChange = onQueryChange,
                     singleLine = true,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                     textStyle = MaterialTheme.typography.bodyLarge.copy(
                         color = MaterialTheme.colorScheme.onSurface,
                     ),
@@ -692,7 +718,7 @@ fun M3CapsuleSearchBar(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Close,
-                        contentDescription = stringResource(android.R.string.cancel),
+                        contentDescription = stringResource(R.string.search_input_action_clear_results),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }

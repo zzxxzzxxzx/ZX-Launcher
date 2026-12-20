@@ -4,7 +4,7 @@
     android:description="@string/zx_widget_habit_countdown_desc"
     android:initialLayout="@layout/zx_widget_habit_countdown"
     android:minHeight="110dp"
-    android:minResizeHeight="96dp"
+    android:minResizeHeight="110dp"
     android:minResizeWidth="110dp"
     android:minWidth="140dp"
     android:previewLayout="@layout/zx_widget_habit_countdown_preview"

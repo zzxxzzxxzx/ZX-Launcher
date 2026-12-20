@@ -1,9 +1,11 @@
 package com.zzxxzzxxzx.zxlauncher.privacy
 
 import android.app.Activity
+import android.app.KeyguardManager
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
@@ -70,6 +72,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -118,6 +121,7 @@ class HiddenSpaceActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         activeInstance = WeakReference(this)
         HiddenSpaceStorage.ensureLoaded(this)
         SecurityLogStorage.ensureLoaded(this)
@@ -198,18 +202,14 @@ private fun HiddenSpaceRoot(
         }
     }
 
-    // Re-lock Hidden Space whenever the Activity goes to background or screen turns off.
-    DisposableEffect(lifecycleOwner, requiresGate) {
-        val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_STOP && requiresGate) {
-                unlockState = HiddenSpaceUnlockResult.DENIED
-                pinInput = ""
-                pinError = false
-                autoBiometricLaunched = false
-            }
+    // Re-lock Hidden Space whenever the Activity stops, screen turns off, or Panic Lock fires.
+    ObserveSecurityLifecycle(enableFlagSecure = true) {
+        if (requiresGate) {
+            unlockState = HiddenSpaceUnlockResult.DENIED
+            pinInput = ""
+            pinError = false
+            autoBiometricLaunched = false
         }
-        lifecycleOwner.lifecycle.addObserver(observer)
-        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
     val biometricLauncher = rememberLauncherForActivityResult(
@@ -231,8 +231,11 @@ private fun HiddenSpaceRoot(
             !hasAnyPin &&
             !autoBiometricLaunched
         ) {
-            autoBiometricLaunched = true
-            biometricLauncher.launch(AppLockAuthActivity.createSettingsGateIntent(context))
+            val isDeviceSecure = context.getSystemService(KeyguardManager::class.java)?.isDeviceSecure == true
+            if (isDeviceSecure) {
+                autoBiometricLaunched = true
+                biometricLauncher.launch(AppLockAuthActivity.createSettingsGateIntent(context))
+            }
         }
     }
 
@@ -341,8 +344,10 @@ private fun HiddenSpaceRoot(
                 HiddenSpaceUnlockResult.DENIED -> emptySet()
             }
 
-            val apps = remember(targetPackages) {
-                HiddenSpaceStorage.resolveAppsByPackages(context, targetPackages)
+            val apps by produceState(initialValue = emptyList<HiddenAppInfo>(), key1 = targetPackages) {
+                value = withContext(Dispatchers.IO) {
+                    HiddenSpaceStorage.resolveAppsByPackages(context, targetPackages)
+                }
             }
             val securityEntries by SecurityLogStorage.entries.collectAsState()
             val unreadAlertCount = remember(securityEntries, currentUnlockState) {
@@ -367,7 +372,6 @@ private fun HiddenSpaceRoot(
                             .padding(horizontal = 16.dp, vertical = 8.dp)
                             .clip(RoundedCornerShape(18.dp))
                             .clickable {
-                                SecurityLogStorage.markAllRead(context)
                                 val intent = Intent(
                                     Intent.ACTION_VIEW,
                                     android.net.Uri.parse("zxlauncher://settings/security-log"),

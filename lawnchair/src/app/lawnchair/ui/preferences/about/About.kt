@@ -23,7 +23,6 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -59,6 +58,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.platform.LocalContext
@@ -107,8 +107,6 @@ fun About(
     val navController = LocalNavController.current
     val expressiveEnabled = rememberExpressiveMotionEnabled()
 
-    val sheetState = rememberModalBottomSheetState(true)
-    var openBottomSheet by remember { mutableStateOf(false) }
     val versionChangelogSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var showVersionChangelogSheet by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
@@ -137,28 +135,8 @@ fun About(
         )
     }
 
-    if (openBottomSheet) {
-        val updateState = uiState.updateState
-        if (updateState is UpdateState.Available) {
-            ChangesDialog(
-                changelogState = updateState.changelogState,
-                onDismiss = {
-                    scope.launch {
-                        sheetState.hide()
-                    }.invokeOnCompletion {
-                        openBottomSheet = false
-                    }
-                },
-                onDownload = {
-                    viewModel.downloadUpdate()
-                },
-                sheetState = sheetState,
-            )
-        }
-    }
-
     val versionDisplay = if (prefs.hideVersionInfo.get()) {
-        prefs.pseudonymVersion.get() + " (pseudonym)"
+        "${prefs.pseudonymVersion.get()} ${stringResource(R.string.zx_pseudonym_suffix)}"
     } else {
         BuildConfig.VERSION_DISPLAY_NAME
     }
@@ -209,31 +187,37 @@ fun About(
                             .expressiveBreathe(minScale = 0.97f, maxScale = 1.035f, durationMs = 2800),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Canvas(modifier = Modifier.size(116.dp)) {
-                            val cx = size.width / 2f
-                            val cy = size.height / 2f
-                            val outerR = size.minDimension / 2f
-                            val lobes = 10
-                            val path = Path()
-                            val steps = 120
-                            for (i in 0..steps) {
-                                val theta = (2.0 * PI * i) / steps
-                                val r = outerR * (0.88f + 0.10f * cos(lobes * theta).toFloat())
-                                val x = cx + r * cos(theta).toFloat()
-                                val y = cy + r * sin(theta).toFloat()
-                                if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
-                            }
-                            path.close()
-                            rotate(degrees = auraRotation) {
-                                drawPath(path = path, color = auraColor)
-                            }
-                            rotate(degrees = -auraRotation * 0.65f) {
-                                drawCircle(
-                                    color = auraInnerColor,
-                                    radius = outerR * 0.78f,
-                                )
-                            }
-                        }
+                        Box(
+                            modifier = Modifier
+                                .size(116.dp)
+                                .drawWithCache {
+                                    val cx = size.width / 2f
+                                    val cy = size.height / 2f
+                                    val outerR = size.minDimension / 2f
+                                    val lobes = 10
+                                    val path = Path()
+                                    val steps = 120
+                                    for (i in 0..steps) {
+                                        val theta = (2.0 * PI * i) / steps
+                                        val r = outerR * (0.88f + 0.10f * cos(lobes * theta).toFloat())
+                                        val x = cx + r * cos(theta).toFloat()
+                                        val y = cy + r * sin(theta).toFloat()
+                                        if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
+                                    }
+                                    path.close()
+                                    onDrawBehind {
+                                        rotate(degrees = auraRotation) {
+                                            drawPath(path = path, color = auraColor)
+                                        }
+                                        rotate(degrees = -auraRotation * 0.65f) {
+                                            drawCircle(
+                                                color = auraInnerColor,
+                                                radius = outerR * 0.78f,
+                                            )
+                                        }
+                                    }
+                                },
+                        )
 
                         Surface(
                             shape = CircleShape,
@@ -297,28 +281,6 @@ fun About(
                     )
                 }
             }
-        }
-
-        // Nightly Update Section (preserved)
-        item(key = "nightly_update") {
-            UpdateSection(
-                updateState = uiState.updateState,
-                onInstall = {
-                    viewModel.installUpdate(it)
-                },
-                onForceInstall = {
-                    viewModel.installUpdate(it, forceInstall = true)
-                },
-                onViewChanges = {
-                    openBottomSheet = true
-                    scope.launch {
-                        sheetState.show()
-                    }
-                },
-                onDismissMajorUpdate = {
-                    viewModel.resetToDownloaded(it)
-                },
-            )
         }
 
         // GitHub App Updates Section

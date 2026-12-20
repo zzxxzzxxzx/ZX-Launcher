@@ -9,6 +9,9 @@ import app.lawnchair.applock.AppLockManager
 import com.android.launcher3.R
 import com.zzxxzzxxzx.zxlauncher.tools.vault.SmartVaultActivity
 import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXHaptics
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 
 /**
  * Immediate Panic Lock controller:
@@ -19,10 +22,13 @@ import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXHaptics
 object PanicLockManager {
 
     private val mainHandler = Handler(Looper.getMainLooper())
+    private val _panicLockNonce = MutableStateFlow(0L)
+    val panicLockNonce: StateFlow<Long> = _panicLockNonce.asStateFlow()
 
     @JvmStatic
     fun triggerPanicLock(context: Context) {
         val appContext = context.applicationContext
+        _panicLockNonce.value = _panicLockNonce.value + 1L
         AppLockManager.clearUnlocked()
         HiddenSpaceActivity.closeActiveInstance()
         SmartVaultActivity.closeActiveInstance()

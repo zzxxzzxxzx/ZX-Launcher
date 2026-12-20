@@ -8,10 +8,10 @@ import android.graphics.drawable.Icon
 import android.os.Build
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
+import android.text.format.Formatter
 import androidx.annotation.Keep
 import com.android.launcher3.R
 import com.zzxxzzxxzx.zxlauncher.tools.booster.RamBoosterActivity
-import java.util.Locale
 
 @Keep
 class RamBoosterTileService : TileService() {
@@ -66,13 +66,7 @@ class RamBoosterTileService : TileService() {
     }
 
     private fun formatRamSize(bytes: Long): String {
-        val gb = bytes / (1024.0 * 1024.0 * 1024.0)
-        return if (gb >= 1.0) {
-            String.format(Locale.getDefault(), "%.1f GB", gb)
-        } else {
-            val mb = (bytes / (1024.0 * 1024.0)).toInt().coerceAtLeast(1)
-            "$mb MB"
-        }
+        return Formatter.formatShortFileSize(this, bytes)
     }
 
     companion object {

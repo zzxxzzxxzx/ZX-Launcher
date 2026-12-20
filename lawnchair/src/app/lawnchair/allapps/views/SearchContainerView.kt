@@ -90,6 +90,7 @@ import app.lawnchair.ui.theme.LawnchairTheme
 import com.android.launcher3.R
 import com.android.launcher3.allapps.AllAppsRecyclerView
 import com.android.launcher3.allapps.LauncherAllAppsContainerView
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.catch
@@ -97,6 +98,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class SearchContainerView @JvmOverloads constructor(
     context: Context,
@@ -114,6 +116,8 @@ class SearchContainerView @JvmOverloads constructor(
     private var tabObserverJob: Job? = null
     private var webAppsObserverJob: Job? = null
     private var showScrollbarJob: Job? = null
+    private var reconcileJob: Job? = null
+    private var pendingLayoutRunnable: Runnable? = null
     private var mainRecyclerView: AllAppsRecyclerView? = null
     private var lastTopInset: Int = 0
     private var lastBottomInset: Int = 0
@@ -138,19 +142,30 @@ class SearchContainerView @JvmOverloads constructor(
         mainRecyclerView = findViewById(R.id.apps_list_view)
         mSearchContainer?.addOnLayoutChangeListener { _, _, _, _, bottom, _, _, _, oldBottom ->
             if (bottom != oldBottom) {
-                latestTabState?.let { state ->
-                    post { applyTabBarLayout(state) }
-                }
+                scheduleTabBarLayout()
             }
         }
         setupCustomTabBar()
     }
 
+    private fun scheduleTabBarLayout() {
+        pendingLayoutRunnable?.let { removeCallbacks(it) }
+        val runnable = Runnable {
+            pendingLayoutRunnable = null
+            latestTabState?.let { applyTabBarLayout(it) }
+        }
+        pendingLayoutRunnable = runnable
+        post(runnable)
+    }
+
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
-        WebAppRepository.ensureLoaded(context)
         val lifecycleOwner = findViewTreeLifecycleOwner() ?: return
-        lifecycleOwner.lifecycleScope.launch {
+        reconcileJob?.cancel()
+        reconcileJob = lifecycleOwner.lifecycleScope.launch {
+            withContext(Dispatchers.IO) {
+                WebAppRepository.ensureLoaded(context)
+            }
             CustomTabLifecycleManager.reconcile(
                 context = context,
                 applyAutoAssignForNewApps = true,
@@ -200,14 +215,16 @@ class SearchContainerView @JvmOverloads constructor(
 
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
-        latestTabState?.let { state ->
-            post { applyTabBarLayout(state) }
-        }
+        scheduleTabBarLayout()
     }
 
     override fun onDetachedFromWindow() {
+        pendingLayoutRunnable?.let { removeCallbacks(it) }
+        pendingLayoutRunnable = null
         pendingFilterRunnable?.let { mainRecyclerView?.removeCallbacks(it) }
         pendingFilterRunnable = null
+        reconcileJob?.cancel()
+        reconcileJob = null
         tabObserverJob?.cancel()
         tabObserverJob = null
         webAppsObserverJob?.cancel()
@@ -219,9 +236,7 @@ class SearchContainerView @JvmOverloads constructor(
 
     override fun setInsets(insets: Rect) {
         super.setInsets(insets)
-        latestTabState?.let { state ->
-            post { applyTabBarLayout(state) }
-        }
+        scheduleTabBarLayout()
     }
 
     override fun rebindAdapters(force: Boolean) {
@@ -356,9 +371,7 @@ class SearchContainerView @JvmOverloads constructor(
                 val newHeight = v.height
                 if (newHeight > 0 && newHeight != measuredTabBarHeight) {
                     measuredTabBarHeight = newHeight
-                    latestTabState?.let { state ->
-                        post { applyTabBarLayout(state) }
-                    }
+                    scheduleTabBarLayout()
                 }
             }
         }
@@ -398,9 +411,7 @@ class SearchContainerView @JvmOverloads constructor(
                 val newHeight = v.height
                 if (newHeight != measuredWebAppsStripHeight) {
                     measuredWebAppsStripHeight = newHeight
-                    latestTabState?.let { state ->
-                        post { applyTabBarLayout(state) }
-                    }
+                    scheduleTabBarLayout()
                 }
             }
         }
@@ -590,27 +601,41 @@ class SearchContainerView @JvmOverloads constructor(
 
         if (strip != null && showWebAppsStrip) {
             val stripTopOffset = when {
-                isBottom -> if (searchAtTop) 0 else if (searchBarHidden && !isOnSheet) {
-                    (maxOf(lastTopInset, topInset) - paddingTop).coerceAtLeast(0)
-                } else {
-                    0
+                isBottom -> when {
+                    searchAtTop -> 0
+                    isOnSheet -> resources.getDimensionPixelSize(R.dimen.bottom_sheet_handle_area_height)
+                    searchBarHidden -> (maxOf(lastTopInset, topInset) - paddingTop).coerceAtLeast(0)
+                    else -> 0
                 }
                 searchAtTopPortrait -> tabBarHeightPx
                 else -> targetTopMargin + tabBarHeightPx
             }
-            val stripLp = RelativeLayout.LayoutParams(
-                RelativeLayout.LayoutParams.MATCH_PARENT,
-                RelativeLayout.LayoutParams.WRAP_CONTENT,
-            ).apply {
+            val currentStripLp = strip.layoutParams as? RelativeLayout.LayoutParams
+            val hasBelowRule = currentStripLp?.rules?.get(RelativeLayout.BELOW) == R.id.search_container_all_apps
+            val hasTopRule = (currentStripLp?.rules?.get(RelativeLayout.ALIGN_PARENT_TOP) ?: 0) != 0
+            val stripNeedsUpdate = currentStripLp == null ||
+                currentStripLp.topMargin != stripTopOffset ||
+                currentStripLp.marginStart != 0 ||
+                (searchAtTop && (!hasBelowRule || hasTopRule)) ||
+                (!searchAtTop && (!hasTopRule || hasBelowRule))
+            if (stripNeedsUpdate) {
+                val stripLp = currentStripLp ?: RelativeLayout.LayoutParams(
+                    RelativeLayout.LayoutParams.MATCH_PARENT,
+                    RelativeLayout.LayoutParams.WRAP_CONTENT,
+                )
+                stripLp.width = RelativeLayout.LayoutParams.MATCH_PARENT
+                stripLp.height = RelativeLayout.LayoutParams.WRAP_CONTENT
+                stripLp.removeRule(RelativeLayout.BELOW)
+                stripLp.removeRule(RelativeLayout.ALIGN_PARENT_TOP)
                 if (searchAtTop) {
-                    addRule(RelativeLayout.BELOW, R.id.search_container_all_apps)
+                    stripLp.addRule(RelativeLayout.BELOW, R.id.search_container_all_apps)
                 } else {
-                    addRule(RelativeLayout.ALIGN_PARENT_TOP)
+                    stripLp.addRule(RelativeLayout.ALIGN_PARENT_TOP)
                 }
-                topMargin = stripTopOffset
-                marginStart = 0
+                stripLp.topMargin = stripTopOffset
+                stripLp.marginStart = 0
+                strip.layoutParams = stripLp
             }
-            strip.layoutParams = stripLp
         }
 
         if (searchAtTop && mSearchContainer != null && indexOfChild(mSearchContainer) != childCount - 1) {

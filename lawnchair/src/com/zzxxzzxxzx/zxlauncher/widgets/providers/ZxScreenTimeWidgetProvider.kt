@@ -6,33 +6,18 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.util.TypedValue
 import android.widget.RemoteViews
 import androidx.annotation.Keep
 import com.android.launcher3.R
 import com.zzxxzzxxzx.zxlauncher.tools.wellbeing.AppUsageStatsHelper
 import com.zzxxzzxxzx.zxlauncher.tools.wellbeing.AppWellbeingStorage
-import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXHaptics
 import com.zzxxzzxxzx.zxlauncher.widgets.core.BaseZxWidgetProvider
-import com.zzxxzzxxzx.zxlauncher.widgets.core.WidgetUpdateScheduler
+import com.zzxxzzxxzx.zxlauncher.widgets.core.ZxWidgetActionReceiver
 import java.util.concurrent.TimeUnit
 
 @Keep
 class ZxScreenTimeWidgetProvider : BaseZxWidgetProvider() {
-
-    override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action == ACTION_TOGGLE_FOCUS_MODE) {
-            ZXHaptics.widgetToggleClick(context)
-            val appContext = context.applicationContext
-            val pendingResult = runCatching { goAsync() }.getOrNull()
-            WidgetUpdateScheduler.runAsyncWithPendingResult(pendingResult) {
-                val current = AppWellbeingStorage.ensureLoaded(appContext)
-                AppWellbeingStorage.setFocusModeEnabled(appContext, !current.focusModeEnabled)
-                WidgetUpdateScheduler.refreshScreenTimeWidgetsAsync(appContext)
-            }
-            return
-        }
-        super.onReceive(context, intent)
-    }
 
     override suspend fun buildRemoteViewsSuspend(context: Context, appWidgetId: Int): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.zx_widget_screen_time)
@@ -59,6 +44,7 @@ class ZxScreenTimeWidgetProvider : BaseZxWidgetProvider() {
                 R.id.zx_screen_time_total,
                 context.getString(R.string.zx_widget_screen_time_grant_title),
             )
+            views.setTextViewTextSize(R.id.zx_screen_time_total, TypedValue.COMPLEX_UNIT_SP, 16f)
             views.setTextViewText(
                 R.id.zx_screen_time_top_apps,
                 context.getString(R.string.zx_widget_screen_time_grant_desc),
@@ -70,20 +56,21 @@ class ZxScreenTimeWidgetProvider : BaseZxWidgetProvider() {
             return views
         }
 
+        views.setTextViewTextSize(R.id.zx_screen_time_total, TypedValue.COMPLEX_UNIT_SP, 22f)
         val usageMap = AppUsageStatsHelper.getTodayUsageMapMs(context)
             .filterKeys { it != context.packageName }
         val totalMs = usageMap.values.sum()
         views.setTextViewText(R.id.zx_screen_time_total, formatCompactDuration(context, totalMs))
 
+        val pm = context.packageManager
         val topEntries = usageMap.entries
-            .filter { it.value >= 60_000L }
+            .filter { (pkg, ms) -> ms >= 60_000L && pm.getLaunchIntentForPackage(pkg) != null }
             .sortedByDescending { it.value }
             .take(3)
 
         val topText = if (topEntries.isEmpty()) {
             context.getString(R.string.zx_widget_screen_time_no_usage)
         } else {
-            val pm = context.packageManager
             topEntries.joinToString(" • ") { (pkg, ms) ->
                 val label = resolveAppLabel(pm, pkg)
                 "$label ${formatCompactDuration(context, ms)}"
@@ -99,7 +86,11 @@ class ZxScreenTimeWidgetProvider : BaseZxWidgetProvider() {
 
     override fun buildRemoteViews(context: Context, appWidgetId: Int): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.zx_widget_screen_time)
-        views.setTextViewText(R.id.zx_screen_time_total, "0m")
+        views.setTextViewText(R.id.zx_screen_time_total, formatCompactDuration(context, 0L))
+        views.setTextViewText(
+            R.id.zx_screen_time_focus_btn,
+            context.getString(R.string.zx_widget_focus_off_pill),
+        )
         views.setTextViewText(
             R.id.zx_screen_time_top_apps,
             context.getString(R.string.zx_widget_screen_time_no_usage),
@@ -134,7 +125,7 @@ class ZxScreenTimeWidgetProvider : BaseZxWidgetProvider() {
     }
 
     private fun toggleFocusPendingIntent(context: Context, appWidgetId: Int): PendingIntent {
-        val intent = Intent(context, ZxScreenTimeWidgetProvider::class.java).apply {
+        val intent = Intent(context, ZxWidgetActionReceiver::class.java).apply {
             action = ACTION_TOGGLE_FOCUS_MODE
             data = Uri.parse("zxwidget://focus-toggle/$appWidgetId")
             putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)

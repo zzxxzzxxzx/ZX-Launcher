@@ -42,6 +42,9 @@ object SmartBatterySaverManager {
     @Volatile
     private var receiverRegistered = false
 
+    @Volatile
+    private var lastSyncedSavingState: Boolean? = null
+
     private val _enabled = MutableStateFlow(true)
     val enabled: StateFlow<Boolean> = _enabled.asStateFlow()
 
@@ -75,7 +78,7 @@ object SmartBatterySaverManager {
     @Synchronized
     fun setEnabled(context: Context, enabled: Boolean) {
         val appContext = context.applicationContext
-        initialize(appContext)
+        initialized = true
         _enabled.value = enabled
         runCatching {
             prefs(appContext).edit().putBoolean(KEY_ENABLED, enabled).apply()
@@ -91,30 +94,28 @@ object SmartBatterySaverManager {
     }
 
     /**
-     * Evaluates live Smart Battery Saver state without starting any background polling.
+     * Reads cached Smart Battery Saver state without per-frame IPC or silently mutating
+     * state ahead of [refreshState] broadcast widget syncs.
      */
     @JvmStatic
     fun isPowerSavingActive(context: Context): Boolean {
         val appContext = context.applicationContext
         if (!initialized) initialize(appContext)
-        if (!_enabled.value) {
-            if (_isSavingActive.value) _isSavingActive.value = false
-            return false
-        }
-        val active = evaluateSystemLowPower(appContext)
-        if (_isSavingActive.value != active) {
-            _isSavingActive.value = active
-        }
-        return active
+        if (!_enabled.value) return false
+        return _isSavingActive.value
     }
 
+    @Synchronized
     fun refreshState(context: Context, resyncWidgets: Boolean = true): Boolean {
         val appContext = context.applicationContext
-        val previous = _isSavingActive.value
         val current = if (_enabled.value) evaluateSystemLowPower(appContext) else false
         _isSavingActive.value = current
-        if (resyncWidgets && previous != current) {
+        val syncedBefore = lastSyncedSavingState
+        if (resyncWidgets && syncedBefore != current) {
+            lastSyncedSavingState = current
             runCatching { WidgetUpdateScheduler.sync(appContext) }
+        } else if (syncedBefore == null) {
+            lastSyncedSavingState = current
         }
         return current
     }

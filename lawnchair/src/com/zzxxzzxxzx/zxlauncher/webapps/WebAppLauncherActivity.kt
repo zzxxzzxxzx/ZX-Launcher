@@ -25,14 +25,29 @@ class WebAppLauncherActivity : Activity() {
         val fallbackPkg = intent?.getStringExtra(EXTRA_FALLBACK_BROWSER_PACKAGE)
 
         val stored = shortcutId?.let { WebAppRepository.getById(this, it) }
-        val target = stored ?: fallbackUrl?.takeIf { it.isNotBlank() }?.let { url ->
-            WebAppShortcut(
-                id = shortcutId ?: "pinned",
-                label = WebAppRepository.suggestLabelFromUrl(url),
-                url = url,
-                browserMode = fallbackMode,
-                browserPackage = fallbackPkg,
-            )
+        val target = stored ?: fallbackUrl?.let { raw ->
+            val normalized = WebAppRepository.normalizeUrl(raw)
+            if (normalized.isBlank()) {
+                null
+            } else {
+                val validatedBrowserPkg = fallbackPkg?.takeIf { pkg ->
+                    pkg.isNotBlank() && WebAppPinManager.getInstalledBrowsers(this).any { it.packageName == pkg }
+                }
+                val safeMode = when (fallbackMode) {
+                    WebAppShortcut.BROWSER_MODE_CUSTOM_TABS,
+                    WebAppShortcut.BROWSER_MODE_SPECIFIC,
+                    WebAppShortcut.BROWSER_MODE_DEFAULT,
+                    -> fallbackMode
+                    else -> WebAppShortcut.BROWSER_MODE_CUSTOM_TABS
+                }
+                WebAppShortcut(
+                    id = shortcutId ?: "pinned",
+                    label = WebAppRepository.suggestLabelFromUrl(normalized),
+                    url = normalized,
+                    browserMode = safeMode,
+                    browserPackage = validatedBrowserPkg,
+                )
+            }
         }
 
         if (target == null || !WebAppPinManager.openWebApp(this, target)) {

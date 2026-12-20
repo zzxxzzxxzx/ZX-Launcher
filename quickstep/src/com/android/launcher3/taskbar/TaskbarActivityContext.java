@@ -1601,10 +1601,20 @@ public class TaskbarActivityContext extends BaseTaskbarContext {
                         } else if (info.itemType == Favorites.ITEM_TYPE_DEEP_SHORTCUT) {
                             TestLogging.recordEvent(
                                     TestProtocol.SEQUENCE_MAIN, "start: taskbarDeepShortcut");
-                            String id = info.getDeepShortcutId();
-                            String packageName = intent.getPackage();
-                            getSystemService(LauncherApps.class)
-                                    .startShortcut(packageName, id, null, null, info.user);
+                            final String id = info.getDeepShortcutId();
+                            final String packageName = intent.getPackage();
+                            final LauncherApps launcherApps = getSystemService(LauncherApps.class);
+                            if (launcherApps != null) {
+                                Runnable launchShortcut = () -> launcherApps
+                                        .startShortcut(packageName, id, null, null, info.user);
+                                if (app.lawnchair.applock.AppLockManager.needsAuthentication(
+                                        this, packageName)) {
+                                    app.lawnchair.applock.AppLockManager.launchWithAppLock(
+                                            this, packageName, launchShortcut);
+                                } else {
+                                    launchShortcut.run();
+                                }
+                            }
                         } else {
                             launchFromTaskbar(recents, view, Collections.singletonList(info));
                         }
@@ -1754,11 +1764,14 @@ public class TaskbarActivityContext extends BaseTaskbarContext {
         boolean tappedAppPair = itemInfos.size() == 2;
 
         if (tappedAppPair) {
+            if (recents == null || !(launchingIconView instanceof AppPairIcon appPairIcon)) {
+                return;
+            }
             // If the icon is an app pair, the logic gets a bit complicated because we play
             // different animations depending on which app (or app pair) is currently running on
             // screen, so delegate logic to appPairsController.
             recents.getSplitSelectController().getAppPairsController()
-                    .handleAppPairLaunchInApp((AppPairIcon) launchingIconView, itemInfos);
+                    .handleAppPairLaunchInApp(appPairIcon, itemInfos);
         } else {
             // Tapped a single app, nothing complicated here.
             startItemInfoActivity(itemInfos.get(0), null /*foundTask*/);
@@ -1793,12 +1806,30 @@ public class TaskbarActivityContext extends BaseTaskbarContext {
                                 && !(foundTaskView instanceof DesktopTaskView)) {
                             TestLogging.recordEvent(
                                     TestProtocol.SEQUENCE_MAIN, "start: taskbarAppIcon");
-                            foundTaskView.launchWithAnimation();
+                            String lockedPkg = null;
+                            for (ItemInfo ii : itemInfos) {
+                                String pkg = app.lawnchair.applock.AppLockManager.extractPackageName(
+                                        ii.getIntent(), ii);
+                                if (app.lawnchair.applock.AppLockManager.needsAuthentication(
+                                        this, pkg)) {
+                                    lockedPkg = pkg;
+                                    break;
+                                }
+                            }
+                            if (lockedPkg != null) {
+                                app.lawnchair.applock.AppLockManager.launchWithAppLock(
+                                        this, lockedPkg, foundTaskView::launchWithAnimation);
+                            } else {
+                                foundTaskView.launchWithAnimation();
+                            }
                             return;
                         }
                     }
 
                     if (isLaunchingAppPair) {
+                        if (!(launchingIconView instanceof AppPairIcon appPairIcon)) {
+                            return;
+                        }
                         // Finish recents animation if it's running before launching to ensure
                         // we get both leashes for the animation
                         mControllers.uiController.setSkipNextRecentsAnimEnd();
@@ -1808,7 +1839,7 @@ public class TaskbarActivityContext extends BaseTaskbarContext {
                                         () -> recents
                                                 .getSplitSelectController()
                                                 .getAppPairsController()
-                                                .launchAppPair((AppPairIcon) launchingIconView,
+                                                .launchAppPair(appPairIcon,
                                                         -1 /*cuj*/)));
                     } else {
                         Runnable launchTask =

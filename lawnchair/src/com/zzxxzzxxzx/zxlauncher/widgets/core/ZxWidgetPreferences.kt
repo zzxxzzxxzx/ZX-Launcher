@@ -1,6 +1,7 @@
 package com.zzxxzzxxzx.zxlauncher.widgets.core
 
 import android.content.Context
+import androidx.annotation.Keep
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
@@ -15,6 +16,7 @@ private val Context.zxWidgetSuiteDataStore: DataStore<Preferences> by preference
     name = "zx_widget_suite_prefs",
 )
 
+@Keep
 object ZxWidgetPreferences {
     private val KEY_GLOBAL_REFRESH_INTERVAL = stringPreferencesKey("global_refresh_interval")
     private val KEY_DEFAULT_PINNED_VAULT_NOTE_ID = stringPreferencesKey("default_pinned_vault_note_id")

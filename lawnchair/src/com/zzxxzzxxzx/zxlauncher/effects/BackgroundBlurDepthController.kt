@@ -119,7 +119,7 @@ class BackgroundBlurDepthController(
         blurIntensityPercent = clamped
         if (changed) {
             runCatching { mLauncher.updateBlurStyle() }
-            applyDepthAndBlur(null, /* applyImmediately= */ true, /* skipSimilarBlur= */ false)
+            applyDepthAndBlur()
         }
     }
 
@@ -128,7 +128,7 @@ class BackgroundBlurDepthController(
      */
     fun refreshForPowerState() {
         runCatching { mLauncher.updateBlurStyle() }
-        applyDepthAndBlur(null, /* applyImmediately= */ true, /* skipSimilarBlur= */ false)
+        applyDepthAndBlur()
     }
 
     override fun applyDepthAndBlur(
@@ -156,7 +156,7 @@ class BackgroundBlurDepthController(
         }
 
         val hasOpaqueBg = runCatching { mLauncher.scrimView?.isFullyOpaque == true }.getOrDefault(false)
-        val isSurfaceOpaque = hasOpaqueBg && !mPauseBlurs
+        val isSurfaceOpaque = !mHasContentBehindLauncher && hasOpaqueBg && !mPauseBlurs
 
         val blurAmount = if (Flags.enableScalingRevealHomeAnimation()) {
             Interpolators.clampToProgress(depth, 0f, 0.3f)
@@ -216,14 +216,30 @@ class BackgroundBlurDepthController(
             return
         }
 
+        val blurSurface = if (Flags.enableOverviewBackgroundWallpaperBlur() && mBlurSurface != null) {
+            mBlurSurface
+        } else {
+            mBaseSurface
+        }
+        if (blurSurface == null || !blurSurface.isValid) {
+            closeQuietly(transaction)
+            return
+        }
+
         val finalTransaction = transaction ?: SurfaceControl.Transaction()
         try {
             runCatching {
-                if (baseSurface.isValid) {
+                if (blurSurface.isValid) {
                     finalTransaction
-                        .setBackgroundBlurRadius(baseSurface, mCurrentBlur)
-                        .setOpaque(baseSurface, isSurfaceOpaque)
-                        .apply()
+                        .setBackgroundBlurRadius(blurSurface, mCurrentBlur)
+                        .setOpaque(blurSurface, isSurfaceOpaque)
+                    val wantsEarlyWakeUp = blurAmount > 0f && blurAmount < 1f
+                    if (wantsEarlyWakeUp && !mInEarlyWakeUp) {
+                        runCatching { setEarlyWakeup(finalTransaction, true) }
+                    } else if (!wantsEarlyWakeUp && mInEarlyWakeUp) {
+                        runCatching { setEarlyWakeup(finalTransaction, false) }
+                    }
+                    finalTransaction.apply()
                 }
             }
         } finally {

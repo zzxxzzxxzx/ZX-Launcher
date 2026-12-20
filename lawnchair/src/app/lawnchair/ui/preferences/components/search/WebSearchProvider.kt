@@ -1,6 +1,5 @@
 package app.lawnchair.ui.preferences.components.search
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -107,6 +106,7 @@ fun SearchPopupPreference(
                         showPopup = false
                         onConfirm(value.text)
                     },
+                    enabled = !isErrorCheck(value.text),
                     shapes = ButtonDefaults.shapes(),
                 ) {
                     Text(text = stringResource(id = android.R.string.ok))

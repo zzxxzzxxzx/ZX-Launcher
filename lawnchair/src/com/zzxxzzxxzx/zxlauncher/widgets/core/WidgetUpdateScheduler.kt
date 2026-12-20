@@ -56,6 +56,10 @@ object WidgetUpdateScheduler {
         }
     }
 
+    suspend fun syncSuspend(context: Context) {
+        runCatching { syncInternal(context.applicationContext) }
+    }
+
     /**
      * Defers refreshing installed ZX widgets after a Dark/Light Mode or theme change
      * so the main Launcher frame finishes re-theming smoothly first.
@@ -142,15 +146,22 @@ object WidgetUpdateScheduler {
         }.getOrDefault(IntArray(0))
     }
 
+    suspend fun refreshQuickNoteWidgetsSuspend(context: Context) {
+        val appContext = context.applicationContext
+        val ids = getActiveQuickNoteWidgetIds(appContext)
+        if (ids.isEmpty()) return
+        runCatching {
+            val manager = AppWidgetManager.getInstance(appContext) ?: return
+            ZxQuickNoteWidgetProvider().updateWidgetsSuspend(appContext, manager, ids)
+        }
+    }
+
     fun refreshQuickNoteWidgetsAsync(context: Context) {
         val appContext = context.applicationContext
         val ids = getActiveQuickNoteWidgetIds(appContext)
         if (ids.isEmpty()) return
         ioScope.launch {
-            runCatching {
-                val manager = AppWidgetManager.getInstance(appContext) ?: return@launch
-                ZxQuickNoteWidgetProvider().updateWidgetsSuspend(appContext, manager, ids)
-            }
+            refreshQuickNoteWidgetsSuspend(appContext)
         }
     }
 
@@ -162,29 +173,41 @@ object WidgetUpdateScheduler {
         }.getOrDefault(IntArray(0))
     }
 
+    suspend fun refreshNowPlayingWidgetsSuspend(context: Context) {
+        val appContext = context.applicationContext
+        val ids = getActiveNowPlayingWidgetIds(appContext)
+        if (ids.isEmpty()) return
+        runCatching {
+            val manager = AppWidgetManager.getInstance(appContext) ?: return
+            ZxNowPlayingWidgetProvider().updateWidgetsSuspend(appContext, manager, ids)
+        }
+    }
+
     fun refreshNowPlayingWidgetsAsync(context: Context) {
         val appContext = context.applicationContext
         val ids = getActiveNowPlayingWidgetIds(appContext)
         if (ids.isEmpty()) return
         ioScope.launch {
-            runCatching {
-                val manager = AppWidgetManager.getInstance(appContext) ?: return@launch
-                ZxNowPlayingWidgetProvider().updateWidgetsSuspend(appContext, manager, ids)
-            }
+            refreshNowPlayingWidgetsSuspend(appContext)
         }
     }
 
-    fun refreshScreenTimeWidgetsAsync(context: Context) {
+    suspend fun refreshScreenTimeWidgetsSuspend(context: Context) {
         val appContext = context.applicationContext
         val manager = AppWidgetManager.getInstance(appContext) ?: return
         val ids = runCatching {
             manager.getAppWidgetIds(ComponentName(appContext, ZxScreenTimeWidgetProvider::class.java))
         }.getOrDefault(IntArray(0))
         if (ids.isEmpty()) return
+        runCatching {
+            ZxScreenTimeWidgetProvider().updateWidgetsSuspend(appContext, manager, ids)
+        }
+    }
+
+    fun refreshScreenTimeWidgetsAsync(context: Context) {
+        val appContext = context.applicationContext
         ioScope.launch {
-            runCatching {
-                ZxScreenTimeWidgetProvider().updateWidgetsSuspend(appContext, manager, ids)
-            }
+            refreshScreenTimeWidgetsSuspend(appContext)
         }
     }
 

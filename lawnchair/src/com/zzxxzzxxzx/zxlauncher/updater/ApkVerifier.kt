@@ -9,6 +9,7 @@ import androidx.annotation.Keep
 import java.io.File
 import java.io.FileInputStream
 import java.security.MessageDigest
+import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -105,7 +106,19 @@ object ApkVerifier {
         }
 
         val installedCertDigests = installedInfo?.let { extractSigningCertSha256List(it) }.orEmpty()
-        if (installedCertDigests.isNotEmpty() && archiveCertDigests.none { it in installedCertDigests }) {
+        if (installedInfo == null || installedCertDigests.isEmpty()) {
+            deleteQuietly(apkFile)
+            return@withContext ApkVerificationResult(
+                isValid = false,
+                packageName = archivePkg,
+                versionName = archiveVersionName,
+                versionCode = archiveVersionCode,
+                sha256Digest = fileSha256,
+                signingCertSha256 = archiveCertDigests.firstOrNull(),
+                failureReason = ApkVerificationFailure.SIGNATURE_MISSING,
+            )
+        }
+        if (archiveCertDigests.any { it !in installedCertDigests }) {
             deleteQuietly(apkFile)
             return@withContext ApkVerificationResult(
                 isValid = false,
@@ -181,7 +194,8 @@ object ApkVerifier {
             when {
                 signingInfo == null -> null
                 signingInfo.hasMultipleSigners() -> signingInfo.apkContentsSigners
-                else -> signingInfo.signingCertificateHistory
+                else -> signingInfo.apkContentsSigners?.takeIf { it.isNotEmpty() }
+                    ?: signingInfo.signingCertificateHistory
             }
         } else {
             info.signatures
@@ -214,7 +228,7 @@ object ApkVerifier {
     private fun toHexString(bytes: ByteArray): String {
         val sb = StringBuilder(bytes.size * 2)
         for (b in bytes) {
-            sb.append(String.format("%02X", b))
+            sb.append(String.format(Locale.US, "%02X", b))
         }
         return sb.toString()
     }

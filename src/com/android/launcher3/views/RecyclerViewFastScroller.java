@@ -276,6 +276,9 @@ public class RecyclerViewFastScroller extends View {
      */
     public boolean handleTouchEvent(MotionEvent ev, Point offset) {
         if (getVisibility() != VISIBLE || !isEnabled()) {
+            if (mIsDragging) {
+                endFastScrolling();
+            }
             return false;
         }
         int x = (int) ev.getX() - offset.x;
@@ -288,6 +291,7 @@ public class RecyclerViewFastScroller extends View {
                 mDownY = mLastY = y;
                 mDownTimeStampMillis = ev.getDownTime();
                 mRequestedHideKeyboard = false;
+                mIgnoreDragGesture = false;
 
                 if ((Math.abs(mDy) < mDeltaThreshold &&
                         mRv.getScrollState() != SCROLL_STATE_IDLE)) {
@@ -355,6 +359,9 @@ public class RecyclerViewFastScroller extends View {
     private void updateFastScrollSectionNameAndThumbOffset(int y) {
         // Update the fastscroller section name at this touch position
         int bottom = mRv.getScrollbarTrackHeight() - mThumbHeight;
+        if (bottom <= 0) {
+            return;
+        }
         float boundedY = (float) Math.max(0, Math.min(bottom, y - mTouchOffsetY));
         CharSequence sectionName = mRv.scrollToPositionAtProgress(boundedY / bottom);
         if (!sectionName.equals(mPopupSectionName)) {

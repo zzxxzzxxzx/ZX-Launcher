@@ -232,7 +232,7 @@ fun SystemSuggestionsPreference() {
             label = stringResource(id = R.string.suggestion_pref_screen_title),
             icon = Icons.Rounded.SettingsSuggest,
             onClick = {
-                context.startActivity(intent)
+                runCatching { context.startActivity(intent) }
             },
         )
     }

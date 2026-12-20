@@ -266,12 +266,12 @@ fun IconShapePreview(
     strokeColor: Color = MaterialTheme.colorScheme.primary,
     fillColor: Color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.1f),
 ) {
-    val path = iconShape.getMaskPath().asComposePath()
+    val path = remember(iconShape) { iconShape.getMaskPath().asComposePath() }
+    val pathBounds = remember(path) { path.getBounds() }
 
     Canvas(
         modifier = modifier.size(48.dp),
     ) {
-        val pathBounds = path.getBounds()
         if (pathBounds.width <= 0f || pathBounds.height <= 0f) return@Canvas
 
         val strokeWidth = 4f

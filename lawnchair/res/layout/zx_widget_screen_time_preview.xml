@@ -42,7 +42,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
-                    android:text="2h 15m"
+                    android:text="@string/zx_preview_screen_time_duration"
                     android:textColor="@color/zx_widget_on_surface"
                     android:textSize="22sp"
                     android:textStyle="bold" />

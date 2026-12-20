@@ -8,7 +8,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -21,6 +21,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXMotionSpecs
@@ -100,7 +103,7 @@ fun Chip(
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
-            .height(36.dp)
+            .heightIn(min = 48.dp)
             .expressivePressScale(
                 interactionSource = interactionSource,
                 pressedScale = ZXMotionSpecs.PRESS_SCALE_TILE,
@@ -108,9 +111,11 @@ fun Chip(
             .clip(shape)
             .background(color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = selectedProgress.coerceIn(0f, 1f)))
             .border(width = 1.dp, color = borderColor, shape = shape)
+            .semantics { selected = selectedProgress > 0.5f }
             .clickable(
                 interactionSource = interactionSource,
                 indication = ripple(),
+                role = Role.Tab,
                 onClick = onClick,
             )
             .padding(horizontal = 16.dp),

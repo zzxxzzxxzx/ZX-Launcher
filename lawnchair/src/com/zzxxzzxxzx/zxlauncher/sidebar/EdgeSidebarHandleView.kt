@@ -20,6 +20,7 @@ import androidx.core.view.ViewCompat
 import androidx.dynamicanimation.animation.FloatValueHolder
 import androidx.dynamicanimation.animation.SpringAnimation
 import androidx.dynamicanimation.animation.SpringForce
+import com.android.launcher3.R
 import com.zzxxzzxxzx.zxlauncher.tools.power.SmartBatterySaverManager
 import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXHaptics
 import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXMotionPreferences
@@ -70,7 +71,8 @@ class EdgeSidebarHandleView(
 
     init {
         isClickable = true
-        isFocusable = false
+        isFocusable = true
+        contentDescription = context.getString(R.string.zx_sidebar_handle_desc)
         applySystemColors()
     }
 
@@ -156,7 +158,9 @@ class EdgeSidebarHandleView(
         idleFadeAnimator?.cancel()
         idleFadeAnimator = null
         recycleVelocityTracker()
+        triggered = false
         isTouching = false
+        parent?.requestDisallowInterceptTouchEvent(false)
         touchExpandFraction = 0f
         dragProgress = 0f
         invalidate()
@@ -324,8 +328,7 @@ class EdgeSidebarHandleView(
                     val dx = abs(event.x - downX)
                     val dy = abs(event.y - downY)
                     if (dx <= tapSlopPx && dy <= tapSlopPx) {
-                        ZXHaptics.gestureEnd(this)
-                        onTriggerOpen(0f)
+                        performClick()
                     }
                 }
                 recycleVelocityTracker()
@@ -342,6 +345,13 @@ class EdgeSidebarHandleView(
             }
         }
         return super.onTouchEvent(event)
+    }
+
+    override fun performClick(): Boolean {
+        super.performClick()
+        ZXHaptics.gestureEnd(this)
+        onTriggerOpen(0f)
+        return true
     }
 
     private fun dp(value: Float): Float =

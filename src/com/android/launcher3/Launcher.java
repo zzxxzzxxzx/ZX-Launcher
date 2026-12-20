@@ -2168,14 +2168,39 @@ public class Launcher extends StatefulActivity<LauncherState>
 
         String pkg = AppLockManager.extractPackageName(intent, item);
         if (AppLockManager.needsAuthentication(this, pkg)) {
-            AppLockManager.launchWithAppLock(this, pkg, () -> {
-                RunnableList actualResult = super.startActivitySafely(v, intent, item);
-                if (actualResult != null && v instanceof BubbleTextView btv) {
-                    btv.setStayPressed(true);
-                    actualResult.add(btv::clearPressedIconState);
-                }
-            });
-            return null;
+            RunnableList result = new RunnableList();
+            AppLockManager.launchWithAppLock(
+                    this,
+                    pkg,
+                    () -> {
+                        if (!hasBeenResumed()) {
+                            addEventCallback(EVENT_RESUMED, () -> {
+                                RunnableList actualResult = super.startActivitySafely(v, intent, item);
+                                if (actualResult != null) {
+                                    if (v instanceof BubbleTextView btv) {
+                                        btv.setStayPressed(true);
+                                        actualResult.add(btv::clearPressedIconState);
+                                    }
+                                    actualResult.add(result::executeAllAndDestroy);
+                                } else {
+                                    result.executeAllAndDestroy();
+                                }
+                            });
+                            return;
+                        }
+                        RunnableList actualResult = super.startActivitySafely(v, intent, item);
+                        if (actualResult != null) {
+                            if (v instanceof BubbleTextView btv) {
+                                btv.setStayPressed(true);
+                                actualResult.add(btv::clearPressedIconState);
+                            }
+                            actualResult.add(result::executeAllAndDestroy);
+                        } else {
+                            result.executeAllAndDestroy();
+                        }
+                    },
+                    result::executeAllAndDestroy);
+            return result;
         }
 
         RunnableList result = super.startActivitySafely(v, intent, item);

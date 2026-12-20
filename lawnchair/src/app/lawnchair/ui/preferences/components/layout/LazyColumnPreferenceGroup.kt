@@ -33,6 +33,8 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.zzxxzzxxzx.zxlauncher.ui.m3.M3SettingsTokens
 import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXMotionSpecs
+import com.zzxxzzxxzx.zxlauncher.ui.motion.rememberAnimatorDurationScale
+import com.zzxxzzxxzx.zxlauncher.ui.motion.rememberExpressiveMotionEnabled
 
 fun LazyListScope.preferenceGroupItems(
     count: Int,
@@ -54,11 +56,17 @@ fun LazyListScope.preferenceGroupItems(
         PreferenceGroupHeading(heading?.let { it() })
     }
     items(count, key, contentType) {
+        val expressiveEnabled = rememberExpressiveMotionEnabled()
+        val durationScale = rememberAnimatorDurationScale()
         PreferenceGroupItem(
             modifier = Modifier.animateItem(
-                fadeInSpec = ZXMotionSpecs.fastEffects(),
-                fadeOutSpec = ZXMotionSpecs.fastEffects(),
-                placementSpec = ZXMotionSpecs.defaultSpatial(visibilityThreshold = IntOffset(1, 1)),
+                fadeInSpec = ZXMotionSpecs.fastEffectsSpec(expressiveEnabled, durationScale),
+                fadeOutSpec = ZXMotionSpecs.fastEffectsSpec(expressiveEnabled, durationScale),
+                placementSpec = ZXMotionSpecs.defaultSpatialSpec(
+                    enabled = expressiveEnabled,
+                    durationScale = durationScale,
+                    visibilityThreshold = IntOffset(1, 1),
+                ),
             ),
             cutTop = it > 0,
             cutBottom = it < count - 1,

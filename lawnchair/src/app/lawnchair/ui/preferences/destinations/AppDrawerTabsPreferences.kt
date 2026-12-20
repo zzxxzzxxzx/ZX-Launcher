@@ -39,13 +39,16 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -131,17 +134,6 @@ fun AppDrawerTabsPreferences(
             context = context,
             tabs = currentTabs,
             skippedPackages = currentSkipped,
-        )
-    }
-
-    val positionEntries = remember(context) {
-        listOf(
-            ListPreferenceEntry(DrawerTabPosition.TOP) {
-                stringResource(R.string.app_drawer_tabs_position_top)
-            },
-            ListPreferenceEntry(DrawerTabPosition.BOTTOM) {
-                stringResource(R.string.app_drawer_tabs_position_bottom)
-            },
         )
     }
 
@@ -278,6 +270,7 @@ fun AppDrawerTabsPreferences(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     tabs.forEachIndexed { index, tab ->
+                        key(tab.id) {
                         Card(
                             onClick = { navController.navigate(AppDrawerTabApps(tab.id)) },
                             shape = RoundedCornerShape(20.dp),
@@ -315,7 +308,9 @@ fun AppDrawerTabsPreferences(
                                 IconButton(
                                     onClick = { moveTab(index, index - 1) },
                                     enabled = index > 0,
-                                    modifier = Modifier.size(36.dp),
+                                    modifier = Modifier
+                                        .minimumInteractiveComponentSize()
+                                        .size(36.dp),
                                 ) {
                                     Icon(
                                         imageVector = Icons.Rounded.KeyboardArrowUp,
@@ -326,7 +321,9 @@ fun AppDrawerTabsPreferences(
                                 IconButton(
                                     onClick = { moveTab(index, index + 1) },
                                     enabled = index < tabs.lastIndex,
-                                    modifier = Modifier.size(36.dp),
+                                    modifier = Modifier
+                                        .minimumInteractiveComponentSize()
+                                        .size(36.dp),
                                 ) {
                                     Icon(
                                         imageVector = Icons.Rounded.KeyboardArrowDown,
@@ -336,7 +333,9 @@ fun AppDrawerTabsPreferences(
                                 }
                                 IconButton(
                                     onClick = { renamingTab = tab },
-                                    modifier = Modifier.size(36.dp),
+                                    modifier = Modifier
+                                        .minimumInteractiveComponentSize()
+                                        .size(36.dp),
                                 ) {
                                     Icon(
                                         imageVector = Icons.Rounded.Edit,
@@ -349,7 +348,9 @@ fun AppDrawerTabsPreferences(
                                         ZXHaptics.contextClick(view)
                                         tabsAdapter.onChange(tabs.filterNot { it.id == tab.id })
                                     },
-                                    modifier = Modifier.size(36.dp),
+                                    modifier = Modifier
+                                        .minimumInteractiveComponentSize()
+                                        .size(36.dp),
                                 ) {
                                     Icon(
                                         imageVector = Icons.Rounded.Delete,
@@ -358,6 +359,7 @@ fun AppDrawerTabsPreferences(
                                     )
                                 }
                             }
+                        }
                         }
                     }
                 }
@@ -547,7 +549,7 @@ fun SelectAppsForDrawerTab(
     val allWebApps by WebAppRepository.shortcuts.collectAsState()
 
     val apps by appsState()
-    var searchQuery by remember { mutableStateOf("") }
+    var searchQuery by rememberSaveable { mutableStateOf("") }
 
     val selectedPackages = tab?.packageNames ?: emptySet()
     val filteredWebApps = remember(allWebApps, searchQuery) {
@@ -589,7 +591,7 @@ fun SelectAppsForDrawerTab(
     PreferenceScaffold(
         label = tab?.let { stringResource(R.string.app_drawer_tabs_select_apps, it.title) }
             ?: stringResource(R.string.app_drawer_tabs_label),
-        backArrowVisible = !LocalIsExpandedScreen.current,
+        backArrowVisible = true,
         isExpandedScreen = LocalIsExpandedScreen.current,
         modifier = modifier,
     ) { paddingValues ->
@@ -625,6 +627,16 @@ fun SelectAppsForDrawerTab(
                                         if (it.id == tabId) it.copy(packageNames = selectedPackages + allPkgs) else it
                                     }
                                     tabsAdapter.onChange(updatedTabs)
+                                    filteredWebApps.forEach { webApp ->
+                                        if (tab.id !in webApp.drawerTabIds) {
+                                            WebAppRepository.setTabMembership(
+                                                context = context,
+                                                shortcutId = webApp.id,
+                                                tabId = tab.id,
+                                                included = true,
+                                            )
+                                        }
+                                    }
                                 }
                             },
                         ) {
@@ -638,6 +650,16 @@ fun SelectAppsForDrawerTab(
                                         if (it.id == tabId) it.copy(packageNames = selectedPackages - filteredPkgs) else it
                                     }
                                     tabsAdapter.onChange(updatedTabs)
+                                    filteredWebApps.forEach { webApp ->
+                                        if (tab.id in webApp.drawerTabIds) {
+                                            WebAppRepository.setTabMembership(
+                                                context = context,
+                                                shortcutId = webApp.id,
+                                                tabId = tab.id,
+                                                included = false,
+                                            )
+                                        }
+                                    }
                                 }
                             },
                         ) {
@@ -652,6 +674,7 @@ fun SelectAppsForDrawerTab(
                     items = filteredWebApps,
                     isFirstChild = true,
                     heading = { stringResource(R.string.webapp_drawer_strip_title) },
+                    key = { _, webApp -> "webapp_${webApp.id}" },
                 ) { _, webApp ->
                     val checked = tab.id in webApp.drawerTabIds
                     Row(
@@ -691,6 +714,7 @@ fun SelectAppsForDrawerTab(
             preferenceGroupItems(
                 items = filteredApps,
                 isFirstChild = filteredWebApps.isEmpty(),
+                key = { _, app -> app.key.toString() },
             ) { _, app ->
                 val pkg = app.key.componentName.packageName
                 val checked = pkg in selectedPackages

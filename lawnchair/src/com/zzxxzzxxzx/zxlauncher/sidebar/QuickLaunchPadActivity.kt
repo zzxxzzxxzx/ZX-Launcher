@@ -14,6 +14,7 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.annotation.Keep
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
@@ -36,9 +37,8 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.util.VelocityTracker
-import androidx.compose.ui.layout.boundsInParent
+import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import com.zzxxzzxxzx.zxlauncher.ui.cache.rememberCachedAppIcon
@@ -59,8 +59,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.FlashlightOff
@@ -140,6 +142,7 @@ class QuickLaunchPadActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
         disableSystemTransition()
         EdgeSidebarStorage.ensureLoaded(this)
         HiddenSpaceStorage.ensureLoaded(this)
@@ -227,16 +230,29 @@ class QuickLaunchPadActivity : ComponentActivity() {
             }
         }
 
-        fun toggleFlashlight(context: Context): Boolean? {
-            val cameraManager = context.getSystemService(CameraManager::class.java) ?: return null
-            val cameraId = try {
-                cameraManager.cameraIdList.firstOrNull { id ->
+        internal fun findRearFlashCameraId(cameraManager: CameraManager): String? {
+            return try {
+                val ids = cameraManager.cameraIdList
+                ids.firstOrNull { id ->
                     val chars = cameraManager.getCameraCharacteristics(id)
-                    chars.get(CameraCharacteristics.FLASH_INFO_AVAILABLE) == true
+                    chars.get(CameraCharacteristics.FLASH_INFO_AVAILABLE) == true &&
+                        chars.get(CameraCharacteristics.LENS_FACING) == CameraCharacteristics.LENS_FACING_BACK
+                } ?: ids.firstOrNull { id ->
+                    cameraManager.getCameraCharacteristics(id)
+                        .get(CameraCharacteristics.FLASH_INFO_AVAILABLE) == true
                 }
             } catch (_: Exception) {
                 null
-            } ?: return null
+            }
+        }
+
+        internal fun syncTorchState(enabled: Boolean) {
+            torchEnabled = enabled
+        }
+
+        fun toggleFlashlight(context: Context): Boolean? {
+            val cameraManager = context.getSystemService(CameraManager::class.java) ?: return null
+            val cameraId = findRearFlashCameraId(cameraManager) ?: return null
 
             val nextState = !torchEnabled
             return try {
@@ -284,6 +300,7 @@ private fun QuickLaunchPadOverlay(
     var panelVisible by remember { mutableStateOf(false) }
     var isDismissing by remember { mutableStateOf(false) }
     val appBounds = remember { mutableStateMapOf<String, Rect>() }
+    var gridCoords by remember { mutableStateOf<LayoutCoordinates?>(null) }
     var lastHoveredPkg by remember { mutableStateOf<String?>(null) }
 
     val isLeft = config.side == EdgeSidebarSide.LEFT
@@ -349,9 +366,13 @@ private fun QuickLaunchPadOverlay(
 
     DisposableEffect(context) {
         val cameraManager = context.getSystemService(CameraManager::class.java)
+        val rearFlashId = cameraManager?.let { QuickLaunchPadActivity.findRearFlashCameraId(it) }
         val callback = object : CameraManager.TorchCallback() {
             override fun onTorchModeChanged(cameraId: String, enabled: Boolean) {
-                torchOn = enabled
+                if (rearFlashId == null || cameraId == rearFlashId) {
+                    QuickLaunchPadActivity.syncTorchState(enabled)
+                    torchOn = enabled
+                }
             }
         }
         val registered = runCatching {
@@ -474,6 +495,7 @@ private fun QuickLaunchPadOverlay(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
                     .padding(14.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
@@ -489,7 +511,9 @@ private fun QuickLaunchPadOverlay(
                 if (favoriteApps.isNotEmpty()) {
                     val rows = favoriteApps.chunked(2)
                     Column(
-                        modifier = Modifier.pointerInput(favoriteApps) {
+                        modifier = Modifier
+                            .onGloballyPositioned { gridCoords = it }
+                            .pointerInput(favoriteApps) {
                             awaitPointerEventScope {
                                 while (true) {
                                     val event = awaitPointerEvent(PointerEventPass.Main)
@@ -530,16 +554,13 @@ private fun QuickLaunchPadOverlay(
                                             modifier = Modifier
                                                 .fillMaxWidth()
                                                 .onGloballyPositioned { coords ->
-                                                    val parentPos = coords.parentLayoutCoordinates?.positionInParent()
-                                                    val b = coords.boundsInParent()
-                                                    val offsetY = parentPos?.y ?: 0f
-                                                    val offsetX = parentPos?.x ?: 0f
-                                                    appBounds[app.packageName] = Rect(
-                                                        left = b.left + offsetX,
-                                                        top = b.top + offsetY,
-                                                        right = b.right + offsetX,
-                                                        bottom = b.bottom + offsetY,
-                                                    )
+                                                    val root = gridCoords
+                                                    if (root != null && root.isAttached && coords.isAttached) {
+                                                        appBounds[app.packageName] = root.localBoundingBoxOf(
+                                                            coords,
+                                                            clipBounds = false,
+                                                        )
+                                                    }
                                                 },
                                             onClick = {
                                                 ZXHaptics.clockTick(view)

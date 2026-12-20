@@ -14,6 +14,7 @@ import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -31,6 +32,11 @@ class NotificationManager @Inject constructor(
         field = MutableStateFlow(emptyList<StatusBarNotification>())
 
     fun onNotificationPosted(sbn: StatusBarNotification) {
+        if (app.lawnchair.applock.AppLockManager.shouldHideNotifications(context, sbn.packageName)) {
+            notificationsMap.remove(sbn.key)
+            onChange()
+            return
+        }
         notificationsMap[sbn.key] = sbn
         onChange()
     }
@@ -43,7 +49,9 @@ class NotificationManager @Inject constructor(
     fun onNotificationFullRefresh() {
         scope.launch(Dispatchers.IO) {
             val tmpMap = runCatching {
-                NotificationListener.getInstanceIfConnected()?.activeNotifications?.associateBy { it.key }
+                NotificationListener.getInstanceIfConnected()?.activeNotifications
+                    ?.filterNot { app.lawnchair.applock.AppLockManager.shouldHideNotifications(context, it.packageName) }
+                    ?.associateBy { it.key }
             }.getOrNull()
             withContext(Dispatchers.Main) {
                 notificationsMap.clear()
@@ -60,7 +68,8 @@ class NotificationManager @Inject constructor(
     }
 
     override fun close() {
-        TODO("Not yet implemented")
+        scope.cancel()
+        notificationsMap.clear()
     }
 
     companion object {
@@ -72,7 +81,7 @@ private const val PERM_SUBSTITUTE_APP_NAME = "android.permission.SUBSTITUTE_NOTI
 private const val EXTRA_SUBSTITUTE_APP_NAME = "android.substName"
 
 fun StatusBarNotification.getAppName(context: Context): CharSequence {
-    val subName = notification.extras.getString(EXTRA_SUBSTITUTE_APP_NAME)
+    val subName = notification?.extras?.getString(EXTRA_SUBSTITUTE_APP_NAME)
     if (subName != null) {
         if (context.checkPackagePermission(packageName, PERM_SUBSTITUTE_APP_NAME)) {
             return subName

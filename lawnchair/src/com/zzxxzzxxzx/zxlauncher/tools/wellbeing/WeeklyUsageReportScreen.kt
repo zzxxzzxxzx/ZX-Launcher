@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -58,6 +59,10 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -225,6 +230,7 @@ private fun UsageInsightsPermissionCard(
 private fun WeeklySummaryKpiRow(
     report: WeeklyUsageReport,
 ) {
+    val context = LocalContext.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -237,7 +243,7 @@ private fun WeeklySummaryKpiRow(
                 .expressiveEntrance(index = 0),
             icon = Icons.Rounded.AccessTime,
             label = stringResource(R.string.zx_usage_insights_weekly_total),
-            value = formatDurationShort(report.totalWeekScreenTimeMs),
+            value = formatDurationShort(context, report.totalWeekScreenTimeMs),
             containerColor = MaterialTheme.colorScheme.primaryContainer,
             contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
         )
@@ -247,7 +253,7 @@ private fun WeeklySummaryKpiRow(
                 .expressiveEntrance(index = 1),
             icon = Icons.Rounded.BarChart,
             label = stringResource(R.string.zx_usage_insights_daily_avg),
-            value = formatDurationShort(report.averageDailyScreenTimeMs),
+            value = formatDurationShort(context, report.averageDailyScreenTimeMs),
             containerColor = MaterialTheme.colorScheme.secondaryContainer,
             contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
         )
@@ -313,6 +319,7 @@ private fun WeeklyBarChartCard(
     selectedIndex: Int,
     onSelectDay: (Int) -> Unit,
 ) {
+    val context = LocalContext.current
     val view = LocalView.current
     val expressiveEnabled = rememberExpressiveMotionEnabled()
     val durationScale = rememberAnimatorDurationScale()
@@ -425,18 +432,25 @@ private fun WeeklyBarChartCard(
                         animationSpec = ZXMotionSpecs.fastEffectsSpec(expressiveEnabled, durationScale),
                         label = "day_pill_bg_$index",
                     )
+                    val dayDesc = "${day.dayFullLabel}, ${formatDurationShort(context, day.totalScreenTimeMs)}"
                     Box(
                         modifier = Modifier
                             .weight(1f)
+                            .heightIn(min = 48.dp)
                             .expressivePressScale(
                                 interactionSource = dayInteraction,
                                 pressedScale = ZXMotionSpecs.PRESS_SCALE_TILE,
                             )
                             .clip(CircleShape)
                             .background(pillBg)
+                            .semantics {
+                                contentDescription = dayDesc
+                                selected = isSelected
+                            }
                             .clickable(
                                 interactionSource = dayInteraction,
                                 indication = null,
+                                role = Role.Tab,
                             ) {
                                 ZXHaptics.clockTick(view)
                                 onSelectDay(index)
@@ -467,6 +481,7 @@ private fun WeeklyBarChartCard(
 private fun SelectedDayDetailCard(
     day: DailyUsageSummary,
 ) {
+    val context = LocalContext.current
     Surface(
         modifier = Modifier
             .fillMaxWidth()
@@ -498,7 +513,7 @@ private fun SelectedDayDetailCard(
                 )
             }
             Text(
-                text = formatDurationShort(day.totalScreenTimeMs),
+                text = formatDurationShort(context, day.totalScreenTimeMs),
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.primary,
@@ -513,6 +528,8 @@ private fun TopWeeklyAppsCard(
     totalWeekMs: Long,
 ) {
     val context = LocalContext.current
+    val expressiveEnabled = rememberExpressiveMotionEnabled()
+    val durationScale = rememberAnimatorDurationScale()
     val maxAppMs = (topApps.maxOfOrNull { it.totalTimeMs } ?: 1L).coerceAtLeast(1L)
 
     Card(
@@ -604,7 +621,7 @@ private fun TopWeeklyAppsCard(
                                 )
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Text(
-                                    text = "${formatDurationShort(app.totalTimeMs)} ($sharePct%)",
+                                    text = "${formatDurationShort(context, app.totalTimeMs)} ($sharePct%)",
                                     style = MaterialTheme.typography.labelMedium,
                                     color = MaterialTheme.colorScheme.primary,
                                     fontWeight = FontWeight.SemiBold,
@@ -613,8 +630,8 @@ private fun TopWeeklyAppsCard(
                             val animatedBarProgress by animateFloatAsState(
                                 targetValue = barProgress,
                                 animationSpec = ZXMotionSpecs.defaultSpatialSpec(
-                                    enabled = rememberExpressiveMotionEnabled(),
-                                    durationScale = rememberAnimatorDurationScale(),
+                                    enabled = expressiveEnabled,
+                                    durationScale = durationScale,
                                 ),
                                 label = "top_app_bar_$index",
                             )
@@ -645,6 +662,7 @@ private fun TopWeeklyAppsCard(
 private fun DailyUnlocksBreakdownCard(
     days: List<DailyUsageSummary>,
 ) {
+    val context = LocalContext.current
     Card(
         modifier = Modifier
             .fillMaxWidth()
@@ -682,11 +700,12 @@ private fun DailyUnlocksBreakdownCard(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
-                            text = formatDurationShort(day.totalScreenTimeMs),
+                            text = formatDurationShort(context, day.totalScreenTimeMs),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
-                        Surface(
+                        val context = LocalContext.current
+    Surface(
                             color = MaterialTheme.colorScheme.tertiaryContainer,
                             shape = RoundedCornerShape(10.dp),
                         ) {
@@ -713,13 +732,13 @@ private fun DailyUnlocksBreakdownCard(
     }
 }
 
-private fun formatDurationShort(durationMs: Long): String {
+private fun formatDurationShort(context: android.content.Context, durationMs: Long): String {
     val totalMinutes = TimeUnit.MILLISECONDS.toMinutes(durationMs.coerceAtLeast(0L))
-    val hours = totalMinutes / 60
-    val minutes = totalMinutes % 60
+    val hours = totalMinutes / 60L
+    val minutes = totalMinutes % 60L
     return when {
-        hours > 0 && minutes > 0 -> "${hours}h ${minutes}m"
-        hours > 0 -> "${hours}h"
-        else -> "${minutes}m"
+        hours > 0L && minutes > 0L -> context.getString(R.string.zx_widget_duration_hm, hours, minutes)
+        hours > 0L -> context.getString(R.string.zx_widget_duration_h, hours)
+        else -> context.getString(R.string.zx_widget_duration_m, minutes)
     }
 }

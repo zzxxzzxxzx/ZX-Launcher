@@ -358,7 +358,7 @@ class AllAppsSearchInput(context: Context, attrs: AttributeSet?) :
         if (hideSearchBar) {
             // GONE so top margin/height do not reserve empty space above the app list.
             isGone = true
-            layoutParams.height = 0
+            layoutParams?.height = 0
         }
     }
 

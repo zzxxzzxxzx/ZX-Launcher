@@ -31,7 +31,16 @@ class EdgeSidebarController(
     private var handleView: EdgeSidebarHandleView? = null
     private var stateListenerRegistered = false
     private var screenOffReceiverRegistered = false
+    private var layoutListenerRegistered = false
     private var isHomeState = true
+
+    private val dragLayerLayoutListener = View.OnLayoutChangeListener { _, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom ->
+        if (left != oldLeft || top != oldTop || right != oldRight || bottom != oldBottom) {
+            if (handleView != null) {
+                applyHandleLayout(EdgeSidebarStorage.state.value)
+            }
+        }
+    }
 
     private var lastAppliedGravity: Int = 0
     private var lastAppliedTopMargin: Int = -1
@@ -74,12 +83,14 @@ class EdgeSidebarController(
         applyHandleLayout(config)
         registerStateListener()
         registerScreenOffReceiver()
+        registerLayoutListener()
         updateVisibility(animate = false)
     }
 
     fun onPause() {
         unregisterStateListener()
         unregisterScreenOffReceiver()
+        unregisterLayoutListener()
         handleView?.animate()?.cancel()
         handleView?.stopAnimationsImmediately()
         handleView?.visibility = View.GONE
@@ -88,6 +99,7 @@ class EdgeSidebarController(
     fun onDestroy() {
         unregisterStateListener()
         unregisterScreenOffReceiver()
+        unregisterLayoutListener()
         val view = handleView
         if (view != null) {
             view.stopAnimationsImmediately()
@@ -109,6 +121,10 @@ class EdgeSidebarController(
             val lp = buildLayoutParams(config)
             dragLayer.addView(view, lp)
             handleView = view
+            ViewCompat.setOnApplyWindowInsetsListener(view) { _, insets ->
+                applyHandleLayout(EdgeSidebarStorage.state.value)
+                insets
+            }
         }
     }
 
@@ -266,6 +282,19 @@ class EdgeSidebarController(
         if (!screenOffReceiverRegistered) return
         runCatching { launcher.unregisterReceiver(screenOffReceiver) }
         screenOffReceiverRegistered = false
+    }
+
+    private fun registerLayoutListener() {
+        if (layoutListenerRegistered) return
+        val dragLayer = launcher.dragLayer ?: return
+        dragLayer.addOnLayoutChangeListener(dragLayerLayoutListener)
+        layoutListenerRegistered = true
+    }
+
+    private fun unregisterLayoutListener() {
+        if (!layoutListenerRegistered) return
+        runCatching { launcher.dragLayer?.removeOnLayoutChangeListener(dragLayerLayoutListener) }
+        layoutListenerRegistered = false
     }
 
     private fun dp(value: Int): Int =

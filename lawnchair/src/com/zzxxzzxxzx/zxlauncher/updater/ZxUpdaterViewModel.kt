@@ -56,7 +56,8 @@ class ZxUpdaterViewModel(
             }
 
             _uiState.update { current ->
-                val resetDownload = current.downloadState !is DownloadState.Downloading
+                val resetDownload = current.downloadState !is DownloadState.Downloading &&
+                    current.downloadState !is DownloadState.Verifying
                 current.copy(
                     isChecking = false,
                     checkResult = result,
@@ -85,7 +86,8 @@ class ZxUpdaterViewModel(
 
     fun startDownload() {
         val available = _uiState.value.checkResult as? UpdateCheckResult.UpdateAvailable ?: return
-        if (_uiState.value.downloadState is DownloadState.Downloading) return
+        val activeState = _uiState.value.downloadState
+        if (activeState is DownloadState.Downloading || activeState is DownloadState.Verifying) return
 
         downloadJob?.cancel()
         downloadJob = viewModelScope.launch {
@@ -161,22 +163,56 @@ class ZxUpdaterViewModel(
 
     fun installDownloadedApk() {
         val downloaded = _uiState.value.downloadState as? DownloadState.Downloaded ?: return
-        when (val result = ApkDownloadInstaller.installApk(appContext, downloaded.file)) {
-            InstallApkResult.Launched -> {
-                _uiState.update { it.copy(needsInstallPermission = false) }
+        viewModelScope.launch {
+            _uiState.update {
+                it.copy(downloadState = DownloadState.Verifying(file = downloaded.file, release = downloaded.release))
             }
-            InstallApkResult.MissingPermission -> {
-                _uiState.update { it.copy(needsInstallPermission = true) }
-            }
-            is InstallApkResult.Failed -> {
+            val verification = ApkVerifier.verifyApk(appContext, downloaded.file)
+            if (!verification.isValid) {
+                runCatching {
+                    if (downloaded.file.exists()) {
+                        downloaded.file.delete()
+                    }
+                }
                 _uiState.update {
                     it.copy(
                         needsInstallPermission = false,
                         downloadState = DownloadState.Error(
-                            error = UpdateError.DOWNLOAD_FAILED,
-                            detail = result.detail,
+                            error = UpdateError.VERIFICATION_FAILED,
+                            verificationFailure = verification.failureReason,
                         ),
                     )
+                }
+                return@launch
+            }
+
+            _uiState.update {
+                it.copy(
+                    downloadState = DownloadState.Downloaded(
+                        file = downloaded.file,
+                        release = downloaded.release,
+                        verification = verification,
+                    ),
+                )
+            }
+
+            when (val result = ApkDownloadInstaller.installApk(appContext, downloaded.file)) {
+                InstallApkResult.Launched -> {
+                    _uiState.update { it.copy(needsInstallPermission = false) }
+                }
+                InstallApkResult.MissingPermission -> {
+                    _uiState.update { it.copy(needsInstallPermission = true) }
+                }
+                is InstallApkResult.Failed -> {
+                    _uiState.update {
+                        it.copy(
+                            needsInstallPermission = false,
+                            downloadState = DownloadState.Error(
+                                error = UpdateError.DOWNLOAD_FAILED,
+                                detail = result.detail,
+                            ),
+                        )
+                    }
                 }
             }
         }

@@ -2,6 +2,29 @@
 
 All notable changes to **ZX Launcher** are listed here.
 
+## [16.5.1] - 2026-12-20
+### Security
+- **Hardened Updater, WebApps & Exports:** Fail-closed APK signature verification, strict GitHub HTTPS allowlist + redirect checks + 512 MB download cap in cache, APK re-verification before install, URL/IP validation for WebApp shortcuts & favicons, removed root external storage FileProvider path, moved `REQUEST_INSTALL_PACKAGES` strictly to the `github` flavor, set internal activities non-exported, and restricted exported AppWidget providers to `APPWIDGET_UPDATE` via internal non-exported `ZxWidgetActionReceiver` / `ZxWidgetSystemEventReceiver`.
+- **Stronger Privacy, Vaults & Backup Crypto:** Added unified `ZxSecurityGate` (`FLAG_SECURE` + auto relock on stop, screen off, and Panic Lock), AES-256-GCM encryption for Notification Vault storage, streaming `.zxbackup` v2 encryption with full-header AAD (backward-compatible with v1), sensitive-data exclusion on auto-backup / layout profiles, canonical path checks in Layout Profiles, and sensitive clipboard handling.
+
+### Fixed
+- **Core Stability & AOSP/Quickstep:** Fixed DST 25-hour infinite loop in Weekly Usage Insights, race conditions in Home Auto-Pack/Group and Wellbeing storage, main-thread Room `runBlocking` in wallpaper popup check, Caffeine foreground service countdown & lifecycle, Smart Battery Saver state sync, `NotificationListener` null-safety & hidden-app filtering, and App Lock enforcement across launcher/taskbar/app pairs.
+- **Widgets, Sidebar & Settings:** Routed widget actions through non-exported receivers with proper `goAsync()` awaiting, fixed Now Playing hardware-bitmap cropping and missing click intents, fixed Quick Launch Pad torch camera filtering and scrub bounds, fixed `RestoreBackupScreen` Base64 decoding guard, and synced two-pane Settings navigation with back stack.
+
+### Improved
+- **Performance, UI & Accessibility:** Consolidated motion and high-contrast `ContentObserver`s into process-wide singletons, wired `AppIconCache.clear()` on icon/theme changes and `onTrimMemory`, moved search & icon decoding off the main thread, switched Protected Apps to lazy list rendering, improved touch targets (44–48dp) and TalkBack labels across M3 controls, widgets, and pickers, and removed dead legacy Lawnchair nightly updater code.
+- **Complete Thai Localization (`values-th`):** Consolidated and removed legacy `values-th-rTH` shadow strings, fixed typos/mistranslations, added 40 missing Thai translations + 7 plurals, and localized widget preview layouts and file-size formatting.
+
+## [16.5.0] - 2026-12-18
+### Added
+- **Quick Command Palette**: instant calculator and unit converter (length, weight, temperature, data, volume; English & Thai), plus unified search across apps, Web Apps, notes, snippets, and launcher commands. Open from the Edge Sidebar, a new Quick Settings Tile, or Tools & Digital Wellbeing.
+- **Smart App Vault Pinned Snippets & QR Share**: save frequently used text with optional biometric lock, and show an offline QR Code (pure Kotlin) for clipboard items, notes, snippets, and Web Apps.
+- **3 New Widgets**: Screen Time & Focus (today's usage, top 3 apps, Focus toggle), Habit & Countdown (streak check-in or date countdown), and Now Playing (album art and playback controls).
+- **Encrypted `.zxbackup`**: optional password protection with AES-256-GCM + PBKDF2-HMAC-SHA256; encrypted backups prompt for the password on restore, and existing backups still open normally.
+- **Security Log & Panic Lock**: local log of failed Hidden Space PIN / biometric attempts with an unread banner, and Panic Lock (Quick Settings Tile, Edge Sidebar, Shake to Action, Command Palette) to re-lock apps and close Hidden Space & Smart App Vault instantly.
+- **One-Tap Preset Modes**: Balanced, Minimalist Focus, Expressive Neon, Ultra Battery, plus custom presets covering Edge Glow, Background Blur, Expressive Motion, Smart Battery Saver, and widget refresh.
+- **One-Shot Edge Glow Triggers**: battery-reactive charging color and a glow pulse on incoming notifications while on the Home Screen (zero idle drain, paused by Smart Battery Saver).
+
 ## [16.4.9] - 2026-12-17
 ### Improved
 - **Complete Material 3 Expressive UI & Animation Overhaul (App-Wide)**:

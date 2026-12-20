@@ -109,7 +109,26 @@ object ZxNowPlayingHelper {
 
     private fun createRoundedThumbnail(source: Bitmap, sizePx: Int, radiusPx: Float): Bitmap? {
         return runCatching {
-            val scaled = Bitmap.createScaledBitmap(source, sizePx, sizePx, true)
+            val softwareSource = if (source.config == Bitmap.Config.HARDWARE) {
+                source.copy(Bitmap.Config.ARGB_8888, false) ?: return null
+            } else {
+                source
+            }
+            val srcW = softwareSource.width
+            val srcH = softwareSource.height
+            if (srcW <= 0 || srcH <= 0) {
+                if (softwareSource !== source) softwareSource.recycle()
+                return null
+            }
+            val cropSize = minOf(srcW, srcH)
+            val cropX = (srcW - cropSize) / 2
+            val cropY = (srcH - cropSize) / 2
+            val cropped = if (srcW != srcH) {
+                Bitmap.createBitmap(softwareSource, cropX, cropY, cropSize, cropSize)
+            } else {
+                softwareSource
+            }
+            val scaled = Bitmap.createScaledBitmap(cropped, sizePx, sizePx, true)
             val output = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
             val canvas = Canvas(output)
             val paint = Paint(Paint.ANTI_ALIAS_FLAG)
@@ -118,7 +137,9 @@ object ZxNowPlayingHelper {
             canvas.drawRoundRect(rectF, radiusPx, radiusPx, paint)
             paint.xfermode = PorterDuffXfermode(PorterDuff.Mode.SRC_IN)
             canvas.drawBitmap(scaled, rect, rect, paint)
-            if (scaled !== source) scaled.recycle()
+            if (scaled !== cropped && scaled !== softwareSource && scaled !== source) scaled.recycle()
+            if (cropped !== softwareSource && cropped !== source) cropped.recycle()
+            if (softwareSource !== source) softwareSource.recycle()
             output
         }.getOrNull()
     }

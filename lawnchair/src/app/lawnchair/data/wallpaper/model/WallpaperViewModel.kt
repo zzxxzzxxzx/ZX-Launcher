@@ -57,4 +57,9 @@ class WallpaperViewModel(application: Application) : AndroidViewModel(applicatio
         wallpaperManagerCompat.service.updateWallpaperRank(wallpaper)
         loadTopWallpapers()
     }
+
+    override fun onCleared() {
+        wallpaperManagerCompat.removeOnChangeListener(listener)
+        super.onCleared()
+    }
 }

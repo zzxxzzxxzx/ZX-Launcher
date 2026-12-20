@@ -47,7 +47,7 @@
             android:layout_marginTop="4dp"
             android:letterSpacing="0.03"
             android:maxLines="1"
-            android:text="Sun, 6 Dec"
+            android:text="@string/zx_preview_vertical_clock_date"
             android:textColor="@color/zx_widget_on_surface_variant"
             android:textSize="12sp"
             android:textStyle="bold" />

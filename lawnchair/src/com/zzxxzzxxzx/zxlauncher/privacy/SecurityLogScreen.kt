@@ -51,6 +51,8 @@ import com.zzxxzzxxzx.zxlauncher.ui.m3.M3TonalIconContainer
 import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXHaptics
 import java.text.DateFormat
 import java.util.Date
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 @Composable
 fun SecurityLogScreen(
@@ -70,8 +72,15 @@ fun SecurityLogScreen(
         }
     }
 
+    ObserveSecurityLifecycle(enableFlagSecure = true) {
+        authenticated = false
+        promptLaunched = false
+    }
+
     LaunchedEffect(Unit) {
-        SecurityLogStorage.ensureLoaded(context)
+        withContext(Dispatchers.IO) {
+            SecurityLogStorage.ensureLoaded(context)
+        }
         if (!authenticated && !promptLaunched) {
             promptLaunched = true
             authLauncher.launch(AppLockAuthActivity.createSettingsGateIntent(context))

@@ -1,6 +1,5 @@
 package app.lawnchair.widget.zxglance
 
-import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.BroadcastReceiver
@@ -10,12 +9,13 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.os.BatteryManager
 import android.os.PowerManager
-import android.provider.AlarmClock
 import android.view.View
 import android.widget.RemoteViews
 import androidx.annotation.Keep
 import androidx.core.content.ContextCompat
 import com.android.launcher3.R
+import com.zzxxzzxxzx.zxlauncher.widgets.core.WidgetUpdateScheduler
+import com.zzxxzzxxzx.zxlauncher.widgets.core.ZxWidgetSystemInfo
 
 @Keep
 class ZxMinimalGlanceProvider : AppWidgetProvider() {
@@ -68,9 +68,6 @@ class ZxMinimalGlanceProvider : AppWidgetProvider() {
     )
 
     companion object {
-        private const val REQUEST_CODE_CLOCK = 1001
-        private const val REQUEST_CODE_CALENDAR = 1002
-
         @Volatile
         private var batteryReceiver: BroadcastReceiver? = null
 
@@ -105,9 +102,11 @@ class ZxMinimalGlanceProvider : AppWidgetProvider() {
                         if (intent.action != Intent.ACTION_SCREEN_ON) return
                         val pm = ctx.getSystemService(PowerManager::class.java)
                         if (pm?.isPowerSaveMode == true) return
-                        runCatching {
-                            val state = readBatteryState(ctx)
-                            updateAllWidgets(ctx, state)
+                        val pendingResult = runCatching { goAsync() }.getOrNull()
+                        val appCtx = ctx.applicationContext
+                        WidgetUpdateScheduler.runAsyncWithPendingResult(pendingResult) {
+                            val state = readBatteryState(appCtx)
+                            updateAllWidgets(appCtx, state)
                         }
                     }
                 }
@@ -173,8 +172,8 @@ class ZxMinimalGlanceProvider : AppWidgetProvider() {
                 views.setViewVisibility(R.id.zx_glance_battery_container, View.GONE)
             }
 
-            views.setOnClickPendingIntent(R.id.zx_glance_clock, createClockPendingIntent(context))
-            views.setOnClickPendingIntent(R.id.zx_glance_date, createCalendarPendingIntent(context))
+            views.setOnClickPendingIntent(R.id.zx_glance_clock, ZxWidgetSystemInfo.clockPendingIntent(context))
+            views.setOnClickPendingIntent(R.id.zx_glance_date, ZxWidgetSystemInfo.calendarPendingIntent(context))
 
             runCatching { appWidgetManager.updateAppWidget(appWidgetId, views) }
         }
@@ -209,31 +208,6 @@ class ZxMinimalGlanceProvider : AppWidgetProvider() {
             val isCharging = status == BatteryManager.BATTERY_STATUS_CHARGING ||
                 status == BatteryManager.BATTERY_STATUS_FULL
             return BatteryState(levelPercent = percent, isCharging = isCharging)
-        }
-
-        private fun createClockPendingIntent(context: Context): PendingIntent {
-            val intent = Intent(AlarmClock.ACTION_SHOW_ALARMS).apply {
-                flags = Intent.FLAG_ACTIVITY_NEW_TASK
-            }
-            return PendingIntent.getActivity(
-                context,
-                REQUEST_CODE_CLOCK,
-                intent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-            )
-        }
-
-        private fun createCalendarPendingIntent(context: Context): PendingIntent {
-            val intent = Intent(Intent.ACTION_MAIN).apply {
-                addCategory(Intent.CATEGORY_APP_CALENDAR)
-                flags = Intent.FLAG_ACTIVITY_NEW_TASK
-            }
-            return PendingIntent.getActivity(
-                context,
-                REQUEST_CODE_CALENDAR,
-                intent,
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
-            )
         }
     }
 }

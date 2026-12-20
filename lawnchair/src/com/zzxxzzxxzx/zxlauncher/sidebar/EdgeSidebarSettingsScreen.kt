@@ -1,7 +1,6 @@
 package com.zzxxzzxxzx.zxlauncher.sidebar
 
 import android.widget.Toast
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -9,6 +8,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.Dock
@@ -23,6 +24,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
@@ -103,27 +105,35 @@ fun EdgeSidebarSettingsScreen(
                 )
 
                 M3GroupDivider()
+                var positionDraft by remember(config.verticalPositionFraction) {
+                    mutableFloatStateOf(config.verticalPositionFraction)
+                }
                 M3SliderControl(
                     title = stringResource(R.string.zx_sidebar_position_title),
-                    value = config.verticalPositionFraction,
-                    valueText = "${(config.verticalPositionFraction * 100).roundToInt()}%",
+                    value = positionDraft,
+                    valueText = "${(positionDraft * 100).roundToInt()}%",
                     valueRange = EdgeSidebarConfig.MIN_VERTICAL_FRACTION..EdgeSidebarConfig.MAX_VERTICAL_FRACTION,
-                    onValueChange = { value ->
+                    onValueChange = { positionDraft = it },
+                    onValueChangeFinished = {
                         EdgeSidebarStorage.update(context) {
-                            it.copy(verticalPositionFraction = value)
+                            it.copy(verticalPositionFraction = positionDraft)
                         }
                     },
                 )
 
                 M3GroupDivider()
+                var opacityDraft by remember(config.handleOpacity) {
+                    mutableFloatStateOf(config.handleOpacity)
+                }
                 M3SliderControl(
                     title = stringResource(R.string.zx_sidebar_opacity_title),
-                    value = config.handleOpacity,
-                    valueText = "${(config.handleOpacity * 100).roundToInt()}%",
+                    value = opacityDraft,
+                    valueText = "${(opacityDraft * 100).roundToInt()}%",
                     valueRange = EdgeSidebarConfig.MIN_OPACITY..EdgeSidebarConfig.MAX_OPACITY,
-                    onValueChange = { value ->
+                    onValueChange = { opacityDraft = it },
+                    onValueChangeFinished = {
                         EdgeSidebarStorage.update(context) {
-                            it.copy(handleOpacity = value)
+                            it.copy(handleOpacity = opacityDraft)
                         }
                     },
                 )
@@ -180,41 +190,34 @@ fun EdgeSidebarSettingsScreen(
                         contentType = { "sidebar_favorite_app" },
                     ) { app ->
                         val checked = app.packageName in config.favoritePackages
+                        val toggleFavorite = {
+                            val ok = EdgeSidebarStorage.toggleFavoritePackage(context, app.packageName)
+                            if (!ok) {
+                                Toast.makeText(
+                                    context,
+                                    context.getString(
+                                        R.string.zx_sidebar_max_favorites_toast,
+                                        EdgeSidebarConfig.MAX_FAVORITE_APPS,
+                                    ),
+                                    Toast.LENGTH_SHORT,
+                                ).show()
+                            }
+                        }
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clickable {
-                                    val ok = EdgeSidebarStorage.toggleFavoritePackage(context, app.packageName)
-                                    if (!ok) {
-                                        Toast.makeText(
-                                            context,
-                                            context.getString(
-                                                R.string.zx_sidebar_max_favorites_toast,
-                                                EdgeSidebarConfig.MAX_FAVORITE_APPS,
-                                            ),
-                                            Toast.LENGTH_SHORT,
-                                        ).show()
-                                    }
-                                }
+                                .toggleable(
+                                    value = checked,
+                                    role = Role.Checkbox,
+                                    onValueChange = { toggleFavorite() },
+                                )
                                 .padding(vertical = 8.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
                             Checkbox(
                                 checked = checked,
-                                onCheckedChange = {
-                                    val ok = EdgeSidebarStorage.toggleFavoritePackage(context, app.packageName)
-                                    if (!ok) {
-                                        Toast.makeText(
-                                            context,
-                                            context.getString(
-                                                R.string.zx_sidebar_max_favorites_toast,
-                                                EdgeSidebarConfig.MAX_FAVORITE_APPS,
-                                            ),
-                                            Toast.LENGTH_SHORT,
-                                        ).show()
-                                    }
-                                },
+                                onCheckedChange = null,
                             )
                             Text(
                                 text = app.label,

@@ -204,11 +204,8 @@ object PermissionAuditScanner {
         uid: Int,
         packageName: String,
     ): Boolean {
-        if (Manifest.permission.REQUEST_INSTALL_PACKAGES in grantedRuntime) {
-            return true
-        }
         if (appOps != null) {
-            val mode = runCatching {
+            val result = runCatching {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                     appOps.unsafeCheckOpNoThrow(
                         "android:request_install_packages",
@@ -222,11 +219,17 @@ object PermissionAuditScanner {
                         packageName,
                     )
                 }
-            }.getOrNull()
-            if (mode == AppOpsManager.MODE_ALLOWED) {
+            }
+            val mode = result.getOrNull()
+            if (mode != null) {
+                return mode == AppOpsManager.MODE_ALLOWED
+            }
+            // Third-party apps lack GET_APP_OPS_STATS, so AppOps throws SecurityException for
+            // other UIDs. Fall back to surfacing apps that declare REQUEST_INSTALL_PACKAGES.
+            if (result.exceptionOrNull() is SecurityException) {
                 return true
             }
         }
-        return false
+        return Manifest.permission.REQUEST_INSTALL_PACKAGES in grantedRuntime
     }
 }

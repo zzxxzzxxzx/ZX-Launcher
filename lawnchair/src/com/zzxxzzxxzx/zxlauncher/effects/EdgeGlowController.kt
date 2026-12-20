@@ -105,18 +105,31 @@ class EdgeGlowController(
         if (activeController?.get() === this) {
             activeController = null
         }
+        val isLocked = runCatching { keyguardManager?.isKeyguardLocked == true }.getOrDefault(false)
         val isScreenOff = runCatching { powerManager?.isInteractive == false }.getOrDefault(false)
-        if (isScreenOff) {
+        if (isLocked || isScreenOff) {
             wasLockedOrScreenOff = true
         }
         unregisterReceiverIfNeeded()
         detachOverlay()
     }
 
+    fun refreshForPowerState() {
+        if (SmartBatterySaverManager.isPowerSavingActive(launcher)) {
+            detachOverlay()
+        } else if (launcher.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
+            val config = ZxEffectsStorage.ensureLoaded(launcher).edgeGlow
+            if (config.enabled) {
+                registerReceiverIfNeeded()
+            }
+        }
+    }
+
     fun onDestroy() {
         if (activeController?.get() === this) {
             activeController = null
         }
+        mainHandler.removeCallbacksAndMessages(null)
         unregisterReceiverIfNeeded()
         detachOverlay()
     }

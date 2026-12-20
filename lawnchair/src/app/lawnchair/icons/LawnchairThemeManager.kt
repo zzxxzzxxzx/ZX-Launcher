@@ -19,6 +19,7 @@ import com.android.launcher3.icons.mono.ThemedIconDrawable
 import com.android.launcher3.util.DaggerSingletonTracker
 import com.android.launcher3.util.DisplayController
 import com.android.launcher3.util.LooperExecutor
+import com.zzxxzzxxzx.zxlauncher.ui.cache.AppIconCache
 import com.zzxxzzxxzx.zxlauncher.widgets.core.WidgetUpdateScheduler
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineName
@@ -148,6 +149,7 @@ constructor(
         val newState = parseIconStateV2(iconState)
         if (newState == iconState) return
         iconState = newState
+        AppIconCache.clear()
 
         listeners.forEach { it.onThemeChanged() }
     }

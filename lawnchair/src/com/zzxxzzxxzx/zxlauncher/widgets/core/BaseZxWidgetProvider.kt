@@ -3,7 +3,6 @@ package com.zzxxzzxxzx.zxlauncher.widgets.core
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.Context
-import android.content.Intent
 import android.widget.RemoteViews
 import androidx.annotation.Keep
 import com.android.launcher3.R
@@ -29,36 +28,6 @@ abstract class BaseZxWidgetProvider : AppWidgetProvider() {
             provider = this,
             pendingResult = pendingResult,
         )
-    }
-
-    override fun onReceive(context: Context, intent: Intent) {
-        super.onReceive(context, intent)
-        when (intent.action) {
-            ACTION_MANUAL_REFRESH -> {
-                val appWidgetId = intent.getIntExtra(
-                    AppWidgetManager.EXTRA_APPWIDGET_ID,
-                    AppWidgetManager.INVALID_APPWIDGET_ID,
-                )
-                if (appWidgetId != AppWidgetManager.INVALID_APPWIDGET_ID) {
-                    val pendingResult = runCatching { goAsync() }.getOrNull()
-                    WidgetUpdateScheduler.runProviderUpdateAsync(
-                        context = context,
-                        appWidgetIds = intArrayOf(appWidgetId),
-                        provider = this,
-                        pendingResult = pendingResult,
-                    )
-                } else {
-                    WidgetUpdateScheduler.refreshAllWidgetsAsync(context, onlyAutoEligible = false)
-                }
-            }
-            Intent.ACTION_POWER_CONNECTED,
-            Intent.ACTION_POWER_DISCONNECTED,
-            Intent.ACTION_MY_PACKAGE_REPLACED,
-            -> {
-                WidgetUpdateScheduler.sync(context)
-                WidgetUpdateScheduler.refreshAllWidgetsAsync(context, onlyAutoEligible = true)
-            }
-        }
     }
 
     override fun onDeleted(context: Context, appWidgetIds: IntArray) {

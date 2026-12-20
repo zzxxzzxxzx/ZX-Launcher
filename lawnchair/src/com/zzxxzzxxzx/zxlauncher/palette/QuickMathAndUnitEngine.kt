@@ -22,8 +22,15 @@ data class InstantEvalResult(
 @Keep
 object QuickMathAndUnitEngine {
 
-    private val numberFormat = DecimalFormat("#,##0.######", DecimalFormatSymbols(Locale.US))
-    private val plainFormat = DecimalFormat("0.######", DecimalFormatSymbols(Locale.US))
+    private val numberFormat = object : ThreadLocal<DecimalFormat>() {
+        override fun initialValue(): DecimalFormat =
+            DecimalFormat("#,##0.######", DecimalFormatSymbols(Locale.US))
+    }
+    private val plainFormat = object : ThreadLocal<DecimalFormat>() {
+        override fun initialValue(): DecimalFormat =
+            DecimalFormat("0.######", DecimalFormatSymbols(Locale.US))
+    }
+    private val THOUSANDS_COMMA_REGEX = Regex(""",(?=\d{3}(?!\d))""")
 
     private enum class UnitCategory { LENGTH, WEIGHT, TEMPERATURE, DATA, VOLUME }
 
@@ -71,7 +78,7 @@ object QuickMathAndUnitEngine {
     )
 
     private val UNIT_REGEX = Regex(
-        """^\s*([+-]?\d+(?:[.,]\d+)?)\s*([^\d\s]+)\s*(?:to|in|->|=|เป็น)\s*([^\d\s]+)\s*$""",
+        """^\s*([+-]?\d{1,3}(?:,\d{3})*(?:[.,]\d+)?|[+-]?\d+(?:[.,]\d+)?)\s*([^\d\s]+)\s*(?:to|in|->|=|เป็น)\s*([^\d\s]+)\s*$""",
         RegexOption.IGNORE_CASE,
     )
 
@@ -86,7 +93,14 @@ object QuickMathAndUnitEngine {
 
     private fun tryUnitConversion(input: String): InstantEvalResult? {
         val match = UNIT_REGEX.matchEntire(input) ?: return null
-        val valueStr = match.groupValues[1].replace(',', '.')
+        val rawToken = match.groupValues[1]
+        val valueStr = if (rawToken.contains(',') && rawToken.contains('.')) {
+            rawToken.replace(",", "")
+        } else if (THOUSANDS_COMMA_REGEX.containsMatchIn(rawToken)) {
+            rawToken.replace(",", "")
+        } else {
+            rawToken.replace(',', '.')
+        }
         val rawValue = valueStr.toDoubleOrNull() ?: return null
         val fromToken = match.groupValues[2].lowercase(Locale.ROOT)
         val toToken = match.groupValues[3].lowercase(Locale.ROOT)
@@ -104,7 +118,7 @@ object QuickMathAndUnitEngine {
         if (converted.isNaN() || converted.isInfinite()) return null
 
         val cleanNum = formatNumber(converted)
-        val plainNum = plainFormat.format(converted)
+        val plainNum = plainFormat.get()!!.format(converted)
         return InstantEvalResult(
             expression = "${formatNumber(rawValue)} ${fromUnit.canonical} → ${toUnit.canonical}",
             formattedValue = "$cleanNum ${toUnit.canonical}",
@@ -150,7 +164,7 @@ object QuickMathAndUnitEngine {
         return InstantEvalResult(
             expression = "$normalized =",
             formattedValue = formatNumber(cleanVal),
-            rawCopyValue = plainFormat.format(cleanVal),
+            rawCopyValue = plainFormat.get()!!.format(cleanVal),
             isUnitConversion = false,
         )
     }
@@ -161,7 +175,7 @@ object QuickMathAndUnitEngine {
         } else {
             value
         }
-        return numberFormat.format(rounded)
+        return numberFormat.get()!!.format(rounded)
     }
 
     private class MathParser(private val expr: String) {

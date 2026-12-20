@@ -20,7 +20,6 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
-    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:ignore="ProtectedPermissions" />
     <uses-permission android:name="android.permission.KILL_BACKGROUND_PROCESSES" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
@@ -170,22 +169,23 @@
         <activity
             android:name="com.zzxxzzxxzx.zxlauncher.tools.booster.RamBoosterActivity"
             android:excludeFromRecents="true"
-            android:exported="true"
+            android:exported="false"
             android:label="@string/zx_booster_title"
             android:theme="@style/Theme.Transparent" />
 
         <activity
             android:name="com.zzxxzzxxzx.zxlauncher.tools.vault.SmartVaultActivity"
             android:excludeFromRecents="true"
-            android:exported="true"
+            android:exported="false"
             android:label="@string/zx_vault_title"
+            android:launchMode="singleTop"
             android:windowSoftInputMode="adjustResize"
             android:theme="@style/Theme.Transparent" />
 
         <activity
             android:name="com.zzxxzzxxzx.zxlauncher.palette.QuickCommandPaletteActivity"
             android:excludeFromRecents="true"
-            android:exported="true"
+            android:exported="false"
             android:label="@string/zx_palette_title"
             android:windowSoftInputMode="adjustResize"
             android:theme="@style/Theme.Transparent" />
@@ -293,9 +293,6 @@
             android:label="@string/zx_minimal_glance_name">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                <action android:name="android.intent.action.ACTION_POWER_CONNECTED" />
-                <action android:name="android.intent.action.ACTION_POWER_DISCONNECTED" />
-                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
@@ -313,14 +310,27 @@
             </intent-filter>
         </activity>
 
-        <!-- ZX Native Widget Suite (8 Widgets) -->
+        <!-- ZX Native Widget Suite (11 Widgets + Minimal Glance) -->
+        <receiver
+            android:name="com.zzxxzzxxzx.zxlauncher.widgets.core.ZxWidgetActionReceiver"
+            android:exported="false" />
+
+        <receiver
+            android:name="com.zzxxzzxxzx.zxlauncher.widgets.core.ZxWidgetSystemEventReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.ACTION_POWER_CONNECTED" />
+                <action android:name="android.intent.action.ACTION_POWER_DISCONNECTED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
         <receiver
             android:name="com.zzxxzzxxzx.zxlauncher.widgets.providers.ZxAnalogClockWidgetProvider"
             android:exported="true"
             android:label="@string/zx_widget_analog_clock_name">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
@@ -333,7 +343,6 @@
             android:label="@string/zx_widget_vertical_clock_name">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
@@ -346,7 +355,6 @@
             android:label="@string/zx_widget_search_pill_name">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
@@ -359,10 +367,6 @@
             android:label="@string/zx_widget_system_monitor_name">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                <action android:name="android.intent.action.ACTION_POWER_CONNECTED" />
-                <action android:name="android.intent.action.ACTION_POWER_DISCONNECTED" />
-                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
-                <action android:name="com.zzxxzzxxzx.zxlauncher.widgets.ACTION_MANUAL_REFRESH" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
@@ -375,7 +379,6 @@
             android:label="@string/zx_widget_quick_toggles_name">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
@@ -388,7 +391,6 @@
             android:label="@string/zx_widget_calendar_card_name">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
@@ -401,7 +403,6 @@
             android:label="@string/zx_widget_quick_note_name">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
@@ -414,10 +415,6 @@
             android:label="@string/zx_widget_battery_gauge_name">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                <action android:name="android.intent.action.ACTION_POWER_CONNECTED" />
-                <action android:name="android.intent.action.ACTION_POWER_DISCONNECTED" />
-                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
-                <action android:name="com.zzxxzzxxzx.zxlauncher.widgets.ACTION_MANUAL_REFRESH" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
@@ -430,8 +427,6 @@
             android:label="@string/zx_widget_screen_time_name">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
-                <action android:name="com.zzxxzzxxzx.zxlauncher.widgets.ACTION_SCREEN_TIME_TOGGLE_FOCUS" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
@@ -444,8 +439,6 @@
             android:label="@string/zx_widget_habit_countdown_name">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
-                <action android:name="com.zzxxzzxxzx.zxlauncher.widgets.ACTION_HABIT_TOGGLE_CHECKIN" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"
@@ -458,10 +451,6 @@
             android:label="@string/zx_widget_now_playing_name">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
-                <action android:name="com.zzxxzzxxzx.zxlauncher.widgets.ACTION_NOW_PLAYING_PREV" />
-                <action android:name="com.zzxxzzxxzx.zxlauncher.widgets.ACTION_NOW_PLAYING_PLAY_PAUSE" />
-                <action android:name="com.zzxxzzxxzx.zxlauncher.widgets.ACTION_NOW_PLAYING_NEXT" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"

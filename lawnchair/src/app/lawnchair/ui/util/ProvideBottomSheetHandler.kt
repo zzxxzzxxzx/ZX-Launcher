@@ -33,6 +33,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -72,9 +73,14 @@ fun ProvideBottomSheetHandler(
     val expressiveEnabled = rememberExpressiveMotionEnabled()
     val durationScale = rememberAnimatorDurationScale()
     var onDismiss by remember { mutableStateOf({}) }
+    var sheetSessionId by remember { mutableLongStateOf(0L) }
     val bottomSheetState = rememberModalBottomSheetState(
         confirmValueChange = {
-            if (it == SheetValue.Hidden) onDismiss()
+            if (it == SheetValue.Hidden) {
+                val callback = onDismiss
+                onDismiss = {}
+                callback()
+            }
             true
         },
     )
@@ -83,13 +89,19 @@ fun ProvideBottomSheetHandler(
     val bottomSheetHandler = remember {
         BottomSheetHandler(
             show = { sheetContent ->
+                sheetSessionId++
+                onDismiss = {}
                 showBottomSheet = true
                 bottomSheetContent = BottomSheetContent(content = sheetContent)
             },
             hide = {
+                val hideSession = sheetSessionId
                 coroutineScope.launch { bottomSheetState.hide() }.invokeOnCompletion {
-                    if (!bottomSheetState.isVisible) {
+                    if (sheetSessionId == hideSession && !bottomSheetState.isVisible) {
+                        val callback = onDismiss
+                        onDismiss = {}
                         showBottomSheet = false
+                        callback()
                     }
                 }
             },
@@ -152,7 +164,10 @@ fun ProvideBottomSheetHandler(
                 ModalBottomSheet(
                     sheetState = bottomSheetState,
                     onDismissRequest = {
+                        val callback = onDismiss
+                        onDismiss = {}
                         showBottomSheet = false
+                        callback()
                     },
                     shape = RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp),
                     containerColor = MaterialTheme.colorScheme.surfaceContainerLow,

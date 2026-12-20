@@ -15,6 +15,7 @@ import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -67,9 +68,10 @@ object AutoBackupExecutor {
                 contents = contents,
                 screenshotBitmap = placeholderBitmap,
                 fileUri = targetUri,
+                includeSensitiveData = false,
             )
 
-            finalizeDownloadUri(appContext, targetUri)
+            finalizeDownloadUri(appContext, targetUri, fileName)
             pruneOldAutoBackups(appContext, keepCount = MAX_RETAINED_FILES)
 
             AutoBackupStorage.recordResult(
@@ -78,6 +80,9 @@ object AutoBackupExecutor {
                 fileName = fileName,
             )
             AutoBackupRunResult(success = true, fileName = fileName)
+        } catch (ce: CancellationException) {
+            targetUri?.let { failedUri -> cleanupFailedDestination(appContext, failedUri) }
+            throw ce
         } catch (e: Exception) {
             Log.w(TAG, "Auto-backup failed", e)
             targetUri?.let { failedUri -> cleanupFailedDestination(appContext, failedUri) }
@@ -99,15 +104,7 @@ object AutoBackupExecutor {
             val resolver = context.contentResolver
             val collection = MediaStore.Downloads.EXTERNAL_CONTENT_URI
 
-            // Remove any existing auto-backup with the exact same name today to avoid duplicate "(1)" clutter
-            runCatching {
-                resolver.delete(
-                    collection,
-                    "${MediaStore.MediaColumns.DISPLAY_NAME} = ?",
-                    arrayOf(fileName),
-                )
-            }
-
+            // Write as pending first; previous same-day backup is only removed after finalize succeeds.
             val values = ContentValues().apply {
                 put(MediaStore.MediaColumns.DISPLAY_NAME, fileName)
                 put(MediaStore.MediaColumns.MIME_TYPE, LawnchairBackup.MIME_TYPE)
@@ -126,11 +123,11 @@ object AutoBackupExecutor {
             context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS)?.apply { mkdirs() }
         } ?: return null
 
-        val outFile = File(targetDir, fileName)
-        if (outFile.exists()) {
-            runCatching { outFile.delete() }
+        val tempFile = File(targetDir, "$fileName.tmp")
+        if (tempFile.exists()) {
+            runCatching { tempFile.delete() }
         }
-        return Uri.fromFile(outFile)
+        return Uri.fromFile(tempFile)
     }
 
     private fun cleanupFailedDestination(context: Context, uri: Uri) {
@@ -143,13 +140,38 @@ object AutoBackupExecutor {
         }
     }
 
-    private fun finalizeDownloadUri(context: Context, uri: Uri) {
+    private fun finalizeDownloadUri(context: Context, uri: Uri, fileName: String) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && uri.scheme == "content") {
+            val resolver = context.contentResolver
+            val collection = MediaStore.Downloads.EXTERNAL_CONTENT_URI
+            val newId = runCatching { ContentUris.parseId(uri) }.getOrNull()
+            // Remove any prior completed backup with the same day name before publishing the new one
+            if (newId != null) {
+                runCatching {
+                    resolver.delete(
+                        collection,
+                        "${MediaStore.MediaColumns.DISPLAY_NAME} = ? AND ${MediaStore.MediaColumns._ID} != ?",
+                        arrayOf(fileName, newId.toString()),
+                    )
+                }
+            }
             val values = ContentValues().apply {
                 put(MediaStore.MediaColumns.IS_PENDING, 0)
             }
             runCatching {
-                context.contentResolver.update(uri, values, null, null)
+                resolver.update(uri, values, null, null)
+            }
+        } else if (uri.scheme == "file") {
+            val tempFile = uri.path?.let { File(it) } ?: return
+            val finalFile = File(tempFile.parentFile, fileName)
+            if (finalFile.exists()) {
+                runCatching { finalFile.delete() }
+            }
+            if (!tempFile.renameTo(finalFile)) {
+                runCatching {
+                    tempFile.copyTo(finalFile, overwrite = true)
+                    tempFile.delete()
+                }
             }
         }
     }
@@ -171,7 +193,7 @@ object AutoBackupExecutor {
             MediaStore.MediaColumns.DISPLAY_NAME,
             MediaStore.MediaColumns.DATE_MODIFIED,
         )
-        val selection = "${MediaStore.MediaColumns.DISPLAY_NAME} LIKE ?"
+        val selection = "${MediaStore.MediaColumns.DISPLAY_NAME} LIKE ? AND ${MediaStore.MediaColumns.IS_PENDING} = 0"
         val selectionArgs = arrayOf("$FILE_PREFIX%$FILE_SUFFIX")
         val sortOrder = "${MediaStore.MediaColumns.DATE_MODIFIED} DESC, ${MediaStore.MediaColumns.DISPLAY_NAME} DESC"
 

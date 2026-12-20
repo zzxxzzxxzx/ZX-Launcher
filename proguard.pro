@@ -50,6 +50,10 @@
 -dontwarn androidx.window.extensions.**
 -dontwarn androidx.window.sidecar.**
 
+# Activities & Navigation
+-keep class app.lawnchair.ui.preferences.PreferenceActivity { *; }
+-keep class app.lawnchair.ui.ApplyIconPackActivity { *; }
+
 # ZX Minimal Glance AppWidget
 -keep class app.lawnchair.widget.zxglance.ZxMinimalGlanceProvider { *; }
 -keep class app.lawnchair.widget.zxglance.ZxMinimalGlanceConfigureActivity { *; }
@@ -161,8 +165,6 @@
 -keep class * extends android.service.quicksettings.TileService { *; }
 
 # Keep Background Blur controller, settings UI, backup model & QuickstepLauncher depth field
--keep class com.zzxxzzxxzx.zxlauncher.effects.** { *; }
--keepclassmembers class com.zzxxzzxxzx.zxlauncher.effects.** { *; }
 -keep class com.zzxxzzxxzx.zxlauncher.palette.** { *; }
 -keepclassmembers class com.zzxxzzxxzx.zxlauncher.palette.** { *; }
 -keep class com.zzxxzzxxzx.zxlauncher.backup.ZxBackgroundBlurBackup { *; }

@@ -11,30 +11,13 @@ import android.widget.RemoteViews
 import androidx.annotation.Keep
 import com.android.launcher3.R
 import com.zzxxzzxxzx.zxlauncher.tools.vault.SmartVaultRepository
-import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXHaptics
 import com.zzxxzzxxzx.zxlauncher.widgets.core.BaseZxWidgetProvider
-import com.zzxxzzxxzx.zxlauncher.widgets.core.WidgetUpdateScheduler
+import com.zzxxzzxxzx.zxlauncher.widgets.core.ZxWidgetActionReceiver
 import com.zzxxzzxxzx.zxlauncher.widgets.core.ZxWidgetPreferences
 import com.zzxxzzxxzx.zxlauncher.widgets.core.ZxWidgetSystemInfo
 
 @Keep
 class ZxQuickNoteWidgetProvider : BaseZxWidgetProvider() {
-
-    override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action == ACTION_TOGGLE_TODO) {
-            val noteId = intent.getStringExtra(EXTRA_VAULT_NOTE_ID)
-            if (!noteId.isNullOrBlank()) {
-                ZXHaptics.widgetToggleClick(context)
-                val appContext = context.applicationContext
-                val pendingResult = runCatching { goAsync() }.getOrNull()
-                WidgetUpdateScheduler.runAsyncWithPendingResult(pendingResult) {
-                    SmartVaultRepository.toggleNoteDone(appContext, noteId)
-                }
-            }
-            return
-        }
-        super.onReceive(context, intent)
-    }
 
     override suspend fun buildRemoteViewsSuspend(context: Context, appWidgetId: Int): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.zx_widget_quick_note)
@@ -117,7 +100,7 @@ class ZxQuickNoteWidgetProvider : BaseZxWidgetProvider() {
         appWidgetId: Int,
         noteId: String,
     ): PendingIntent {
-        val intent = Intent(context, ZxQuickNoteWidgetProvider::class.java).apply {
+        val intent = Intent(context, ZxWidgetActionReceiver::class.java).apply {
             action = ACTION_TOGGLE_TODO
             data = Uri.parse("zxwidget://note-todo/$appWidgetId/$noteId")
             putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
@@ -134,7 +117,7 @@ class ZxQuickNoteWidgetProvider : BaseZxWidgetProvider() {
     companion object {
         const val ACTION_TOGGLE_TODO =
             "com.zzxxzzxxzx.zxlauncher.widgets.ACTION_QUICK_NOTE_TOGGLE_TODO"
-        private const val EXTRA_VAULT_NOTE_ID = "extra_vault_note_id"
+        const val EXTRA_VAULT_NOTE_ID = "extra_vault_note_id"
         private const val RC_TOGGLE_TODO_BASE = 2800
     }
 }

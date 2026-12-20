@@ -30,37 +30,45 @@ class AutoBackupJobService : JobService() {
     }
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO + exceptionHandler)
     private var runningJob: Job? = null
+    @Volatile
+    private var stopped = false
 
     override fun onStartJob(params: JobParameters?): Boolean {
         if (params == null) return false
+        stopped = false
         val appContext = applicationContext
-        val config = AutoBackupStorage.ensureLoaded(appContext)
-        if (!config.enabled) {
-            AutoBackupScheduler.cancel(appContext)
-            return false
-        }
-
-        val pm = appContext.getSystemService(PowerManager::class.java)
-        if (pm?.isPowerSaveMode == true) {
-            return false
-        }
 
         runningJob?.cancel()
         runningJob = serviceScope.launch {
+            var shouldReschedule = false
             try {
-                AutoBackupExecutor.performAutoBackup(appContext)
+                val config = AutoBackupStorage.ensureLoaded(appContext)
+                if (!config.enabled) {
+                    AutoBackupScheduler.cancel(appContext)
+                    return@launch
+                }
+                val pm = appContext.getSystemService(PowerManager::class.java)
+                if (pm?.isPowerSaveMode == true) {
+                    return@launch
+                }
+                val result = AutoBackupExecutor.performAutoBackup(appContext)
+                shouldReschedule = !result.success
             } catch (ce: CancellationException) {
                 throw ce
             } catch (e: Exception) {
+                shouldReschedule = true
                 Log.w(TAG, "Scheduled auto-backup failed", e)
             } finally {
-                runCatching { jobFinished(params, false) }
+                if (!stopped) {
+                    runCatching { jobFinished(params, shouldReschedule) }
+                }
             }
         }
         return true
     }
 
     override fun onStopJob(params: JobParameters?): Boolean {
+        stopped = true
         runningJob?.cancel()
         runningJob = null
         return true

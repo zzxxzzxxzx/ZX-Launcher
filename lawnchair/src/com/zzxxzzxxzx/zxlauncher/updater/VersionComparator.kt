@@ -1,6 +1,7 @@
 package com.zzxxzzxxzx.zxlauncher.updater
 
 import com.android.launcher3.BuildConfig
+import java.util.Locale
 
 /**
  * Safely compares GitHub release versions (e.g. `v16.2.0`, `v16.2.1-beta.1`,
@@ -28,20 +29,28 @@ object VersionComparator {
         remoteTag: String,
         remoteName: String = "",
         currentVersionCode: Int = BuildConfig.VERSION_CODE,
+        isRemotePreRelease: Boolean = false,
     ): Boolean {
         val cleanCurrent = normalizeRaw(currentVersion)
         val cleanRemoteTag = normalizeRaw(remoteTag)
         val cleanRemoteName = normalizeRaw(remoteName)
 
         if (cleanRemoteTag.isBlank() && cleanRemoteName.isBlank()) return false
-        if (cleanCurrent.equals(cleanRemoteTag, ignoreCase = true)) return false
 
         val currentBuildNum = (currentVersionCode % 10_000).toLong().takeIf { it > 0L }
         val currentParsed = parseVersion(cleanCurrent, ciBuildNumber = currentBuildNum)
-        val remoteParsed = parseRemoteRelease(cleanRemoteTag, cleanRemoteName)
+        val remoteParsed = parseRemoteRelease(
+            cleanTag = cleanRemoteTag,
+            cleanName = cleanRemoteName,
+            forcePreRelease = isRemotePreRelease,
+        )
 
         if (currentParsed == null || remoteParsed == null) {
             return false
+        }
+
+        if (cleanCurrent.equals(cleanRemoteTag, ignoreCase = true)) {
+            return currentParsed.isPreReleaseSuffix && !remoteParsed.isPreReleaseSuffix
         }
 
         return compareParsed(remoteParsed, currentParsed) > 0
@@ -56,19 +65,31 @@ object VersionComparator {
         tagB: String,
         nameB: String,
     ): Int {
-        val parsedA = parseRemoteRelease(normalizeRaw(tagA), normalizeRaw(nameA)) ?: return -1
-        val parsedB = parseRemoteRelease(normalizeRaw(tagB), normalizeRaw(nameB)) ?: return 1
+        val parsedA = parseRemoteRelease(normalizeRaw(tagA), normalizeRaw(nameA))
+        val parsedB = parseRemoteRelease(normalizeRaw(tagB), normalizeRaw(nameB))
+        if (parsedA == null && parsedB == null) return 0
+        if (parsedA == null) return -1
+        if (parsedB == null) return 1
         return compareParsed(parsedA, parsedB)
     }
 
-    private fun parseRemoteRelease(cleanTag: String, cleanName: String): ParsedVersion? {
+    private fun parseRemoteRelease(
+        cleanTag: String,
+        cleanName: String,
+        forcePreRelease: Boolean = false,
+    ): ParsedVersion? {
         val buildNum = extractCiBuildNumber(cleanTag) ?: extractCiBuildNumber(cleanName)
         val remoteCandidate = when {
             semVerRegex.containsMatchIn(cleanTag) -> cleanTag
             semVerRegex.containsMatchIn(cleanName) -> cleanName
             else -> return null
         }
-        return parseVersion(remoteCandidate, ciBuildNumber = buildNum)
+        val parsed = parseVersion(remoteCandidate, ciBuildNumber = buildNum) ?: return null
+        return if (forcePreRelease && !parsed.isPreReleaseSuffix) {
+            parsed.copy(isPreReleaseSuffix = true)
+        } else {
+            parsed
+        }
     }
 
     private fun extractCiBuildNumber(input: String): Long? {
@@ -111,9 +132,30 @@ object VersionComparator {
         if (tokens.isEmpty()) return false
         val preKeywords = setOf("alpha", "beta", "rc", "pre", "dev", "nightly", "snapshot", "canary")
         return tokens.any { token ->
-            val lower = token.lowercase()
+            val lower = token.lowercase(Locale.ROOT)
             preKeywords.any { kw -> lower == kw || lower.startsWith(kw) }
         }
+    }
+
+    private val alphaNumChunkRegex = Regex("""(\d+|\D+)""")
+
+    private fun compareTokenNatural(a: String, b: String): Int {
+        val aParts = alphaNumChunkRegex.findAll(a).map { it.value }.toList()
+        val bParts = alphaNumChunkRegex.findAll(b).map { it.value }.toList()
+        val len = maxOf(aParts.size, bParts.size)
+        for (i in 0 until len) {
+            val ap = aParts.getOrNull(i) ?: return -1
+            val bp = bParts.getOrNull(i) ?: return 1
+            val an = ap.toLongOrNull()
+            val bn = bp.toLongOrNull()
+            val cmp = if (an != null && bn != null) {
+                an.compareTo(bn)
+            } else {
+                ap.lowercase(Locale.ROOT).compareTo(bp.lowercase(Locale.ROOT))
+            }
+            if (cmp != 0) return cmp
+        }
+        return 0
     }
 
     private fun compareParsed(a: ParsedVersion, b: ParsedVersion): Int {
@@ -125,14 +167,14 @@ object VersionComparator {
         }
 
         // Core numbers are equal.
+        // A stable version (no pre-release suffix) is always newer than a pre-release of the same core version.
+        if (a.isPreReleaseSuffix != b.isPreReleaseSuffix) {
+            return if (a.isPreReleaseSuffix) -1 else 1
+        }
+
         // If both carry CI build numbers (e.g. build-46 vs build-45 on the same semver), compare them directly.
         if (a.ciBuildNumber != null && b.ciBuildNumber != null && a.ciBuildNumber != b.ciBuildNumber) {
             return a.ciBuildNumber.compareTo(b.ciBuildNumber)
-        }
-
-        // A stable version (no pre-release suffix) is newer than a pre-release of the same core version.
-        if (a.isPreReleaseSuffix != b.isPreReleaseSuffix) {
-            return if (a.isPreReleaseSuffix) -1 else 1
         }
 
         // If neither is a pre-release suffix (e.g. `16.0.6-zxlauncher` vs `16.0.6`), treat as equal
@@ -151,18 +193,13 @@ object VersionComparator {
             return 0
         }
 
-        // Both have pre-release suffixes: compare token by token.
+        // Both have pre-release suffixes: compare token by token naturally (e.g. rc10 > rc2).
         val tokenLen = maxOf(a.preReleaseTokens.size, b.preReleaseTokens.size)
         for (i in 0 until tokenLen) {
             val at = a.preReleaseTokens.getOrNull(i) ?: return -1
             val bt = b.preReleaseTokens.getOrNull(i) ?: return 1
 
-            val an = at.toLongOrNull()
-            val bn = bt.toLongOrNull()
-            val cmp = when {
-                an != null && bn != null -> an.compareTo(bn)
-                else -> at.lowercase().compareTo(bt.lowercase())
-            }
+            val cmp = compareTokenNatural(at, bt)
             if (cmp != 0) return cmp
         }
         return 0

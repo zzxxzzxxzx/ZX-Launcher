@@ -50,6 +50,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -333,6 +334,7 @@ fun M3PreferenceItem(
     selected: Boolean = false,
     enabled: Boolean = true,
     badgeText: String? = null,
+    nudgeTrailingOnPress: Boolean = true,
     trailingContent: (@Composable () -> Unit)? = null,
     onClick: (() -> Unit)? = null,
 ) {
@@ -388,6 +390,7 @@ fun M3PreferenceItem(
             .fillMaxWidth()
             .defaultMinSize(minHeight = M3SettingsTokens.RowMinHeight)
             .background(rowBg)
+            .then(if (!enabled) Modifier.semantics { disabled() } else Modifier)
             .then(clickableModifier)
             .graphicsLayer { alpha = contentAlphaState.value }
             .padding(
@@ -459,7 +462,7 @@ fun M3PreferenceItem(
         if (trailingContent != null) {
             Spacer(modifier = Modifier.width(M3SettingsTokens.TextToTrailingSpacing))
             Box(
-                modifier = if (onClick != null && enabled) {
+                modifier = if (nudgeTrailingOnPress && onClick != null && enabled) {
                     Modifier.expressivePressNudge(
                         interactionSource = interactionSource,
                         nudgeX = 3.dp,

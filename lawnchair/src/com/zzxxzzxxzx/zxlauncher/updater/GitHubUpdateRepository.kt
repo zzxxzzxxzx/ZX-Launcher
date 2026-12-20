@@ -8,6 +8,7 @@ import java.net.HttpURLConnection
 import java.net.SocketTimeoutException
 import java.net.URL
 import java.net.UnknownHostException
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -20,6 +21,7 @@ object GitHubUpdateRepository {
     private const val USER_AGENT = "ZX-Launcher"
     private const val CONNECT_TIMEOUT_MS = 15_000
     private const val READ_TIMEOUT_MS = 15_000
+    private const val MAX_RESPONSE_CHARS = 4 * 1024 * 1024
 
     suspend fun checkForUpdate(
         includePreReleases: Boolean,
@@ -57,7 +59,19 @@ object GitHubUpdateRepository {
             }
 
             val responseText = BufferedReader(InputStreamReader(connection.inputStream)).use { reader ->
-                reader.readText()
+                val sb = StringBuilder()
+                val buf = CharArray(8192)
+                var total = 0
+                while (true) {
+                    val read = reader.read(buf)
+                    if (read == -1) break
+                    total += read
+                    if (total > MAX_RESPONSE_CHARS) {
+                        throw IllegalStateException("GitHub releases response too large")
+                    }
+                    sb.append(buf, 0, read)
+                }
+                sb.toString()
             }
 
             parseReleases(
@@ -65,6 +79,8 @@ object GitHubUpdateRepository {
                 includePreReleases = includePreReleases,
                 currentVersion = currentVersion,
             )
+        } catch (e: CancellationException) {
+            throw e
         } catch (_: UnknownHostException) {
             UpdateCheckResult.Error(UpdateError.NO_INTERNET)
         } catch (_: ConnectException) {
@@ -104,14 +120,21 @@ object GitHubUpdateRepository {
                     latestEligibleTag = tagName.ifBlank { name }
                 }
 
-                if (!VersionComparator.isNewerVersion(currentVersion, tagName, name, BuildConfig.VERSION_CODE)) {
+                if (!VersionComparator.isNewerVersion(
+                        currentVersion = currentVersion,
+                        remoteTag = tagName,
+                        remoteName = name,
+                        currentVersionCode = BuildConfig.VERSION_CODE,
+                        isRemotePreRelease = isPreRelease,
+                    )
+                ) {
                     continue
                 }
 
                 val assets = releaseObj.optJSONArray("assets")
                 val apkAsset = findApkAsset(assets)
                 val downloadUrl = apkAsset?.optString("browser_download_url", "")?.trim().orEmpty()
-                if (apkAsset == null || downloadUrl.isBlank()) {
+                if (apkAsset == null || downloadUrl.isBlank() || !ApkDownloadInstaller.isAllowedGitHubUrl(downloadUrl)) {
                     foundNewerWithoutApk = true
                     continue
                 }
@@ -171,7 +194,7 @@ object GitHubUpdateRepository {
             val asset = assets.optJSONObject(i) ?: continue
             val assetName = asset.optString("name", "").trim()
             val url = asset.optString("browser_download_url", "").trim()
-            if (assetName.endsWith(".apk", ignoreCase = true) && url.isNotBlank()) {
+            if (assetName.endsWith(".apk", ignoreCase = true) && ApkDownloadInstaller.isAllowedGitHubUrl(url)) {
                 if (assetName.contains("zx", ignoreCase = true)) {
                     return asset
                 }

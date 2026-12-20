@@ -6,6 +6,7 @@ import androidx.annotation.Keep
 import androidx.compose.runtime.Immutable
 import app.lawnchair.preferences2.PreferenceManager2
 import app.lawnchair.util.kotlinxJson
+import com.zzxxzzxxzx.zxlauncher.media_notify.ZXNotificationService
 import com.zzxxzzxxzx.zxlauncher.tools.power.SmartBatterySaverManager
 import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXMotionPreferences
 import com.zzxxzzxxzx.zxlauncher.widgets.core.WidgetRefreshInterval
@@ -29,6 +30,8 @@ data class ZxPresetMode(
     val edgeGlowStyle: EdgeGlowStyle = EdgeGlowStyle.AMBIENT_BLOOM,
     val edgeGlowColorMode: EdgeGlowColorMode = EdgeGlowColorMode.SYSTEM_DYNAMIC,
     val edgeGlowColorPreset: EdgeGlowColorPreset = EdgeGlowColorPreset.CYBER_BLUE,
+    val edgeGlowCustomSolidColor: Int? = null,
+    val edgeGlowCustomGradientColors: List<Int>? = null,
     val edgeGlowStrokeWidthDp: Float = 5f,
     val backgroundBlurEnabled: Boolean = true,
     val backgroundBlurIntensity: Int = 40,
@@ -165,6 +168,9 @@ object PresetModeManager {
                 style = preset.edgeGlowStyle,
                 colorMode = preset.edgeGlowColorMode,
                 colorPreset = preset.edgeGlowColorPreset,
+                customSolidColor = preset.edgeGlowCustomSolidColor ?: current.customSolidColor,
+                customGradientColors = preset.edgeGlowCustomGradientColors?.takeIf { it.isNotEmpty() }
+                    ?: current.customGradientColors,
                 strokeWidthDp = preset.edgeGlowStrokeWidthDp.coerceIn(2f, 12f),
             )
         }
@@ -178,6 +184,7 @@ object PresetModeManager {
         val interval = WidgetRefreshInterval.fromKey(preset.widgetRefreshIntervalKey)
         ZxWidgetPreferences.setGlobalRefreshInterval(appContext, interval)
         WidgetUpdateScheduler.sync(appContext)
+        ZXNotificationService.syncServiceNeed(appContext)
 
         update(appContext) { it.copy(activePresetId = preset.id) }
     }
@@ -199,6 +206,8 @@ object PresetModeManager {
             edgeGlowStyle = edgeGlow.style,
             edgeGlowColorMode = edgeGlow.colorMode,
             edgeGlowColorPreset = edgeGlow.colorPreset,
+            edgeGlowCustomSolidColor = edgeGlow.customSolidColor,
+            edgeGlowCustomGradientColors = edgeGlow.customGradientColors,
             edgeGlowStrokeWidthDp = edgeGlow.strokeWidthDp,
             backgroundBlurEnabled = prefs2.backgroundBlurEnabled.get().first(),
             backgroundBlurIntensity = prefs2.backgroundBlurIntensity.get().first().coerceIn(0, 100),

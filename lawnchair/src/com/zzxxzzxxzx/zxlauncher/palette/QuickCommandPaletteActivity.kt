@@ -8,6 +8,7 @@ import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.annotation.Keep
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedVisibility
@@ -30,13 +31,16 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Backup
@@ -84,7 +88,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -123,6 +127,7 @@ class QuickCommandPaletteActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
         SmartVaultRepository.ensureLoaded(this)
         WebAppRepository.ensureLoaded(this)
         HiddenSpaceStorage.ensureLoaded(this)
@@ -168,6 +173,7 @@ private fun QuickCommandPaletteSheet(
     onDismiss: () -> Unit,
 ) {
     val context = LocalContext.current
+    val appContext = context.applicationContext
     val view = LocalView.current
     val expressiveEnabled = rememberExpressiveMotionEnabled()
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -396,6 +402,7 @@ private fun QuickCommandPaletteSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .navigationBarsPadding()
                 .imePadding()
                 .padding(horizontal = 16.dp)
                 .padding(bottom = 18.dp),
@@ -513,6 +520,12 @@ private fun QuickCommandPaletteSheet(
             }
 
             if (trimmedQuery.isEmpty()) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
                 // Quick-action chips & helpful examples
                 Text(
                     text = stringResource(R.string.zx_palette_quick_actions_title),
@@ -528,7 +541,7 @@ private fun QuickCommandPaletteSheet(
                         AssistChip(
                             onClick = {
                                 ZXHaptics.contextClick(view)
-                                cmd.action(context)
+                                cmd.action(appContext)
                                 onDismiss()
                             },
                             leadingIcon = {
@@ -563,6 +576,7 @@ private fun QuickCommandPaletteSheet(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
+                }
                 }
             } else {
                 val hasResults = evalResult != null ||
@@ -604,7 +618,7 @@ private fun QuickCommandPaletteSheet(
                                     icon = cmd.icon,
                                     onClick = {
                                         ZXHaptics.contextClick(view)
-                                        cmd.action(context)
+                                        cmd.action(appContext)
                                         onDismiss()
                                     },
                                 )
@@ -620,12 +634,12 @@ private fun QuickCommandPaletteSheet(
                                     app = app,
                                     onClick = {
                                         ZXHaptics.contextClick(view)
-                                        val launchIntent = context.packageManager
+                                        val launchIntent = appContext.packageManager
                                             .getLaunchIntentForPackage(app.packageName)
                                         if (launchIntent != null) {
                                             launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                                            AppLockManager.launchWithAppLock(context, app.packageName) {
-                                                runCatching { context.startActivity(launchIntent) }
+                                            AppLockManager.launchWithAppLock(appContext, app.packageName) {
+                                                runCatching { appContext.startActivity(launchIntent) }
                                             }
                                         }
                                         onDismiss()
@@ -645,7 +659,7 @@ private fun QuickCommandPaletteSheet(
                                     onPrimaryColor = onPrimaryColor,
                                     onClick = {
                                         ZXHaptics.contextClick(view)
-                                        WebAppPinManager.openWebApp(context, shortcut, primaryColor.toArgb())
+                                        WebAppPinManager.openWebApp(appContext, shortcut, primaryColor.toArgb())
                                         onDismiss()
                                     },
                                 )
@@ -662,10 +676,10 @@ private fun QuickCommandPaletteSheet(
                                     onClick = {
                                         if (snippet.requireBiometric) {
                                             ZXHaptics.contextClick(view)
-                                            SmartVaultActivity.launch(context, SmartVaultActivity.TAB_SNIPPETS)
+                                            SmartVaultActivity.launch(appContext, SmartVaultActivity.TAB_SNIPPETS)
                                         } else {
                                             ZXHaptics.confirm(view)
-                                            SmartVaultRepository.copyToClipboard(context, snippet.content)
+                                            SmartVaultRepository.copyToClipboard(appContext, snippet.content)
                                         }
                                         onDismiss()
                                     },
@@ -682,7 +696,7 @@ private fun QuickCommandPaletteSheet(
                                     note = note,
                                     onClick = {
                                         ZXHaptics.confirm(view)
-                                        SmartVaultRepository.copyToClipboard(context, note.content)
+                                        SmartVaultRepository.copyToClipboard(appContext, note.content)
                                         onDismiss()
                                     },
                                 )
@@ -820,8 +834,8 @@ private fun PaletteWebAppRow(
     onPrimaryColor: Color,
     onClick: () -> Unit,
 ) {
-    val bitmap = remember(shortcut.faviconBase64) {
-        WebAppIconHelper.decodeFaviconBitmap(shortcut.faviconBase64)
+    val iconBitmap by produceState<ImageBitmap?>(initialValue = null, shortcut.faviconBase64) {
+        value = WebAppIconHelper.decodeFaviconImageBitmap(shortcut.faviconBase64)
     }
     val bgColor = if (shortcut.backgroundColorArgb != 0L) Color(shortcut.backgroundColorArgb) else primaryColor
     Surface(
@@ -846,9 +860,10 @@ private fun PaletteWebAppRow(
                     .background(bgColor),
                 contentAlignment = Alignment.Center,
             ) {
-                if (bitmap != null) {
+                val bmp = iconBitmap
+                if (bmp != null) {
                     Image(
-                        bitmap = bitmap.asImageBitmap(),
+                        bitmap = bmp,
                         contentDescription = shortcut.label,
                         modifier = Modifier.size(22.dp),
                     )

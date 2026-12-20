@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.view.WindowManager
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -82,6 +83,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -91,7 +93,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
@@ -103,8 +105,10 @@ import androidx.compose.ui.unit.dp
 import app.lawnchair.applock.AppLockAuthActivity
 import app.lawnchair.ui.theme.LawnchairTheme
 import java.lang.ref.WeakReference
+import java.util.concurrent.CopyOnWriteArrayList
 import com.android.launcher3.R
 import com.zzxxzzxxzx.zxlauncher.media_notify.NotificationVaultContent
+import com.zzxxzzxxzx.zxlauncher.privacy.ObserveSecurityLifecycle
 import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXHaptics
 import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXMotionSpecs
 import com.zzxxzzxxzx.zxlauncher.ui.motion.rememberAnimatorDurationScale
@@ -123,7 +127,8 @@ class SmartVaultActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        activeInstance = WeakReference(this)
+        window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        activeInstances.add(WeakReference(this))
         SmartVaultRepository.ensureLoaded(this)
         WebAppRepository.ensureLoaded(this)
         val initialTab = intent?.getIntExtra(EXTRA_INITIAL_TAB, TAB_CLIPBOARD)
@@ -140,9 +145,7 @@ class SmartVaultActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
-        if (activeInstance?.get() === this) {
-            activeInstance = null
-        }
+        activeInstances.removeAll { it.get() == null || it.get() === this }
         super.onDestroy()
     }
 
@@ -161,13 +164,17 @@ class SmartVaultActivity : ComponentActivity() {
         const val TAB_NOTIFICATIONS = 3
         const val TAB_SNIPPETS = 4
 
-        @Volatile
-        private var activeInstance: WeakReference<SmartVaultActivity>? = null
+        private val activeInstances = CopyOnWriteArrayList<WeakReference<SmartVaultActivity>>()
 
         @JvmStatic
         fun closeActiveInstance() {
-            activeInstance?.get()?.let { activity ->
-                if (!activity.isFinishing && !activity.isDestroyed) {
+            val iterator = activeInstances.iterator()
+            while (iterator.hasNext()) {
+                val ref = iterator.next()
+                val activity = ref.get()
+                if (activity == null) {
+                    activeInstances.remove(ref)
+                } else if (!activity.isFinishing && !activity.isDestroyed) {
                     activity.runOnUiThread { activity.finish() }
                 }
             }
@@ -207,16 +214,31 @@ private fun SmartVaultBottomSheet(
     var pinnedWidgetNoteIds by remember { mutableStateOf<Set<String>>(emptySet()) }
     var qrPayload by remember { mutableStateOf<Pair<String, String>?>(null) }
     var unlockedSnippetIds by remember { mutableStateOf<Set<String>>(emptySet()) }
-    var pendingUnlockSnippetId by remember { mutableStateOf<String?>(null) }
+    var pendingUnlockSnippetId by rememberSaveable { mutableStateOf<String?>(null) }
+    var pendingDeleteSnippetId by rememberSaveable { mutableStateOf<String?>(null) }
     var editingSnippet by remember { mutableStateOf<PinnedSnippetEntry?>(null) }
     var showCreateSnippetDialog by remember { mutableStateOf(false) }
+
+    ObserveSecurityLifecycle(enableFlagSecure = true) {
+        unlockedSnippetIds = emptySet()
+        pendingUnlockSnippetId = null
+        pendingDeleteSnippetId = null
+    }
+
     val snippetAuthLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.StartActivityForResult(),
     ) { result ->
-        val targetId = pendingUnlockSnippetId
+        val unlockTargetId = pendingUnlockSnippetId
+        val deleteTargetId = pendingDeleteSnippetId
         pendingUnlockSnippetId = null
-        if (result.resultCode == Activity.RESULT_OK && targetId != null) {
-            unlockedSnippetIds = unlockedSnippetIds + targetId
+        pendingDeleteSnippetId = null
+        if (result.resultCode == Activity.RESULT_OK) {
+            if (deleteTargetId != null) {
+                SmartVaultRepository.deletePinnedSnippet(context, deleteTargetId)
+                unlockedSnippetIds = unlockedSnippetIds - deleteTargetId
+            } else if (unlockTargetId != null) {
+                unlockedSnippetIds = unlockedSnippetIds + unlockTargetId
+            }
         }
     }
     val coroutineScope = rememberCoroutineScope()
@@ -486,16 +508,18 @@ private fun SmartVaultBottomSheet(
                     },
                     onDelete = {
                         ZXHaptics.contextClick(view)
-                        SmartVaultRepository.deleteQuickNote(context, it.id)
                         if (it.id in pinnedWidgetNoteIds) {
                             coroutineScope.launch {
                                 val activeIds = WidgetUpdateScheduler.getActiveQuickNoteWidgetIds(context)
                                 ZxWidgetPreferences.unpinVaultNoteFromWidgets(context, it.id, activeIds)
+                                SmartVaultRepository.deleteQuickNote(context, it.id)
                                 pinnedWidgetNoteIds = ZxWidgetPreferences.getAllLinkedVaultNoteIds(
                                     context,
                                     activeIds,
                                 )
                             }
+                        } else {
+                            SmartVaultRepository.deleteQuickNote(context, it.id)
                         }
                     },
                 )
@@ -509,12 +533,17 @@ private fun SmartVaultBottomSheet(
                     },
                     onRequestUnlock = { snippet ->
                         ZXHaptics.contextClick(view)
+                        pendingDeleteSnippetId = null
                         pendingUnlockSnippetId = snippet.id
                         snippetAuthLauncher.launch(AppLockAuthActivity.createSettingsGateIntent(context))
                     },
                     onCopy = { snippet ->
                         ZXHaptics.confirm(view)
-                        SmartVaultRepository.copyToClipboard(context, snippet.content)
+                        SmartVaultRepository.copyToClipboard(
+                            context = context,
+                            text = snippet.content,
+                            isSensitive = snippet.requireBiometric,
+                        )
                     },
                     onShowQr = { snippet ->
                         ZXHaptics.contextClick(view)
@@ -527,7 +556,15 @@ private fun SmartVaultBottomSheet(
                     },
                     onDelete = { snippet ->
                         ZXHaptics.contextClick(view)
-                        SmartVaultRepository.deletePinnedSnippet(context, snippet.id)
+                        val isLocked = snippet.requireBiometric && snippet.id !in unlockedSnippetIds
+                        if (isLocked) {
+                            pendingUnlockSnippetId = null
+                            pendingDeleteSnippetId = snippet.id
+                            snippetAuthLauncher.launch(AppLockAuthActivity.createSettingsGateIntent(context))
+                        } else {
+                            SmartVaultRepository.deletePinnedSnippet(context, snippet.id)
+                            unlockedSnippetIds = unlockedSnippetIds - snippet.id
+                        }
                     },
                 )
                 else -> Column(
@@ -576,6 +613,9 @@ private fun SmartVaultBottomSheet(
                     SmartVaultRepository.addPinnedSnippet(context, title, content, requireBiometric)
                 } else {
                     SmartVaultRepository.updatePinnedSnippet(context, current.id, title, content, requireBiometric)
+                    if (requireBiometric) {
+                        unlockedSnippetIds = unlockedSnippetIds - current.id
+                    }
                 }
                 ZXHaptics.confirm(view)
                 showCreateSnippetDialog = false
@@ -1037,8 +1077,11 @@ private fun WebAppsTab(
                             }
                         },
                     )
-                    val bitmap = remember(shortcut.faviconBase64) {
-                        WebAppIconHelper.decodeFaviconBitmap(shortcut.faviconBase64)
+                    val imageBitmap by produceState<ImageBitmap?>(
+                        initialValue = null,
+                        key1 = shortcut.faviconBase64,
+                    ) {
+                        value = WebAppIconHelper.decodeFaviconImageBitmap(shortcut.faviconBase64)
                     }
                     val bgColor = if (shortcut.backgroundColorArgb != 0L) {
                         Color(shortcut.backgroundColorArgb)
@@ -1091,7 +1134,8 @@ private fun WebAppsTab(
                                         .background(bgColor),
                                     contentAlignment = Alignment.Center,
                                 ) {
-                                    if (bitmap != null) {
+                                    val resolvedBitmap = imageBitmap
+                                    if (resolvedBitmap != null) {
                                         Box(
                                             modifier = Modifier
                                                 .size(26.dp)
@@ -1101,7 +1145,7 @@ private fun WebAppsTab(
                                             contentAlignment = Alignment.Center,
                                         ) {
                                             Image(
-                                                bitmap = bitmap.asImageBitmap(),
+                                                bitmap = resolvedBitmap,
                                                 contentDescription = shortcut.label,
                                                 modifier = Modifier.size(20.dp),
                                             )
@@ -1136,7 +1180,7 @@ private fun WebAppsTab(
 
                                 IconButton(
                                     onClick = { onPinToHome(shortcut, primaryColor.toArgb()) },
-                                    modifier = Modifier.size(36.dp),
+                                    modifier = Modifier.size(48.dp),
                                 ) {
                                     Icon(
                                         imageVector = Icons.Rounded.AddToHomeScreen,
@@ -1147,7 +1191,7 @@ private fun WebAppsTab(
                                 }
                                 IconButton(
                                     onClick = { onShowQr(shortcut) },
-                                    modifier = Modifier.size(36.dp),
+                                    modifier = Modifier.size(48.dp),
                                 ) {
                                     Icon(
                                         imageVector = Icons.Rounded.QrCode2,
@@ -1157,7 +1201,7 @@ private fun WebAppsTab(
                                 }
                                 IconButton(
                                     onClick = { onEdit(shortcut) },
-                                    modifier = Modifier.size(36.dp),
+                                    modifier = Modifier.size(48.dp),
                                 ) {
                                     Icon(
                                         imageVector = Icons.Rounded.Edit,
@@ -1167,7 +1211,7 @@ private fun WebAppsTab(
                                 }
                                 IconButton(
                                     onClick = { onDelete(shortcut) },
-                                    modifier = Modifier.size(36.dp),
+                                    modifier = Modifier.size(48.dp),
                                 ) {
                                     Icon(
                                         imageVector = Icons.Rounded.Delete,
@@ -1251,8 +1295,13 @@ private fun PinnedSnippetsTab(
                     val dismissState = rememberSwipeToDismissBoxState(
                         confirmValueChange = { value ->
                             if (value == SwipeToDismissBoxValue.EndToStart) {
-                                onDelete(snippet)
-                                true
+                                if (isLocked) {
+                                    onDelete(snippet)
+                                    false
+                                } else {
+                                    onDelete(snippet)
+                                    true
+                                }
                             } else {
                                 false
                             }

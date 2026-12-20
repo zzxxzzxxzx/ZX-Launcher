@@ -14,7 +14,7 @@ class ZxSystemMonitorWidgetProvider : BaseZxWidgetProvider() {
         val views = RemoteViews(context.packageName, R.layout.zx_widget_system_monitor)
         val battery = ZxWidgetSystemInfo.readBatteryState(context)
         val freeRam = ZxWidgetSystemInfo.readAvailableRamFormatted(context)
-        val freeStorage = ZxWidgetSystemInfo.readAvailableStorageFormatted()
+        val freeStorage = ZxWidgetSystemInfo.readAvailableStorageFormatted(context)
 
         views.setTextViewText(R.id.zx_sysmon_battery_value, "${battery.levelPercent}%")
         views.setImageViewResource(

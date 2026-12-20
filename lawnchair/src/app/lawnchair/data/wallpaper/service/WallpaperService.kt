@@ -17,6 +17,10 @@ import java.io.File
 import java.io.FileOutputStream
 import java.security.MessageDigest
 import javax.inject.Inject
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 
 @LauncherAppSingleton
@@ -25,6 +29,16 @@ class WallpaperService @Inject constructor(
 ) : SafeCloseable {
 
     val dao = AppDatabase.Companion.INSTANCE.get(context).wallpaperDao()
+    private val cacheScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    @Volatile
+    private var cachedTopWallpapers: List<Wallpaper>? = null
+
+    init {
+        cacheScope.launch {
+            runCatching { cachedTopWallpapers = dao.getTopWallpapers() }
+        }
+    }
 
     suspend fun saveWallpaper(wallpaperManager: WallpaperManager) {
         try {
@@ -56,7 +70,7 @@ class WallpaperService @Inject constructor(
             Log.d("WallpaperService", "Wallpaper already exists with checksum: $checksum")
             return
         }
-        val imagePath = saveImageToAppStorage(imageData)
+        val imagePath = saveImageToAppStorage(imageData, checksum)
         if (existingWallpapers.size < 4) {
             val wallpaper = Wallpaper(
                 imagePath = imagePath,
@@ -87,6 +101,7 @@ class WallpaperService @Inject constructor(
             )
             dao.insert(wallpaper)
         }
+        cachedTopWallpapers = dao.getTopWallpapers()
     }
 
     suspend fun updateWallpaperRank(selectedWallpaper: Wallpaper) {
@@ -100,10 +115,14 @@ class WallpaperService @Inject constructor(
                 dao.updateRank(wallpaper.rank)
             }
         }
+        cachedTopWallpapers = dao.getTopWallpapers()
     }
+
+    fun getTopWallpapersCached(): List<Wallpaper> = cachedTopWallpapers ?: emptyList()
 
     fun getTopWallpapers(): List<Wallpaper> = runBlocking {
         val wallpapers = dao.getTopWallpapers()
+        cachedTopWallpapers = wallpapers
         wallpapers.ifEmpty { emptyList() }
     }
 
@@ -114,14 +133,13 @@ class WallpaperService @Inject constructor(
         }
     }
 
-    private fun saveImageToAppStorage(imageData: ByteArray): String {
+    private fun saveImageToAppStorage(imageData: ByteArray, checksum: String): String {
         val storageDir = File(context.filesDir, "wallpapers")
         if (!storageDir.exists()) {
             storageDir.mkdirs()
         }
 
-        val imageHash = imageData.hashCode().toString()
-        val imageFile = File(storageDir, "wallpaper_$imageHash.jpg")
+        val imageFile = File(storageDir, "wallpaper_$checksum.jpg")
 
         if (!imageFile.exists()) {
             FileOutputStream(imageFile).use { fos ->
@@ -133,7 +151,7 @@ class WallpaperService @Inject constructor(
     }
 
     override fun close() {
-        TODO("Not yet implemented")
+        // Singleton lifecycle tied to app process
     }
     companion object {
         @JvmField

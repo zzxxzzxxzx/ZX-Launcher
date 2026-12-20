@@ -8,6 +8,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.annotation.Keep
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -21,8 +22,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.DoNotDisturbOn
 import androidx.compose.material.icons.rounded.HourglassBottom
@@ -57,9 +61,14 @@ class AppUsageGuardActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
 
         packageNameTarget = intent.getStringExtra(EXTRA_PACKAGE_NAME).orEmpty()
         requestId = intent.getLongExtra(EXTRA_REQUEST_ID, INVALID_REQUEST_ID)
+        if (packageNameTarget.isEmpty() || requestId == INVALID_REQUEST_ID) {
+            finish()
+            return
+        }
         val reasonName = intent.getStringExtra(EXTRA_REASON) ?: WellbeingBlockReason.FOCUS_MODE.name
         val reason = runCatching { WellbeingBlockReason.valueOf(reasonName) }
             .getOrDefault(WellbeingBlockReason.FOCUS_MODE)
@@ -93,9 +102,14 @@ class AppUsageGuardActivity : ComponentActivity() {
 
     private fun proceedToBiometric() {
         if (handedOffToBiometric) return
-        handedOffToBiometric = true
         if (packageNameTarget.isNotEmpty() && requestId != INVALID_REQUEST_ID) {
-            AppLockAuthActivity.startForAppLaunch(this, packageNameTarget, requestId)
+            handedOffToBiometric = true
+            val started = AppLockAuthActivity.startForAppLaunch(this, packageNameTarget, requestId)
+            if (!started) {
+                handedOffToBiometric = false
+                AppLockManager.cancelPendingLaunch(requestId)
+                requestId = INVALID_REQUEST_ID
+            }
         }
         finish()
     }
@@ -170,6 +184,7 @@ private fun AppUsageGuardDialog(
                 interactionSource = remember { MutableInteractionSource() },
                 onClick = onDismiss,
             )
+            .systemBarsPadding()
             .padding(24.dp),
         contentAlignment = Alignment.Center,
     ) {
@@ -189,6 +204,7 @@ private fun AppUsageGuardDialog(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
                     .padding(24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(12.dp),

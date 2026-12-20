@@ -16,10 +16,13 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -35,6 +38,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.annotation.Keep
@@ -84,6 +88,7 @@ class ZxMinimalGlanceConfigureActivity : ComponentActivity() {
                     initialOpacity = initialOpacity,
                     initialShowBattery = initialShowBattery,
                     batteryState = batteryState,
+                    onCancel = { finish() },
                     onSave = { opacity, showBattery ->
                         saveAndFinish(opacity, showBattery)
                     },
@@ -111,10 +116,11 @@ private fun ZxMinimalGlanceConfigureScreen(
     initialOpacity: Float,
     initialShowBattery: Boolean,
     batteryState: ZxMinimalGlanceProvider.BatteryState,
+    onCancel: () -> Unit,
     onSave: (Float, Boolean) -> Unit,
 ) {
-    var bgOpacity by remember { mutableFloatStateOf(initialOpacity) }
-    var showBattery by remember { mutableStateOf(initialShowBattery) }
+    var bgOpacity by rememberSaveable { mutableFloatStateOf(initialOpacity) }
+    var showBattery by rememberSaveable { mutableStateOf(initialShowBattery) }
 
     Scaffold(
         topBar = {
@@ -125,13 +131,46 @@ private fun ZxMinimalGlanceConfigureScreen(
                         style = MaterialTheme.typography.titleLarge,
                     )
                 },
+                navigationIcon = {
+                    com.zzxxzzxxzx.zxlauncher.ui.m3.SettingsBackButton(
+                        onClick = onCancel,
+                        modifier = Modifier.padding(start = 8.dp),
+                    )
+                },
             )
+        },
+        bottomBar = {
+            Surface(
+                tonalElevation = 2.dp,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .navigationBarsPadding()
+                        .padding(horizontal = 20.dp, vertical = 14.dp),
+                ) {
+                    Button(
+                        onClick = { onSave(bgOpacity, showBattery) },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(52.dp),
+                        shape = RoundedCornerShape(16.dp),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.zx_minimal_glance_config_save),
+                            style = MaterialTheme.typography.titleMedium,
+                        )
+                    }
+                }
+            }
         },
     ) { innerPadding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(innerPadding)
+                .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
@@ -197,21 +236,6 @@ private fun ZxMinimalGlanceConfigureScreen(
                         )
                     }
                 }
-            }
-
-            Spacer(modifier = Modifier.weight(1f))
-
-            Button(
-                onClick = { onSave(bgOpacity, showBattery) },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(52.dp),
-                shape = RoundedCornerShape(16.dp),
-            ) {
-                Text(
-                    text = stringResource(R.string.zx_minimal_glance_config_save),
-                    style = MaterialTheme.typography.titleMedium,
-                )
             }
         }
     }

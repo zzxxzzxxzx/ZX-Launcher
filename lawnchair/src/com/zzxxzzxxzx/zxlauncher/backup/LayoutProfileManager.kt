@@ -44,45 +44,53 @@ object LayoutProfileManager {
         return File(profilesDir(context), REGISTRY_FILE_NAME)
     }
 
-    private fun profileFile(context: Context, fileName: String): File {
-        return File(profilesDir(context), fileName)
+    private fun profileFile(context: Context, fileName: String): File? {
+        if (fileName.isBlank() || fileName.contains('/') || fileName.contains('\\') || fileName.contains("..")) {
+            return null
+        }
+        val dir = profilesDir(context).canonicalFile
+        val candidate = File(dir, fileName).canonicalFile
+        return candidate.takeIf { it.parentFile == dir }
+    }
+
+    private fun loadRegistryUnlocked(context: Context): LayoutProfileRegistry {
+        val file = registryFile(context)
+        if (!file.exists()) {
+            return LayoutProfileRegistry()
+        }
+        val parsed = runCatching {
+            json.decodeFromString<LayoutProfileRegistry>(file.readText(Charsets.UTF_8))
+        }.getOrDefault(LayoutProfileRegistry())
+
+        val validProfiles = parsed.profiles
+            .filter { profileFile(context, it.fileName)?.exists() == true }
+            .sortedByDescending { it.updatedAtMillis }
+
+        val activeId = parsed.activeProfileId?.takeIf { id ->
+            validProfiles.any { it.id == id }
+        }
+
+        return LayoutProfileRegistry(
+            activeProfileId = activeId,
+            profiles = validProfiles,
+        )
+    }
+
+    private fun saveRegistryUnlocked(context: Context, registry: LayoutProfileRegistry) {
+        val file = registryFile(context)
+        file.parentFile?.mkdirs()
+        val tmpFile = File(file.parentFile, "$REGISTRY_FILE_NAME.tmp")
+        tmpFile.writeText(json.encodeToString(registry), Charsets.UTF_8)
+        if (!tmpFile.renameTo(file)) {
+            file.writeText(json.encodeToString(registry), Charsets.UTF_8)
+            tmpFile.delete()
+        }
     }
 
     suspend fun loadRegistry(context: Context): LayoutProfileRegistry =
         withContext(Dispatchers.IO) {
-            val file = registryFile(context)
-            if (!file.exists()) {
-                return@withContext LayoutProfileRegistry()
-            }
-            val parsed = runCatching {
-                json.decodeFromString<LayoutProfileRegistry>(file.readText(Charsets.UTF_8))
-            }.getOrDefault(LayoutProfileRegistry())
-
-            val validProfiles = parsed.profiles
-                .filter { profileFile(context, it.fileName).exists() }
-                .sortedByDescending { it.updatedAtMillis }
-
-            val activeId = parsed.activeProfileId?.takeIf { id ->
-                validProfiles.any { it.id == id }
-            }
-
-            LayoutProfileRegistry(
-                activeProfileId = activeId,
-                profiles = validProfiles,
-            )
-        }
-
-    private suspend fun saveRegistry(context: Context, registry: LayoutProfileRegistry) =
-        withContext(Dispatchers.IO) {
             registryMutex.withLock {
-                val file = registryFile(context)
-                file.parentFile?.mkdirs()
-                val tmpFile = File(file.parentFile, "$REGISTRY_FILE_NAME.tmp")
-                tmpFile.writeText(json.encodeToString(registry), Charsets.UTF_8)
-                if (!tmpFile.renameTo(file)) {
-                    file.writeText(json.encodeToString(registry), Charsets.UTF_8)
-                    tmpFile.delete()
-                }
+                loadRegistryUnlocked(context)
             }
         }
 
@@ -96,6 +104,7 @@ object LayoutProfileManager {
         val id = UUID.randomUUID().toString()
         val fileName = "profile_$id.${LawnchairBackup.FILE_EXTENSION}"
         val targetFile = profileFile(context, fileName)
+            ?: throw IllegalStateException("Invalid profile file name")
         targetFile.parentFile?.mkdirs()
 
         val placeholderBitmap = Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888)
@@ -105,6 +114,8 @@ object LayoutProfileManager {
                 contents = PROFILE_BACKUP_CONTENTS,
                 screenshotBitmap = placeholderBitmap,
                 fileUri = Uri.fromFile(targetFile),
+                includeSensitiveData = false,
+                layoutProfileOnly = true,
             )
         } catch (t: Throwable) {
             runCatching { targetFile.delete() }
@@ -125,12 +136,14 @@ object LayoutProfileManager {
             fileName = fileName,
         )
 
-        val current = loadRegistry(context)
-        val updated = current.copy(
-            activeProfileId = profile.id,
-            profiles = listOf(profile) + current.profiles,
-        )
-        saveRegistry(context, updated)
+        registryMutex.withLock {
+            val current = loadRegistryUnlocked(context)
+            val updated = current.copy(
+                activeProfileId = profile.id,
+                profiles = listOf(profile) + current.profiles,
+            )
+            saveRegistryUnlocked(context, updated)
+        }
         profile
     }
 
@@ -138,16 +151,24 @@ object LayoutProfileManager {
         context: Context,
         profileId: String,
     ): Boolean = withContext(Dispatchers.IO) {
-        val registry = loadRegistry(context)
-        val profile = registry.profiles.firstOrNull { it.id == profileId } ?: return@withContext false
-        val targetFile = profileFile(context, profile.fileName)
-        if (!targetFile.exists()) return@withContext false
+        val targetFile: File
+        val registry: LayoutProfileRegistry
+        registryMutex.withLock {
+            registry = loadRegistryUnlocked(context)
+            val profile = registry.profiles.firstOrNull { it.id == profileId } ?: return@withContext false
+            val resolved = profileFile(context, profile.fileName) ?: return@withContext false
+            if (!resolved.exists()) return@withContext false
+            targetFile = resolved
+        }
 
         val backup = LawnchairBackup(context, Uri.fromFile(targetFile))
         backup.readInfoAndPreview()
-        backup.restore(PROFILE_BACKUP_CONTENTS)
+        backup.restore(PROFILE_BACKUP_CONTENTS, layoutProfileOnly = true)
 
-        saveRegistry(context, registry.copy(activeProfileId = profile.id))
+        registryMutex.withLock {
+            val latest = loadRegistryUnlocked(context)
+            saveRegistryUnlocked(context, latest.copy(activeProfileId = profileId))
+        }
         true
     }
 
@@ -157,40 +178,44 @@ object LayoutProfileManager {
         newRawName: String,
     ): LayoutProfileRegistry = withContext(Dispatchers.IO) {
         val trimmedName = newRawName.trim()
-        val current = loadRegistry(context)
-        if (trimmedName.isEmpty()) return@withContext current
+        registryMutex.withLock {
+            val current = loadRegistryUnlocked(context)
+            if (trimmedName.isEmpty()) return@withLock current
 
-        val updatedProfiles = current.profiles.map { profile ->
-            if (profile.id == profileId) {
-                profile.copy(
-                    name = trimmedName,
-                    updatedAtMillis = System.currentTimeMillis(),
-                )
-            } else {
-                profile
+            val updatedProfiles = current.profiles.map { profile ->
+                if (profile.id == profileId) {
+                    profile.copy(
+                        name = trimmedName,
+                        updatedAtMillis = System.currentTimeMillis(),
+                    )
+                } else {
+                    profile
+                }
             }
+            val updated = current.copy(profiles = updatedProfiles)
+            saveRegistryUnlocked(context, updated)
+            updated
         }
-        val updated = current.copy(profiles = updatedProfiles)
-        saveRegistry(context, updated)
-        updated
     }
 
     suspend fun deleteProfile(
         context: Context,
         profileId: String,
     ): LayoutProfileRegistry = withContext(Dispatchers.IO) {
-        val current = loadRegistry(context)
-        val target = current.profiles.firstOrNull { it.id == profileId }
-        if (target != null) {
-            profileFile(context, target.fileName).delete()
+        registryMutex.withLock {
+            val current = loadRegistryUnlocked(context)
+            val target = current.profiles.firstOrNull { it.id == profileId }
+            if (target != null) {
+                profileFile(context, target.fileName)?.delete()
+            }
+            val remaining = current.profiles.filterNot { it.id == profileId }
+            val newActiveId = if (current.activeProfileId == profileId) null else current.activeProfileId
+            val updated = current.copy(
+                activeProfileId = newActiveId,
+                profiles = remaining,
+            )
+            saveRegistryUnlocked(context, updated)
+            updated
         }
-        val remaining = current.profiles.filterNot { it.id == profileId }
-        val newActiveId = if (current.activeProfileId == profileId) null else current.activeProfileId
-        val updated = current.copy(
-            activeProfileId = newActiveId,
-            profiles = remaining,
-        )
-        saveRegistry(context, updated)
-        updated
     }
 }

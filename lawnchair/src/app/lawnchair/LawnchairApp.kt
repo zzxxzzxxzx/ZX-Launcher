@@ -20,6 +20,7 @@ import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.ActivityManager
 import android.app.Application
+import android.content.ComponentCallbacks2
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -45,6 +46,7 @@ import androidx.profileinstaller.ProfileInstaller
 import app.lawnchair.backup.LawnchairBackup
 import app.lawnchair.flowerpot.Flowerpot
 import app.lawnchair.preferences.PreferenceManager
+import app.lawnchair.preferences2.PreferenceManager2
 import app.lawnchair.ui.ModalBottomSheetContent
 import app.lawnchair.ui.preferences.destinations.openAppInfo
 import app.lawnchair.util.CrashHandler
@@ -56,6 +58,7 @@ import app.lawnchair.widget.zxglance.ZxMinimalGlanceProvider
 import com.android.launcher3.BuildConfig
 import com.zzxxzzxxzx.zxlauncher.backup.AutoBackupScheduler
 import com.zzxxzzxxzx.zxlauncher.tools.power.SmartBatterySaverManager
+import com.zzxxzzxxzx.zxlauncher.ui.cache.AppIconCache
 import com.zzxxzzxxzx.zxlauncher.updater.UpdateCheckScheduler
 import com.zzxxzzxxzx.zxlauncher.widgets.core.WidgetUpdateScheduler
 import com.android.launcher3.InvariantDeviceProfile
@@ -79,7 +82,7 @@ class LawnchairApp : LauncherApplication() {
     override fun onCreate() {
         super.onCreate()
         instance = this
-        if (CrashHandler.isCrashProcess(this)) {
+        if (CrashHandler.isCrashProcess(this) || !isMainProcess()) {
             return
         }
         CrashHandler.install(this)
@@ -89,11 +92,33 @@ class LawnchairApp : LauncherApplication() {
         // Framework crash workaround on Android 15 and below, see DecorReattachGuard.
         DecorReattachGuard.install(this)
         scheduleBaselineProfileInstall()
+        Executors.ORDERED_BG_EXECUTOR.execute {
+            runCatching { PreferenceManager2.getInstance(this) }
+        }
         runCatching { ZxMinimalGlanceProvider.ensureBatteryMonitorRegistered(this) }
         runCatching { SmartBatterySaverManager.initialize(this) }
         runCatching { WidgetUpdateScheduler.sync(this) }
         runCatching { UpdateCheckScheduler.sync(this) }
         runCatching { AutoBackupScheduler.sync(this) }
+    }
+
+    override fun onTrimMemory(level: Int) {
+        super.onTrimMemory(level)
+        if (level >= ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW ||
+            level >= ComponentCallbacks2.TRIM_MEMORY_BACKGROUND
+        ) {
+            runCatching { AppIconCache.clear() }
+        }
+    }
+
+    private fun isMainProcess(): Boolean {
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            Application.getProcessName() == packageName
+        } else {
+            // API 26–27 has no Application.getProcessName().
+            getSystemService(ActivityManager::class.java)?.runningAppProcesses
+                ?.any { it.pid == Process.myPid() && it.processName == packageName } == true
+        }
     }
 
     /**
@@ -103,14 +128,7 @@ class LawnchairApp : LauncherApplication() {
      * seconds after start, on a background thread. It is a no-op once written for this install.
      */
     private fun scheduleBaselineProfileInstall() {
-        val isMainProcess = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            Application.getProcessName() == packageName
-        } else {
-            // API 26–27 has no Application.getProcessName().
-            getSystemService(ActivityManager::class.java)?.runningAppProcesses
-                ?.any { it.pid == Process.myPid() && it.processName == packageName } == true
-        }
-        if (!isMainProcess) return
+        if (!isMainProcess()) return
         Executors.ORDERED_BG_EXECUTOR.handler.postDelayed(
             {
                 try {

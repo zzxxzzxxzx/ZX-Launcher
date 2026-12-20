@@ -48,7 +48,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="7d"
+                android:text="@string/zx_preview_habit_streak"
                 android:textColor="@color/zx_widget_accent"
                 android:textSize="24sp"
                 android:textStyle="bold" />

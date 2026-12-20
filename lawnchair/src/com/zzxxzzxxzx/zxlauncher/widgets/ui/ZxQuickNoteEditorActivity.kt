@@ -24,7 +24,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckBox
 import androidx.compose.material.icons.rounded.CheckBoxOutlineBlank
@@ -46,13 +48,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import app.lawnchair.ui.theme.EdgeToEdge
 import app.lawnchair.ui.theme.LawnchairTheme
 import com.android.launcher3.R
 import com.zzxxzzxxzx.zxlauncher.tools.vault.SmartVaultActivity
@@ -82,15 +84,16 @@ class ZxQuickNoteEditorActivity : ComponentActivity() {
 
         setContent {
             LawnchairTheme {
-                EdgeToEdge()
                 val scope = rememberCoroutineScope()
                 val vaultData by SmartVaultRepository.data.collectAsState()
-                var noteText by remember { mutableStateOf("") }
-                var linkedVaultNoteId by remember { mutableStateOf<String?>(null) }
-                var syncToVault by remember { mutableStateOf(true) }
-                var isTodoMode by remember { mutableStateOf(false) }
+                var initialized by rememberSaveable { mutableStateOf(false) }
+                var noteText by rememberSaveable { mutableStateOf("") }
+                var linkedVaultNoteId by rememberSaveable { mutableStateOf<String?>(null) }
+                var syncToVault by rememberSaveable { mutableStateOf(true) }
+                var isTodoMode by rememberSaveable { mutableStateOf(false) }
 
                 LaunchedEffect(appWidgetId) {
+                    if (initialized) return@LaunchedEffect
                     val standaloneText = ZxWidgetPreferences.getQuickNote(
                         this@ZxQuickNoteEditorActivity,
                         appWidgetId,
@@ -118,6 +121,7 @@ class ZxQuickNoteEditorActivity : ComponentActivity() {
                         isTodoMode = false
                         syncToVault = standaloneText.isBlank()
                     }
+                    initialized = true
                 }
 
                 Box(
@@ -146,7 +150,9 @@ class ZxQuickNoteEditorActivity : ComponentActivity() {
                             ),
                     ) {
                         Column(
-                            modifier = Modifier.padding(22.dp),
+                            modifier = Modifier
+                                .verticalScroll(rememberScrollState())
+                                .padding(22.dp),
                         ) {
                             Row(
                                 modifier = Modifier.fillMaxWidth(),

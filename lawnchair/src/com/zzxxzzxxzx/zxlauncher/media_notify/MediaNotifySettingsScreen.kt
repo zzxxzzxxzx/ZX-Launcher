@@ -102,7 +102,7 @@ fun MediaNotifySettingsScreen(
                     MediaNotifyStorage.updateSettings(context) {
                         it.copy(notificationVaultEnabled = enabled)
                     }
-                    ZXNotificationService.syncComponentState(context, enabled)
+                    ZXNotificationService.syncServiceNeed(context)
                 },
             )
 
@@ -190,40 +190,5 @@ private fun NotificationAccessStatusCard(
                 color = contentColor,
             )
         }
-    }
-}
-
-@Composable
-private fun MediaNotifySwitchRow(
-    title: String,
-    subtitle: String,
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit,
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable { onCheckedChange(!checked) }
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            Spacer(modifier = Modifier.height(2.dp))
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        com.zzxxzzxxzx.zxlauncher.ui.m3.M3Switch(
-            checked = checked,
-            onCheckedChange = onCheckedChange,
-        )
     }
 }

@@ -61,6 +61,11 @@ object SmartVaultRepository {
         prefs(context).edit().putString(KEY_DATA_JSON, encoded).apply()
     }
 
+    private const val MAX_CLIPBOARD_TEXT_LENGTH = 8_192
+
+    @Volatile
+    private var lastSensitiveCopiedText: String? = null
+
     /** Captures the current system clipboard text (if non-blank, non-sensitive, and new) into history. */
     fun captureCurrentClipboard(context: Context): Boolean = runCatching {
         val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
@@ -74,11 +79,12 @@ object SmartVaultRepository {
         }
         val text = primaryClip.getItemAt(0)?.coerceToText(context)?.toString()?.trim()
             ?.takeIf { it.isNotEmpty() } ?: return false
+        if (text == lastSensitiveCopiedText) return false
         addClipboardText(context, text)
     }.getOrDefault(false)
 
     fun addClipboardText(context: Context, text: String): Boolean {
-        val trimmed = text.trim()
+        val trimmed = text.trim().take(MAX_CLIPBOARD_TEXT_LENGTH)
         if (trimmed.isEmpty()) return false
         var added = false
         update(context) { current ->
@@ -265,10 +271,20 @@ object SmartVaultRepository {
         }
     }
 
-    fun copyToClipboard(context: Context, text: String) {
+    fun copyToClipboard(context: Context, text: String, isSensitive: Boolean = false) {
         runCatching {
             val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return
-            cm.setPrimaryClip(ClipData.newPlainText(context.getString(R.string.zx_vault_title), text))
+            val clip = ClipData.newPlainText(context.getString(R.string.zx_vault_title), text)
+            if (isSensitive) {
+                lastSensitiveCopiedText = text.trim()
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    val extras = android.os.PersistableBundle().apply {
+                        putBoolean(ClipDescription.EXTRA_IS_SENSITIVE, true)
+                    }
+                    clip.description.extras = extras
+                }
+            }
+            cm.setPrimaryClip(clip)
             Toast.makeText(context, R.string.zx_vault_copied_toast, Toast.LENGTH_SHORT).show()
         }
     }
@@ -285,13 +301,19 @@ object SmartVaultRepository {
     }
 
     fun openUrl(context: Context, url: String) {
+        val trimmed = url.trim()
+        val uri = runCatching { Uri.parse(trimmed) }.getOrNull() ?: return
+        val scheme = uri.scheme?.lowercase(java.util.Locale.ROOT)
+        if ((scheme != "http" && scheme != "https") || uri.host.isNullOrBlank()) return
+
         val appContext = context.applicationContext
-        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
+        val intent = Intent(Intent.ACTION_VIEW, uri).apply {
+            addCategory(Intent.CATEGORY_BROWSABLE)
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
         val resolvedPkg = runCatching {
             intent.resolveActivity(appContext.packageManager)?.packageName
-        }.getOrNull()
+        }.getOrNull() ?: return
         AppLockManager.launchWithAppLock(appContext, resolvedPkg) {
             runCatching { appContext.startActivity(intent) }
         }

@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -60,7 +59,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -313,45 +311,6 @@ private fun CheckUpdatesRow(
     }
 }
 
-@Composable
-private fun UpdaterSwitchRow(
-    title: String,
-    subtitle: String,
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit,
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .toggleable(
-                value = checked,
-                role = Role.Switch,
-                onValueChange = onCheckedChange,
-            )
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            Spacer(modifier = Modifier.height(2.dp))
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        Spacer(modifier = Modifier.width(12.dp))
-        com.zzxxzzxxzx.zxlauncher.ui.m3.M3Switch(
-            checked = checked,
-            onCheckedChange = onCheckedChange,
-        )
-    }
-}
-
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ZxUpdateReleaseDialog(
@@ -364,10 +323,11 @@ private fun ZxUpdateReleaseDialog(
     onInstall: () -> Unit,
     onDismiss: () -> Unit,
 ) {
+    val context = LocalContext.current
     val highContrast = rememberIsHighContrastEnabled()
     val isBusy = downloadState is DownloadState.Downloading || downloadState is DownloadState.Verifying
-    val formattedSize = remember(release.apkSizeBytes) {
-        ApkDownloadInstaller.formatFileSize(release.apkSizeBytes)
+    val formattedSize = remember(context, release.apkSizeBytes) {
+        ApkDownloadInstaller.formatFileSize(context, release.apkSizeBytes)
     }
     val formattedDate = remember(release.publishedAt) {
         ReleaseNotesParser.formatPublishedDate(release.publishedAt)

@@ -273,9 +273,11 @@ public abstract class ArrowPopup<T extends Context & ActivityContext>
                         view.setBackground(DrawableTokens.SingleItemPrimary.resolve(getContext()));
                     } else if (totalVisibleShortcuts > 1) {
                         if (numVisibleShortcut == 0) {
-                            view.setBackground(mRoundedTop.getConstantState().newDrawable());
+                            Drawable.ConstantState topCs = mRoundedTop.getConstantState();
+                            view.setBackground(topCs != null ? topCs.newDrawable() : mRoundedTop);
                         } else if (numVisibleShortcut == (totalVisibleShortcuts - 1)) {
-                            view.setBackground(mRoundedBottom.getConstantState().newDrawable());
+                            Drawable.ConstantState bottomCs = mRoundedBottom.getConstantState();
+                            view.setBackground(bottomCs != null ? bottomCs.newDrawable() : mRoundedBottom);
                         } else {
                             view.setBackground(DrawableTokens.MiddleItemPrimary.resolve(getContext()));
                         }
@@ -312,7 +314,8 @@ public abstract class ArrowPopup<T extends Context & ActivityContext>
         Drawable bg = view.getBackground();
         if (bg instanceof GradientDrawable) {
             GradientDrawable gd = (GradientDrawable) bg.mutate();
-            int oldColor = ((GradientDrawable) bg).getColor().getDefaultColor();
+            android.content.res.ColorStateList colorStateList = ((GradientDrawable) bg).getColor();
+            int oldColor = colorStateList != null ? colorStateList.getDefaultColor() : color;
             animatorSetOut.play(ObjectAnimator.ofArgb(gd, "color", oldColor, color));
         } else if (bg instanceof ColorDrawable) {
             ColorDrawable cd = (ColorDrawable) bg.mutate();
@@ -422,15 +425,9 @@ public abstract class ArrowPopup<T extends Context & ActivityContext>
         measure(MeasureSpec.UNSPECIFIED, MeasureSpec.UNSPECIFIED);
 
         int extraVerticalSpace = mArrowHeight + mArrowOffsetVertical + getExtraVerticalOffset();
-        // The margins are added after we call this method, so we need to account for them here.
-        int numVisibleChildren = 0;
-        for (int i = getChildCount() - 1; i >= 0; --i) {
-            if (getChildAt(i).getVisibility() == VISIBLE) {
-                numVisibleChildren++;
-            }
-        }
-        int childMargins = (numVisibleChildren - 1) * mChildContainerMargin;
-        int height = getMeasuredHeight() + extraVerticalSpace + childMargins;
+        // Margins were already applied in setupForDisplay() via assignMarginsAndBackgrounds(),
+        // so getMeasuredHeight() already includes child margins. Do not double-count them.
+        int height = getMeasuredHeight() + extraVerticalSpace;
         int width = getMeasuredWidth() + getPaddingLeft() + getPaddingRight();
 
         getTargetObjectLocation(mTempRect);
@@ -528,11 +525,19 @@ public abstract class ArrowPopup<T extends Context & ActivityContext>
             lp.bottomMargin = Math.max(insets.bottom, Math.min(rawBottomMargin, maxAllowedBottom));
             arrowLp.bottomMargin =
                     lp.bottomMargin - arrowLp.height - mArrowOffsetVertical - insets.bottom;
+            if (arrowLp.bottomMargin < 0) {
+                arrowLp.bottomMargin = 0;
+                mArrow.setVisibility(INVISIBLE);
+            }
         } else {
             arrowLp.gravity = lp.gravity = Gravity.TOP;
             int desiredTop = y + insets.top;
             lp.topMargin = Math.max(insets.top, Math.min(desiredTop, maxAllowedTop));
             arrowLp.topMargin = lp.topMargin - insets.top - arrowLp.height - mArrowOffsetVertical;
+            if (arrowLp.topMargin < 0) {
+                arrowLp.topMargin = 0;
+                mArrow.setVisibility(INVISIBLE);
+            }
         }
     }
 

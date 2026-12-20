@@ -33,6 +33,7 @@ import static com.android.launcher3.util.Executors.MAIN_EXECUTOR;
 import static com.android.launcher3.util.Executors.UI_HELPER_EXECUTOR;
 
 import android.app.AlertDialog;
+import android.content.ActivityNotFoundException;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.LauncherApps;
@@ -444,18 +445,25 @@ public class ItemClickHandler {
                 intent.setPackage(null);
             }
             if ((si.options & WorkspaceItemInfo.FLAG_START_FOR_RESULT) != 0) {
+                final Intent finalIntent = intent;
                 Runnable launchForResult = () -> {
-                    launcher.startActivityForResult(item.getIntent(), 0);
-                    InstanceId instanceId = new InstanceIdSequence().newInstanceId();
-                    launcher.logAppLaunch(launcher.getStatsLogManager(), item, instanceId);
+                    try {
+                        launcher.startActivityForResult(finalIntent, 0);
+                        InstanceId instanceId = new InstanceIdSequence().newInstanceId();
+                        launcher.logAppLaunch(launcher.getStatsLogManager(), item, instanceId);
+                    } catch (ActivityNotFoundException | SecurityException e) {
+                        Log.e(TAG, "Unable to launch intent for result=" + finalIntent, e);
+                    }
                 };
-                String pkg = AppLockManager.extractPackageName(item.getIntent(), item);
+                String pkg = AppLockManager.extractPackageName(finalIntent, item);
                 AppLockManager.launchWithAppLock(launcher, pkg, launchForResult);
                 return;
             }
         }
+        String pkg = AppLockManager.extractPackageName(intent, item);
         if (v != null && launcher.supportsAdaptiveIconAnimation(v)
-                && !item.shouldUseBackgroundAnimation()) {
+                && !item.shouldUseBackgroundAnimation()
+                && !AppLockManager.needsAuthentication(launcher, pkg)) {
             // Preload the icon to reduce latency b/w swapping the floating view with the original.
             FloatingIconView.fetchIcon(launcher, v, item, true /* isOpening */);
         }

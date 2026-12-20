@@ -80,6 +80,7 @@ import com.zzxxzzxxzx.zxlauncher.tools.wellbeing.AppWellbeingPreferences
 import com.zzxxzzxxzx.zxlauncher.tools.wellbeing.WeeklyUsageReportScreen
 import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXMotionSpecs
 import com.zzxxzzxxzx.zxlauncher.ui.motion.rememberAnimatorDurationScale
+import com.zzxxzzxxzx.zxlauncher.ui.motion.rememberExpressiveMotionEnabled
 import com.zzxxzzxxzx.zxlauncher.widgets.ui.ZxWidgetsSettingsScreen
 
 inline fun <reified T> getDeepLink(route: T) where T : PreferenceRoute, T : PreferenceDeepLink = listOf(navDeepLink<T>(basePath = route.deepLink))
@@ -91,7 +92,9 @@ fun PreferenceNavigation(
     intent: Intent? = null,
 ) {
     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    val durationScale = rememberAnimatorDurationScale()
+    val expressiveEnabled = rememberExpressiveMotionEnabled()
+    val rawDurationScale = rememberAnimatorDurationScale()
+    val durationScale = if (expressiveEnabled) rawDurationScale else 0f
 
     LaunchedEffect(intent) {
         intent?.let { navController.handleDeepLink(it) }

@@ -36,6 +36,7 @@ class ZxPopupContainerWithArrow<T> @JvmOverloads constructor(
 ) : PopupContainerWithArrow<T>(context, attrs, defStyleAttr) where T : Context, T : ActivityContext {
 
     private var hasPlayedExpressiveOpen = false
+    private var hasCompacted = false
     private var openScaleXAnim: SpringAnimation? = null
     private var openScaleYAnim: SpringAnimation? = null
 
@@ -111,8 +112,9 @@ class ZxPopupContainerWithArrow<T> @JvmOverloads constructor(
         val dragLayer = runCatching { popupContainer }.getOrNull() ?: return
         val insets = dragLayer.insets
         val maxHeight = (dragLayer.height - insets.top - insets.bottom).coerceAtLeast(0)
-        if (maxHeight > 0 && measuredHeight > maxHeight) {
-            // Compact vertical padding on child shortcut rows so all buttons stay inside screen bounds.
+        if (maxHeight > 0 && measuredHeight > maxHeight && !hasCompacted) {
+            hasCompacted = true
+            // Compact vertical padding on child shortcut rows once so all buttons stay inside screen bounds.
             compactShortcutRows(this)
             val constrainedHeightSpec = MeasureSpec.makeMeasureSpec(maxHeight, MeasureSpec.AT_MOST)
             super.onMeasure(widthMeasureSpec, constrainedHeightSpec)

@@ -38,12 +38,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import app.lawnchair.ui.theme.LawnchairTheme
 import app.lawnchair.ui.util.preview.PreviewLawnchair
+import com.android.launcher3.R
 import com.zzxxzzxxzx.zxlauncher.ui.accessibility.highContrastBorderStroke
 import com.zzxxzzxxzx.zxlauncher.ui.m3.M3SettingsMaxWidth
 import com.zzxxzzxxzx.zxlauncher.ui.m3.SettingsBackButton
@@ -139,6 +141,7 @@ private fun SearchBar(
                             ClickableIcon(
                                 imageVector = Icons.Rounded.Clear,
                                 onClick = { onValueChange("") },
+                                contentDescription = stringResource(R.string.search_input_action_clear_results),
                             )
                         }
                     }
@@ -159,8 +162,9 @@ private fun SearchTextField(
 ) {
     val textStyle: TextStyle = LocalTextStyle.current
 
-    val textColor = MaterialTheme.colorScheme.onSurfaceVariant
+    val textColor = MaterialTheme.colorScheme.onSurface
     val mergedTextStyle = textStyle.merge(TextStyle(color = textColor))
+    val interactionSource = remember { MutableInteractionSource() }
 
     Row(
         modifier = modifier.fillMaxWidth(),
@@ -169,6 +173,8 @@ private fun SearchTextField(
         BasicTextField(
             value = value,
             onValueChange = onValueChange,
+            singleLine = true,
+            interactionSource = interactionSource,
             modifier = Modifier.fillMaxWidth(),
             decorationBox = @Composable { innerTextField ->
                 OutlinedTextFieldDefaults.DecorationBox(
@@ -177,7 +183,7 @@ private fun SearchTextField(
                     enabled = true,
                     singleLine = true,
                     visualTransformation = VisualTransformation.None,
-                    interactionSource = remember { MutableInteractionSource() },
+                    interactionSource = interactionSource,
                     placeholder = placeholder,
                     colors = OutlinedTextFieldDefaults.colors(),
                     contentPadding = PaddingValues(4.dp),

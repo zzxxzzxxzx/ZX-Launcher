@@ -27,6 +27,8 @@ class AppLockAuthActivity : FragmentActivity() {
     private var mode: String = MODE_APP_LAUNCH
     private var packageNameTarget: String? = null
     private var requestId: Long = INVALID_REQUEST_ID
+    private var allowUnsecuredFallback: Boolean = false
+    private var eventSource: SecurityEventSource = SecurityEventSource.HIDDEN_SPACE_BIOMETRIC
     private var authHandled: Boolean = false
 
     private val deviceCredentialLauncher = registerForActivityResult(
@@ -45,10 +47,23 @@ class AppLockAuthActivity : FragmentActivity() {
         mode = intent.getStringExtra(EXTRA_MODE) ?: MODE_APP_LAUNCH
         packageNameTarget = intent.getStringExtra(EXTRA_PACKAGE_NAME)
         requestId = intent.getLongExtra(EXTRA_REQUEST_ID, INVALID_REQUEST_ID)
+        allowUnsecuredFallback = intent.getBooleanExtra(EXTRA_ALLOW_UNSECURED_FALLBACK, false)
+        val sourceName = intent.getStringExtra(EXTRA_SECURITY_EVENT_SOURCE)
+        eventSource = sourceName?.let {
+            runCatching { SecurityEventSource.valueOf(it) }.getOrNull()
+        } ?: if (mode == MODE_APP_LAUNCH) {
+            SecurityEventSource.APP_LOCK
+        } else {
+            SecurityEventSource.HIDDEN_SPACE_BIOMETRIC
+        }
 
         if (!canAuthenticate()) {
             Toast.makeText(this, R.string.app_lock_no_security_warning, Toast.LENGTH_SHORT).show()
-            handleAuthSuccess()
+            if (allowUnsecuredFallback) {
+                handleAuthSuccess()
+            } else {
+                handleAuthCancelled()
+            }
             return
         }
 
@@ -87,14 +102,9 @@ class AppLockAuthActivity : FragmentActivity() {
 
                 override fun onAuthenticationFailed() {
                     super.onAuthenticationFailed()
-                    val source = if (mode == MODE_APP_LAUNCH) {
-                        SecurityEventSource.APP_LOCK
-                    } else {
-                        SecurityEventSource.HIDDEN_SPACE_BIOMETRIC
-                    }
                     SecurityLogStorage.recordFailedAttempt(
                         context = this@AppLockAuthActivity,
-                        source = source,
+                        source = eventSource,
                         packageName = if (mode == MODE_APP_LAUNCH) packageNameTarget else null,
                     )
                 }
@@ -160,10 +170,20 @@ class AppLockAuthActivity : FragmentActivity() {
         ZXHaptics.confirm(window?.decorView)
         if (mode == MODE_APP_LAUNCH) {
             val pkg = packageNameTarget
-            AppLockManager.markUnlocked(pkg)
-            if (requestId != INVALID_REQUEST_ID) {
-                AppLockManager.consumePendingLaunch(requestId)?.onUnlocked?.run()
+            val pending = if (requestId != INVALID_REQUEST_ID) {
+                AppLockManager.consumePendingLaunch(requestId)
+            } else {
+                null
             }
+            when (pending?.type ?: AppLockManager.PendingLaunchType.APP_LOCK) {
+                AppLockManager.PendingLaunchType.APP_LOCK -> AppLockManager.markUnlocked(pkg)
+                AppLockManager.PendingLaunchType.WELLBEING -> AppLockManager.markWellbeingUnlocked(pkg)
+                AppLockManager.PendingLaunchType.BOTH -> {
+                    AppLockManager.markUnlocked(pkg)
+                    AppLockManager.markWellbeingUnlocked(pkg)
+                }
+            }
+            pending?.onUnlocked?.run()
         }
         setResult(RESULT_OK)
         finish()
@@ -184,6 +204,8 @@ class AppLockAuthActivity : FragmentActivity() {
         const val EXTRA_MODE = "app.lawnchair.applock.EXTRA_MODE"
         const val EXTRA_PACKAGE_NAME = "app.lawnchair.applock.EXTRA_PACKAGE_NAME"
         const val EXTRA_REQUEST_ID = "app.lawnchair.applock.EXTRA_REQUEST_ID"
+        const val EXTRA_ALLOW_UNSECURED_FALLBACK = "app.lawnchair.applock.EXTRA_ALLOW_UNSECURED_FALLBACK"
+        const val EXTRA_SECURITY_EVENT_SOURCE = "app.lawnchair.applock.EXTRA_SECURITY_EVENT_SOURCE"
 
         const val MODE_APP_LAUNCH = "app_launch"
         const val MODE_SETTINGS_GATE = "settings_gate"
@@ -208,10 +230,17 @@ class AppLockAuthActivity : FragmentActivity() {
             }.getOrDefault(false)
         }
 
+        @JvmOverloads
         @JvmStatic
-        fun createSettingsGateIntent(context: Context): Intent =
+        fun createSettingsGateIntent(
+            context: Context,
+            allowUnsecuredFallback: Boolean = false,
+            eventSource: SecurityEventSource = SecurityEventSource.HIDDEN_SPACE_BIOMETRIC,
+        ): Intent =
             Intent(context, AppLockAuthActivity::class.java).apply {
                 putExtra(EXTRA_MODE, MODE_SETTINGS_GATE)
+                putExtra(EXTRA_ALLOW_UNSECURED_FALLBACK, allowUnsecuredFallback)
+                putExtra(EXTRA_SECURITY_EVENT_SOURCE, eventSource.name)
             }
     }
 }

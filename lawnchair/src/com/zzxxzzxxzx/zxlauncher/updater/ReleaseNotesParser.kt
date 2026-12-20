@@ -15,18 +15,12 @@ import java.util.Locale
 @Keep
 object ReleaseNotesParser {
 
-    private val preReleaseKeywords = listOf(
-        "pre-release",
-        "prerelease",
-        "/pre",
-        "beta",
-        "alpha",
-        "nightly",
-        "canary",
-        "rc",
-        "build-",
-        "dev",
+    private val preReleaseWordRegex = Regex(
+        """(?i)(?:pre-release|prerelease|/pre|build-\d+|\b(?:alpha|beta|rc\d*|pre|preview|canary|nightly|dev)\b)""",
     )
+    private val boldRegex = Regex("""\*\*(.+?)\*\*""")
+    private val underlineBoldRegex = Regex("""__(.+?)__""")
+    private val markdownLinkRegex = Regex("""\[(.+?)]\(.+?\)""")
 
     private val criticalKeywords = listOf(
         "hotfix",
@@ -42,8 +36,8 @@ object ReleaseNotesParser {
     )
 
     fun detectImportance(release: ReleaseInfo): UpdateImportance {
-        val tagAndName = "${release.tagName} ${release.name}".lowercase(Locale.ROOT)
-        if (release.isPreRelease || preReleaseKeywords.any { tagAndName.contains(it) }) {
+        val tagAndName = "${release.tagName} ${release.name}"
+        if (release.isPreRelease || preReleaseWordRegex.containsMatchIn(tagAndName)) {
             return UpdateImportance.PRE_RELEASE
         }
 
@@ -121,10 +115,10 @@ object ReleaseNotesParser {
             .removePrefix("* ")
             .removePrefix("• ")
             .trim()
-        text = text.replace(Regex("""\*\*(.+?)\*\*"""), "$1")
-        text = text.replace(Regex("""__(.+?)__"""), "$1")
+        text = boldRegex.replace(text, "$1")
+        text = underlineBoldRegex.replace(text, "$1")
         text = text.replace("`", "")
-        text = text.replace(Regex("""\[(.+?)]\(.+?\)"""), "$1")
+        text = markdownLinkRegex.replace(text, "$1")
         return text.trim()
     }
 }

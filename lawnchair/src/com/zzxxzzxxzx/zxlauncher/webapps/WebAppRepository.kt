@@ -54,16 +54,29 @@ object WebAppRepository {
         return updated
     }
 
+    private val EXPLICIT_SCHEME_REGEX = Regex("""^[a-zA-Z][a-zA-Z0-9+.-]*:""")
+
     fun normalizeUrl(rawUrl: String): String {
         val trimmed = rawUrl.trim()
-        if (trimmed.isEmpty()) return ""
-        return if (trimmed.startsWith("http://", ignoreCase = true) ||
-            trimmed.startsWith("https://", ignoreCase = true)
-        ) {
-            trimmed
+        if (trimmed.isEmpty() || trimmed.any { it.isISOControl() || it == '\n' || it == '\r' }) {
+            return ""
+        }
+        val candidate = if (EXPLICIT_SCHEME_REGEX.containsMatchIn(trimmed)) {
+            if (trimmed.startsWith("http://", ignoreCase = true) ||
+                trimmed.startsWith("https://", ignoreCase = true)
+            ) {
+                trimmed
+            } else {
+                return ""
+            }
         } else {
             "https://$trimmed"
         }
+        val uri = runCatching { android.net.Uri.parse(candidate) }.getOrNull() ?: return ""
+        val scheme = uri.scheme?.lowercase(java.util.Locale.ROOT) ?: return ""
+        if (scheme != "http" && scheme != "https") return ""
+        if (uri.host.isNullOrBlank()) return ""
+        return candidate
     }
 
     fun suggestLabelFromUrl(rawUrl: String): String {

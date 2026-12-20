@@ -43,8 +43,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -176,10 +177,9 @@ private fun SliderPreference(
         MSDLToken.DRAG_INDICATOR_DISCRETE
     }
 
-    DisposableEffect(value) {
+    LaunchedEffect(value) {
         sliderValue = value
         thresholdReached = null
-        onDispose { }
     }
 
     val badgeScaleState = animateFloatAsState(
@@ -268,6 +268,7 @@ private fun SliderPreference(
                             },
                             interactionSource = resetInteraction,
                             modifier = Modifier
+                                .minimumInteractiveComponentSize()
                                 .size(32.dp)
                                 .expressivePressScale(
                                     interactionSource = resetInteraction,
@@ -361,9 +362,9 @@ private fun SliderPreference(
 
 fun getSteps(valueRange: ClosedFloatingPointRange<Float>, step: Float): Int {
     if (step == 0f) return 0
-    val start = valueRange.start.toBigDecimal()
-    val end = valueRange.endInclusive.toBigDecimal()
-    val decimalSteps = (end - start) / step.toBigDecimal()
+    val start = valueRange.start.toString().toBigDecimal()
+    val end = valueRange.endInclusive.toString().toBigDecimal()
+    val decimalSteps = (end - start) / step.toString().toBigDecimal()
     val steps = decimalSteps.toInt()
     require(decimalSteps.compareTo(steps.toBigDecimal()) == 0) {
         "value range must be a multiple of step"

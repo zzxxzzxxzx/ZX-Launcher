@@ -18,12 +18,23 @@ class CaffeineTileService : TileService() {
 
     private val exceptionHandler = CoroutineExceptionHandler { _, _ -> }
     private var tileScope: CoroutineScope? = null
+    @Volatile
+    private var cachedConfig: CaffeineConfig = CaffeineConfig()
 
     override fun onStartListening() {
         super.onStartListening()
         tileScope?.cancel()
-        tileScope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate + exceptionHandler)
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate + exceptionHandler)
+        tileScope = scope
         updateTileUi(CaffeineService.state.value)
+        scope.launch {
+            cachedConfig = QuickTilesDataStore.getConfig(this@CaffeineTileService)
+        }
+        scope.launch {
+            CaffeineService.state.collect { latest ->
+                updateTileUi(latest)
+            }
+        }
     }
 
     override fun onStopListening() {
@@ -40,34 +51,29 @@ class CaffeineTileService : TileService() {
 
     override fun onClick() {
         super.onClick()
-        val scope = tileScope ?: CoroutineScope(
-            SupervisorJob() + Dispatchers.Main.immediate + exceptionHandler,
-        ).also {
-            tileScope = it
-        }
-        scope.launch {
-            val config = QuickTilesDataStore.getConfig(this@CaffeineTileService)
-            val current = CaffeineService.state.value
-            val currentDuration = if (current.isActive) current.selectedDurationMinutes else null
-            val nextDuration = QuickTilesDataStore.nextDuration(
-                currentDurationMinutes = currentDuration,
-                configuredDurations = config.selectedDurationsMinutes,
-            )
+        val config = cachedConfig
+        val current = CaffeineService.state.value
+        val currentDuration = if (current.isActive) current.selectedDurationMinutes else null
+        val nextDuration = QuickTilesDataStore.nextDuration(
+            currentDurationMinutes = currentDuration,
+            configuredDurations = config.selectedDurationsMinutes,
+        )
 
-            if (nextDuration == null) {
-                CaffeineService.stop(this@CaffeineTileService)
-                updateTileUi(CaffeineState(isActive = false))
+        if (nextDuration == null) {
+            CaffeineService.stop(this)
+            updateTileUi(CaffeineState(isActive = false))
+        } else {
+            val initialRemaining = if (nextDuration == QuickTilesDataStore.DURATION_INFINITE) {
+                0L
             } else {
-                val initialRemaining = if (nextDuration == QuickTilesDataStore.DURATION_INFINITE) {
-                    0L
-                } else {
-                    nextDuration * 60L
-                }
-                CaffeineService.start(
-                    context = this@CaffeineTileService,
-                    durationMinutes = nextDuration,
-                    autoOffOnScreenOff = config.autoOffOnScreenOff,
-                )
+                nextDuration * 60L
+            }
+            val started = CaffeineService.start(
+                context = this,
+                durationMinutes = nextDuration,
+                autoOffOnScreenOff = config.autoOffOnScreenOff,
+            )
+            if (started) {
                 updateTileUi(
                     CaffeineState(
                         isActive = true,
@@ -75,6 +81,8 @@ class CaffeineTileService : TileService() {
                         remainingSeconds = initialRemaining,
                     ),
                 )
+            } else {
+                updateTileUi(CaffeineState(isActive = false))
             }
         }
     }

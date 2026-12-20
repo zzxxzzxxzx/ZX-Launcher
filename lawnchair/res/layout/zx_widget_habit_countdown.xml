@@ -98,8 +98,8 @@
 
             <TextView
                 android:id="@+id/zx_habit_check_btn"
-                android:layout_width="40dp"
-                android:layout_height="40dp"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
                 android:background="@drawable/zx_widget_chip_ripple"
                 android:contentDescription="@string/zx_widget_habit_checkin_a11y"
                 android:gravity="center"

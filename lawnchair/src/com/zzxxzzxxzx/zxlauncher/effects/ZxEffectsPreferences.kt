@@ -134,6 +134,7 @@ fun ZxEffectsPreferences(
                 checked = edgeGlow.enabled,
                 onCheckedChange = { enabled ->
                     ZxEffectsStorage.updateEdgeGlow(context) { it.copy(enabled = enabled) }
+                    ZXNotificationService.syncServiceNeed(context)
                 },
             )
 

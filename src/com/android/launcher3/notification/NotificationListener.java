@@ -71,7 +71,14 @@ public class NotificationListener extends NotificationListenerService {
     private static NotificationListener sNotificationListenerInstance = null;
     private static final ArraySet<NotificationsChangedListener> sNotificationsChangedListeners =
             new ArraySet<>();
-    private static boolean sIsConnected;
+    private static volatile boolean sIsConnected;
+
+    public static void requestNotificationsRefresh() {
+        NotificationListener instance = getInstanceIfConnected();
+        if (instance != null) {
+            instance.onNotificationFullRefresh();
+        }
+    }
 
     private final Handler mWorkerHandler;
     private final Handler mUiHandler;
@@ -252,7 +259,9 @@ public class NotificationListener extends NotificationListenerService {
 
     private void onNotificationFullRefresh() {
         mWorkerHandler.obtainMessage(MSG_NOTIFICATION_FULL_REFRESH).sendToTarget();
-        mNotificationManager.onNotificationFullRefresh();
+        if (mNotificationManager != null) {
+            mNotificationManager.onNotificationFullRefresh();
+        }
     }
 
     @Override
@@ -273,7 +282,13 @@ public class NotificationListener extends NotificationListenerService {
     public void onNotificationPosted(final StatusBarNotification sbn) {
         if (sbn != null) {
             mWorkerHandler.obtainMessage(MSG_NOTIFICATION_POSTED, sbn).sendToTarget();
-            mNotificationManager.onNotificationPosted(sbn);
+            if (mNotificationManager != null) {
+                if (AppLockManager.shouldHideNotifications(this, sbn.getPackageName())) {
+                    mNotificationManager.onNotificationRemoved(sbn);
+                } else {
+                    mNotificationManager.onNotificationPosted(sbn);
+                }
+            }
         }
     }
 
@@ -281,7 +296,9 @@ public class NotificationListener extends NotificationListenerService {
     public void onNotificationRemoved(final StatusBarNotification sbn) {
         if (sbn != null) {
             mWorkerHandler.obtainMessage(MSG_NOTIFICATION_REMOVED, sbn).sendToTarget();
-            mNotificationManager.onNotificationRemoved(sbn);
+            if (mNotificationManager != null) {
+                mNotificationManager.onNotificationRemoved(sbn);
+            }
         }
     }
 
@@ -334,19 +351,30 @@ public class NotificationListener extends NotificationListenerService {
             return false;
         }
         Notification notification = sbn.getNotification();
+        if (notification == null) {
+            return false;
+        }
         updateGroupKeyIfNecessary(sbn);
 
-        getCurrentRanking().getRanking(sbn.getKey(), mTempRanking);
+        RankingMap rankingMap = getCurrentRanking();
+        if (rankingMap == null || !rankingMap.getRanking(sbn.getKey(), mTempRanking)) {
+            return false;
+        }
         if (!mTempRanking.canShowBadge()) {
             return false;
         }
-        if (mTempRanking.getChannel().getId().equals(NotificationChannel.DEFAULT_CHANNEL_ID)) {
+        NotificationChannel channel = mTempRanking.getChannel();
+        if (channel != null
+                && NotificationChannel.DEFAULT_CHANNEL_ID.equals(channel.getId())) {
             // Special filtering for the default, legacy "Miscellaneous" channel.
             if ((notification.flags & Notification.FLAG_ONGOING_EVENT) != 0) {
                 return false;
             }
         }
 
+        if (notification.extras == null) {
+            return false;
+        }
         CharSequence title = notification.extras.getCharSequence(Notification.EXTRA_TITLE);
         CharSequence text = notification.extras.getCharSequence(Notification.EXTRA_TEXT);
         boolean missingTitleAndText = TextUtils.isEmpty(title) && TextUtils.isEmpty(text);

@@ -175,19 +175,9 @@ class LawnchairLauncher : QuickstepLauncher() {
     private val customTabPackageMonitor by unsafeLazy { CustomTabPackageMonitor(this) }
     private var backgroundBlurDepthController: BackgroundBlurDepthController? = null
 
-    override fun setupViews() {
-        val customDepthController = BackgroundBlurDepthController(this)
-        backgroundBlurDepthController = customDepthController
-        super.setupViews()
-        // Replace QuickstepLauncher's private mDepthController so lifecycle callbacks target a single controller.
-        runCatching {
-            val field = QuickstepLauncher::class.java.getDeclaredField("mDepthController")
-            field.isAccessible = true
-            val superController = field.get(this) as? DepthController
-            if (superController != null && superController !== customDepthController) {
-                superController.dispose()
-                field.set(this, customDepthController)
-            }
+    override fun createDepthController(): DepthController {
+        return BackgroundBlurDepthController(this).also {
+            backgroundBlurDepthController = it
         }
     }
 
@@ -310,6 +300,8 @@ class LawnchairLauncher : QuickstepLauncher() {
         SmartBatterySaverManager.isSavingActive
             .onEach {
                 backgroundBlurDepthController?.refreshForPowerState()
+                edgeGlowController.refreshForPowerState()
+                shakeActionController.refreshForPowerState()
             }
             .launchIn(scope = lifecycleScope)
 
@@ -468,7 +460,7 @@ class LawnchairLauncher : QuickstepLauncher() {
     ): OptionsPopupView<T>? where T : Context?, T : ActivityContext? {
         if (activityContext == null) return null
 
-        val isEmpty = WallpaperService.INSTANCE.get(this).getTopWallpapers().isEmpty()
+        val isEmpty = WallpaperService.INSTANCE.get(this).getTopWallpapersCached().isEmpty()
         val layout = if (isEmpty) R.layout.longpress_options_menu else R.layout.wallpaper_options_popup
 
         val popup = activityContext.layoutInflater.inflate(layout, activityContext.dragLayer, false) as OptionsPopupView<T>

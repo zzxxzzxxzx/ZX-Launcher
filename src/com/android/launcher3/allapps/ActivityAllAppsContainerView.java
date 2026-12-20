@@ -481,15 +481,20 @@ public class ActivityAllAppsContainerView<T extends Context & ActivityContext>
             return;
         }
         mSearchExitInProgress = !goingToSearch;
-        mFastScroller.setVisibility((goingToSearch || !showFastScroller) ? INVISIBLE : VISIBLE);
+        if (mFastScroller != null) {
+            mFastScroller.setVisibility((goingToSearch || !showFastScroller) ? INVISIBLE : VISIBLE);
+            mFastScroller.setEnabled(!goingToSearch && showFastScroller);
+        }
         if (goingToSearch) {
             // Fade out the button to pause work apps.
             mWorkManager.onActivePageChanged(SEARCH);
         } else if (mAllAppsTransitionController != null) {
             // If exiting search, revert predictive back scale on all apps
             mAllAppsTransitionController.animateAllAppsToNoScale();
-            mFastScroller.setVisibility(showFastScroller ? VISIBLE : INVISIBLE);
-            mFastScroller.setEnabled(showFastScroller);
+            if (mFastScroller != null) {
+                mFastScroller.setVisibility(showFastScroller ? VISIBLE : INVISIBLE);
+                mFastScroller.setEnabled(showFastScroller);
+            }
         }
         mSearchTransitionController.animateToState(goingToSearch, durationMs,
                 /* onEndRunnable = */ () -> {

@@ -11,6 +11,7 @@ import android.graphics.RectF
 import android.graphics.Typeface
 import android.net.Uri
 import android.util.Base64
+import android.util.LruCache
 import androidx.annotation.Keep
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AccountBalance
@@ -23,11 +24,15 @@ import androidx.compose.material.icons.rounded.Newspaper
 import androidx.compose.material.icons.rounded.PlayCircle
 import androidx.compose.material.icons.rounded.ShoppingBag
 import androidx.compose.material.icons.rounded.Work
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.core.graphics.drawable.IconCompat
 import java.io.ByteArrayOutputStream
 import java.net.HttpURLConnection
+import java.net.InetAddress
 import java.net.URL
+import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -38,6 +43,12 @@ object WebAppIconHelper {
     private const val FAVICON_CACHE_MAX_PX = 128
     private const val CONNECT_TIMEOUT_MS = 4000
     private const val READ_TIMEOUT_MS = 4000
+    private const val MAX_FAVICON_BYTES = 512 * 1024
+    private const val MAX_REDIRECTS = 3
+
+    private val faviconBitmapCache = object : LruCache<String, Bitmap>(32) {}
+    private val faviconImageBitmapCache = object : LruCache<String, ImageBitmap>(32) {}
+    private val REDIRECT_CODES = setOf(301, 302, 303, 307, 308)
 
     /**
      * System-harmonized accent swatches (0L means dynamic Material You primary color).
@@ -75,7 +86,8 @@ object WebAppIconHelper {
         val normalized = WebAppRepository.normalizeUrl(rawUrl)
         val uri = runCatching { Uri.parse(normalized) }.getOrNull() ?: return@withContext null
         val host = uri.host?.takeIf { it.isNotBlank() } ?: return@withContext null
-        val scheme = uri.scheme?.takeIf { it == "http" || it == "https" } ?: "https"
+        val scheme = uri.scheme?.lowercase(Locale.ROOT)?.takeIf { it == "http" || it == "https" } ?: "https"
+        if (isDisallowedHost(host)) return@withContext null
 
         val candidates = listOf(
             "$scheme://$host/apple-touch-icon.png",
@@ -97,17 +109,64 @@ object WebAppIconHelper {
         null
     }
 
+    private fun isDisallowedHost(host: String): Boolean {
+        val lower = host.lowercase(Locale.ROOT)
+        if (lower == "localhost" || lower.endsWith(".local") || lower.endsWith(".internal")) return true
+        val addresses = runCatching { InetAddress.getAllByName(host) }.getOrNull() ?: return true
+        return addresses.any { addr ->
+            addr.isLoopbackAddress ||
+                addr.isLinkLocalAddress ||
+                addr.isSiteLocalAddress ||
+                addr.isAnyLocalAddress ||
+                addr.isMulticastAddress
+        }
+    }
+
     private fun downloadBitmap(urlString: String): Bitmap? = runCatching {
-        val connection = (URL(urlString).openConnection() as? HttpURLConnection) ?: return null
+        var currentUrl = urlString
+        var redirects = 0
+        var connection: HttpURLConnection? = null
         try {
-            connection.connectTimeout = CONNECT_TIMEOUT_MS
-            connection.readTimeout = READ_TIMEOUT_MS
-            connection.instanceFollowRedirects = true
-            connection.setRequestProperty("User-Agent", "Mozilla/5.0 (Android) Mobile")
-            if (connection.responseCode !in 200..299) return null
-            connection.inputStream.use { input ->
-                val bytes = input.readBytes()
-                if (bytes.isEmpty() || bytes.size > 512 * 1024) return null
+            while (redirects <= MAX_REDIRECTS) {
+                val parsed = URL(currentUrl)
+                val scheme = parsed.protocol.lowercase(Locale.ROOT)
+                if ((scheme != "http" && scheme != "https") || parsed.host.isNullOrBlank()) return null
+                if (isDisallowedHost(parsed.host)) return null
+
+                val conn = (parsed.openConnection() as? HttpURLConnection) ?: return null
+                conn.connectTimeout = CONNECT_TIMEOUT_MS
+                conn.readTimeout = READ_TIMEOUT_MS
+                conn.instanceFollowRedirects = false
+                conn.setRequestProperty("User-Agent", "Mozilla/5.0 (Android) Mobile")
+                val code = conn.responseCode
+                if (code in REDIRECT_CODES) {
+                    val location = conn.getHeaderField("Location")
+                    conn.disconnect()
+                    if (location.isNullOrBlank()) return null
+                    currentUrl = URL(parsed, location).toString()
+                    redirects++
+                } else {
+                    connection = conn
+                    if (code !in 200..299) return null
+                    break
+                }
+            }
+            val activeConn = connection ?: return null
+            if (activeConn.contentLengthLong > MAX_FAVICON_BYTES) return null
+
+            activeConn.inputStream.use { input ->
+                val out = ByteArrayOutputStream()
+                val buf = ByteArray(8192)
+                var total = 0
+                while (true) {
+                    val read = input.read(buf)
+                    if (read == -1) break
+                    total += read
+                    if (total > MAX_FAVICON_BYTES) return null
+                    out.write(buf, 0, read)
+                }
+                val bytes = out.toByteArray()
+                if (bytes.isEmpty()) return null
                 val decoded = BitmapFactory.decodeByteArray(bytes, 0, bytes.size) ?: return null
                 if (decoded.width < 16 || decoded.height < 16) {
                     decoded.recycle()
@@ -116,7 +175,7 @@ object WebAppIconHelper {
                 decoded
             }
         } finally {
-            connection.disconnect()
+            connection?.disconnect()
         }
     }.getOrNull()
 
@@ -137,10 +196,23 @@ object WebAppIconHelper {
 
     fun decodeFaviconBitmap(base64: String?): Bitmap? {
         if (base64.isNullOrBlank()) return null
-        return runCatching {
+        faviconBitmapCache.get(base64)?.takeIf { !it.isRecycled }?.let { return it }
+        val decoded = runCatching {
             val bytes = Base64.decode(base64, Base64.DEFAULT)
             BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
-        }.getOrNull()
+        }.getOrNull() ?: return null
+        faviconBitmapCache.put(base64, decoded)
+        return decoded
+    }
+
+    suspend fun decodeFaviconImageBitmap(base64: String?): ImageBitmap? {
+        if (base64.isNullOrBlank()) return null
+        faviconImageBitmapCache.get(base64)?.let { return it }
+        return withContext(Dispatchers.IO) {
+            faviconImageBitmapCache.get(base64)?.let { return@withContext it }
+            val bmp = decodeFaviconBitmap(base64) ?: return@withContext null
+            bmp.asImageBitmap().also { faviconImageBitmapCache.put(base64, it) }
+        }
     }
 
     /**
@@ -181,7 +253,6 @@ object WebAppIconHelper {
             val iconPad = ICON_SIZE_PX * 0.30f
             val dst = RectF(iconPad, iconPad, ICON_SIZE_PX - iconPad, ICON_SIZE_PX - iconPad)
             canvas.drawBitmap(favicon, null, dst, Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG))
-            favicon.recycle()
             return bitmap
         }
 

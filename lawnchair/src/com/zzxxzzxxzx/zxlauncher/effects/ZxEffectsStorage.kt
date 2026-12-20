@@ -2,11 +2,13 @@ package com.zzxxzzxxzx.zxlauncher.effects
 
 import android.content.Context
 import android.content.SharedPreferences
+import androidx.annotation.Keep
 import app.lawnchair.util.kotlinxJson
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
+@Keep
 object ZxEffectsStorage {
 
     private const val PREFS_NAME = "zx_effects_prefs"

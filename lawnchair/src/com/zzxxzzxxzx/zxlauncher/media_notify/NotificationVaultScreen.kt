@@ -50,6 +50,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -69,6 +70,7 @@ import app.lawnchair.applock.AppLockAuthActivity
 import app.lawnchair.ui.preferences.LocalIsExpandedScreen
 import com.android.launcher3.R
 import com.zzxxzzxxzx.zxlauncher.ui.m3.M3BadgePill
+import com.zzxxzzxxzx.zxlauncher.privacy.ObserveSecurityLifecycle
 import com.zzxxzzxxzx.zxlauncher.ui.m3.M3ExpressiveCard
 import com.zzxxzzxxzx.zxlauncher.ui.m3.M3SettingsColumnScreen
 import com.zzxxzzxxzx.zxlauncher.ui.m3.M3TonalIconContainer
@@ -110,10 +112,19 @@ fun NotificationVaultContent(
     val durationScale = rememberAnimatorDurationScale()
     val persisted by MediaNotifyStorage.state.collectAsState()
     val entries = persisted.entries
-    val requiresBiometric = remember { MediaNotifyStorage.requiresBiometricForVault(context) }
+    val requiresBiometric = remember(persisted, context) {
+        MediaNotifyStorage.requiresBiometricForVault(context)
+    }
 
     var isUnlocked by remember(requiresBiometric) { mutableStateOf(!requiresBiometric) }
     var promptLaunched by remember { mutableStateOf(false) }
+
+    ObserveSecurityLifecycle(enableFlagSecure = true) {
+        if (requiresBiometric) {
+            isUnlocked = false
+            promptLaunched = false
+        }
+    }
     var showClearAllDialog by remember { mutableStateOf(false) }
     val expandedGroups = remember { mutableStateMapOf<String, Boolean>() }
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -269,106 +280,108 @@ fun NotificationVaultContent(
             }
 
             grouped.forEach { (packageName, appEntries) ->
-                val appLabel = appEntries.firstOrNull()?.appLabel ?: packageName
-                val isExpanded = expandedGroups[packageName] ?: true
+                key(packageName) {
+                    val appLabel = appEntries.firstOrNull()?.appLabel ?: packageName
+                    val isExpanded = expandedGroups[packageName] ?: true
 
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(24.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainerLow,
-                ) {
-                    Column(modifier = Modifier.fillMaxWidth()) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable {
-                                    ZXHaptics.clockTick(view)
-                                    expandedGroups[packageName] = !isExpanded
-                                }
-                                .padding(horizontal = 14.dp, vertical = 12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
-                        ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = appLabel,
-                                    style = MaterialTheme.typography.titleSmall,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                                Text(
-                                    text = stringResource(
-                                        R.string.zx_notif_vault_group_count,
-                                        appEntries.size,
-                                    ),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-
-                            IconButton(
-                                onClick = {
-                                    ZXHaptics.contextClick(view)
-                                    MediaNotifyStorage.deleteAppEntries(context, packageName)
-                                },
-                                modifier = Modifier.size(32.dp),
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Delete,
-                                    contentDescription = stringResource(R.string.zx_notif_vault_clear_app),
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.size(18.dp),
-                                )
-                            }
-
-                            val chevronRotation by animateFloatAsState(
-                                targetValue = if (isExpanded) 180f else 0f,
-                                animationSpec = ZXMotionSpecs.expressivePopSpec(expressiveEnabled, durationScale),
-                                label = "notif_group_chevron_$packageName",
-                            )
-                            Icon(
-                                imageVector = Icons.Rounded.ExpandMore,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.graphicsLayer { rotationZ = chevronRotation },
-                            )
-                        }
-
-                        AnimatedVisibility(
-                            visible = isExpanded,
-                            enter = expandVertically(
-                                animationSpec = ZXMotionSpecs.spatialSpec(expressiveEnabled),
-                            ) + fadeIn(
-                                animationSpec = ZXMotionSpecs.effectsSpec(expressiveEnabled),
-                            ),
-                            exit = shrinkVertically(
-                                animationSpec = ZXMotionSpecs.spatialSpec(expressiveEnabled),
-                            ) + fadeOut(
-                                animationSpec = ZXMotionSpecs.effectsSpec(expressiveEnabled),
-                            ),
-                        ) {
-                            Column(modifier = Modifier.fillMaxWidth()) {
-                                appEntries.forEachIndexed { index, item ->
-                                    if (index > 0) {
-                                        HorizontalDivider(
-                                            modifier = Modifier.padding(horizontal = 14.dp),
-                                            color = MaterialTheme.colorScheme.outlineVariant,
-                                        )
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(24.dp),
+                        color = MaterialTheme.colorScheme.surfaceContainerLow,
+                    ) {
+                        Column(modifier = Modifier.fillMaxWidth()) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable {
+                                        ZXHaptics.clockTick(view)
+                                        expandedGroups[packageName] = !isExpanded
                                     }
-                                    val dismissState = rememberSwipeToDismissBoxState(
-                                        confirmValueChange = { value ->
-                                            if (value == SwipeToDismissBoxValue.EndToStart) {
-                                                ZXHaptics.contextClick(view)
-                                                MediaNotifyStorage.deleteEntry(context, item.id)
-                                                true
-                                            } else {
-                                                false
-                                            }
-                                        },
+                                    .padding(horizontal = 14.dp, vertical = 12.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            ) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = appLabel,
+                                        style = MaterialTheme.typography.titleSmall,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
                                     )
-                                    SwipeToDismissBox(
+                                    Text(
+                                        text = stringResource(
+                                            R.string.zx_notif_vault_group_count,
+                                            appEntries.size,
+                                        ),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+
+                                IconButton(
+                                    onClick = {
+                                        ZXHaptics.contextClick(view)
+                                        MediaNotifyStorage.deleteAppEntries(context, packageName)
+                                    },
+                                    modifier = Modifier.size(48.dp),
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Delete,
+                                        contentDescription = stringResource(R.string.zx_notif_vault_clear_app),
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.size(18.dp),
+                                    )
+                                }
+
+                                val chevronRotation by animateFloatAsState(
+                                    targetValue = if (isExpanded) 180f else 0f,
+                                    animationSpec = ZXMotionSpecs.expressivePopSpec(expressiveEnabled, durationScale),
+                                    label = "notif_group_chevron_$packageName",
+                                )
+                                Icon(
+                                    imageVector = Icons.Rounded.ExpandMore,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.graphicsLayer { rotationZ = chevronRotation },
+                                )
+                            }
+
+                            AnimatedVisibility(
+                                visible = isExpanded,
+                                enter = expandVertically(
+                                    animationSpec = ZXMotionSpecs.spatialSpec(expressiveEnabled),
+                                ) + fadeIn(
+                                    animationSpec = ZXMotionSpecs.effectsSpec(expressiveEnabled),
+                                ),
+                                exit = shrinkVertically(
+                                    animationSpec = ZXMotionSpecs.spatialSpec(expressiveEnabled),
+                                ) + fadeOut(
+                                    animationSpec = ZXMotionSpecs.effectsSpec(expressiveEnabled),
+                                ),
+                            ) {
+                                Column(modifier = Modifier.fillMaxWidth()) {
+                                    appEntries.forEachIndexed { index, item ->
+                                        key(item.id) {
+                                            if (index > 0) {
+                                                HorizontalDivider(
+                                                    modifier = Modifier.padding(horizontal = 14.dp),
+                                                    color = MaterialTheme.colorScheme.outlineVariant,
+                                                )
+                                            }
+                                            val dismissState = rememberSwipeToDismissBoxState(
+                                                confirmValueChange = { value ->
+                                                    if (value == SwipeToDismissBoxValue.EndToStart) {
+                                                        ZXHaptics.contextClick(view)
+                                                        MediaNotifyStorage.deleteEntry(context, item.id)
+                                                        true
+                                                    } else {
+                                                        false
+                                                    }
+                                                },
+                                            )
+                                            SwipeToDismissBox(
                                         state = dismissState,
                                         enableDismissFromStartToEnd = false,
                                         backgroundContent = {
@@ -396,10 +409,12 @@ fun NotificationVaultContent(
                                             },
                                         )
                                     }
+                                    }
                                 }
                             }
                         }
                     }
+                }
                 }
             }
         }
@@ -496,7 +511,7 @@ private fun NotificationVaultItemRow(
         }
         IconButton(
             onClick = onDelete,
-            modifier = Modifier.size(28.dp),
+            modifier = Modifier.size(48.dp),
         ) {
             Icon(
                 imageVector = Icons.Rounded.Delete,

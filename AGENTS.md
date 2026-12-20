@@ -1,14 +1,14 @@
 # ZX Launcher Project Rules
 
-## 1. Architecture & Critical Boundaries (Do Not Touch)
-- **Package Isolation:** Implement all ZX Launcher custom features inside isolated sub-packages under `com.zzxxzzxxzx.zxlauncher.*` (e.g., `.widgets`, `.updater`, `.effects`, `.backup`, `.tools`) within `lawnchair/` and `compose/`.
-- **Do Not Modify AOSP Base Code:** Never alter core AOSP Launcher3 files in `src/`, `quickstep/`, `src_no_quickstep/`, `Android.bp`, or the `com.android.launcher3.*` packages.
-- **Do Not Modify Database Schemas:** Never alter Room `AppDatabase` schemas (`schemas/app.lawnchair.data.AppDatabase`) or perform destructive migrations. Use Jetpack `DataStore` or `SharedPreferences` for storing custom feature configurations.
-- **Keep Upstream Credits Intact:** Never delete `LICENSE.txt` or open-source attributions for Lawnchair and AOSP.
+## 1. Architecture & Modification Scope
+- **Full Codebase Access:** All parts of the application may be modified as needed to implement features, customizations, or fixes — including original/upstream AOSP Launcher3 and Lawnchair base code (`src/`, `quickstep/`, `src_no_quickstep/`, `lawnchair/`, `compose/`, `res/`, `Android.bp`, `com.android.launcher3.*`, and `app.lawnchair.*`).
+- **Package Organization:** Prefer placing standalone new ZX Launcher modules under `com.zzxxzzxxzx.zxlauncher.*` (e.g., `.widgets`, `.updater`, `.effects`, `.backup`, `.tools`) for maintainability, while modifying existing and original base classes directly whenever needed.
+- **Database & Storage:** Room `AppDatabase` schemas (`schemas/app.lawnchair.data.AppDatabase`) and migrations may be modified when required; ensure proper non-destructive migrations and updated schema files where applicable. Use Jetpack `DataStore` or `SharedPreferences` for lightweight settings when a schema change is unnecessary.
+- **Keep Upstream Credits Intact:** Keep `LICENSE.txt` and open-source attributions for Lawnchair and AOSP intact.
 
 ## 2. Build System & Dependencies (`build.gradle`)
-- **Strict Freeze on Build Configurations:** **NEVER** modify `build.gradle`, `gradle/libs.versions.toml`, or plugin versions (especially KSP, Kotlin, and AGP).
-- **Zero New External Dependencies:** Use only existing project libraries (`Jetpack Compose`, `WorkManager`, `DataStore`) and standard Android SDK APIs (`RemoteViews`, `HttpURLConnection`, `DownloadManager`, `FileProvider`, `SensorManager`, `UsageStatsManager`).
+- **Build Configurations Allowed:** `build.gradle`, `gradle/libs.versions.toml`, `AndroidManifest.xml`, and related build/plugin configurations may be modified whenever needed (ensure compatibility across KSP, Kotlin, AGP, and CI workflows).
+- **Dependencies:** Prefer existing project libraries (`Jetpack Compose`, `WorkManager`, `DataStore`) and standard Android SDK APIs where sufficient, and add or update dependencies when needed for the task.
 
 ## 3. R8 / ProGuard Release Safety
 - **Mandatory `@Keep` & ProGuard Rules:** All release builds run with R8/ProGuard enabled. Whenever creating or modifying:
@@ -33,7 +33,7 @@
 - **Always Execute Immediately (Zero Unnecessary Stops):** On every request, inspect relevant files and implement/modify code right away in a single pass. **Do NOT** stop to present a plan for approval, **do NOT** ask "should I proceed?", and **do NOT** pause between steps unless strictly blocked.
 - **Ask Only When Strictly Necessary:** Make reasonable, idiomatic technical decisions on your own instead of asking minor preference questions. Only stop to ask the user when:
   - A requirement is genuinely ambiguous with multiple conflicting interpretations that cannot be safely inferred.
-  - A critical or high-risk boundary must be crossed (e.g., touching AOSP base code in `src/`/`quickstep/`, modifying `build.gradle`, altering `AppDatabase` schemas, destructive git/file operations, or risking breaking existing features).
+  - A destructive or irreversible operation is involved (e.g., destructive git/file operations, force-pushing, or dropping user data without a safe migration).
   - External input/credentials are missing, or choosing Release vs. Pre-release during a release (see Section 7).
 - **Concise Completion Summary:** When finished, provide a short summary listing created/modified files and key points to test.
 - **Skip Heavy Local Release Builds:** Do not run full release APK builds locally. Verify Kotlin/XML syntax and ProGuard rules cleanly so the user can push changes to trigger GitHub Actions CI/CD builds.

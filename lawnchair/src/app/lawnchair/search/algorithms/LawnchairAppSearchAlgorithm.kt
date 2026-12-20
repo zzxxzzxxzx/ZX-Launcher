@@ -16,7 +16,10 @@ import com.patrykmichalik.opto.core.onEach
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class LawnchairAppSearchAlgorithm(context: Context) : LawnchairSearchAlgorithm(context) {
 
@@ -26,15 +29,21 @@ class LawnchairAppSearchAlgorithm(context: Context) : LawnchairSearchAlgorithm(c
     // todo maybe use D.I.?
     private val searchTargetFactory = SearchTargetFactory(context)
 
+    @Volatile
     private var hiddenApps: Set<String> = setOf()
 
+    @Volatile
     private var hiddenAppsInSearch = ""
+
+    @Volatile
     private var enableFuzzySearch = false
+
+    @Volatile
     private var maxResultsCount = 5
 
     private val prefs2 = PreferenceManager2.getInstance(context)
 
-    val coroutineScope = CoroutineScope(context = Dispatchers.IO)
+    val coroutineScope = CoroutineScope(context = SupervisorJob() + Dispatchers.IO)
 
     private var modelRetryJob: Job? = null
     private var currentJob: Job? = null
@@ -60,9 +69,11 @@ class LawnchairAppSearchAlgorithm(context: Context) : LawnchairSearchAlgorithm(c
             // Track the delivery job so cancel(true) (e.g. from a drawer close) can stop a
             // late-arriving result from being delivered after reset. See issue #7325.
             currentJob?.cancel()
-            currentJob = coroutineScope.launch(Dispatchers.Main) {
+            currentJob = coroutineScope.launch(Dispatchers.Default) {
                 val results = getResult(apps.data, query)
-                callback.onSearchResult(query, results)
+                withContext(Dispatchers.Main) {
+                    callback.onSearchResult(query, results)
+                }
             }
         }
     }
@@ -73,6 +84,12 @@ class LawnchairAppSearchAlgorithm(context: Context) : LawnchairSearchAlgorithm(c
             currentJob?.cancel()
             resultHandler.removeCallbacksAndMessages(null)
         }
+    }
+
+    override fun destroy() {
+        cancel(true)
+        coroutineScope.cancel()
+        super.destroy()
     }
 
     private fun getResult(

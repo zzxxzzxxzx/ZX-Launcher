@@ -82,14 +82,14 @@ object SystemHealthMonitor {
     }
 
     fun boostRam(context: Context): RamBoostResult {
-        val am = context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
-        val before = captureSnapshot(context)
+        val appContext = context.applicationContext
+        val am = appContext.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
+        val before = captureSnapshot(appContext)
         var clearedCount = 0
 
         if (am != null) {
-            val myPackage = context.packageName
-            val pm = context.packageManager
-            val runningPackages = LinkedHashSet<String>()
+            val myPackage = appContext.packageName
+            val pm = appContext.packageManager
             val packagesToKill = LinkedHashSet<String>()
 
             // Include currently running app processes visible to the launcher
@@ -97,7 +97,6 @@ object SystemHealthMonitor {
                 am.runningAppProcesses.orEmpty().forEach { proc ->
                     proc.pkgList.orEmpty().forEach { pkg ->
                         if (pkg != myPackage) {
-                            runningPackages.add(pkg)
                             packagesToKill.add(pkg)
                         }
                     }
@@ -118,9 +117,7 @@ object SystemHealthMonitor {
             for (pkg in packagesToKill) {
                 runCatching {
                     am.killBackgroundProcesses(pkg)
-                    if (pkg in runningPackages) {
-                        clearedCount++
-                    }
+                    clearedCount++
                 }
             }
         }
@@ -128,7 +125,7 @@ object SystemHealthMonitor {
         // Request GC in our own process as well to release unused bitmaps/caches
         runCatching { System.gc() }
 
-        val after = captureSnapshot(context)
+        val after = captureSnapshot(appContext)
         val freed = max(0L, after.availRamBytes - before.availRamBytes)
         return RamBoostResult(
             freedBytes = freed,
@@ -139,11 +136,11 @@ object SystemHealthMonitor {
 
     fun formatBytesGb(bytes: Long): String {
         val gb = bytes / (1024.0 * 1024.0 * 1024.0)
-        return String.format(Locale.US, "%.2f GB", gb)
+        return String.format(Locale.getDefault(), "%.2f GB", gb)
     }
 
     fun formatBytesMb(bytes: Long): String {
         val mb = bytes / (1024.0 * 1024.0)
-        return String.format(Locale.US, "%.1f MB", mb)
+        return String.format(Locale.getDefault(), "%.1f MB", mb)
     }
 }

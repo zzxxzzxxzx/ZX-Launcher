@@ -16,6 +16,7 @@ import com.zzxxzzxxzx.zxlauncher.effects.EdgeGlowController
 import com.zzxxzzxxzx.zxlauncher.effects.ZxEffectsStorage
 import com.zzxxzzxxzx.zxlauncher.tools.wellbeing.AppWellbeingStorage
 import com.zzxxzzxxzx.zxlauncher.widgets.core.WidgetUpdateScheduler
+import java.lang.ref.WeakReference
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -37,10 +38,12 @@ class ZXNotificationService : NotificationListenerService() {
         super.onListenerConnected()
         if (!isAnyFeatureNeedingListener(applicationContext)) {
             _isServiceConnected.value = false
+            if (activeInstance?.get() === this) activeInstance = null
             // Unbind cleanly without disabling the component mid-grant while user is in Settings.
             runCatching { requestUnbind() }
             return
         }
+        activeInstance = WeakReference(this)
         _isServiceConnected.value = true
         registerMediaSessionListenerIfNeeded()
     }
@@ -48,16 +51,18 @@ class ZXNotificationService : NotificationListenerService() {
     override fun onListenerDisconnected() {
         super.onListenerDisconnected()
         unregisterMediaSessionListener()
+        if (activeInstance?.get() === this) activeInstance = null
         _isServiceConnected.value = false
     }
 
     override fun onDestroy() {
         unregisterMediaSessionListener()
+        if (activeInstance?.get() === this) activeInstance = null
         _isServiceConnected.value = false
         super.onDestroy()
     }
 
-    private fun registerMediaSessionListenerIfNeeded() {
+    internal fun registerMediaSessionListenerIfNeeded() {
         if (mediaSessionListener != null) return
         if (WidgetUpdateScheduler.getActiveNowPlayingWidgetIds(applicationContext).isEmpty()) return
         runCatching {
@@ -163,6 +168,9 @@ class ZXNotificationService : NotificationListenerService() {
     }
 
     companion object {
+        @Volatile
+        private var activeInstance: WeakReference<ZXNotificationService>? = null
+
         private val _isServiceConnected = MutableStateFlow(false)
         val isServiceConnected: StateFlow<Boolean> = _isServiceConnected.asStateFlow()
 
@@ -181,7 +189,11 @@ class ZXNotificationService : NotificationListenerService() {
 
         @JvmStatic
         fun syncServiceNeed(context: Context) {
-            syncComponentState(context, isAnyFeatureNeedingListener(context))
+            val needed = isAnyFeatureNeedingListener(context)
+            syncComponentState(context, needed)
+            if (needed) {
+                activeInstance?.get()?.registerMediaSessionListenerIfNeeded()
+            }
         }
 
         /**

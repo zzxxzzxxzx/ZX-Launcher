@@ -62,8 +62,10 @@ public class DefaultSearchAdapterProvider extends SearchAdapterProvider<Activity
     @Override
     public boolean launchHighlightedItem() {
         if (mHighlightedView instanceof BubbleTextView
+                && mHighlightedView.isAttachedToWindow()
                 && mHighlightedView.getTag() instanceof ItemInfo) {
             ItemInfo itemInfo = (ItemInfo) mHighlightedView.getTag();
+            if (itemInfo.getIntent() == null) return false;
             return mLauncher.startActivitySafely(
                     mHighlightedView, itemInfo.getIntent(), itemInfo) != null;
         }

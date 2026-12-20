@@ -34,7 +34,6 @@ import app.lawnchair.ui.preferences.components.colorpreference.pickers.CustomCol
 import app.lawnchair.ui.preferences.components.colorpreference.pickers.PresetsList
 import app.lawnchair.ui.preferences.components.colorpreference.pickers.SwatchGrid
 import app.lawnchair.ui.preferences.components.layout.BottomSpacer
-import app.lawnchair.ui.preferences.components.layout.Chip
 import app.lawnchair.ui.preferences.components.layout.PreferenceLayout
 import com.android.launcher3.R
 import com.android.launcher3.util.MSDLPlayerWrapper
@@ -57,7 +56,7 @@ fun ColorSelection(
     val mMSDLPlayerWrapper = MSDLPlayerWrapper.INSTANCE.get(context)
     val navController = LocalNavController.current
     val selectedColor = remember { mutableIntStateOf(appliedColor.forCustomPicker(context)) }
-    val selectedColorApplied = remember {
+    val selectedColorApplied = remember(appliedColor) {
         derivedStateOf {
             appliedColor is ColorOption.CustomColor && appliedColor.color == selectedColor.intValue
         }

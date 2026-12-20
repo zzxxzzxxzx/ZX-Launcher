@@ -32,6 +32,7 @@ fun ClickableIcon(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     tint: Color = LocalContentColor.current,
+    contentDescription: String? = null,
 ) {
     val mMSDLPlayerWrapper = MSDLPlayerWrapper.INSTANCE.get(LocalContext.current)
     val expressiveEnabled = rememberExpressiveMotionEnabled()
@@ -63,7 +64,7 @@ fun ClickableIcon(
         )
         Icon(
             painter = painter,
-            contentDescription = null,
+            contentDescription = contentDescription,
             tint = tint.copy(alpha = alpha),
         )
     }
@@ -76,6 +77,7 @@ fun ClickableIcon(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     tint: Color = LocalContentColor.current,
+    contentDescription: String? = null,
 ) {
     ClickableIcon(
         painter = rememberVectorPainter(image = imageVector),
@@ -83,5 +85,6 @@ fun ClickableIcon(
         modifier = modifier,
         enabled = enabled,
         tint = tint,
+        contentDescription = contentDescription,
     )
 }

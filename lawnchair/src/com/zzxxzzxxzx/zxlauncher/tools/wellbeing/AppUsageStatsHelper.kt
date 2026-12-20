@@ -11,11 +11,28 @@ import android.net.Uri
 import android.os.Build
 import android.os.PowerManager
 import android.os.Process
+import android.os.SystemClock
 import android.provider.Settings
 import java.util.Calendar
 import java.util.concurrent.TimeUnit
 
 object AppUsageStatsHelper {
+
+    private const val TODAY_CACHE_TTL_MS = 20_000L
+
+    @Volatile
+    private var cachedDayStartMs: Long = 0L
+
+    @Volatile
+    private var cachedAtElapsedMs: Long = 0L
+
+    @Volatile
+    private var cachedTodayMap: Map<String, Long> = emptyMap()
+
+    fun invalidateCache() {
+        cachedAtElapsedMs = 0L
+        cachedTodayMap = emptyMap()
+    }
 
     fun hasUsageStatsPermission(context: Context): Boolean = runCatching {
         val appOps = context.getSystemService(Context.APP_OPS_SERVICE) as? AppOpsManager
@@ -52,7 +69,7 @@ object AppUsageStatsHelper {
         }
     }
 
-    fun getTodayUsageMapMs(context: Context): Map<String, Long> {
+    fun getTodayUsageMapMs(context: Context, forceRefresh: Boolean = false): Map<String, Long> {
         if (!hasUsageStatsPermission(context)) return emptyMap()
         val usageStatsManager =
             context.getSystemService(Context.USAGE_STATS_SERVICE) as? UsageStatsManager
@@ -66,18 +83,27 @@ object AppUsageStatsHelper {
             set(Calendar.MILLISECOND, 0)
         }.timeInMillis
 
+        val nowElapsed = SystemClock.elapsedRealtime()
+        if (!forceRefresh &&
+            cachedDayStartMs == startOfDay &&
+            cachedAtElapsedMs > 0L &&
+            nowElapsed - cachedAtElapsedMs < TODAY_CACHE_TTL_MS
+        ) {
+            return cachedTodayMap
+        }
+
         val result = HashMap<String, Long>()
         val maxSessionMs = 2L * 60L * 60L * 1000L
         try {
             val events = usageStatsManager.queryEvents(startOfDay, now)
             if (events != null) {
-                val activeStarts = HashMap<String, Long>()
+                val activeStarts = HashMap<Pair<String, String>, Long>()
                 val event = UsageEvents.Event()
                 fun flushAllActive(endTs: Long) {
-                    for ((activePkg, startedAt) in activeStarts) {
-                        val delta = endTs - startedAt
-                        if (delta in 1L..maxSessionMs) {
-                            result[activePkg] = (result[activePkg] ?: 0L) + delta
+                    for ((key, startedAt) in activeStarts) {
+                        if (endTs > startedAt) {
+                            val delta = (endTs - startedAt).coerceAtMost(maxSessionMs)
+                            result[key.first] = (result[key.first] ?: 0L) + delta
                         }
                     }
                     activeStarts.clear()
@@ -93,13 +119,15 @@ object AppUsageStatsHelper {
                         }
                         UsageEvents.Event.ACTIVITY_RESUMED -> {
                             val pkg = event.packageName ?: continue
-                            activeStarts.putIfAbsent(pkg, event.timeStamp)
+                            val key = pkg to (event.className ?: "")
+                            activeStarts.putIfAbsent(key, event.timeStamp)
                         }
                         UsageEvents.Event.ACTIVITY_PAUSED,
                         UsageEvents.Event.ACTIVITY_STOPPED,
                         -> {
                             val pkg = event.packageName ?: continue
-                            val startedAt = activeStarts.remove(pkg)
+                            val key = pkg to (event.className ?: "")
+                            val startedAt = activeStarts.remove(key)
                             if (startedAt != null && event.timeStamp > startedAt) {
                                 val delta = (event.timeStamp - startedAt).coerceAtMost(maxSessionMs)
                                 result[pkg] = (result[pkg] ?: 0L) + delta
@@ -134,6 +162,9 @@ object AppUsageStatsHelper {
                 }
             }
         }
+        cachedDayStartMs = startOfDay
+        cachedAtElapsedMs = nowElapsed
+        cachedTodayMap = result
         return result
     }
 

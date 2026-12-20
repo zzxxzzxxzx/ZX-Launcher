@@ -16,8 +16,8 @@ import android.provider.AlarmClock
 import android.provider.MediaStore
 import android.provider.Settings
 import android.speech.RecognizerIntent
+import android.text.format.Formatter
 import com.zzxxzzxxzx.zxlauncher.widgets.ui.ZxQuickNoteEditorActivity
-import java.util.Locale
 
 object ZxWidgetSystemInfo {
 
@@ -73,26 +73,14 @@ object ZxWidgetSystemInfo {
         val am = context.getSystemService(ActivityManager::class.java) ?: return "--"
         val info = ActivityManager.MemoryInfo()
         am.getMemoryInfo(info)
-        return formatBytesCompact(info.availMem)
+        return Formatter.formatShortFileSize(context, info.availMem)
     }
 
-    fun readAvailableStorageFormatted(): String {
+    fun readAvailableStorageFormatted(context: Context): String {
         return runCatching {
             val stat = StatFs(Environment.getDataDirectory().path)
-            formatBytesCompact(stat.availableBytes)
+            Formatter.formatShortFileSize(context, stat.availableBytes)
         }.getOrDefault("--")
-    }
-
-    private fun formatBytesCompact(bytes: Long): String {
-        val gb = bytes / (1024.0 * 1024.0 * 1024.0)
-        return when {
-            gb >= 10.0 -> String.format(Locale.getDefault(), "%.0f GB", gb)
-            gb >= 1.0 -> String.format(Locale.getDefault(), "%.1f GB", gb)
-            else -> {
-                val mb = bytes / (1024.0 * 1024.0)
-                String.format(Locale.getDefault(), "%.0f MB", mb)
-            }
-        }
     }
 
     fun clockPendingIntent(context: Context): PendingIntent {
@@ -218,9 +206,9 @@ object ZxWidgetSystemInfo {
         providerClass: Class<out BaseZxWidgetProvider>,
         appWidgetId: Int,
     ): PendingIntent {
-        val intent = Intent(context, providerClass).apply {
+        val intent = Intent(context, ZxWidgetActionReceiver::class.java).apply {
             action = BaseZxWidgetProvider.ACTION_MANUAL_REFRESH
-            data = android.net.Uri.parse("zxwidget://refresh/$appWidgetId")
+            data = Uri.parse("zxwidget://refresh/${providerClass.simpleName}/$appWidgetId")
             putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
         }
         return PendingIntent.getBroadcast(

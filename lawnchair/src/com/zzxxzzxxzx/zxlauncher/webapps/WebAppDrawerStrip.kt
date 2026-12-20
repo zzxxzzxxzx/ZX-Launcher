@@ -5,30 +5,30 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
@@ -77,15 +77,16 @@ fun WebAppDrawerStrip(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(start = 4.dp, bottom = 6.dp),
             )
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState()),
+            LazyRow(
+                modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                shortcuts.forEach { shortcut ->
-                    val bitmap = remember(shortcut.faviconBase64) {
-                        WebAppIconHelper.decodeFaviconBitmap(shortcut.faviconBase64)
+                items(shortcuts, key = { it.id }) { shortcut ->
+                    val imageBitmap by produceState<ImageBitmap?>(
+                        initialValue = null,
+                        key1 = shortcut.faviconBase64,
+                    ) {
+                        value = WebAppIconHelper.decodeFaviconImageBitmap(shortcut.faviconBase64)
                     }
                     val bgColor = if (shortcut.backgroundColorArgb != 0L) {
                         Color(shortcut.backgroundColorArgb)
@@ -138,7 +139,8 @@ fun WebAppDrawerStrip(
                                 .background(bgColor),
                             contentAlignment = Alignment.Center,
                         ) {
-                            if (bitmap != null) {
+                            val resolvedBitmap = imageBitmap
+                            if (resolvedBitmap != null) {
                                 Box(
                                     modifier = Modifier
                                         .size(28.dp)
@@ -148,7 +150,7 @@ fun WebAppDrawerStrip(
                                     contentAlignment = Alignment.Center,
                                 ) {
                                     Image(
-                                        bitmap = bitmap.asImageBitmap(),
+                                        bitmap = resolvedBitmap,
                                         contentDescription = shortcut.label,
                                         modifier = Modifier.size(22.dp),
                                     )

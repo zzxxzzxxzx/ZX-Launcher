@@ -25,11 +25,10 @@ import com.google.protobuf.Timestamp
 import com.zzxxzzxxzx.zxlauncher.backup.ZxBackupCrypto
 import com.zzxxzzxxzx.zxlauncher.backup.ZxBackupManager
 import com.zzxxzzxxzx.zxlauncher.backup.ZxBackupMetadata
-import java.io.ByteArrayInputStream
-import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
+import java.io.IOException
 import java.io.InputStream
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -51,7 +50,14 @@ class LawnchairBackup(
     var wallpaper: Bitmap? = null
     var zxMetadata: ZxBackupMetadata? = null
     @Volatile
-    private var cachedDecryptedZipBytes: ByteArray? = null
+    private var cachedDecryptedZipFile: File? = null
+
+    fun clearCache() {
+        cachedDecryptedZipFile?.let { file ->
+            runCatching { file.delete() }
+        }
+        cachedDecryptedZipFile = null
+    }
 
     suspend fun readInfoAndPreview() {
         var tmpScreenshot: Bitmap? = null
@@ -71,16 +77,32 @@ class LawnchairBackup(
         zxMetadata = tmpMetadata
     }
 
-    suspend fun restore(selectedContents: Int) {
+    suspend fun restore(selectedContents: Int, layoutProfileOnly: Boolean = false) {
         val handlers = mutableMapOf<String, suspend (InputStream) -> Unit>()
         val contents = selectedContents and info.contents
         val restoreLayoutAndSettings = contents.hasFlag(INCLUDE_LAYOUT_AND_SETTINGS)
         val restoreDrawerTabs = contents.hasFlag(INCLUDE_DRAWER_TABS)
         val restoreAppLock = contents.hasFlag(INCLUDE_APP_LOCK)
 
+        // Preserve current Drawer Tabs / App Lock if the user unchecked them while restoring layout & settings.
+        val preservedExtras = if (restoreLayoutAndSettings && (!restoreDrawerTabs || !restoreAppLock)) {
+            ZxBackupManager.captureMetadata(
+                context = context,
+                includeDrawerTabs = !restoreDrawerTabs,
+                includeAppLock = !restoreAppLock,
+            )
+        } else {
+            null
+        }
+
         if (restoreLayoutAndSettings) {
             handlers.putAll(
-                getFiles(context, forRestore = true).mapValues { entry ->
+                getFiles(
+                    context = context,
+                    forRestore = true,
+                    includeSensitiveData = !layoutProfileOnly,
+                    layoutProfileOnly = layoutProfileOnly,
+                ).mapValues { entry ->
                     {
                         val file = entry.value
                         file.parentFile?.mkdirs()
@@ -92,7 +114,7 @@ class LawnchairBackup(
         if (contents.hasFlag(INCLUDE_WALLPAPER)) {
             handlers[WALLPAPER_FILE_NAME] = {
                 val wallpaperManager = WallpaperManager.getInstance(context)
-                wallpaperManager.setBitmap(BitmapFactory.decodeStream(it))
+                BitmapFactory.decodeStream(it)?.let { bmp -> wallpaperManager.setBitmap(bmp) }
             }
         }
         if (restoreLayoutAndSettings) {
@@ -108,6 +130,15 @@ class LawnchairBackup(
 
             val dbController = ModelDbController(context)
             RestoreDbTask.performRestore(context, dbController)
+
+            preservedExtras?.let { preserved ->
+                ZxBackupManager.restoreExtrasToPreferences(
+                    context = context,
+                    metadata = preserved,
+                    restoreDrawerTabs = !restoreDrawerTabs,
+                    restoreAppLock = !restoreAppLock,
+                )
+            }
         } else if (restoreDrawerTabs || restoreAppLock) {
             zxMetadata?.let { metadata ->
                 ZxBackupManager.restoreExtrasToPreferences(
@@ -118,31 +149,43 @@ class LawnchairBackup(
                 )
             }
         }
+        clearCache()
     }
 
     private suspend fun readZip(handlers: Map<String, suspend (InputStream) -> Unit>) {
         withContext(Dispatchers.IO) {
-            val encrypted = cachedDecryptedZipBytes != null || ZxBackupCrypto.isEncryptedUri(context, uri)
+            val cached = cachedDecryptedZipFile?.takeIf { it.exists() }
+            val encrypted = cached != null || ZxBackupCrypto.isEncryptedUri(context, uri)
             if (encrypted) {
-                val decrypted = cachedDecryptedZipBytes ?: run {
+                val decryptedFile = cached ?: run {
                     val pwd = password.orEmpty()
-                    val pfd = context.contentResolver.openFileDescriptor(uri, "r")!!
+                    val tmpDir = File(context.cacheDir, "backup_tmp").apply { mkdirs() }
+                    val tmpFile = File.createTempFile("zx_restore_", ".zip", tmpDir)
+                    val pfd = context.contentResolver.openFileDescriptor(uri, "r")
+                        ?: run {
+                            runCatching { tmpFile.delete() }
+                            throw IOException("Failed to open backup file descriptor")
+                        }
                     pfd.use {
                         FileInputStream(it.fileDescriptor).buffered().use { rawIn ->
-                            ZxBackupCrypto.decrypt(rawIn, pwd)
+                            ZxBackupCrypto.decryptToFile(rawIn, tmpFile, pwd)
                         }
-                    }.also { cachedDecryptedZipBytes = it }
+                    }
+                    tmpFile.also { cachedDecryptedZipFile = it }
                 }
-                ZipInputStream(ByteArrayInputStream(decrypted)).use { zipIs ->
-                    var entry: ZipEntry?
-                    while (true) {
-                        entry = zipIs.nextEntry
-                        if (entry == null) break
-                        handlers[entry.name]?.invoke(zipIs)
+                FileInputStream(decryptedFile).buffered().use { fileIn ->
+                    ZipInputStream(fileIn).use { zipIs ->
+                        var entry: ZipEntry?
+                        while (true) {
+                            entry = zipIs.nextEntry
+                            if (entry == null) break
+                            handlers[entry.name]?.invoke(zipIs)
+                        }
                     }
                 }
             } else {
-                val pfd = context.contentResolver.openFileDescriptor(uri, "r")!!
+                val pfd = context.contentResolver.openFileDescriptor(uri, "r")
+                    ?: throw IOException("Failed to open backup file descriptor")
                 pfd.use {
                     FileInputStream(it.fileDescriptor).use { inStream ->
                         ZipInputStream(inStream).use { zipIs ->
@@ -197,7 +240,12 @@ class LawnchairBackup(
             return "ZXLauncher_Backup_$date.$FILE_EXTENSION"
         }
 
-        fun getFiles(context: Context, forRestore: Boolean): Map<String, File> {
+        fun getFiles(
+            context: Context,
+            forRestore: Boolean,
+            includeSensitiveData: Boolean = true,
+            layoutProfileOnly: Boolean = false,
+        ): Map<String, File> {
             val dataRoot = context.cacheDir.parent
             return buildMap {
                 put(LAUNCHER_DB_FILE_NAME, launcherDbFile(context, forRestore))
@@ -206,11 +254,25 @@ class LawnchairBackup(
                 put(PREFS_DATASTORE_FILE_NAME, prefsDataStoreFile(context))
                 // Include isolated ZX Launcher custom feature stores for complete .zxbackup export/restore
                 if (dataRoot != null) {
-                    ZX_SHARED_PREFS_FILES.forEach { prefFileName ->
+                    val prefFiles = buildList {
+                        addAll(ZX_LAYOUT_PREFS_FILES)
+                        if (!layoutProfileOnly) {
+                            addAll(ZX_NON_SENSITIVE_EXTRA_PREFS_FILES)
+                            if (includeSensitiveData) {
+                                addAll(ZX_SENSITIVE_PREFS_FILES)
+                            }
+                        }
+                    }
+                    prefFiles.forEach { prefFileName ->
                         put("$ZX_PREFS_ZIP_PREFIX$prefFileName", File(dataRoot, "shared_prefs/$prefFileName"))
                     }
                 }
-                ZX_DATASTORE_FILES.forEach { dataStoreFileName ->
+                val dataStoreFiles = if (layoutProfileOnly) {
+                    ZX_LAYOUT_DATASTORE_FILES
+                } else {
+                    ZX_DATASTORE_FILES
+                }
+                dataStoreFiles.forEach { dataStoreFileName ->
                     put(
                         "$ZX_DATASTORE_ZIP_PREFIX$dataStoreFileName",
                         File(context.filesDir, "datastore/$dataStoreFileName"),
@@ -221,24 +283,31 @@ class LawnchairBackup(
 
         private const val ZX_PREFS_ZIP_PREFIX = "zx_prefs/"
         private const val ZX_DATASTORE_ZIP_PREFIX = "zx_datastore/"
+        private val ZX_LAYOUT_DATASTORE_FILES = listOf(
+            "zx_widget_suite_prefs.preferences_pb",
+        )
         private val ZX_DATASTORE_FILES = listOf(
             "zx_widget_suite_prefs.preferences_pb",
             "quick_settings_tiles.preferences_pb",
         )
-        private val ZX_SHARED_PREFS_FILES = listOf(
-            "zx_hidden_space_prefs.xml",
+        private val ZX_LAYOUT_PREFS_FILES = listOf(
             "zx_effects_prefs.xml",
             "zx_edge_sidebar_prefs.xml",
-            "zx_app_wellbeing.xml",
-            "zx_smart_vault.xml",
-            "zx_media_notify_prefs.xml",
             "zx_minimal_glance_prefs.xml",
             "zx_web_apps.xml",
             "zx_motion_haptics_prefs.xml",
-            "zx_smart_battery_saver_prefs.xml",
-            "zx_auto_backup_prefs.xml",
             "zx_habit_countdown_widgets.xml",
             "zx_preset_modes.xml",
+        )
+        private val ZX_NON_SENSITIVE_EXTRA_PREFS_FILES = listOf(
+            "zx_app_wellbeing.xml",
+            "zx_smart_battery_saver_prefs.xml",
+            "zx_auto_backup_prefs.xml",
+        )
+        private val ZX_SENSITIVE_PREFS_FILES = listOf(
+            "zx_hidden_space_prefs.xml",
+            "zx_smart_vault.xml",
+            "zx_media_notify_prefs.xml",
         )
 
         fun isEncrypted(context: Context, uri: Uri): Boolean {
@@ -267,6 +336,8 @@ class LawnchairBackup(
             screenshotBitmap: Bitmap,
             fileUri: Uri,
             password: String? = null,
+            includeSensitiveData: Boolean = true,
+            layoutProfileOnly: Boolean = false,
         ) {
             val idp = LauncherAppState.getIDP(context)
             val createdAt = Timestamp.newBuilder()
@@ -293,7 +364,8 @@ class LawnchairBackup(
 
             val pfd = runCatching {
                 context.contentResolver.openFileDescriptor(fileUri, "wt")
-            }.getOrNull() ?: context.contentResolver.openFileDescriptor(fileUri, "w")!!
+            }.getOrNull() ?: context.contentResolver.openFileDescriptor(fileUri, "w")
+                ?: throw IOException("Failed to open backup destination descriptor")
             withContext(Dispatchers.IO) {
                 if (contents.hasFlag(INCLUDE_LAYOUT_AND_SETTINGS)) {
                     checkpointLauncherDatabase(launcherDbFile(context, forRestore = false))
@@ -317,7 +389,12 @@ class LawnchairBackup(
                         out.putNextEntry(ZipEntry(SCREENSHOT_FILE_NAME))
                         screenshotBitmap.compress(Bitmap.CompressFormat.PNG, 85, out)
 
-                        getFiles(context, forRestore = false).entries.forEach {
+                        getFiles(
+                            context = context,
+                            forRestore = false,
+                            includeSensitiveData = includeSensitiveData,
+                            layoutProfileOnly = layoutProfileOnly,
+                        ).entries.forEach {
                             if (!it.value.exists()) return@forEach
                             out.putNextEntry(ZipEntry(it.key))
                             it.value.inputStream().use { input -> input.copyTo(out) }
@@ -327,13 +404,18 @@ class LawnchairBackup(
 
                 pfd.use {
                     if (!password.isNullOrEmpty()) {
-                        val buffer = ByteArrayOutputStream()
-                        ZipOutputStream(buffer).use { zipOut ->
-                            writeZipEntries(zipOut)
-                        }
-                        val encrypted = ZxBackupCrypto.encrypt(buffer.toByteArray(), password)
-                        FileOutputStream(pfd.fileDescriptor).buffered().use { fileOut ->
-                            fileOut.write(encrypted)
+                        val tmpDir = File(context.cacheDir, "backup_tmp").apply { mkdirs() }
+                        val tmpZip = File.createTempFile("zx_create_", ".zip", tmpDir)
+                        try {
+                            ZipOutputStream(FileOutputStream(tmpZip).buffered()).use { zipOut ->
+                                writeZipEntries(zipOut)
+                            }
+                            FileOutputStream(pfd.fileDescriptor).buffered().use { fileOut ->
+                                ZxBackupCrypto.encryptFile(tmpZip, fileOut, password)
+                                fileOut.flush()
+                            }
+                        } finally {
+                            runCatching { tmpZip.delete() }
                         }
                     } else {
                         ZipOutputStream(FileOutputStream(pfd.fileDescriptor).buffered()).use { out ->

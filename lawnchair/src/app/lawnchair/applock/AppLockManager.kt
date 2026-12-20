@@ -22,12 +22,24 @@ object AppLockManager {
     const val TIMEOUT_5_MIN_MS = 300_000L
     const val TIMEOUT_SCREEN_OFF = -1L
 
+    private const val PENDING_LAUNCH_TTL_MS = 5 * 60_000L
+
+    internal enum class PendingLaunchType {
+        APP_LOCK,
+        WELLBEING,
+        BOTH,
+    }
+
     internal data class PendingLaunch(
         val packageName: String,
         val onUnlocked: Runnable,
+        val type: PendingLaunchType = PendingLaunchType.APP_LOCK,
+        val createdAtElapsedMs: Long = SystemClock.elapsedRealtime(),
+        val onCancelled: Runnable? = null,
     )
 
     private val unlockedTimestamps = ConcurrentHashMap<String, Long>()
+    private val wellbeingUnlockedTimestamps = ConcurrentHashMap<String, Long>()
     private val pendingLaunches = ConcurrentHashMap<Long, PendingLaunch>()
     private val nextRequestId = AtomicLong(0L)
     private val screenOffReceiverRegistered = AtomicBoolean(false)
@@ -68,7 +80,7 @@ object AppLockManager {
     fun needsAuthentication(context: Context, packageName: String?): Boolean {
         if (packageName.isNullOrEmpty()) return false
         if (needsBiometricLock(context, packageName)) return true
-        if (isTemporarilyUnlocked(context, packageName)) return false
+        if (isWellbeingTemporarilyUnlocked(context, packageName)) return false
         return AppWellbeingStorage.evaluateAppBlock(context, packageName).isBlocked
     }
 
@@ -82,10 +94,23 @@ object AppLockManager {
         return SystemClock.elapsedRealtime() - lastUnlocked < timeoutMs
     }
 
+    private fun isWellbeingTemporarilyUnlocked(context: Context, packageName: String): Boolean {
+        ensureScreenOffReceiver(context)
+        val lastUnlocked = wellbeingUnlockedTimestamps[packageName] ?: return false
+        return SystemClock.elapsedRealtime() - lastUnlocked < TIMEOUT_5_MIN_MS
+    }
+
     @JvmStatic
     fun markUnlocked(packageName: String?) {
         if (!packageName.isNullOrEmpty()) {
             unlockedTimestamps[packageName] = SystemClock.elapsedRealtime()
+        }
+    }
+
+    @JvmStatic
+    fun markWellbeingUnlocked(packageName: String?) {
+        if (!packageName.isNullOrEmpty()) {
+            wellbeingUnlockedTimestamps[packageName] = SystemClock.elapsedRealtime()
         }
     }
 
@@ -94,8 +119,25 @@ object AppLockManager {
     fun clearUnlocked(packageName: String? = null) {
         if (packageName.isNullOrEmpty()) {
             unlockedTimestamps.clear()
+            wellbeingUnlockedTimestamps.clear()
+            val cancelled = pendingLaunches.values.toList()
+            pendingLaunches.clear()
+            cancelled.forEach { runCatching { it.onCancelled?.run() } }
         } else {
             unlockedTimestamps.remove(packageName)
+            wellbeingUnlockedTimestamps.remove(packageName)
+        }
+    }
+
+    private fun pruneStalePendingLaunches() {
+        val now = SystemClock.elapsedRealtime()
+        val iterator = pendingLaunches.entries.iterator()
+        while (iterator.hasNext()) {
+            val entry = iterator.next()
+            if (now - entry.value.createdAtElapsedMs > PENDING_LAUNCH_TTL_MS) {
+                iterator.remove()
+                runCatching { entry.value.onCancelled?.run() }
+            }
         }
     }
 
@@ -121,28 +163,49 @@ object AppLockManager {
             ?: intent?.`package`?.takeIf { it.isNotEmpty() }
     }
 
+    @JvmOverloads
     @JvmStatic
-    fun launchWithAppLock(context: Context, packageName: String?, onUnlocked: Runnable) {
+    fun launchWithAppLock(
+        context: Context,
+        packageName: String?,
+        onUnlocked: Runnable,
+        onCancelled: Runnable? = null,
+    ) {
         if (packageName.isNullOrEmpty()) {
             onUnlocked.run()
             return
         }
+        pruneStalePendingLaunches()
+        val needsLock = needsBiometricLock(context, packageName)
         val wellbeingResult = AppWellbeingStorage.evaluateAppBlock(context, packageName)
-        if (wellbeingResult.isBlocked && !isTemporarilyUnlocked(context, packageName)) {
+        val needsWellbeing = wellbeingResult.isBlocked && !isWellbeingTemporarilyUnlocked(context, packageName)
+
+        if (needsWellbeing) {
             val requestId = nextRequestId.incrementAndGet()
-            pendingLaunches[requestId] = PendingLaunch(packageName, onUnlocked)
+            val type = if (needsLock) PendingLaunchType.BOTH else PendingLaunchType.WELLBEING
+            pendingLaunches[requestId] = PendingLaunch(
+                packageName = packageName,
+                onUnlocked = onUnlocked,
+                type = type,
+                onCancelled = onCancelled,
+            )
             val started = AppUsageGuardActivity.start(context, packageName, requestId, wellbeingResult)
             if (!started) {
                 cancelPendingLaunch(requestId)
             }
             return
         }
-        if (!needsBiometricLock(context, packageName)) {
+        if (!needsLock) {
             onUnlocked.run()
             return
         }
         val requestId = nextRequestId.incrementAndGet()
-        pendingLaunches[requestId] = PendingLaunch(packageName, onUnlocked)
+        pendingLaunches[requestId] = PendingLaunch(
+            packageName = packageName,
+            onUnlocked = onUnlocked,
+            type = PendingLaunchType.APP_LOCK,
+            onCancelled = onCancelled,
+        )
         val started = AppLockAuthActivity.startForAppLaunch(context, packageName, requestId)
         if (!started) {
             cancelPendingLaunch(requestId)
@@ -151,13 +214,14 @@ object AppLockManager {
 
     @JvmSynthetic
     fun launchWithAppLock(context: Context, packageName: String?, onUnlocked: () -> Unit) {
-        launchWithAppLock(context, packageName, Runnable(onUnlocked))
+        launchWithAppLock(context, packageName, Runnable(onUnlocked), null)
     }
 
     internal fun consumePendingLaunch(requestId: Long): PendingLaunch? =
         pendingLaunches.remove(requestId)
 
     internal fun cancelPendingLaunch(requestId: Long) {
-        pendingLaunches.remove(requestId)
+        val removed = pendingLaunches.remove(requestId)
+        runCatching { removed?.onCancelled?.run() }
     }
 }

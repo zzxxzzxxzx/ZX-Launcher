@@ -311,13 +311,17 @@ public class QuickstepLauncher extends Launcher implements RecentsViewContainer,
                 }
             };
 
+    protected DepthController createDepthController() {
+        return new DepthController(this);
+    }
+
     @Override
     protected void setupViews() {
         // pE-TODO(CompatTier2): Android 9/10/11 support
         if (ATLEAST_S) {
             getAppWidgetHolder().setOnViewCreationCallback(new QuickstepInteractionHandler(this));
         }
-        mDepthController = new DepthController(this);
+        mDepthController = createDepthController();
         mOverviewBlurEnabled = isOverviewBackgroundBlurEnabled();
         getTheme().applyStyle(getOverviewBlurStyleResId(), true);
         super.setupViews();
@@ -458,9 +462,10 @@ public class QuickstepLauncher extends Launcher implements RecentsViewContainer,
     // LC-Note: Lawnchair Prediction
     @Nullable
     private PredictionRowView<?> getPredictionRowView() {
-        return getAppsView() == null
-                ? null
-                : getAppsView().getFloatingHeaderView().findFixedRowByType(PredictionRowView.class);
+        if (getAppsView() == null || getAppsView().getFloatingHeaderView() == null) {
+            return null;
+        }
+        return getAppsView().getFloatingHeaderView().findFixedRowByType(PredictionRowView.class);
     }
 
     // LC-Note: Lawnchair Prediction

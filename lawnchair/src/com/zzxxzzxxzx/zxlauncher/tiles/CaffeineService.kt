@@ -90,6 +90,16 @@ class CaffeineService : Service() {
 
         val isInfinite = durationMinutes == QuickTilesDataStore.DURATION_INFINITE
         val initialRemainingSeconds = if (isInfinite) 0L else durationMinutes.coerceAtLeast(1) * 60L
+        val endWallTimeMs = if (isInfinite) 0L else System.currentTimeMillis() + initialRemainingSeconds * 1000L
+        val endElapsedMs = if (isInfinite) 0L else android.os.SystemClock.elapsedRealtime() + initialRemainingSeconds * 1000L
+
+        // Call startForeground first so Android 12+/14+ never throws ForegroundServiceDidNotStartInTimeException.
+        ensureNotificationChannel()
+        val notification = buildNotification(durationMinutes, initialRemainingSeconds, endWallTimeMs)
+        runCatching { startForegroundCompat(notification) }.onFailure {
+            stopCaffeineAndSelf()
+            return
+        }
 
         acquireScreenWakeLock(if (isInfinite) null else initialRemainingSeconds * 1000L)
         registerScreenOffReceiverIfNeeded()
@@ -99,24 +109,13 @@ class CaffeineService : Service() {
             selectedDurationMinutes = durationMinutes,
             remainingSeconds = initialRemainingSeconds,
         )
-
-        ensureNotificationChannel()
-        val notification = buildNotification(durationMinutes, initialRemainingSeconds)
-        startForegroundCompat(notification)
         requestTileRefresh(this)
 
         if (!isInfinite) {
             countdownJob = serviceScope.launch {
-                var remaining = initialRemainingSeconds
-                while (isActive && remaining > 0L) {
-                    val stepSeconds = if (remaining > 60L) {
-                        val mod = remaining % 15L
-                        if (mod == 0L) 15L else mod
-                    } else {
-                        1L
-                    }
-                    delay(stepSeconds * 1000L)
-                    remaining = (remaining - stepSeconds).coerceAtLeast(0L)
+                while (isActive) {
+                    val remaining = ((endElapsedMs - android.os.SystemClock.elapsedRealtime() + 999L) / 1000L)
+                        .coerceAtLeast(0L)
                     if (remaining <= 0L) {
                         stopCaffeineAndSelf()
                         return@launch
@@ -126,8 +125,14 @@ class CaffeineService : Service() {
                         selectedDurationMinutes = durationMinutes,
                         remainingSeconds = remaining,
                     )
-                    updateNotification(durationMinutes, remaining)
-                    requestTileRefresh(this@CaffeineService)
+                    val stepSeconds = if (remaining > 60L) {
+                        val mod = remaining % 15L
+                        if (mod == 0L) 15L else mod
+                    } else {
+                        val mod = remaining % 10L
+                        if (mod == 0L) 10L else mod
+                    }
+                    delay(minOf(stepSeconds, remaining) * 1000L)
                 }
             }
         }
@@ -217,7 +222,11 @@ class CaffeineService : Service() {
         }
     }
 
-    private fun buildNotification(durationMinutes: Int, remainingSeconds: Long): Notification {
+    private fun buildNotification(
+        durationMinutes: Int,
+        remainingSeconds: Long,
+        endWallTimeMs: Long = 0L,
+    ): Notification {
         val stopIntent = Intent(this, CaffeineService::class.java).apply {
             action = ACTION_STOP
         }
@@ -228,7 +237,8 @@ class CaffeineService : Service() {
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
         )
 
-        val contentText = if (durationMinutes == QuickTilesDataStore.DURATION_INFINITE) {
+        val isInfinite = durationMinutes == QuickTilesDataStore.DURATION_INFINITE
+        val contentText = if (isInfinite) {
             getString(R.string.qs_caffeine_notification_infinite)
         } else {
             val formatted = QuickTilesDataStore.formatRemainingSubtitle(
@@ -239,7 +249,7 @@ class CaffeineService : Service() {
             getString(R.string.qs_caffeine_notification_remaining, formatted)
         }
 
-        return NotificationCompat.Builder(this, CHANNEL_ID)
+        val builder = NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_qs_caffeine)
             .setContentTitle(getString(R.string.qs_tile_caffeine_label))
             .setContentText(contentText)
@@ -252,14 +262,14 @@ class CaffeineService : Service() {
                 getString(R.string.qs_caffeine_action_stop),
                 stopPendingIntent,
             )
-            .build()
-    }
-
-    private fun updateNotification(durationMinutes: Int, remainingSeconds: Long) {
-        val nm = getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
-        runCatching {
-            nm.notify(NOTIFICATION_ID, buildNotification(durationMinutes, remainingSeconds))
+        if (!isInfinite && endWallTimeMs > 0L) {
+            builder
+                .setWhen(endWallTimeMs)
+                .setShowWhen(true)
+                .setUsesChronometer(true)
+                .setChronometerCountDown(true)
         }
+        return builder.build()
     }
 
     private fun stopCaffeineAndSelf() {
@@ -300,16 +310,17 @@ class CaffeineService : Service() {
         private val _state = MutableStateFlow(CaffeineState())
         val state: StateFlow<CaffeineState> = _state.asStateFlow()
 
-        fun start(context: Context, durationMinutes: Int, autoOffOnScreenOff: Boolean) {
+        fun start(context: Context, durationMinutes: Int, autoOffOnScreenOff: Boolean): Boolean {
             val appContext = context.applicationContext
             val intent = Intent(appContext, CaffeineService::class.java).apply {
                 action = ACTION_START
                 putExtra(EXTRA_DURATION_MINUTES, durationMinutes)
                 putExtra(EXTRA_AUTO_OFF_SCREEN_OFF, autoOffOnScreenOff)
             }
-            runCatching {
+            return runCatching {
                 ContextCompat.startForegroundService(appContext, intent)
-            }
+                true
+            }.getOrDefault(false)
         }
 
         fun stop(context: Context) {
@@ -318,15 +329,11 @@ class CaffeineService : Service() {
                 requestTileRefresh(appContext)
                 return
             }
-            val intent = Intent(appContext, CaffeineService::class.java).apply {
-                action = ACTION_STOP
-            }
             runCatching {
-                appContext.startService(intent)
-            }.onFailure {
-                _state.value = CaffeineState(isActive = false)
-                requestTileRefresh(appContext)
+                appContext.stopService(Intent(appContext, CaffeineService::class.java))
             }
+            _state.value = CaffeineState(isActive = false)
+            requestTileRefresh(appContext)
         }
 
         fun requestTileRefresh(context: Context) {

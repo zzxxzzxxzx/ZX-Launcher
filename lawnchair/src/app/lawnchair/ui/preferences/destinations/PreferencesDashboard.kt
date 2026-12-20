@@ -326,6 +326,7 @@ fun RowScope.PreferencesOverflowMenu(
         ClickableIcon(
             imageVector = Icons.Rounded.Build,
             onClick = { onNavigate(DebugMenu) },
+            contentDescription = stringResource(id = R.string.zx_debug_menu_desc),
             modifier = Modifier.addIf(currentRoute == DebugMenu) {
                 Modifier
                     .clip(highlightShape)

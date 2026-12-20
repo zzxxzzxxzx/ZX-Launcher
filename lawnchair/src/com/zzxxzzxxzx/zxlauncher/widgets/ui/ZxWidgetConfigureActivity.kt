@@ -41,6 +41,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -89,15 +90,19 @@ class ZxWidgetConfigureActivity : ComponentActivity() {
             LawnchairTheme {
                 EdgeToEdge()
                 val scope = rememberCoroutineScope()
+                var initialized by rememberSaveable { mutableStateOf(false) }
                 var globalInterval by remember { mutableStateOf(WidgetRefreshInterval.DEFAULT) }
-                var selectedOverride by remember { mutableStateOf<WidgetRefreshInterval?>(null) }
+                var selectedOverride by rememberSaveable { mutableStateOf<WidgetRefreshInterval?>(null) }
 
                 LaunchedEffect(appWidgetId) {
                     globalInterval = ZxWidgetPreferences.getGlobalRefreshInterval(this@ZxWidgetConfigureActivity)
-                    selectedOverride = ZxWidgetPreferences.getWidgetRefreshIntervalOverride(
-                        this@ZxWidgetConfigureActivity,
-                        appWidgetId,
-                    )
+                    if (!initialized) {
+                        selectedOverride = ZxWidgetPreferences.getWidgetRefreshIntervalOverride(
+                            this@ZxWidgetConfigureActivity,
+                            appWidgetId,
+                        )
+                        initialized = true
+                    }
                 }
 
                 ZxWidgetConfigureScreen(
@@ -149,7 +154,7 @@ private fun ZxWidgetConfigureScreen(
     onCancel: () -> Unit,
     onSave: (Float, WidgetRefreshInterval?) -> Unit,
 ) {
-    var bgOpacity by remember { mutableFloatStateOf(initialOpacity) }
+    var bgOpacity by rememberSaveable { mutableFloatStateOf(initialOpacity) }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,

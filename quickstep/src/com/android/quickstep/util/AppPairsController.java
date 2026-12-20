@@ -540,29 +540,44 @@ public class AppPairsController {
             @StagePosition int side
     ) {
         LauncherApps launcherApps = context.getSystemService(LauncherApps.class);
+        if (launcherApps == null || app == null || app.getIntent() == null
+                || app.getIntent().getComponent() == null) {
+            return;
+        }
+        String pkg = app.lawnchair.applock.AppLockManager.extractPackageName(app.getIntent(), app);
+        Runnable performLaunch = () -> {
+            android.app.PendingIntent launchIntent = launcherApps.getMainActivityLaunchIntent(
+                    app.getIntent().getComponent(),
+                    null,
+                    app.user
+            );
+            if (launchIntent == null) {
+                return;
+            }
+            // Set up to log app pair launch event
+            Pair<com.android.internal.logging.InstanceId, InstanceId> instanceIds =
+                    LogUtils.getShellShareableInstanceId();
+            context.getStatsLogManager()
+                    .logger()
+                    .withItemInfo(launchingItemInfo)
+                    .withInstanceId(instanceIds.second)
+                    .log(LAUNCHER_APP_PAIR_LAUNCH);
 
-        // Set up to log app pair launch event
-        Pair<com.android.internal.logging.InstanceId, InstanceId> instanceIds =
-                LogUtils.getShellShareableInstanceId();
-        context.getStatsLogManager()
-                .logger()
-                .withItemInfo(launchingItemInfo)
-                .withInstanceId(instanceIds.second)
-                .log(LAUNCHER_APP_PAIR_LAUNCH);
-
-        SystemUiProxy.INSTANCE.get(context)
-                .startIntent(
-                        launcherApps.getMainActivityLaunchIntent(
-                                app.getIntent().getComponent(),
-                                null,
-                                app.user
-                        ),
-                        app.user.getIdentifier(),
-                        new Intent(),
-                        side,
-                        null,
-                        instanceIds.first
-                );
+            SystemUiProxy.INSTANCE.get(context)
+                    .startIntent(
+                            launchIntent,
+                            app.user.getIdentifier(),
+                            new Intent(),
+                            side,
+                            null,
+                            instanceIds.first
+                    );
+        };
+        if (app.lawnchair.applock.AppLockManager.needsAuthentication(context, pkg)) {
+            app.lawnchair.applock.AppLockManager.launchWithAppLock(context, pkg, performLaunch);
+        } else {
+            performLaunch.run();
+        }
     }
 
     /**

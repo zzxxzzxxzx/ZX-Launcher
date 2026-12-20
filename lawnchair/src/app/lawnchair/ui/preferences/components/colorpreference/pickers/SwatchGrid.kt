@@ -3,7 +3,6 @@ package app.lawnchair.ui.preferences.components.colorpreference.pickers
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -14,6 +13,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Done
@@ -24,8 +24,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import app.lawnchair.ui.preferences.components.colorpreference.ColorPreferenceEntry
 import app.lawnchair.ui.preferences.components.layout.PreferenceGroup
@@ -50,7 +54,7 @@ fun <T> SwatchGrid(
 ) {
     val mMSDLPlayerWrapper = MSDLPlayerWrapper.INSTANCE.get(LocalContext.current)
     val columnCount = SwatchGridDefaults.COLUMN_COUNT
-    val rowCount = (entries.size - 1) / columnCount + 1
+    val rows = entries.chunked(columnCount)
     val gutter = SwatchGridDefaults.GutterSize
 
     PreferenceGroup(
@@ -62,33 +66,34 @@ fun <T> SwatchGrid(
                 .background(color = Color.Transparent)
                 .then(contentModifier),
         ) {
-            for (rowNo in 1..rowCount) {
-                val firstIndex = (rowNo - 1) * columnCount
-                val lastIndex = firstIndex + columnCount - 1
-                val indices = firstIndex..lastIndex
-
+            rows.forEachIndexed { rowIndex, rowEntries ->
                 Row {
-                    entries.slice(indices).forEachIndexed { index, colorOption ->
-                        Box(
-                            modifier = Modifier.weight(1f),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            ColorSwatch(
-                                entry = colorOption,
-                                onClick = {
-                                    mMSDLPlayerWrapper.playToken(MSDLToken.TAP_LOW_EMPHASIS)
-                                    onSwatchClick(colorOption.value)
-                                },
-                                modifier = Modifier.widthIn(0.dp, SwatchGridDefaults.SwatchMaxWidth),
-                                selected = isSwatchSelected(colorOption.value),
-                            )
+                    for (colIndex in 0 until columnCount) {
+                        val colorOption = rowEntries.getOrNull(colIndex)
+                        if (colorOption != null) {
+                            Box(
+                                modifier = Modifier.weight(1f),
+                                contentAlignment = Alignment.Center,
+                            ) {
+                                ColorSwatch(
+                                    entry = colorOption,
+                                    onClick = {
+                                        mMSDLPlayerWrapper.playToken(MSDLToken.TAP_LOW_EMPHASIS)
+                                        onSwatchClick(colorOption.value)
+                                    },
+                                    modifier = Modifier.widthIn(0.dp, SwatchGridDefaults.SwatchMaxWidth),
+                                    selected = isSwatchSelected(colorOption.value),
+                                )
+                            }
+                        } else {
+                            Spacer(modifier = Modifier.weight(1f))
                         }
-                        if (index != columnCount - 1) {
+                        if (colIndex != columnCount - 1) {
                             Spacer(modifier = Modifier.width(gutter))
                         }
                     }
                 }
-                if (rowNo != rowCount) {
+                if (rowIndex != rows.lastIndex) {
                     Spacer(modifier = Modifier.height(gutter))
                 }
             }
@@ -108,6 +113,13 @@ fun <T> ColorSwatch(
     } else {
         entry.lightColor(LocalContext.current)
     }
+    val swatchColor = Color(color)
+    val label = entry.label()
+    val checkmarkTint = if (swatchColor.luminance() > 0.5f) {
+        Color.Black
+    } else {
+        Color.White
+    }
 
     Box(
         contentAlignment = Alignment.Center,
@@ -126,15 +138,20 @@ fun <T> ColorSwatch(
                     Modifier
                 },
             )
-            .background(Color(color))
-            .clickable(onClick = onClick),
+            .background(swatchColor)
+            .semantics { contentDescription = label }
+            .selectable(
+                selected = selected,
+                role = Role.RadioButton,
+                onClick = onClick,
+            ),
     ) {
-        Crossfade(targetState = selected, label = "") {
+        Crossfade(targetState = selected, label = "swatch_selected") {
             if (it) {
                 Icon(
                     imageVector = Icons.Rounded.Done,
                     contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onPrimary,
+                    tint = checkmarkTint,
                 )
             }
         }

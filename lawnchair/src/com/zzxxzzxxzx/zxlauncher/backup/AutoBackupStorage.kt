@@ -1,6 +1,7 @@
 package com.zzxxzzxxzx.zxlauncher.backup
 
 import android.content.Context
+import androidx.annotation.Keep
 import androidx.core.content.edit
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -8,6 +9,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
+@Keep
 object AutoBackupStorage {
 
     private const val PREFS_NAME = "zx_auto_backup_prefs"

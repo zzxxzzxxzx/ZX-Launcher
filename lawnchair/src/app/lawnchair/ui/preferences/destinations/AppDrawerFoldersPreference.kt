@@ -1,6 +1,5 @@
 package app.lawnchair.ui.preferences.destinations
 
-import android.util.Log
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -252,9 +251,13 @@ fun FolderEditSheet(
             Spacer(Modifier.width(8.dp))
             Button(
                 onClick = {
-                    onRename(folderId, textFieldValue.text)
-                    onDismiss()
+                    val trimmed = textFieldValue.text.trim()
+                    if (trimmed.isNotEmpty()) {
+                        onRename(folderId, trimmed)
+                        onDismiss()
+                    }
                 },
+                enabled = textFieldValue.text.isNotBlank(),
                 shapes = ButtonDefaults.shapes(),
             ) {
                 Text(stringResource(android.R.string.ok))
@@ -334,7 +337,7 @@ fun FolderItem(
                 ) {
                     Icon(
                         Icons.Rounded.Delete,
-                        contentDescription = "Delete",
+                        contentDescription = stringResource(R.string.action_delete),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }

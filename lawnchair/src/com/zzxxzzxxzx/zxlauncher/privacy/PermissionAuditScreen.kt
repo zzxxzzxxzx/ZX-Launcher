@@ -51,6 +51,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -82,6 +83,7 @@ import com.zzxxzzxxzx.zxlauncher.ui.accessibility.rememberIsHighContrastEnabled
 import com.zzxxzzxxzx.zxlauncher.ui.accessibility.rememberIsLargeFontScale
 import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXHaptics
 import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXMotionSpecs
+import com.zzxxzzxxzx.zxlauncher.ui.motion.rememberAnimatorDurationScale
 import com.zzxxzzxxzx.zxlauncher.ui.motion.rememberExpressiveMotionEnabled
 
 @Keep
@@ -92,6 +94,7 @@ fun PermissionAuditScreen(
     val context = LocalContext.current
     val view = LocalView.current
     val expressiveEnabled = rememberExpressiveMotionEnabled()
+    val durationScale = rememberAnimatorDurationScale()
     val highContrast = rememberIsHighContrastEnabled()
     val largeFont = rememberIsLargeFontScale()
 
@@ -181,6 +184,7 @@ fun PermissionAuditScreen(
             } else {
                 val currentReport = report
                 AuditPermissionCategory.entries.forEach { category ->
+                    key(category) {
                     val apps = currentReport?.appsByCategory?.get(category).orEmpty()
                     val isExpanded = expandedCategoryName == category.name
 
@@ -189,6 +193,7 @@ fun PermissionAuditScreen(
                         apps = apps,
                         isExpanded = isExpanded,
                         expressiveEnabled = expressiveEnabled,
+                        durationScale = durationScale,
                         highContrast = highContrast,
                         largeFont = largeFont,
                         lockedApps = lockedApps,
@@ -214,6 +219,7 @@ fun PermissionAuditScreen(
                             PermissionAuditScanner.openAppDetailsSettings(context, app.packageName)
                         },
                     )
+                    }
                 }
             }
         }
@@ -298,6 +304,7 @@ private fun PermissionCategoryCard(
     apps: List<AuditedAppInfo>,
     isExpanded: Boolean,
     expressiveEnabled: Boolean,
+    durationScale: Float,
     highContrast: Boolean,
     largeFont: Boolean,
     lockedApps: Set<String>,
@@ -399,14 +406,14 @@ private fun PermissionCategoryCard(
             AnimatedVisibility(
                 visible = isExpanded,
                 enter = expandVertically(
-                    animationSpec = ZXMotionSpecs.spatialSpec(expressiveEnabled),
+                    animationSpec = ZXMotionSpecs.defaultSpatialSpec(expressiveEnabled, durationScale),
                 ) + fadeIn(
-                    animationSpec = ZXMotionSpecs.effectsSpec(expressiveEnabled),
+                    animationSpec = ZXMotionSpecs.defaultEffectsSpec(expressiveEnabled, durationScale),
                 ),
                 exit = shrinkVertically(
-                    animationSpec = ZXMotionSpecs.spatialSpec(expressiveEnabled),
+                    animationSpec = ZXMotionSpecs.defaultSpatialSpec(expressiveEnabled, durationScale),
                 ) + fadeOut(
-                    animationSpec = ZXMotionSpecs.effectsSpec(expressiveEnabled),
+                    animationSpec = ZXMotionSpecs.defaultEffectsSpec(expressiveEnabled, durationScale),
                 ),
             ) {
                 Column(modifier = Modifier.fillMaxWidth()) {
@@ -433,6 +440,7 @@ private fun PermissionCategoryCard(
                             verticalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
                             apps.forEach { app ->
+                                key(app.packageName) {
                                 val isProtected = app.packageName in lockedApps &&
                                     app.packageName in hiddenPackages
                                 AuditedAppRow(
@@ -443,6 +451,7 @@ private fun PermissionCategoryCard(
                                     onAddToProtected = { onAddToProtected(app) },
                                     onManagePermissions = { onManagePermissions(app) },
                                 )
+                                }
                             }
                         }
                     }

@@ -79,13 +79,24 @@ import kotlinx.coroutines.launch
 fun NavGraphBuilder.restoreBackupGraph() {
     composable<RestoreBackup> { backStackEntry ->
         val route: RestoreBackup = backStackEntry.toRoute()
-        val backupUri = remember {
-            val base64Uri = route.base64Uri
-            val backupUriString = String(Base64.getDecoder().decode(base64Uri))
-            backupUriString.toUri()
+        val backupUri = remember(route.base64Uri) {
+            runCatching {
+                val backupUriString = String(Base64.getDecoder().decode(route.base64Uri))
+                backupUriString.toUri()
+            }.getOrNull()
         }
         val viewModel: RestoreBackupViewModel = viewModel()
-        DisposableEffect(key1 = null) {
+        if (backupUri == null) {
+            val context = LocalContext.current
+            val backDispatcher = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
+            DisposableEffect(Unit) {
+                Toast.makeText(context, R.string.invalid_backup_file, Toast.LENGTH_SHORT).show()
+                backDispatcher?.onBackPressed()
+                onDispose { }
+            }
+            return@composable
+        }
+        DisposableEffect(backupUri) {
             viewModel.init(backupUri)
             onDispose { }
         }

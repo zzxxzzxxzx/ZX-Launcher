@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -75,6 +76,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import app.lawnchair.applock.AppLockAuthActivity
 import app.lawnchair.preferences.getAdapter
 import app.lawnchair.preferences2.preferenceManager2
+import com.android.launcher3.notification.NotificationListener
 import app.lawnchair.ui.preferences.LocalIsExpandedScreen
 import app.lawnchair.ui.preferences.LocalNavController
 import app.lawnchair.ui.preferences.navigation.AppLock
@@ -89,7 +91,8 @@ import com.zzxxzzxxzx.zxlauncher.ui.m3.M3CapsuleSearchBar
 import com.zzxxzzxxzx.zxlauncher.ui.m3.M3ExpressiveCard
 import com.zzxxzzxxzx.zxlauncher.ui.m3.M3GroupDivider
 import com.zzxxzzxxzx.zxlauncher.ui.m3.M3PreferenceGroup
-import com.zzxxzzxxzx.zxlauncher.ui.m3.M3SettingsColumnScreen
+import com.zzxxzzxxzx.zxlauncher.ui.m3.M3SettingsLazyColumnScreen
+import com.zzxxzzxxzx.zxlauncher.ui.m3.M3SettingsTokens
 import com.zzxxzzxxzx.zxlauncher.ui.m3.M3SwitchPreference
 import com.zzxxzzxxzx.zxlauncher.ui.m3.M3TonalIconContainer
 import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXHaptics
@@ -184,26 +187,43 @@ fun ProtectedAppsScreen(
         }
     }
 
-    M3SettingsColumnScreen(
+    val filteredApps = remember(
+        installedApps,
+        searchQuery,
+        activeFilter,
+        lockedApps,
+        hiddenPackages,
+        archivedNotifPackages,
+    ) {
+        val allApps = installedApps ?: return@remember null
+        val trimmedQuery = searchQuery.trim().lowercase()
+        allApps.filter { app ->
+            val matchesQuery = trimmedQuery.isEmpty() ||
+                app.label.lowercase().contains(trimmedQuery) ||
+                app.packageName.lowercase().contains(trimmedQuery)
+            val matchesFilter = when (activeFilter) {
+                ProtectedAppsFilter.ALL -> true
+                ProtectedAppsFilter.LOCKED -> app.packageName in lockedApps
+                ProtectedAppsFilter.HIDDEN -> app.packageName in hiddenPackages
+                ProtectedAppsFilter.NOTIF_HIDDEN -> app.packageName in archivedNotifPackages
+            }
+            matchesQuery && matchesFilter
+        }.sortedWith(
+            compareByDescending<InstalledAppItem> { app ->
+                app.packageName in lockedApps ||
+                    app.packageName in hiddenPackages ||
+                    app.packageName in archivedNotifPackages
+            }.thenBy { it.label.lowercase() },
+        )
+    }
+
+    M3SettingsLazyColumnScreen(
         title = stringResource(R.string.protected_apps_title),
         backArrowVisible = !LocalIsExpandedScreen.current,
         modifier = modifier,
     ) {
-        AnimatedContent(
-            targetState = isUnlocked,
-            transitionSpec = {
-                (scaleIn(
-                    initialScale = 0.94f,
-                    animationSpec = ZXMotionSpecs.spatialSpec(expressiveEnabled),
-                ) + fadeIn(
-                    animationSpec = ZXMotionSpecs.effectsSpec(expressiveEnabled),
-                )) togetherWith fadeOut(
-                    animationSpec = ZXMotionSpecs.effectsSpec(expressiveEnabled),
-                )
-            },
-            label = "protected_apps_unlock_transition",
-        ) { unlocked ->
-            if (!unlocked) {
+        if (!isUnlocked) {
+            item(key = "locked_gate") {
                 M3ExpressiveCard(
                     modifier = Modifier.fillMaxWidth(),
                 ) {
@@ -242,218 +262,206 @@ fun ProtectedAppsScreen(
                         }
                     }
                 }
-            } else {
+            }
+        } else {
+            item(key = "quick_access") {
+                M3PreferenceGroup(heading = stringResource(R.string.protected_apps_quick_access_section)) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 12.dp, vertical = 12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        ProtectedQuickActionCard(
+                            icon = Icons.Rounded.NotificationsOff,
+                            title = stringResource(R.string.zx_notif_vault_title),
+                            subtitle = stringResource(
+                                R.string.zx_notif_vault_count_summary,
+                                mediaNotifyState.entries.size,
+                            ),
+                            modifier = Modifier.weight(1f),
+                            onClick = {
+                                ZXHaptics.clockTick(view)
+                                navController.navigate(NotificationVault)
+                            },
+                        )
+                        ProtectedQuickActionCard(
+                            icon = Icons.Rounded.Key,
+                            title = stringResource(R.string.protected_apps_secret_decoy_title),
+                            subtitle = stringResource(R.string.protected_apps_secret_decoy_desc),
+                            modifier = Modifier.weight(1f),
+                            onClick = {
+                                ZXHaptics.clockTick(view)
+                                navController.navigate(HiddenSpaceSettings)
+                            },
+                        )
+                    }
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(start = 12.dp, end = 12.dp, bottom = 12.dp),
+                    ) {
+                        FilledTonalButton(
+                            onClick = {
+                                ZXHaptics.clockTick(view)
+                                navController.navigate(AppLock)
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = CircleShape,
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Lock,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp),
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(stringResource(R.string.protected_apps_lock_options_btn))
+                        }
+                    }
+                }
+            }
+
+            if (archivedNotifPackages.isNotEmpty() && !hasNotificationAccess) {
+                item(key = "notif_access_warning") {
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(20.dp),
+                        color = MaterialTheme.colorScheme.errorContainer,
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(16.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                        ) {
+                            Text(
+                                text = stringResource(R.string.zx_media_notify_permission_required),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onErrorContainer,
+                                modifier = Modifier.weight(1f),
+                            )
+                            TextButton(
+                                onClick = {
+                                    ZXHaptics.contextClick(view)
+                                    ZXNotificationService.syncComponentState(context, true)
+                                    ZXNotificationService.openNotificationAccessSettings(context)
+                                },
+                            ) {
+                                Text(stringResource(R.string.zx_media_notify_permission_grant_btn))
+                            }
+                        }
+                    }
+                }
+            }
+
+            item(key = "search_and_filters") {
                 Column(
                     modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    // Quick Access shortcuts to Notification Vault, Secret Code & Decoy Mode, and App Lock
-                    M3PreferenceGroup(heading = stringResource(R.string.protected_apps_quick_access_section)) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 12.dp, vertical = 12.dp),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            ProtectedQuickActionCard(
-                                icon = Icons.Rounded.NotificationsOff,
-                                title = stringResource(R.string.zx_notif_vault_title),
-                                subtitle = stringResource(
-                                    R.string.zx_notif_vault_count_summary,
-                                    mediaNotifyState.entries.size,
-                                ),
-                                modifier = Modifier.weight(1f),
-                                onClick = {
-                                    ZXHaptics.clockTick(view)
-                                    navController.navigate(NotificationVault)
-                                },
-                            )
-                            ProtectedQuickActionCard(
-                                icon = Icons.Rounded.Key,
-                                title = stringResource(R.string.protected_apps_secret_decoy_title),
-                                subtitle = stringResource(R.string.protected_apps_secret_decoy_desc),
-                                modifier = Modifier.weight(1f),
-                                onClick = {
-                                    ZXHaptics.clockTick(view)
-                                    navController.navigate(HiddenSpaceSettings)
-                                },
-                            )
-                        }
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(start = 12.dp, end = 12.dp, bottom = 12.dp),
-                        ) {
-                            FilledTonalButton(
-                                onClick = {
-                                    ZXHaptics.clockTick(view)
-                                    navController.navigate(AppLock)
-                                },
-                                modifier = Modifier.fillMaxWidth(),
-                                shape = CircleShape,
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Lock,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(18.dp),
-                                )
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Text(stringResource(R.string.protected_apps_lock_options_btn))
-                            }
-                        }
-                    }
+                    M3CapsuleSearchBar(
+                        query = searchQuery,
+                        onQueryChange = { searchQuery = it },
+                        placeholder = stringResource(R.string.protected_apps_search_hint),
+                    )
 
-                    if (archivedNotifPackages.isNotEmpty() && !hasNotificationAccess) {
-                        Surface(
-                            modifier = Modifier.fillMaxWidth(),
-                            shape = RoundedCornerShape(20.dp),
-                            color = MaterialTheme.colorScheme.errorContainer,
-                        ) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(16.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                            ) {
-                                Text(
-                                    text = stringResource(R.string.zx_media_notify_permission_required),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onErrorContainer,
-                                    modifier = Modifier.weight(1f),
-                                )
-                                TextButton(
-                                    onClick = {
-                                        ZXHaptics.contextClick(view)
-                                        ZXNotificationService.syncComponentState(context, true)
-                                        ZXNotificationService.openNotificationAccessSettings(context)
-                                    },
-                                ) {
-                                    Text(stringResource(R.string.zx_media_notify_permission_grant_btn))
-                                }
-                            }
-                        }
-                    }
-
-                    // Material 3 Capsule Search Bar & 4-status FilterChip Bar
-                    Column(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        M3CapsuleSearchBar(
-                            query = searchQuery,
-                            onQueryChange = { searchQuery = it },
-                            placeholder = stringResource(R.string.protected_apps_search_hint),
+                        val filterItems = listOf(
+                            ProtectedAppsFilter.ALL to R.string.protected_apps_filter_all,
+                            ProtectedAppsFilter.LOCKED to R.string.protected_apps_filter_locked,
+                            ProtectedAppsFilter.HIDDEN to R.string.protected_apps_filter_hidden,
+                            ProtectedAppsFilter.NOTIF_HIDDEN to R.string.protected_apps_filter_notif_hidden,
                         )
-
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .horizontalScroll(rememberScrollState()),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            val filterItems = listOf(
-                                ProtectedAppsFilter.ALL to R.string.protected_apps_filter_all,
-                                ProtectedAppsFilter.LOCKED to R.string.protected_apps_filter_locked,
-                                ProtectedAppsFilter.HIDDEN to R.string.protected_apps_filter_hidden,
-                                ProtectedAppsFilter.NOTIF_HIDDEN to R.string.protected_apps_filter_notif_hidden,
+                        filterItems.forEach { (filter, labelRes) ->
+                            val selected = activeFilter == filter
+                            FilterChip(
+                                selected = selected,
+                                onClick = {
+                                    ZXHaptics.clockTick(view)
+                                    activeFilter = filter
+                                },
+                                shape = CircleShape,
+                                leadingIcon = if (selected) {
+                                    {
+                                        Icon(
+                                            imageVector = Icons.Rounded.Check,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(FilterChipDefaults.IconSize),
+                                        )
+                                    }
+                                } else {
+                                    null
+                                },
+                                label = { Text(stringResource(labelRes)) },
                             )
-                            filterItems.forEach { (filter, labelRes) ->
-                                val selected = activeFilter == filter
-                                FilterChip(
-                                    selected = selected,
-                                    onClick = {
-                                        ZXHaptics.clockTick(view)
-                                        activeFilter = filter
-                                    },
-                                    shape = CircleShape,
-                                    leadingIcon = if (selected) {
-                                        {
-                                            Icon(
-                                                imageVector = Icons.Rounded.Check,
-                                                contentDescription = null,
-                                                modifier = Modifier.size(FilterChipDefaults.IconSize),
-                                            )
-                                        }
-                                    } else {
-                                        null
-                                    },
-                                    label = { Text(stringResource(labelRes)) },
-                                )
-                            }
                         }
                     }
+                }
+            }
 
-                    val allApps = installedApps
-                    if (allApps == null) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(32.dp),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            CircularProgressIndicator()
-                        }
-                    } else {
-                        val trimmedQuery = searchQuery.trim().lowercase()
-                        val filteredApps = remember(
-                            allApps,
-                            trimmedQuery,
-                            activeFilter,
-                            lockedApps,
-                            hiddenPackages,
-                            archivedNotifPackages,
-                        ) {
-                            allApps.filter { app ->
-                                val matchesQuery = trimmedQuery.isEmpty() ||
-                                    app.label.lowercase().contains(trimmedQuery) ||
-                                    app.packageName.lowercase().contains(trimmedQuery)
-                                val matchesFilter = when (activeFilter) {
-                                    ProtectedAppsFilter.ALL -> true
-                                    ProtectedAppsFilter.LOCKED -> app.packageName in lockedApps
-                                    ProtectedAppsFilter.HIDDEN -> app.packageName in hiddenPackages
-                                    ProtectedAppsFilter.NOTIF_HIDDEN -> app.packageName in archivedNotifPackages
-                                }
-                                matchesQuery && matchesFilter
-                            }.sortedWith(
-                                compareByDescending<InstalledAppItem> { app ->
-                                    app.packageName in lockedApps ||
-                                        app.packageName in hiddenPackages ||
-                                        app.packageName in archivedNotifPackages
-                                }.thenBy { it.label.lowercase() },
+            if (filteredApps == null) {
+                item(key = "apps_loading") {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(32.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        CircularProgressIndicator()
+                    }
+                }
+            } else if (filteredApps.isEmpty()) {
+                item(key = "apps_empty") {
+                    M3ExpressiveCard {
+                        Text(
+                            text = stringResource(R.string.protected_apps_empty),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            } else {
+                val corner = M3SettingsTokens.CardCornerRadius
+                val lastIdx = filteredApps.lastIndex
+                itemsIndexed(
+                    items = filteredApps,
+                    key = { _, app -> app.packageName },
+                    contentType = { _, _ -> "protected_app_row" },
+                ) { index, app ->
+                    val shape = when {
+                        lastIdx == 0 -> RoundedCornerShape(corner)
+                        index == 0 -> RoundedCornerShape(topStart = corner, topEnd = corner)
+                        index == lastIdx -> RoundedCornerShape(bottomStart = corner, bottomEnd = corner)
+                        else -> RoundedCornerShape(0.dp)
+                    }
+                    val isLocked = app.packageName in lockedApps
+                    val isHidden = app.packageName in hiddenPackages
+                    val isNotifArchived = app.packageName in archivedNotifPackages
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = shape,
+                        color = MaterialTheme.colorScheme.surfaceContainerLow,
+                    ) {
+                        Column(modifier = Modifier.fillMaxWidth()) {
+                            if (index > 0) {
+                                M3GroupDivider(insetStart = 68.dp)
+                            }
+                            ProtectedAppRow(
+                                app = app,
+                                isLocked = isLocked,
+                                isHidden = isHidden,
+                                isNotifArchived = isNotifArchived,
+                                onClick = {
+                                    ZXHaptics.clockTick(view)
+                                    selectedAppForSheet = app
+                                },
                             )
-                        }
-
-                        if (filteredApps.isEmpty()) {
-                            M3ExpressiveCard {
-                                Text(
-                                    text = stringResource(R.string.protected_apps_empty),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                        } else {
-                            M3PreferenceGroup {
-                                filteredApps.forEachIndexed { index, app ->
-                                    if (index > 0) {
-                                        M3GroupDivider(insetStart = 68.dp)
-                                    }
-                                    val isLocked = app.packageName in lockedApps
-                                    val isHidden = app.packageName in hiddenPackages
-                                    val isNotifArchived = app.packageName in archivedNotifPackages
-
-                                    ProtectedAppRow(
-                                        app = app,
-                                        isLocked = isLocked,
-                                        isHidden = isHidden,
-                                        isNotifArchived = isNotifArchived,
-                                        onClick = {
-                                            ZXHaptics.clockTick(view)
-                                            selectedAppForSheet = app
-                                        },
-                                    )
-                                }
-                            }
                         }
                     }
                 }
@@ -544,6 +552,7 @@ fun ProtectedAppsScreen(
                                 lockedApps - sheetApp.packageName
                             }
                             lockedAppsAdapter.onChange(updated)
+                            NotificationListener.requestNotificationsRefresh()
                         },
                     )
                     M3GroupDivider(insetStart = 72.dp)
@@ -570,6 +579,7 @@ fun ProtectedAppsScreen(
                                 packageName = sheetApp.packageName,
                                 enabled = checked,
                             )
+                            NotificationListener.requestNotificationsRefresh()
                         },
                     )
                 }
