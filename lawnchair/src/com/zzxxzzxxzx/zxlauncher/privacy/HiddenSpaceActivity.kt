@@ -344,7 +344,7 @@ private fun HiddenSpaceRoot(
                 HiddenSpaceUnlockResult.DENIED -> emptySet()
             }
 
-            val apps by produceState(initialValue = emptyList<HiddenAppInfo>(), key1 = targetPackages) {
+            val apps by produceState(initialValue = emptyList<InstalledAppItem>(), key1 = targetPackages) {
                 value = withContext(Dispatchers.IO) {
                     HiddenSpaceStorage.resolveAppsByPackages(context, targetPackages)
                 }

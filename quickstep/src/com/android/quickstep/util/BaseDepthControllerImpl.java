@@ -113,7 +113,7 @@ public class BaseDepthControllerImpl implements BaseDepthController {
 
     // Hints that there is potentially content behind Launcher and that we shouldn't optimize by
     // marking the launcher surface as opaque.  Only used in certain Launcher states.
-    private boolean mHasContentBehindLauncher;
+    protected boolean mHasContentBehindLauncher;
 
     /** Pause blur but allow transparent, can be used when launch something behind the Launcher. */
     protected boolean mPauseBlurs;
@@ -129,7 +129,7 @@ public class BaseDepthControllerImpl implements BaseDepthController {
 
     protected boolean mWaitingOnSurfaceValidity;
 
-    private SurfaceControl mBlurSurface = null;
+    protected SurfaceControl mBlurSurface = null;
     /**
      * Info for early wakeup requests to SurfaceFlinger.
      */

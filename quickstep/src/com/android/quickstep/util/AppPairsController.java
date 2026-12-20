@@ -544,7 +544,7 @@ public class AppPairsController {
                 || app.getIntent().getComponent() == null) {
             return;
         }
-        String pkg = app.lawnchair.applock.AppLockManager.extractPackageName(app.getIntent(), app);
+        String pkg = AppLockManager.extractPackageName(app.getIntent(), app);
         Runnable performLaunch = () -> {
             android.app.PendingIntent launchIntent = launcherApps.getMainActivityLaunchIntent(
                     app.getIntent().getComponent(),
@@ -573,8 +573,8 @@ public class AppPairsController {
                             instanceIds.first
                     );
         };
-        if (app.lawnchair.applock.AppLockManager.needsAuthentication(context, pkg)) {
-            app.lawnchair.applock.AppLockManager.launchWithAppLock(context, pkg, performLaunch);
+        if (AppLockManager.needsAuthentication(context, pkg)) {
+            AppLockManager.launchWithAppLock(context, pkg, performLaunch);
         } else {
             performLaunch.run();
         }

@@ -184,7 +184,8 @@ public class ItemLongClickListener {
         };
         dragController.addDragListener(dragListener);
 
-        if (launcher.getWorkspace().beginDragShared(v, launcher.getAppsView(), new DragOptions()) == null) {
+        launcher.getWorkspace().beginDragShared(v, launcher.getAppsView(), new DragOptions());
+        if (!dragController.isDragging()) {
             dragController.removeDragListener(dragListener);
             v.setVisibility(VISIBLE);
         }
