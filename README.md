@@ -1,4 +1,4 @@
-﻿<p align="center">
+<p align="center">
   <img src="ic_launcher_home-playstore.png" alt="ZX Launcher Logo" width="128" height="128" />
 </p>
 
@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="https://github.com/zzxxzzxxzx/ZX-Launcher/releases">
-    <img src="https://img.shields.io/badge/Version-v16.5.1%20Pre--release-F59E0B?style=for-the-badge" alt="Version v16.5.1 Pre-release" />
+    <img src="https://img.shields.io/badge/Version-v16.5.2%20Pre--release-F59E0B?style=for-the-badge" alt="Version v16.5.2 Pre-release" />
   </a>
   <img src="https://img.shields.io/badge/Android-8.0%2B%20(API%2026%2B)-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android 8.0+" />
   <img src="https://img.shields.io/badge/Base-Lawnchair%2016--dev-0B0F19?style=for-the-badge" alt="Lawnchair 16-dev" />
@@ -21,7 +21,7 @@
 </p>
 
 <p align="center">
-  <a href="#whats-new-in-v1651--มีอะไรใหม่ใน-v1651">What's New</a> •
+  <a href="#whats-new-in-v1652--มีอะไรใหม่ใน-v1652">What's New</a> •
   <a href="#highlights--features--จุดเด่นและฟีเจอร์หลัก">Features</a> •
   <a href="#installation--permissions--การติดตั้งและการขอสิทธิ์">Installation &amp; Permissions</a> •
   <a href="#building-from-source--การคอมไพล์จากซอร์สโค้ด">Build</a> •
@@ -30,7 +30,14 @@
 
 ---
 
-## What's New in v16.5.1 / มีอะไรใหม่ใน v16.5.1
+## What's New in v16.5.2 / มีอะไรใหม่ใน v16.5.2
+
+- **Upstream Lawnchair `16-dev` Sync:** Synced 16 upstream commits while prioritizing ZX Launcher features, branding, and optimizations, plus updated `androidx-core-ktx`, `androidx-activity-compose`, `protobuf`, `error_prone_annotations`, and `platform_frameworks_libs_systemui`.
+- **Themed Icons Priority Control:** Reorderable source priority (**Icons from supported apps** vs. **Themed icon pack**) with backported monochrome/calendar/clock themed icons for Android 12L and below, preserving ZX Launcher's M3 Expressive icons and theme-switch cache optimization.
+- **Folder Cover Mode Dialog & Animations:** Dedicated Customize Folder dialog with an inline Cover Mode toggle and smoother counter-scaled cover icon open/close animations.
+- **Folder, Drawer & Backup Fixes:** Fixed empty folder preview crashes, restored notification dots inside opened App Drawer folders, cleaned up Tilt to Switch Pages, added Room `AppDatabase.checkpoint()` before backup zip creation, and synced Thai (`values-th`) translations.
+
+### Previously in v16.5.1 / ก่อนหน้านี้ใน v16.5.1
 
 - **Security Hardening:** Fail-closed APK verification, HTTPS GitHub allowlist & redirect checks, encrypted Notification Vault (AES-256-GCM), `.zxbackup` v2 streaming crypto with full-header AAD, unified `ZxSecurityGate` (`FLAG_SECURE` + auto relock on stop / screen off / Panic Lock), stricter WebApp URL/IP validation, and non-exported internal widget/activity receivers.
 - **Stability & Bug Fixes:** Fixed DST loop in Weekly Usage Insights, main-thread wallpaper `runBlocking`, Home Auto-Pack/Group synchronization, Caffeine service lifecycle, Now Playing hardware-bitmap art & click bindings, Quick Launch Pad torch camera filtering & bounds, and AOSP/Quickstep null-safety + App Lock checks.

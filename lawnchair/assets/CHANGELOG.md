@@ -2,6 +2,18 @@
 
 All notable changes to **ZX Launcher** are listed here.
 
+## [16.5.2] - 2026-12-22
+### Added
+- **Themed Icons Priority Control:** Reorderable source priority in Themed Icons settings (**Icons from supported apps** vs. **Themed icon pack**) with backported monochrome/calendar/clock themed icon support for Android 12L and below, while keeping ZX Launcher's Material 3 Expressive icons and theme-switch cache optimizations.
+- **Improved Folder Cover Mode Customization:** Dedicated Customize Folder dialog with an inline Cover Mode toggle and smoother counter-scaled cover icon open/close animations.
+
+### Fixed
+- **Folder & App Drawer Fixes:** Prevented crashes when a folder preview is empty during create/destroy, restored notification dots on apps inside opened App Drawer folders, and avoided class literals in lazy initializers in `TaskSnapshotCompat`.
+- **Backup Database Integrity:** Added Room `AppDatabase.checkpoint()` before zipping backups so pending App Drawer folders and icon overrides in WAL are always included alongside ZX Launcher's encrypted `.zxbackup` pipeline.
+
+### Improved
+- **Upstream Lawnchair `16-dev` Sync & Dependencies:** Synced 16 upstream commits (prioritizing ZX Launcher features and branding), cleaned up Tilt to Switch Pages settings/controller, updated `androidx-core-ktx` (`1.20.0`), `androidx-activity-compose` (`1.13.1`), `protobuf` (`4.37.1`), `error_prone_annotations` (`2.54.0`), `platform_frameworks_libs_systemui` submodule, and synced English & Thai (`values-th`) translations.
+
 ## [16.5.1] - 2026-12-20
 ### Security
 - **Hardened Updater, WebApps & Exports:** Fail-closed APK signature verification, strict GitHub HTTPS allowlist + redirect checks + 512 MB download cap in cache, APK re-verification before install, URL/IP validation for WebApp shortcuts & favicons, removed root external storage FileProvider path, moved `REQUEST_INSTALL_PACKAGES` strictly to the `github` flavor, set internal activities non-exported, and restricted exported AppWidget providers to `APPWIDGET_UPDATE` via internal non-exported `ZxWidgetActionReceiver` / `ZxWidgetSystemEventReceiver`.
