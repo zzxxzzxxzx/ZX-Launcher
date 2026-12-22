@@ -9,6 +9,7 @@ import android.graphics.BitmapFactory
 import android.net.Uri
 import androidx.core.graphics.drawable.toBitmap
 import app.lawnchair.LawnchairProto.BackupInfo
+import app.lawnchair.data.AppDatabase
 import app.lawnchair.util.hasFlag
 import app.lawnchair.util.scaleDownTo
 import app.lawnchair.util.scaleDownToDisplaySize
@@ -368,6 +369,7 @@ class LawnchairBackup(
                 ?: throw IOException("Failed to open backup destination descriptor")
             withContext(Dispatchers.IO) {
                 if (contents.hasFlag(INCLUDE_LAYOUT_AND_SETTINGS)) {
+                    runCatching { AppDatabase.INSTANCE.get(context).checkpoint() }
                     checkpointLauncherDatabase(launcherDbFile(context, forRestore = false))
                 }
                 fun writeZipEntries(out: ZipOutputStream) {

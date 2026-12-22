@@ -855,12 +855,14 @@
     <string name="edit_menu_items">แก้ไขรายการเมนูกดค้าง</string>
     <string name="enable_dock_to_access_qsb_settings">ตั้งค่าแถบค้นหาได้เมื่อเปิดแสดง Dock แตะเพื่อแสดง Dock</string>
     <string name="enable_taskbar_experimental">แสดงทาสก์บาร์ (ทดลอง)</string>
-    <string name="enforce_themed_icons_description">บังคับใช้กับแอปที่ไม่รองรับด้วย (ไม่แนะนำ)</string>
+    <string name="enforce_themed_icons_description">ปรับสไตล์แอปที่ไม่รองรับให้เข้ากับไอคอนตามธีม</string>
     <string name="enforce_themed_icons_title">บังคับใช้ไอคอนตามธีม</string>
     <string name="error_no_market_or_browser_installed">ไม่พบสโตร์แอปหรือเบราว์เซอร์ในเครื่อง</string>
     <string name="experimental_features_label">ฟีเจอร์ทดลอง</string>
     <string name="export_to_clipboard">คัดลอกไปยังคลิปบอร์ด</string>
-    <string name="fallback_icon_source_title">แหล่งไอคอนสำรอง</string>
+    <string name="themed_icons_system">ไอคอนจากแอปที่รองรับ</string>
+    <string name="themed_icons_source_title">ชุดไอคอนตามธีม</string>
+    <string name="what_to_apply_first">ลำดับการใช้งานไอคอน</string>
     <string name="feed_provider">ผู้ให้บริการหน้าฟีด</string>
     <string name="foldable_columns_error">จำนวนคอลัมน์ตอนพับจอต้องน้อยกว่าหรือเท่ากับตอนกางจอ ระบบจะปรับให้อัตโนมัติหากจำเป็น</string>
     <string name="folder_animation_speed_label">ความเร็วแอนิเมชันโฟลเดอร์</string>
@@ -1011,7 +1013,7 @@
     <string name="open_smartspacer_settings">เปิดการตั้งค่า Smartspacer</string>
     <string name="override_window_corner_radius_label">กำหนดความโค้งมุมจอเอง</string>
     <string name="page_indicator_height">ความสูงแถบจุดบอกหน้า</string>
-    <string name="pan_to_move_icon_description">เอียงเครื่องซ้ายหรือขวาเพื่อสลับหน้าขณะลากย้ายแอปหรือวิดเจ็ต</string>
+    <string name="pan_to_move_icon_description">ขณะย้ายรายการ เอียงซ้ายเพื่อไปหน้าก่อนหน้า หรือเอียงขวาเพื่อไปหน้าถัดไป</string>
     <string name="pan_to_move_icon_label">เอียงเครื่องเพื่อสลับหน้า</string>
     <string name="pan_to_move_sensitivity_label">ความไวในการเอียงเครื่อง</string>
     <string name="permission_desc_ending_manage_all_files">เพื่อจัดการไฟล์ทั้งหมดในเครื่อง</string>
@@ -1151,10 +1153,9 @@
     <string name="theme_light">สว่าง</string>
     <string name="theme_system_default">ตามระบบ</string>
     <string name="themed_icon_title">ไอคอนตามธีม</string>
-    <string name="themed_icons_description">ปรับสีไอคอนแอปที่รองรับให้เข้ากับธีมและสีของเครื่อง โดยแสดงทับชุดไอคอนที่ใช้อยู่</string>
+    <string name="themed_icons_description">ปรับธีมไอคอนแอปที่รองรับให้เข้ากับโทนสีของคุณ</string>
     <string name="themed_icons_home_and_drawer_label">หน้าจอหลักและหน้ารวมแอป</string>
     <string name="themed_icons_home_label">หน้าจอหลักเท่านั้น</string>
-    <string name="themed_icons_no_fallback">ไม่ใช้ไอคอนสำรอง</string>
     <string name="themed_icons_off_label">ปิด</string>
     <string name="time_just_now">เมื่อสักครู่</string>
     <string name="top_padding_label">ระยะขอบด้านบน</string>
@@ -1414,8 +1415,8 @@
     <string name="add_apps">เพิ่มแอป</string>
     <string name="app_drawer_folder_settings">โฟลเดอร์ในรายการแอป</string>
     <string name="edit_folder">แก้ไขโฟลเดอร์</string>
-    <string name="enable_cover_mode">เปิดโหมดหน้าปก</string>
-    <string name="disable_cover_mode">ปิดโหมดหน้าปก</string>
+    <string name="enable_cover_mode">โหมดหน้าปก</string>
+    <string name="enable_cover_mode_description">แตะเพื่อเปิดแอปแรก ปัดขึ้นเพื่อเปิดโฟลเดอร์</string>
     <string name="launch_cover_app">เปิดแอปหน้าปก</string>
     <string name="edit_label">แก้ไข</string>
     <string name="apply_label">ใช้งานทันที</string>
@@ -1549,7 +1550,6 @@
     <string name="status_channel_name">สถานะการอัปโหลด</string>
     <string name="bugreport_group_summary">%d รายงานใหม่</string>
     <string name="bugreport_group_summary_multiple">รายงานใหม่หลายฉบับ</string>
-    <string name="pan_to_move_sensor_unavailable">ไม่สามารถใช้การเอียงเพื่อย้ายได้เนื่องจากไม่พบเซ็นเซอร์ตรวจจับการเคลื่อนไหว</string>
     <string name="home_screen_unlock">ปลดล็อกหน้าจอหลัก</string>
     <string name="set_default_home_page">ตั้งเป็นหน้าเริ่มต้น</string>
     <string name="default_home_page_set">อัปเดตหน้าจอหลักเริ่มต้นแล้ว</string>

@@ -55,6 +55,7 @@ constructor(
         prefs1.shadowBGIcons,
         prefs1.coloredBackgroundLightness,
         prefs1.forceIconMonochrome,
+        prefs1.prioritizeThemedIconSource,
     )
 
     private val verifyIconStateRunnable = Runnable {

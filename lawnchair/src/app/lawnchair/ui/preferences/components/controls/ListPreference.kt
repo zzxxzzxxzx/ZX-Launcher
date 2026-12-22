@@ -64,6 +64,7 @@ fun <T> ListPreference(
     enabled: Boolean = true,
     description: String? = null,
     icon: ImageVector? = null,
+    startWidget: (@Composable () -> Unit)? = null,
     endWidget: (@Composable () -> Unit)? = null,
 ) {
     val value = adapter.state.value
@@ -76,6 +77,7 @@ fun <T> ListPreference(
         enabled = enabled,
         description = description,
         icon = icon,
+        startWidget = startWidget,
         endWidget = endWidget,
     )
 }
@@ -91,6 +93,7 @@ fun <T> ListPreference(
     enabled: Boolean = true,
     description: String? = null,
     icon: ImageVector? = null,
+    startWidget: (@Composable () -> Unit)? = null,
     endWidget: (@Composable () -> Unit)? = null,
 ) {
     val bottomSheetHandler = bottomSheetHandler
@@ -106,6 +109,7 @@ fun <T> ListPreference(
         description = currentDescription?.let { { Text(text = it) } },
         icon = icon,
         defaultIcon = Icons.Rounded.Tune,
+        startWidget = startWidget,
         endWidget = endWidget,
         onClick = if (enabled) {
             {
