@@ -1131,7 +1131,16 @@ private fun executeParsedPaletteAction(context: Context, action: ParsedPaletteAc
                 context.startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             }
             PaletteQuickActionType.OPEN_DND -> {
-                context.startActivity(Intent(Settings.ACTION_ZEN_MODE_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                val startedZen = runCatching {
+                    context.startActivity(
+                        Intent(Settings.ACTION_ZEN_MODE_PRIORITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                    )
+                }.isSuccess
+                if (!startedZen) {
+                    context.startActivity(
+                        Intent(Settings.ACTION_SOUND_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                    )
+                }
             }
             PaletteQuickActionType.OPEN_BATTERY -> {
                 context.startActivity(Intent(Intent.ACTION_POWER_USAGE_SUMMARY).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))

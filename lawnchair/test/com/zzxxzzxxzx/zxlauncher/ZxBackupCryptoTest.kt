@@ -2,6 +2,7 @@ package com.zzxxzzxxzx.zxlauncher
 
 import com.zzxxzzxxzx.zxlauncher.backup.ZxBackupCrypto
 import com.zzxxzzxxzx.zxlauncher.backup.ZxBackupWrongPasswordException
+import java.io.ByteArrayInputStream
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -14,7 +15,7 @@ class ZxBackupCryptoTest {
         val payload = "ZX-Launcher encrypted backup test payload 12345".toByteArray(Charsets.UTF_8)
         val encrypted = ZxBackupCrypto.encrypt(payload, "correct-horse-battery-staple")
         assertTrue(ZxBackupCrypto.isEncryptedHeader(encrypted))
-        val decrypted = ZxBackupCrypto.decrypt(encrypted, "correct-horse-battery-staple")
+        val decrypted = ZxBackupCrypto.decrypt(ByteArrayInputStream(encrypted), "correct-horse-battery-staple")
         assertArrayEquals(payload, decrypted)
     }
 
@@ -22,7 +23,7 @@ class ZxBackupCryptoTest {
     fun decryptWithWrongPasswordThrows() {
         val payload = "secret-data".toByteArray(Charsets.UTF_8)
         val encrypted = ZxBackupCrypto.encrypt(payload, "right-password")
-        ZxBackupCrypto.decrypt(encrypted, "wrong-password")
+        ZxBackupCrypto.decrypt(ByteArrayInputStream(encrypted), "wrong-password")
     }
 
     @Test(expected = ZxBackupWrongPasswordException::class)
@@ -31,7 +32,7 @@ class ZxBackupCryptoTest {
         val encrypted = ZxBackupCrypto.encrypt(payload, "password-123")
         // Flip a byte inside the salt/header section (covered by GCM AAD in v2)
         encrypted[14] = (encrypted[14].toInt() xor 0xFF).toByte()
-        ZxBackupCrypto.decrypt(encrypted, "password-123")
+        ZxBackupCrypto.decrypt(ByteArrayInputStream(encrypted), "password-123")
     }
 
     @Test
