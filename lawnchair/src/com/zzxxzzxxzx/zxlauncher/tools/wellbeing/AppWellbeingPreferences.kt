@@ -23,6 +23,7 @@ import androidx.compose.material.icons.rounded.Clear
 import androidx.compose.material.icons.rounded.DoNotDisturbOn
 import androidx.compose.material.icons.rounded.HourglassTop
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.SelfImprovement
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -133,7 +134,9 @@ fun AppWellbeingPreferences(
         base.sortedWith(
             compareByDescending<App> {
                 val pkg = it.key.componentName.packageName
-                (wellbeingState.dailyLimitsMinutes[pkg] ?: 0) > 0 || pkg in wellbeingState.focusModePackages
+                (wellbeingState.dailyLimitsMinutes[pkg] ?: 0) > 0 ||
+                    pkg in wellbeingState.focusModePackages ||
+                    pkg in wellbeingState.mindfulPackages
             }.thenByDescending {
                 todayUsageMs[it.key.componentName.packageName] ?: 0L
             }.then(appComparator),
@@ -240,6 +243,41 @@ fun AppWellbeingPreferences(
                 )
             }
 
+            item(key = "mindful_launch_card") {
+                MindfulLaunchCard(
+                    enabled = wellbeingState.mindfulLaunchEnabled,
+                    delaySeconds = wellbeingState.mindfulDelaySeconds,
+                    selectedCount = wellbeingState.mindfulPackages.size,
+                    onToggle = { enabled ->
+                        AppWellbeingStorage.setMindfulLaunchEnabled(context, enabled)
+                    },
+                    onSelectDelay = { seconds ->
+                        AppWellbeingStorage.setMindfulDelaySeconds(context, seconds)
+                    },
+                    onAutoSelectSocialAndGames = {
+                        coroutineScope.launch {
+                            val detected = withContext(Dispatchers.IO) {
+                                AppUsageStatsHelper.detectSocialAndGamePackages(context)
+                            }
+                            if (detected.isEmpty()) {
+                                Toast.makeText(
+                                    context,
+                                    R.string.zx_wellbeing_focus_auto_select_empty,
+                                    Toast.LENGTH_SHORT,
+                                ).show()
+                            } else {
+                                AppWellbeingStorage.addMindfulPackages(context, detected)
+                                Toast.makeText(
+                                    context,
+                                    context.getString(R.string.zx_wellbeing_focus_auto_select_done, detected.size),
+                                    Toast.LENGTH_SHORT,
+                                ).show()
+                            }
+                        }
+                    },
+                )
+            }
+
             item(key = "app_search_field") {
                 M3CapsuleSearchBar(
                     query = searchQuery,
@@ -261,6 +299,7 @@ fun AppWellbeingPreferences(
                 val usedMin = TimeUnit.MILLISECONDS.toMinutes(todayUsageMs[pkg] ?: 0L).toInt()
                 val limitMin = wellbeingState.dailyLimitsMinutes[pkg] ?: 0
                 val inFocus = pkg in wellbeingState.focusModePackages
+                val inMindful = pkg in wellbeingState.mindfulPackages
 
                 AppItem(
                     app = app,
@@ -291,6 +330,13 @@ fun AppWellbeingPreferences(
                                         color = MaterialTheme.colorScheme.tertiary,
                                     )
                                 }
+                                if (inMindful) {
+                                    Text(
+                                        text = stringResource(R.string.zx_mindful_badge),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.secondary,
+                                    )
+                                }
                             }
                             Checkbox(
                                 checked = inFocus,
@@ -309,16 +355,19 @@ fun AppWellbeingPreferences(
         val pkg = app.key.componentName.packageName
         val currentLimit = wellbeingState.dailyLimitsMinutes[pkg] ?: 0
         val currentInFocus = pkg in wellbeingState.focusModePackages
+        val currentInMindful = pkg in wellbeingState.mindfulPackages
         AppLimitEditorDialog(
             appLabel = app.label,
             currentLimitMinutes = currentLimit,
             inFocusMode = currentInFocus,
-            onSave = { newLimit, newInFocus ->
+            inMindfulLaunch = currentInMindful,
+            onSave = { newLimit, newInFocus, newInMindful ->
                 AppWellbeingStorage.updateAppWellbeing(
                     context = context,
                     packageName = pkg,
                     limitMinutes = newLimit,
                     inFocusMode = newInFocus,
+                    inMindfulLaunch = newInMindful,
                 )
                 editingApp = null
             },
@@ -465,16 +514,114 @@ private fun FocusModeCard(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
+private fun MindfulLaunchCard(
+    enabled: Boolean,
+    delaySeconds: Int,
+    selectedCount: Int,
+    onToggle: (Boolean) -> Unit,
+    onSelectDelay: (Int) -> Unit,
+    onAutoSelectSocialAndGames: () -> Unit,
+) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+        ),
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                M3TonalIconContainer(
+                    icon = Icons.Rounded.SelfImprovement,
+                    emphasized = enabled,
+                )
+                Spacer(modifier = Modifier.width(12.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(R.string.zx_mindful_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                    Text(
+                        text = stringResource(R.string.zx_mindful_summary, selectedCount, delaySeconds),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                M3Switch(
+                    checked = enabled,
+                    onCheckedChange = onToggle,
+                )
+            }
+
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(
+                    text = stringResource(R.string.zx_mindful_delay_label),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    MindfulLaunchPolicy.ALLOWED_DELAY_SECONDS.forEach { sec ->
+                        FilterChip(
+                            selected = delaySeconds == sec,
+                            onClick = { onSelectDelay(sec) },
+                            label = { Text(stringResource(R.string.zx_mindful_delay_seconds, sec)) },
+                        )
+                    }
+                }
+            }
+
+            FilledTonalButton(
+                onClick = onAutoSelectSocialAndGames,
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(14.dp),
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.AutoAwesome,
+                    contentDescription = null,
+                    modifier = Modifier
+                        .padding(end = 8.dp)
+                        .size(18.dp),
+                )
+                Text(stringResource(R.string.zx_mindful_auto_select))
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
 private fun AppLimitEditorDialog(
     appLabel: String,
     currentLimitMinutes: Int,
     inFocusMode: Boolean,
-    onSave: (limitMinutes: Int, inFocusMode: Boolean) -> Unit,
+    inMindfulLaunch: Boolean,
+    onSave: (limitMinutes: Int, inFocusMode: Boolean, inMindfulLaunch: Boolean) -> Unit,
     onDismiss: () -> Unit,
 ) {
     val presets = remember { listOf(0, 15, 30, 45, 60, 90, 120) }
-    var selectedMinutes by remember(appLabel, currentLimitMinutes, inFocusMode) { mutableStateOf(currentLimitMinutes) }
-    var selectedFocus by remember(appLabel, currentLimitMinutes, inFocusMode) { mutableStateOf(inFocusMode) }
+    var selectedMinutes by remember(appLabel, currentLimitMinutes, inFocusMode, inMindfulLaunch) {
+        mutableStateOf(currentLimitMinutes)
+    }
+    var selectedFocus by remember(appLabel, currentLimitMinutes, inFocusMode, inMindfulLaunch) {
+        mutableStateOf(inFocusMode)
+    }
+    var selectedMindful by remember(appLabel, currentLimitMinutes, inFocusMode, inMindfulLaunch) {
+        mutableStateOf(inMindfulLaunch)
+    }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -519,15 +666,30 @@ private fun AppLimitEditorDialog(
                         style = MaterialTheme.typography.bodyMedium,
                         modifier = Modifier.weight(1f),
                     )
-                    com.zzxxzzxxzx.zxlauncher.ui.m3.M3Switch(
+                    M3Switch(
                         checked = selectedFocus,
                         onCheckedChange = { selectedFocus = it },
+                    )
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Text(
+                        text = stringResource(R.string.zx_mindful_include_in_pause),
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier.weight(1f),
+                    )
+                    M3Switch(
+                        checked = selectedMindful,
+                        onCheckedChange = { selectedMindful = it },
                     )
                 }
             }
         },
         confirmButton = {
-            Button(onClick = { onSave(selectedMinutes, selectedFocus) }) {
+            Button(onClick = { onSave(selectedMinutes, selectedFocus, selectedMindful) }) {
                 Text(stringResource(android.R.string.ok))
             }
         },

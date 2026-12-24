@@ -33,6 +33,7 @@ sealed class GestureHandlerOption(
     data object OpenAssistant : Simple(GestureHandlerConfig.OpenAssistant)
     data object OpenSmartVault : Simple(GestureHandlerConfig.OpenSmartVault)
     data object OpenRamBooster : Simple(GestureHandlerConfig.OpenRamBooster)
+    data object OpenCommandPalette : Simple(GestureHandlerConfig.OpenCommandPalette)
 
     data object OpenApp : GestureHandlerOption(
         R.string.gesture_handler_open_app_option,

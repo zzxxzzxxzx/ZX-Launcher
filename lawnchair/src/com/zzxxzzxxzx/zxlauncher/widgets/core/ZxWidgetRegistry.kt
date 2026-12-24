@@ -12,6 +12,7 @@ import com.zzxxzzxxzx.zxlauncher.widgets.providers.ZxQuickNoteWidgetProvider
 import com.zzxxzzxxzx.zxlauncher.widgets.providers.ZxQuickTogglesWidgetProvider
 import com.zzxxzzxxzx.zxlauncher.widgets.providers.ZxScreenTimeWidgetProvider
 import com.zzxxzzxxzx.zxlauncher.widgets.providers.ZxSearchPillWidgetProvider
+import com.zzxxzzxxzx.zxlauncher.widgets.providers.ZxSmartStackWidgetProvider
 import com.zzxxzzxxzx.zxlauncher.widgets.providers.ZxSystemMonitorWidgetProvider
 import com.zzxxzzxxzx.zxlauncher.widgets.providers.ZxVerticalClockWidgetProvider
 
@@ -29,6 +30,7 @@ object ZxWidgetRegistry {
         ZxScreenTimeWidgetProvider::class.java,
         ZxHabitCountdownWidgetProvider::class.java,
         ZxNowPlayingWidgetProvider::class.java,
+        ZxSmartStackWidgetProvider::class.java,
     )
 
     fun getAllActiveWidgetIds(context: Context): List<Pair<Class<out BaseZxWidgetProvider>, IntArray>> {

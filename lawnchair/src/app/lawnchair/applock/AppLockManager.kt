@@ -11,6 +11,9 @@ import app.lawnchair.preferences2.firstCached
 import com.android.launcher3.model.data.ItemInfo
 import com.zzxxzzxxzx.zxlauncher.tools.wellbeing.AppUsageGuardActivity
 import com.zzxxzzxxzx.zxlauncher.tools.wellbeing.AppWellbeingStorage
+import com.zzxxzzxxzx.zxlauncher.tools.wellbeing.MindfulLaunchActivity
+import com.zzxxzzxxzx.zxlauncher.tools.wellbeing.MindfulLaunchPolicy
+import com.zzxxzzxxzx.zxlauncher.tools.wellbeing.WellbeingBlockReason
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicLong
@@ -40,6 +43,7 @@ object AppLockManager {
 
     private val unlockedTimestamps = ConcurrentHashMap<String, Long>()
     private val wellbeingUnlockedTimestamps = ConcurrentHashMap<String, Long>()
+    private val mindfulPassExpiries = ConcurrentHashMap<String, Long>()
     private val pendingLaunches = ConcurrentHashMap<Long, PendingLaunch>()
     private val nextRequestId = AtomicLong(0L)
     private val screenOffReceiverRegistered = AtomicBoolean(false)
@@ -80,8 +84,28 @@ object AppLockManager {
     fun needsAuthentication(context: Context, packageName: String?): Boolean {
         if (packageName.isNullOrEmpty()) return false
         if (needsBiometricLock(context, packageName)) return true
-        if (isWellbeingTemporarilyUnlocked(context, packageName)) return false
-        return AppWellbeingStorage.evaluateAppBlock(context, packageName).isBlocked
+        val check = AppWellbeingStorage.evaluateAppBlock(context, packageName)
+        return when (check.reason) {
+            WellbeingBlockReason.NONE -> false
+            WellbeingBlockReason.MINDFUL_PAUSE -> !isMindfulPassActive(packageName)
+            WellbeingBlockReason.FOCUS_MODE,
+            WellbeingBlockReason.DAILY_LIMIT_EXCEEDED,
+            -> !isWellbeingTemporarilyUnlocked(context, packageName)
+        }
+    }
+
+    private fun isMindfulPassActive(packageName: String): Boolean {
+        return MindfulLaunchPolicy.isPassActive(
+            mindfulPassExpiries[packageName],
+            SystemClock.elapsedRealtime(),
+        )
+    }
+
+    @JvmStatic
+    fun markMindfulPassed(packageName: String?, durationMs: Long) {
+        if (!packageName.isNullOrEmpty() && durationMs > 0L) {
+            mindfulPassExpiries[packageName] = SystemClock.elapsedRealtime() + durationMs
+        }
     }
 
     private fun isTemporarilyUnlocked(context: Context, packageName: String): Boolean {
@@ -120,12 +144,14 @@ object AppLockManager {
         if (packageName.isNullOrEmpty()) {
             unlockedTimestamps.clear()
             wellbeingUnlockedTimestamps.clear()
+            mindfulPassExpiries.clear()
             val cancelled = pendingLaunches.values.toList()
             pendingLaunches.clear()
             cancelled.forEach { runCatching { it.onCancelled?.run() } }
         } else {
             unlockedTimestamps.remove(packageName)
             wellbeingUnlockedTimestamps.remove(packageName)
+            mindfulPassExpiries.remove(packageName)
         }
     }
 
@@ -178,9 +204,31 @@ object AppLockManager {
         pruneStalePendingLaunches()
         val needsLock = needsBiometricLock(context, packageName)
         val wellbeingResult = AppWellbeingStorage.evaluateAppBlock(context, packageName)
-        val needsWellbeing = wellbeingResult.isBlocked && !isWellbeingTemporarilyUnlocked(context, packageName)
 
-        if (needsWellbeing) {
+        if (wellbeingResult.reason == WellbeingBlockReason.MINDFUL_PAUSE) {
+            if (!isMindfulPassActive(packageName)) {
+                val opensToday = AppWellbeingStorage.recordMindfulOpenAttempt(context, packageName)
+                val requestId = nextRequestId.incrementAndGet()
+                val type = if (needsLock) PendingLaunchType.APP_LOCK else PendingLaunchType.WELLBEING
+                pendingLaunches[requestId] = PendingLaunch(
+                    packageName = packageName,
+                    onUnlocked = onUnlocked,
+                    type = type,
+                    onCancelled = onCancelled,
+                )
+                val started = MindfulLaunchActivity.start(
+                    context = context,
+                    packageName = packageName,
+                    requestId = requestId,
+                    result = wellbeingResult.copy(opensToday = opensToday),
+                    requiresBiometricAfter = needsLock,
+                )
+                if (!started) {
+                    cancelPendingLaunch(requestId)
+                }
+                return
+            }
+        } else if (wellbeingResult.isBlocked && !isWellbeingTemporarilyUnlocked(context, packageName)) {
             val requestId = nextRequestId.incrementAndGet()
             val type = if (needsLock) PendingLaunchType.BOTH else PendingLaunchType.WELLBEING
             pendingLaunches[requestId] = PendingLaunch(
@@ -215,6 +263,26 @@ object AppLockManager {
     @JvmSynthetic
     fun launchWithAppLock(context: Context, packageName: String?, onUnlocked: () -> Unit) {
         launchWithAppLock(context, packageName, Runnable(onUnlocked), null)
+    }
+
+    internal fun completeMindfulLaunch(
+        context: Context,
+        requestId: Long,
+        packageName: String,
+        durationMs: Long,
+        requiresBiometricAfter: Boolean,
+    ): Boolean {
+        markMindfulPassed(packageName, durationMs)
+        if (requiresBiometricAfter) {
+            val started = AppLockAuthActivity.startForAppLaunch(context, packageName, requestId)
+            if (!started) {
+                cancelPendingLaunch(requestId)
+            }
+            return started
+        }
+        val pending = pendingLaunches.remove(requestId)
+        pending?.onUnlocked?.run()
+        return true
     }
 
     internal fun consumePendingLaunch(requestId: Long): PendingLaunch? =

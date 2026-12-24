@@ -173,3 +173,27 @@
 -keepclassmembers class com.android.launcher3.uioverrides.QuickstepLauncher {
     private com.android.launcher3.statehandlers.DepthController mDepthController;
 }
+
+# Keep ZX Smart Routines, Onboarding Wizard, Mindful Launch & Smart Stack serialization
+-keep class com.zzxxzzxxzx.zxlauncher.routines.** { *; }
+-keepclassmembers class com.zzxxzzxxzx.zxlauncher.routines.** { *; }
+-keepclassmembers enum com.zzxxzzxxzx.zxlauncher.routines.** {
+    public static **[] values();
+    public static ** valueOf(java.lang.String);
+}
+-keep class com.zzxxzzxxzx.zxlauncher.routines.*$$serializer { *; }
+-keep class com.zzxxzzxxzx.zxlauncher.routines.*$Companion { *; }
+-keep class com.zzxxzzxxzx.zxlauncher.onboarding.** { *; }
+-keepclassmembers class com.zzxxzzxxzx.zxlauncher.onboarding.** { *; }
+-keepclassmembers enum com.zzxxzzxxzx.zxlauncher.tools.** {
+    public static **[] values();
+    public static ** valueOf(java.lang.String);
+}
+-keep class com.zzxxzzxxzx.zxlauncher.tools.**$$serializer { *; }
+-keep class com.zzxxzzxxzx.zxlauncher.tools.**$Companion { *; }
+-keepclassmembers enum com.zzxxzzxxzx.zxlauncher.widgets.** {
+    public static **[] values();
+    public static ** valueOf(java.lang.String);
+}
+-keep class com.zzxxzzxxzx.zxlauncher.widgets.**$$serializer { *; }
+-keep class com.zzxxzzxxzx.zxlauncher.widgets.**$Companion { *; }

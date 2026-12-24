@@ -2022,4 +2022,87 @@
     <string name="zx_preview_sysmon_ram">4.8 GB</string>
     <string name="zx_preview_sysmon_storage">72 GB</string>
     <string name="zx_preview_vertical_clock_date">Sun, 6 Dec</string>
+
+    <!-- Mindful Launch -->
+    <string name="zx_mindful_title">Mindful Launch</string>
+    <string name="zx_mindful_description">Add a calm breathing pause before opening distracting apps</string>
+    <string name="zx_mindful_summary">%1$d apps • %2$ds pause before opening</string>
+    <string name="zx_mindful_delay_label">Breathing pause duration</string>
+    <string name="zx_mindful_delay_seconds">%1$ds</string>
+    <string name="zx_mindful_auto_select">Auto-select Social &amp; Games</string>
+    <string name="zx_mindful_include_in_pause">Pause before opening (Mindful Launch)</string>
+    <string name="zx_mindful_badge">Mindful</string>
+    <string name="zx_mindful_ready_label">Ready</string>
+    <string name="zx_mindful_prompt_ready">Still want to open %1$s?</string>
+    <string name="zx_mindful_breathe_in">Take a slow breath in…</string>
+    <string name="zx_mindful_breathe_out">And gently breathe out…</string>
+    <string name="zx_mindful_stats_with_time">%1$s • Opened %2$d times today • %3$d min used</string>
+    <string name="zx_mindful_stats_opens_only">%1$s • Opened %2$d times today</string>
+    <string name="zx_mindful_stay_close">Stay Mindful (Close)</string>
+    <string name="zx_mindful_open_5m">Open 5 min</string>
+    <string name="zx_mindful_open_15m">Open 15 min</string>
+
+    <!-- ZX Smart Routines -->
+    <string name="zx_routines_title">Smart Routines</string>
+    <string name="zx_routines_description">Automatically switch presets, Focus Mode, and Mindful Launch by schedule or battery</string>
+    <string name="zx_routines_active_banner">Active routine: %1$s</string>
+    <string name="zx_routines_idle_banner">Automation enabled • Waiting for a trigger</string>
+    <string name="zx_routines_disabled_banner">Smart Routines is turned off</string>
+    <string name="zx_routines_controls_section">Automation</string>
+    <string name="zx_routines_master_title">Enable Smart Routines</string>
+    <string name="zx_routines_master_desc">Runs on low-frequency system events with zero idle drain</string>
+    <string name="zx_routines_restore_balanced_title">Restore Balanced when idle</string>
+    <string name="zx_routines_restore_balanced_desc">Return to the Balanced preset when no routine matches</string>
+    <string name="zx_routines_evaluate_now">Check now</string>
+    <string name="zx_routines_evaluated_toast">Routines checked</string>
+    <string name="zx_routines_add_btn">New</string>
+    <string name="zx_routines_edit_btn">Edit routine</string>
+    <string name="zx_routines_create_title">Create routine</string>
+    <string name="zx_routines_list_section">Routines</string>
+    <string name="zx_routines_active_tag">Active</string>
+    <string name="zx_routines_name_label">Routine name</string>
+    <string name="zx_routines_trigger_label">Trigger</string>
+    <string name="zx_routines_trigger_time">Time window</string>
+    <string name="zx_routines_trigger_charging">Charging</string>
+    <string name="zx_routines_trigger_low_battery">Low battery</string>
+    <string name="zx_routines_start_time">Start: %1$s</string>
+    <string name="zx_routines_end_time">End: %1$s</string>
+    <string name="zx_routines_preset_label">Preset Mode</string>
+    <string name="zx_routines_action_unchanged">Unchanged</string>
+
+    <!-- Command Palette Upgrades & Gestures -->
+    <string name="gesture_handler_open_command_palette">Open Command Palette</string>
+    <string name="zx_palette_quick_action_badge">Quick action</string>
+    <string name="zx_palette_pinned_recent_title">Pinned &amp; Recent</string>
+    <string name="zx_palette_pin_toggle_desc">Pin or unpin command</string>
+    <string name="zx_widget_search_pill_palette_title">Search Pill opens Command Palette</string>
+    <string name="zx_widget_search_pill_palette_desc">Tap the Search Pill widget to launch ZX Quick Command Palette</string>
+
+    <!-- Smart Stack Widget -->
+    <string name="zx_widget_smart_stack_name">ZX Smart Stack</string>
+    <string name="zx_widget_smart_stack_desc">All-in-one Glance, Media, Battery, Screen Time, Calendar, and Note card</string>
+    <string name="zx_widget_stack_auto_on">Auto</string>
+    <string name="zx_widget_stack_auto_off">Manual</string>
+    <string name="zx_widget_stack_auto_toggle_a11y">Toggle smart context auto-switching</string>
+    <string name="zx_widget_stack_prev_a11y">Previous card</string>
+    <string name="zx_widget_stack_next_a11y">Next card</string>
+    <string name="zx_widget_stack_tap_to_open">Tap to open</string>
+    <string name="zx_widget_stack_tap_to_edit">Tap to edit note</string>
+
+    <!-- First-Run Onboarding Wizard -->
+    <string name="zx_onboarding_title">Setup Wizard</string>
+    <string name="zx_onboarding_subtitle">Personalize ZX Launcher in under 30 seconds</string>
+    <string name="zx_onboarding_step_label">Step %1$d of %2$d</string>
+    <string name="zx_onboarding_skip">Skip</string>
+    <string name="zx_onboarding_next">Next</string>
+    <string name="zx_onboarding_finish">Start Using ZX</string>
+    <string name="zx_onboarding_welcome_title">Welcome to ZX Launcher</string>
+    <string name="zx_onboarding_welcome_desc">Pick a starting experience mode. You can change everything later.</string>
+    <string name="zx_onboarding_visual_title">Visuals &amp; Performance</string>
+    <string name="zx_onboarding_visual_desc">Choose which effects and power optimizations to enable.</string>
+    <string name="zx_onboarding_wellbeing_title">Focus &amp; Automation</string>
+    <string name="zx_onboarding_wellbeing_desc">Turn on optional tools that help you stay fast and focused.</string>
+    <string name="zx_onboarding_ready_title">All set!</string>
+    <string name="zx_onboarding_ready_desc">Your preferences are ready to apply. Set ZX Launcher as your default home app if you haven\'t yet.</string>
+    <string name="zx_onboarding_set_default_home">Set as Default Home App</string>
 </resources>

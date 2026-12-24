@@ -82,6 +82,11 @@ class EdgeGlowOverlayView @JvmOverloads constructor(
     private var sweepGradient: SweepGradient? = null
     private var rippleGradient: RadialGradient? = null
     private var activeColors: IntArray = intArrayOf(Color.CYAN, Color.MAGENTA)
+    private val hsvScratch = FloatArray(3)
+    private var halfWidth: Float = 0f
+    private var halfHeight: Float = 0f
+    private var lastConfiguredStrokePx: Float = -1f
+    private var lastWasTransparent: Boolean = true
 
     private var currentConfig: EdgeGlowConfig = EdgeGlowConfig()
     private var strokeWidthPx: Float = dpToPx(5f)
@@ -107,7 +112,8 @@ class EdgeGlowOverlayView @JvmOverloads constructor(
 
     fun playGlow(config: EdgeGlowConfig, onFinished: (() -> Unit)? = null) {
         stopGlow()
-        if (!ZXMotionSpecs.isSystemMotionEnabled(context)) {
+        val scale = ZXMotionSpecs.animatorDurationScale(context)
+        if (scale <= 0f) {
             onFinished?.invoke()
             return
         }
@@ -117,11 +123,16 @@ class EdgeGlowOverlayView @JvmOverloads constructor(
         activeColors = resolvePalette(config)
         strokeWidthPx = dpToPx(config.strokeWidthDp.coerceIn(2f, 12f))
         speedMultiplier = config.speedMultiplier.coerceIn(0.5f, 2.5f)
-        activeDurationMs = config.durationMs.coerceIn(3000L, 5000L)
+        activeDurationMs = ZXMotionSpecs.scaledDurationMs(
+            config.durationMs.coerceIn(3000L, 5000L).toInt(),
+            scale,
+        ).toLong().coerceAtLeast(800L)
+        lastWasTransparent = true
 
         setLayerType(LAYER_TYPE_HARDWARE, null)
         configurePaints()
         rebuildGeometryAndShaders(width, height)
+        applyStyleShaders()
         visibility = VISIBLE
 
         animator = ValueAnimator.ofFloat(0f, 1f).apply {
@@ -130,8 +141,13 @@ class EdgeGlowOverlayView @JvmOverloads constructor(
             addUpdateListener { anim ->
                 val t = anim.animatedValue as Float
                 progress = t
-                fadeAlpha = EdgeGlowMath.lifecycleEnvelopeAlpha(t, activeDurationMs)
-                invalidate()
+                val nextAlpha = EdgeGlowMath.lifecycleEnvelopeAlpha(t, activeDurationMs)
+                fadeAlpha = nextAlpha
+                val isTransparent = nextAlpha <= 0.003f
+                if (!isTransparent || !lastWasTransparent) {
+                    lastWasTransparent = isTransparent
+                    invalidate()
+                }
             }
             addListener(
                 object : AnimatorListenerAdapter() {
@@ -207,17 +223,13 @@ class EdgeGlowOverlayView @JvmOverloads constructor(
     private fun drawAmbientBloom(canvas: Canvas) {
         val shader = sweepGradient ?: return
         val driftAngle = (progress * 180f * speedMultiplier) % 360f
-        shaderMatrix.setRotate(driftAngle, width / 2f, height / 2f)
+        shaderMatrix.setRotate(driftAngle, halfWidth, halfHeight)
         shader.setLocalMatrix(shaderMatrix)
 
         val breath = EdgeGlowMath.organicBreathWave(progress * speedMultiplier * 1.35f)
         val outerAlpha = (fadeAlpha * breath * 120f).toInt().coerceIn(0, 255)
         val midAlpha = (fadeAlpha * breath * 145f).toInt().coerceIn(0, 255)
         val coreAlpha = (fadeAlpha * (0.78f + 0.22f * breath) * 165f).toInt().coerceIn(0, 255)
-
-        outerBloomPaint.shader = shader
-        midBloomPaint.shader = shader
-        innerCorePaint.shader = shader
 
         outerBloomPaint.alpha = outerAlpha
         midBloomPaint.alpha = midAlpha
@@ -236,14 +248,10 @@ class EdgeGlowOverlayView @JvmOverloads constructor(
     private fun drawAuroraSweep(canvas: Canvas) {
         val shader = sweepGradient ?: return
         val angle = (progress * 360f * 1.75f * speedMultiplier) % 360f
-        shaderMatrix.setRotate(angle, width / 2f, height / 2f)
+        shaderMatrix.setRotate(angle, halfWidth, halfHeight)
         shader.setLocalMatrix(shaderMatrix)
 
         val shimmer = 0.86f + 0.14f * EdgeGlowMath.organicBreathWave(progress * speedMultiplier * 1.8f)
-
-        outerBloomPaint.shader = shader
-        midBloomPaint.shader = shader
-        innerCorePaint.shader = shader
 
         outerBloomPaint.alpha = (fadeAlpha * shimmer * 135f).toInt().coerceIn(0, 255)
         midBloomPaint.alpha = (fadeAlpha * shimmer * 168f).toInt().coerceIn(0, 255)
@@ -301,13 +309,9 @@ class EdgeGlowOverlayView @JvmOverloads constructor(
         if (effectiveAlpha <= 0.01f) return
 
         val scale = 0.78f + 0.72f * eased
-        shaderMatrix.setScale((w * 0.5f * scale).coerceAtLeast(16f), (h * 0.5f * scale).coerceAtLeast(16f))
-        shaderMatrix.postTranslate(w / 2f, h / 2f)
+        shaderMatrix.setScale((halfWidth * scale).coerceAtLeast(16f), (halfHeight * scale).coerceAtLeast(16f))
+        shaderMatrix.postTranslate(halfWidth, halfHeight)
         rippleShader.setLocalMatrix(shaderMatrix)
-
-        outerBloomPaint.shader = rippleShader
-        midBloomPaint.shader = rippleShader
-        innerCorePaint.shader = rippleShader
 
         outerBloomPaint.alpha = (effectiveAlpha * 145f).toInt().coerceIn(0, 255)
         midBloomPaint.alpha = (effectiveAlpha * 175f).toInt().coerceIn(0, 255)
@@ -319,6 +323,9 @@ class EdgeGlowOverlayView @JvmOverloads constructor(
     }
 
     private fun configurePaints() {
+        if (lastConfiguredStrokePx == strokeWidthPx) return
+        lastConfiguredStrokePx = strokeWidthPx
+
         val outerBlur = (strokeWidthPx * 4.5f).coerceAtLeast(dpToPx(16f))
         val midBlur = (strokeWidthPx * 2.2f).coerceAtLeast(dpToPx(8f))
         val innerBlur = (strokeWidthPx * 0.85f).coerceAtLeast(dpToPx(2.8f))
@@ -333,12 +340,25 @@ class EdgeGlowOverlayView @JvmOverloads constructor(
         innerCorePaint.maskFilter = BlurMaskFilter(innerBlur, BlurMaskFilter.Blur.NORMAL)
     }
 
+    private fun applyStyleShaders() {
+        val shader: Shader? = when (currentConfig.style) {
+            EdgeGlowStyle.RIPPLE_PULSE -> rippleGradient
+            EdgeGlowStyle.AMBIENT_BLOOM, EdgeGlowStyle.AURORA_SWEEP -> sweepGradient
+        }
+        outerBloomPaint.shader = shader
+        midBloomPaint.shader = shader
+        innerCorePaint.shader = shader
+    }
+
     private fun rebuildGeometryAndShaders(
         w: Int,
         h: Int,
         insets: android.view.WindowInsets? = rootWindowInsets,
     ) {
         if (w <= 0 || h <= 0) return
+
+        halfWidth = w * 0.5f
+        halfHeight = h * 0.5f
 
         // Flush to physical screen edges (0..w, 0..h) with exact 4-corner hardware radii
         val radii = resolveCornerRadiiPx(insets)
@@ -348,6 +368,7 @@ class EdgeGlowOverlayView @JvmOverloads constructor(
         borderPath.addRoundRect(drawRect, radii, Path.Direction.CW)
 
         rebuildShaders(w.toFloat(), h.toFloat())
+        applyStyleShaders()
     }
 
     private fun rebuildShaders(w: Float, h: Float) {
@@ -425,10 +446,9 @@ class EdgeGlowOverlayView @JvmOverloads constructor(
     }
 
     private fun shiftHue(color: Int): Int {
-        val hsv = FloatArray(3)
-        Color.colorToHSV(color, hsv)
-        hsv[0] = (hsv[0] + 60f) % 360f
-        return Color.HSVToColor(hsv)
+        Color.colorToHSV(color, hsvScratch)
+        hsvScratch[0] = (hsvScratch[0] + 60f) % 360f
+        return Color.HSVToColor(hsvScratch)
     }
 
     private fun applyLightBlendMode(paint: Paint, additive: Boolean) {

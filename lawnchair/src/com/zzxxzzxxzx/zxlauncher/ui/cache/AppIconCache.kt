@@ -101,6 +101,15 @@ object AppIconCache {
         }
     }
 
+    fun trimToHalf() {
+        runCatching {
+            val currentSize = cache.size()
+            if (currentSize > 0) {
+                cache.trimToSize((currentSize / 2).coerceAtLeast(0))
+            }
+        }
+    }
+
     fun clear() {
         runCatching { cache.evictAll() }
     }

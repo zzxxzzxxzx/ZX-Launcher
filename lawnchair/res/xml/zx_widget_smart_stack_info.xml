@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:configure="com.zzxxzzxxzx.zxlauncher.widgets.ui.ZxWidgetConfigureActivity"
+    android:description="@string/zx_widget_smart_stack_desc"
+    android:initialLayout="@layout/zx_widget_smart_stack"
+    android:minHeight="100dp"
+    android:minResizeHeight="84dp"
+    android:minResizeWidth="180dp"
+    android:minWidth="220dp"
+    android:previewLayout="@layout/zx_widget_smart_stack_preview"
+    android:resizeMode="horizontal|vertical"
+    android:targetCellHeight="2"
+    android:targetCellWidth="4"
+    android:updatePeriodMillis="0"
+    android:widgetCategory="home_screen"
+    android:widgetFeatures="reconfigurable|configuration_optional" />

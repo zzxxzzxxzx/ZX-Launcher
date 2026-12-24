@@ -4,7 +4,10 @@ import android.content.Context
 import androidx.annotation.Keep
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import app.lawnchair.widget.zxglance.ZxMinimalGlancePrefs
@@ -17,9 +20,21 @@ private val Context.zxWidgetSuiteDataStore: DataStore<Preferences> by preference
 )
 
 @Keep
+data class SmartStackWidgetState(
+    val cardIndex: Int = 0,
+    val autoContextEnabled: Boolean = true,
+    val lastManualSwitchElapsedMs: Long = 0L,
+)
+
+@Keep
 object ZxWidgetPreferences {
     private val KEY_GLOBAL_REFRESH_INTERVAL = stringPreferencesKey("global_refresh_interval")
     private val KEY_DEFAULT_PINNED_VAULT_NOTE_ID = stringPreferencesKey("default_pinned_vault_note_id")
+    private val KEY_SEARCH_PILL_OPENS_PALETTE = booleanPreferencesKey("search_pill_opens_palette")
+
+    private fun stackCardIndexKey(appWidgetId: Int) = intPreferencesKey("stack_card_index_$appWidgetId")
+    private fun stackAutoContextKey(appWidgetId: Int) = booleanPreferencesKey("stack_auto_context_$appWidgetId")
+    private fun stackManualTsKey(appWidgetId: Int) = longPreferencesKey("stack_manual_ts_$appWidgetId")
 
     private fun widgetIntervalKey(appWidgetId: Int) =
         stringPreferencesKey("widget_refresh_interval_$appWidgetId")
@@ -187,12 +202,63 @@ object ZxWidgetPreferences {
         }
     }
 
+    fun observeSearchPillOpensPalette(context: Context): Flow<Boolean> {
+        return context.applicationContext.zxWidgetSuiteDataStore.data.map { prefs ->
+            prefs[KEY_SEARCH_PILL_OPENS_PALETTE] ?: false
+        }
+    }
+
+    suspend fun getSearchPillOpensPalette(context: Context): Boolean {
+        val prefs = context.applicationContext.zxWidgetSuiteDataStore.data.first()
+        return prefs[KEY_SEARCH_PILL_OPENS_PALETTE] ?: false
+    }
+
+    suspend fun setSearchPillOpensPalette(context: Context, enabled: Boolean) {
+        context.applicationContext.zxWidgetSuiteDataStore.edit { prefs ->
+            prefs[KEY_SEARCH_PILL_OPENS_PALETTE] = enabled
+        }
+    }
+
+    suspend fun getSmartStackState(context: Context, appWidgetId: Int): SmartStackWidgetState {
+        val prefs = context.applicationContext.zxWidgetSuiteDataStore.data.first()
+        return SmartStackWidgetState(
+            cardIndex = prefs[stackCardIndexKey(appWidgetId)] ?: 0,
+            autoContextEnabled = prefs[stackAutoContextKey(appWidgetId)] ?: true,
+            lastManualSwitchElapsedMs = prefs[stackManualTsKey(appWidgetId)] ?: 0L,
+        )
+    }
+
+    suspend fun setSmartStackCard(
+        context: Context,
+        appWidgetId: Int,
+        cardIndex: Int,
+        manualSwitchElapsedMs: Long,
+    ) {
+        context.applicationContext.zxWidgetSuiteDataStore.edit { prefs ->
+            prefs[stackCardIndexKey(appWidgetId)] = cardIndex
+            prefs[stackManualTsKey(appWidgetId)] = manualSwitchElapsedMs
+        }
+    }
+
+    suspend fun toggleSmartStackAutoContext(context: Context, appWidgetId: Int): Boolean {
+        var nextValue = true
+        context.applicationContext.zxWidgetSuiteDataStore.edit { prefs ->
+            val current = prefs[stackAutoContextKey(appWidgetId)] ?: true
+            nextValue = !current
+            prefs[stackAutoContextKey(appWidgetId)] = nextValue
+        }
+        return nextValue
+    }
+
     suspend fun deleteWidgetConfig(context: Context, appWidgetId: Int) {
         ZxMinimalGlancePrefs.deleteConfig(context, appWidgetId)
         context.applicationContext.zxWidgetSuiteDataStore.edit { prefs ->
             prefs.remove(widgetIntervalKey(appWidgetId))
             prefs.remove(quickNoteKey(appWidgetId))
             prefs.remove(linkedVaultNoteIdKey(appWidgetId))
+            prefs.remove(stackCardIndexKey(appWidgetId))
+            prefs.remove(stackAutoContextKey(appWidgetId))
+            prefs.remove(stackManualTsKey(appWidgetId))
         }
     }
 }

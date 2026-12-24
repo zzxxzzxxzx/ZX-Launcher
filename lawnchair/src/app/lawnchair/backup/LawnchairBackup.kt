@@ -299,11 +299,13 @@ class LawnchairBackup(
             "zx_motion_haptics_prefs.xml",
             "zx_habit_countdown_widgets.xml",
             "zx_preset_modes.xml",
+            "zx_smart_routines.xml",
         )
         private val ZX_NON_SENSITIVE_EXTRA_PREFS_FILES = listOf(
             "zx_app_wellbeing.xml",
             "zx_smart_battery_saver_prefs.xml",
             "zx_auto_backup_prefs.xml",
+            "zx_command_palette_prefs.xml",
         )
         private val ZX_SENSITIVE_PREFS_FILES = listOf(
             "zx_hidden_space_prefs.xml",

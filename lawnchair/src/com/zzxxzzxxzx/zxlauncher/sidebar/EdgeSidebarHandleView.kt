@@ -65,6 +65,7 @@ class EdgeSidebarHandleView(
     }
     private val pillRect = RectF()
     private val exclusionRect = Rect()
+    private val exclusionRectList = listOf(exclusionRect)
     private val swipeThresholdPx = dp(24f)
     private val tapSlopPx = dp(12f)
     private val maxExclusionHeightPx = dp(196f).toInt()
@@ -167,6 +168,10 @@ class EdgeSidebarHandleView(
     }
 
     private fun animateIdleAlpha(target: Float) {
+        if (abs(idleAlphaMultiplier - target) < 0.01f) {
+            idleFadeAnimator?.cancel()
+            return
+        }
         idleFadeAnimator?.cancel()
         val lowPower = SmartBatterySaverManager.isPowerSavingActive(context)
         if (!ZXMotionPreferences.isEnabled(context) || lowPower) {
@@ -192,7 +197,7 @@ class EdgeSidebarHandleView(
                 val clampedHeight = height.coerceAtMost(maxExclusionHeightPx)
                 val topInset = ((height - clampedHeight) / 2).coerceAtLeast(0)
                 exclusionRect.set(0, topInset, width, topInset + clampedHeight)
-                ViewCompat.setSystemGestureExclusionRects(this, listOf(exclusionRect))
+                ViewCompat.setSystemGestureExclusionRects(this, exclusionRectList)
             } else {
                 ViewCompat.setSystemGestureExclusionRects(this, emptyList())
             }

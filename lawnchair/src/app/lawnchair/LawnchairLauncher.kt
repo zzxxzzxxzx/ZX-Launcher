@@ -95,7 +95,10 @@ import com.patrykmichalik.opto.core.onEach
 import com.zzxxzzxxzx.zxlauncher.effects.BackgroundBlurDepthController
 import com.zzxxzzxxzx.zxlauncher.effects.EdgeGlowController
 import com.zzxxzzxxzx.zxlauncher.effects.ShakeActionController
+import com.zzxxzzxxzx.zxlauncher.onboarding.ZxOnboardingActivity
+import com.zzxxzzxxzx.zxlauncher.onboarding.ZxOnboardingStorage
 import com.zzxxzzxxzx.zxlauncher.privacy.HiddenSpaceStorage
+import com.zzxxzzxxzx.zxlauncher.routines.SmartRoutinesManager
 import com.zzxxzzxxzx.zxlauncher.sidebar.EdgeSidebarController
 import com.zzxxzzxxzx.zxlauncher.tabs.CustomTabPackageMonitor
 import com.zzxxzzxxzx.zxlauncher.tools.power.SmartBatterySaverManager
@@ -330,6 +333,13 @@ class LawnchairLauncher : QuickstepLauncher() {
         // Avoid triggering a full model/icon reload on configuration recreations (e.g. Dark/Light Mode toggle).
         if (savedInstanceState == null) {
             reloadIconsIfNeeded()
+            if (ZxOnboardingStorage.shouldAutoShowOnStartup(this)) {
+                dragLayer.post {
+                    if (!isFinishing && !isDestroyed) {
+                        ZxOnboardingActivity.launch(this)
+                    }
+                }
+            }
         }
 
         // Run WAL checkpoint asynchronously off the main thread to avoid blocking UI frame rendering.
@@ -561,6 +571,7 @@ class LawnchairLauncher : QuickstepLauncher() {
         edgeGlowController.onResume()
         shakeActionController.onResume()
         edgeSidebarController.onResume()
+        SmartRoutinesManager.evaluateIfDue(this)
         backgroundBlurDepthController?.refreshForPowerState()
 
         dragLayer.viewTreeObserver.addOnDrawListener(

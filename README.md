@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="https://github.com/zzxxzzxxzx/ZX-Launcher/releases">
-    <img src="https://img.shields.io/badge/Version-v16.5.2%20Pre--release-F59E0B?style=for-the-badge" alt="Version v16.5.2 Pre-release" />
+    <img src="https://img.shields.io/badge/Version-v16.6.0%20Pre--release-F59E0B?style=for-the-badge" alt="Version v16.6.0 Pre-release" />
   </a>
   <img src="https://img.shields.io/badge/Android-8.0%2B%20(API%2026%2B)-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android 8.0+" />
   <img src="https://img.shields.io/badge/Base-Lawnchair%2016--dev-0B0F19?style=for-the-badge" alt="Lawnchair 16-dev" />
@@ -21,7 +21,7 @@
 </p>
 
 <p align="center">
-  <a href="#whats-new-in-v1652--มีอะไรใหม่ใน-v1652">What's New</a> •
+  <a href="#whats-new-in-v1660--มีอะไรใหม่ใน-v1660">What's New</a> •
   <a href="#highlights--features--จุดเด่นและฟีเจอร์หลัก">Features</a> •
   <a href="#installation--permissions--การติดตั้งและการขอสิทธิ์">Installation &amp; Permissions</a> •
   <a href="#building-from-source--การคอมไพล์จากซอร์สโค้ด">Build</a> •
@@ -30,7 +30,17 @@
 
 ---
 
-## What's New in v16.5.2 / มีอะไรใหม่ใน v16.5.2
+## What's New in v16.6.0 / มีอะไรใหม่ใน v16.6.0
+
+- **Mindful Launch:** Optional breathing pause (`3s` / `5s` / `8s` / `10s`) before opening selected distracting apps, with a daily open counter, usage summary, and **5 min** / **15 min** temporary passes.
+- **ZX Smart Routines:** Zero-idle-drain automation by time window (including overnight schedules), charging state, or low battery to switch **Preset Modes**, **Focus Mode**, and **Mindful Launch** automatically.
+- **Upgraded Quick Command Palette & Triggers:** Percentage & bill-split math, offline reference currency conversion, EN/TH quick actions (`timer`, `alarm`, `wifi`, `bt`, `dnd`, `battery`, `display`, `routine`, `mindful`, `setup`), Pinned & Recent chips, `OpenCommandPalette` gesture, and a **Search Pill opens Command Palette** toggle.
+- **ZX Smart Stack Widget (Now 13 Widgets):** All-in-one card cycling through Glance, Now Playing, Battery, Screen Time, Calendar, and Quick Note with optional **Smart Context** auto-switching.
+- **First-Run Setup Wizard & Unit Tests:** 4-step Material 3 Expressive onboarding wizard plus 6 JVM JUnit 4 test suites running automatically on CI.
+- **Performance, Power & Motion Polish:** Draw-phase `expressivePressMorph`, lifecycle/battery-aware `expressiveBreathe`, cached blur/Edge Glow pipelines, smoother Popup open springs, background cold-start init, adaptive `AppIconCache.trimToHalf()`, and debounced screen-on widget refreshes.
+- **Upstream Lawnchair `16-dev` Sync:** Merged 16 upstream commits (search icon tap fix, stale drawer folder key recovery, folder redraw fix, unreadable wallpaper cleanup, `BlendModeCompat` submodule, and DB cleanup hardening).
+
+### Previously in v16.5.2 / ก่อนหน้านี้ใน v16.5.2
 
 - **Upstream Lawnchair `16-dev` Sync:** Synced 16 upstream commits while prioritizing ZX Launcher features, branding, and optimizations, plus updated `androidx-core-ktx`, `androidx-activity-compose`, `protobuf`, `error_prone_annotations`, and `platform_frameworks_libs_systemui`.
 - **Themed Icons Priority Control:** Reorderable source priority (**Icons from supported apps** vs. **Themed icon pack**) with backported monochrome/calendar/clock themed icons for Android 12L and below, preserving ZX Launcher's M3 Expressive icons and theme-switch cache optimization.
@@ -74,7 +84,7 @@
 - **Streamlined 8-Category Settings:** Organized into **Home Screen**, **App Drawer**, **Appearance & Effects**, **Privacy & Security**, **Tools & Digital Wellbeing**, **Gestures & Actions**, **Backup & Restore**, and **About** with built-in English & Thai search.
 - **รองรับภาษาไทยเต็มรูปแบบ:** แปลเมนูการตั้งค่า วิดเจ็ต และเครื่องมือทั้งหมดเป็นภาษาไทย (`res/values-th/strings.xml`).
 
-### 2. Native Widget Suite (12 Widgets) / ชุดวิดเจ็ตในตัว 12 รูปแบบ
+### 2. Native Widget Suite (13 Widgets) / ชุดวิดเจ็ตในตัว 13 รูปแบบ
 Lightweight, Material You-themed widgets with configurable transparency, TalkBack labels, and battery-aware updates:
 
 | # | Widget | คำอธิบาย |
@@ -91,6 +101,7 @@ Lightweight, Material You-themed widgets with configurable transparency, TalkBac
 | 10 | **Screen Time & Focus** | เวลาหน้าจอวันนี้ แอปยอดนิยม และสวิตช์โหมดโฟกัส |
 | 11 | **Habit & Countdown** | เช็กอินนิสัยประจำวันหรือนับถอยหลังวันสำคัญ |
 | 12 | **Now Playing** | ควบคุมเพลงพร้อมปกอัลบั้ม |
+| 13 | **ZX Smart Stack** | รวม Glance, เพลง, แบตเตอรี่, เวลาหน้าจอ, ปฏิทิน และโน้ตไว้ในการ์ดเดียวพร้อมสลับตามบริบทอัตโนมัติ |
 
 ### 3. Privacy, Security & Digital Wellbeing / ความเป็นส่วนตัวและสุขภาพดิจิทัล
 - **Permission & Privacy Audit:** On-demand scanner (zero background drain) listing installed apps granted sensitive permissions (**Location**, **Camera**, **Microphone**, **Contacts**, **Install Unknown Apps**) with one-tap **Add to Protected Apps** and **Manage Permissions** shortcuts.
@@ -98,7 +109,8 @@ Lightweight, Material You-themed widgets with configurable transparency, TalkBac
 - **Biometric App Lock:** Lock apps with fingerprint, face, or device PIN/pattern with configurable re-lock timeout, search hiding, and notification suppression.
 - **Hidden Space & Decoy Mode:** Hide sensitive apps from App Drawer, Custom Tabs, Predictions, and Search; unlock via Secret Code, Edge Sidebar, or Biometrics, with an optional **Decoy PIN** opening a separate decoy space.
 - **Notification Vault & Quiet Mode:** Securely archive notifications from locked and Focus Mode apps (up to 100 latest) behind Biometric authentication—disabled by default with zero background wakeups when off.
-- **App Usage Timer, Focus Mode & Weekly Insights:** Track daily and 7-day screen time via `UsageStatsManager` with an interactive weekly `Canvas` bar chart, top 5 most-used apps, daily screen unlocks, per-app daily quotas, and **Focus Mode**.
+- **Mindful Launch, App Usage Timer, Focus Mode & Weekly Insights:** Breathing pause before opening distracting apps, daily and 7-day screen time via `UsageStatsManager` with an interactive weekly `Canvas` bar chart, top 5 most-used apps, daily screen unlocks, per-app daily quotas, and **Focus Mode**.
+- **ZX Smart Routines & First-Run Setup Wizard:** Automatic schedule/charging/low-battery switching for Preset Modes, Focus Mode, and Mindful Launch with zero idle drain, plus a 30-second M3 Expressive setup wizard.
 - **สรุปภาษาไทย:** ตรวจสอบสิทธิ์แอปที่อ่อนไหว ปกป้องแอปส่วนตัวด้วยพื้นที่ลับพร้อมรหัสหลอก เก็บประวัติแจ้งเตือนแอปที่ล็อก และดูกราฟเวลาใช้งานย้อนหลัง 7 วันพร้อมตั้งโควต้ารายวันและโหมดโฟกัส
 
 ### 4. Smart Organization & Workspace / จัดระเบียบหน้าจอและลิ้นชักแอปอัจฉริยะ

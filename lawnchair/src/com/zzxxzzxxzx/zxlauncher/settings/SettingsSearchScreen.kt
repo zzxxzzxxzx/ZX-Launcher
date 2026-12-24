@@ -85,12 +85,14 @@ import app.lawnchair.ui.preferences.navigation.QuickSettingsTiles
 import app.lawnchair.ui.preferences.navigation.Quickstep
 import app.lawnchair.ui.preferences.navigation.Search
 import app.lawnchair.ui.preferences.navigation.ShakeActionSettings
+import app.lawnchair.ui.preferences.navigation.SmartRoutines
 import app.lawnchair.ui.preferences.navigation.Smartspace
 import app.lawnchair.ui.preferences.navigation.WeeklyUsageReport
 import app.lawnchair.ui.preferences.navigation.Widgets
 import app.lawnchair.ui.preferences.navigation.ZxEffects
 import app.lawnchair.ui.preferences.navigation.ZxTools
 import com.android.launcher3.R
+import com.zzxxzzxxzx.zxlauncher.onboarding.ZxOnboardingActivity
 import com.zzxxzzxxzx.zxlauncher.palette.QuickCommandPaletteActivity
 import com.zzxxzzxxzx.zxlauncher.tools.booster.RamBoosterActivity
 import com.zzxxzzxxzx.zxlauncher.tools.vault.SmartVaultActivity
@@ -285,6 +287,14 @@ private val SETTINGS_SEARCH_ENTRIES: List<SettingsSearchEntry> = listOf(
         route = PresetModes,
     ),
     SettingsSearchEntry(
+        id = "smart_routines",
+        titleRes = R.string.zx_routines_title,
+        subtitleRes = R.string.zx_routines_description,
+        categoryRes = R.string.zx_tools_label,
+        keywords = "smart routines schedule automation bedtime charging work focus preset กิจวัตร อัตโนมัติ ตั้งเวลา นอน ชาร์จ โฟกัส",
+        route = SmartRoutines,
+    ),
+    SettingsSearchEntry(
         id = "icon_pack",
         titleRes = R.string.icon_pack,
         subtitleRes = R.string.general_label,
@@ -437,8 +447,24 @@ private val SETTINGS_SEARCH_ENTRIES: List<SettingsSearchEntry> = listOf(
         titleRes = R.string.zx_palette_title,
         subtitleRes = R.string.zx_palette_description,
         categoryRes = R.string.zx_tools_label,
-        keywords = "command palette spotlight calculator math unit converter search quick actions ค้นหาด่วน เครื่องคิดเลข แปลงหน่วย คำสั่งลัด",
+        keywords = "command palette spotlight calculator math unit converter currency split bill timer alarm search quick actions ค้นหาด่วน เครื่องคิดเลข แปลงหน่วย ค่าเงิน หารบิล ตั้งปลุก จับเวลา คำสั่งลัด",
         customAction = { ctx -> QuickCommandPaletteActivity.launch(ctx) },
+    ),
+    SettingsSearchEntry(
+        id = "mindful_launch",
+        titleRes = R.string.zx_mindful_title,
+        subtitleRes = R.string.zx_mindful_description,
+        categoryRes = R.string.zx_tools_label,
+        keywords = "mindful launch breathe pause delay social media digital wellbeing ชะลอเปิดแอป หายใจ พักก่อนเปิดแอป สุขภาพดิจิทัล",
+        route = AppWellbeing,
+    ),
+    SettingsSearchEntry(
+        id = "onboarding_wizard",
+        titleRes = R.string.zx_onboarding_title,
+        subtitleRes = R.string.zx_onboarding_subtitle,
+        categoryRes = R.string.zx_tools_label,
+        keywords = "setup wizard onboarding first run welcome guide ตั้งค่าเริ่มต้น วิซาร์ด แนะนำใช้งาน",
+        customAction = { ctx -> ZxOnboardingActivity.launch(ctx) },
     ),
     SettingsSearchEntry(
         id = "smart_vault",

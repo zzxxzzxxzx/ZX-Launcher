@@ -5,6 +5,9 @@ import android.content.SharedPreferences
 import app.lawnchair.util.kotlinxJson
 import com.zzxxzzxxzx.zxlauncher.tiles.FocusModeTileService
 import com.zzxxzzxxzx.zxlauncher.widgets.core.WidgetUpdateScheduler
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -13,6 +16,8 @@ object AppWellbeingStorage {
 
     private const val PREFS_NAME = "zx_app_wellbeing"
     private const val KEY_STATE_JSON = "wellbeing_state_json"
+    private const val KEY_MINDFUL_DAY = "zx_mindful_day_key"
+    private const val KEY_MINDFUL_COUNTS_JSON = "zx_mindful_counts_json"
 
     @Volatile
     private var initialized = false
@@ -71,6 +76,7 @@ object AppWellbeingStorage {
         packageName: String,
         limitMinutes: Int,
         inFocusMode: Boolean,
+        inMindfulLaunch: Boolean? = null,
     ) {
         update(context) { current ->
             val updatedLimits = current.dailyLimitsMinutes.toMutableMap()
@@ -84,11 +90,77 @@ object AppWellbeingStorage {
             } else {
                 current.focusModePackages - packageName
             }
+            val updatedMindful = when (inMindfulLaunch) {
+                true -> current.mindfulPackages + packageName
+                false -> current.mindfulPackages - packageName
+                null -> current.mindfulPackages
+            }
             current.copy(
                 dailyLimitsMinutes = updatedLimits,
                 focusModePackages = updatedFocus,
+                mindfulPackages = updatedMindful,
             )
         }
+    }
+
+    fun setMindfulLaunchEnabled(context: Context, enabled: Boolean) {
+        update(context) { it.copy(mindfulLaunchEnabled = enabled) }
+    }
+
+    fun setMindfulDelaySeconds(context: Context, seconds: Int) {
+        update(context) {
+            it.copy(mindfulDelaySeconds = MindfulLaunchPolicy.clampDelaySeconds(seconds))
+        }
+    }
+
+    fun toggleMindfulPackage(context: Context, packageName: String) {
+        update(context) { current ->
+            val updated = current.mindfulPackages.toMutableSet()
+            if (!updated.add(packageName)) {
+                updated.remove(packageName)
+            }
+            current.copy(mindfulPackages = updated)
+        }
+    }
+
+    fun addMindfulPackages(context: Context, packages: Set<String>) {
+        if (packages.isEmpty()) return
+        update(context) { it.copy(mindfulPackages = it.mindfulPackages + packages) }
+    }
+
+    private fun todayKey(): String =
+        SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
+
+    private fun readMindfulCounts(context: Context): Pair<String, Map<String, Int>> {
+        val sp = prefs(context)
+        val savedDay = sp.getString(KEY_MINDFUL_DAY, "").orEmpty()
+        val raw = sp.getString(KEY_MINDFUL_COUNTS_JSON, null)
+        val map = if (raw.isNullOrBlank()) {
+            emptyMap()
+        } else {
+            runCatching {
+                kotlinxJson.decodeFromString<Map<String, Int>>(raw)
+            }.getOrDefault(emptyMap())
+        }
+        return savedDay to map
+    }
+
+    @Synchronized
+    fun getTodayOpenCount(context: Context, packageName: String): Int {
+        val (savedDay, map) = readMindfulCounts(context)
+        return MindfulLaunchPolicy.readTodayCount(map, savedDay, todayKey(), packageName)
+    }
+
+    @Synchronized
+    fun recordMindfulOpenAttempt(context: Context, packageName: String): Int {
+        val today = todayKey()
+        val (savedDay, map) = readMindfulCounts(context)
+        val (updated, count) = MindfulLaunchPolicy.incrementOpenCount(map, savedDay, today, packageName)
+        prefs(context).edit()
+            .putString(KEY_MINDFUL_DAY, today)
+            .putString(KEY_MINDFUL_COUNTS_JSON, kotlinxJson.encodeToString(updated))
+            .apply()
+        return count
     }
 
     fun toggleFocusModePackage(context: Context, packageName: String) {
@@ -140,6 +212,19 @@ object AppWellbeingStorage {
                     limitMinutes = limitMinutes,
                 )
             }
+        }
+        if (current.mindfulLaunchEnabled && packageName in current.mindfulPackages) {
+            val usedMinutes = if (AppUsageStatsHelper.hasUsageStatsPermission(context)) {
+                AppUsageStatsHelper.getTodayUsageMinutes(context, packageName)
+            } else {
+                0
+            }
+            return WellbeingCheckResult(
+                reason = WellbeingBlockReason.MINDFUL_PAUSE,
+                usedMinutesToday = usedMinutes,
+                opensToday = getTodayOpenCount(context, packageName),
+                pauseSeconds = MindfulLaunchPolicy.clampDelaySeconds(current.mindfulDelaySeconds),
+            )
         }
         return WellbeingCheckResult(WellbeingBlockReason.NONE)
     }

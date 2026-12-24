@@ -17,6 +17,7 @@ import android.provider.MediaStore
 import android.provider.Settings
 import android.speech.RecognizerIntent
 import android.text.format.Formatter
+import com.zzxxzzxxzx.zxlauncher.palette.QuickCommandPaletteActivity
 import com.zzxxzzxxzx.zxlauncher.widgets.ui.ZxQuickNoteEditorActivity
 
 object ZxWidgetSystemInfo {
@@ -32,6 +33,7 @@ object ZxWidgetSystemInfo {
     private const val RC_LAUNCHER_SETTINGS = 2109
     private const val RC_DEVICE_SETTINGS = 2110
     private const val RC_BATTERY_SETTINGS = 2111
+    private const val RC_COMMAND_PALETTE = 2112
     private const val RC_NOTE_BASE = 2200
     private const val RC_REFRESH_BASE = 2600
 
@@ -103,6 +105,13 @@ object ZxWidgetSystemInfo {
             }
         }
         return activityPendingIntent(context, RC_CALENDAR, resolved)
+    }
+
+    fun commandPalettePendingIntent(context: Context): PendingIntent {
+        val intent = Intent(context, QuickCommandPaletteActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        }
+        return activityPendingIntent(context, RC_COMMAND_PALETTE, intent)
     }
 
     fun searchPendingIntent(context: Context): PendingIntent {

@@ -57,6 +57,7 @@ import app.lawnchair.views.ComposeBottomSheet
 import app.lawnchair.widget.zxglance.ZxMinimalGlanceProvider
 import com.android.launcher3.BuildConfig
 import com.zzxxzzxxzx.zxlauncher.backup.AutoBackupScheduler
+import com.zzxxzzxxzx.zxlauncher.routines.SmartRoutinesManager
 import com.zzxxzzxxzx.zxlauncher.tools.power.SmartBatterySaverManager
 import com.zzxxzzxxzx.zxlauncher.ui.cache.AppIconCache
 import com.zzxxzzxxzx.zxlauncher.updater.UpdateCheckScheduler
@@ -94,20 +95,26 @@ class LawnchairApp : LauncherApplication() {
         scheduleBaselineProfileInstall()
         Executors.ORDERED_BG_EXECUTOR.execute {
             runCatching { PreferenceManager2.getInstance(this) }
+            runCatching { SmartBatterySaverManager.initialize(this) }
+            runCatching { SmartRoutinesManager.initialize(this) }
+            runCatching { WidgetUpdateScheduler.sync(this) }
+            runCatching { UpdateCheckScheduler.sync(this) }
+            runCatching { AutoBackupScheduler.sync(this) }
         }
         runCatching { ZxMinimalGlanceProvider.ensureBatteryMonitorRegistered(this) }
-        runCatching { SmartBatterySaverManager.initialize(this) }
-        runCatching { WidgetUpdateScheduler.sync(this) }
-        runCatching { UpdateCheckScheduler.sync(this) }
-        runCatching { AutoBackupScheduler.sync(this) }
     }
 
     override fun onTrimMemory(level: Int) {
         super.onTrimMemory(level)
-        if (level >= ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW ||
-            level >= ComponentCallbacks2.TRIM_MEMORY_BACKGROUND
-        ) {
-            runCatching { AppIconCache.clear() }
+        when {
+            level >= ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW ||
+                level >= ComponentCallbacks2.TRIM_MEMORY_BACKGROUND -> {
+                runCatching { AppIconCache.clear() }
+            }
+            level >= ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN ||
+                level >= ComponentCallbacks2.TRIM_MEMORY_RUNNING_MODERATE -> {
+                runCatching { AppIconCache.trimToHalf() }
+            }
         }
     }
 

@@ -72,6 +72,7 @@ import com.zzxxzzxxzx.zxlauncher.privacy.PermissionAuditScreen
 import com.zzxxzzxxzx.zxlauncher.privacy.PrivacySecurityPreferences
 import com.zzxxzzxxzx.zxlauncher.privacy.ProtectedAppsScreen
 import com.zzxxzzxxzx.zxlauncher.privacy.SecurityLogScreen
+import com.zzxxzzxxzx.zxlauncher.routines.SmartRoutinesScreen
 import com.zzxxzzxxzx.zxlauncher.settings.SettingsSearchScreen
 import com.zzxxzzxxzx.zxlauncher.sidebar.EdgeSidebarSettingsScreen
 import com.zzxxzzxxzx.zxlauncher.tiles.QuickTilesSettingsScreen
@@ -230,6 +231,10 @@ fun PreferenceNavigation(
         composable<PresetModes>(
             deepLinks = getDeepLink(PresetModes),
         ) { PresetModesScreen() }
+
+        composable<SmartRoutines>(
+            deepLinks = getDeepLink(SmartRoutines),
+        ) { SmartRoutinesScreen() }
 
         composable<ShakeActionSettings>(
             deepLinks = getDeepLink(ShakeActionSettings),

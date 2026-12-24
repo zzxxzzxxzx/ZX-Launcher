@@ -37,11 +37,14 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.currentStateAsState
+import com.zzxxzzxxzx.zxlauncher.tools.power.SmartBatterySaverManager
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import androidx.compose.ui.composed
@@ -344,7 +347,7 @@ object ZXMotionSpecs {
         ) + scaleIn(
             initialScale = if (forward) 0.96f else 0.97f,
             transformOrigin = TransformOrigin(if (forward) 0.8f else 0.2f, 0.5f),
-            animationSpec = defaultSpatial(durationScale = durationScale),
+            animationSpec = defaultSpatial(visibilityThreshold = 0.002f, durationScale = durationScale),
         ) + fadeIn(
             animationSpec = tween(
                 durationMillis = fadeDuration,
@@ -377,7 +380,7 @@ object ZXMotionSpecs {
         ) + scaleOut(
             targetScale = if (forward) 0.96f else 0.97f,
             transformOrigin = TransformOrigin(if (forward) 0.2f else 0.8f, 0.5f),
-            animationSpec = fastEffects(durationScale = durationScale),
+            animationSpec = fastEffects(visibilityThreshold = 0.002f, durationScale = durationScale),
         ) + fadeOut(
             animationSpec = tween(durationMillis = fadeDuration, easing = FastOutSlowInEasing),
         )
@@ -436,7 +439,7 @@ object ZXMotionSpecs {
             animationSpec = fastEffects(durationScale = durationScale),
         ) + scaleIn(
             initialScale = 0.97f,
-            animationSpec = defaultSpatial(durationScale = durationScale),
+            animationSpec = defaultSpatial(visibilityThreshold = 0.002f, durationScale = durationScale),
         )
         val exit = slideOutHorizontally(
             animationSpec = fastSpatial(
@@ -445,7 +448,7 @@ object ZXMotionSpecs {
             ),
             targetOffsetX = { (-it * 0.10f * dir).roundToInt() },
         ) + fadeOut(
-            animationSpec = fastEffects(durationScale = durationScale),
+            animationSpec = fastEffects(visibilityThreshold = 0.002f, durationScale = durationScale),
         )
         return enter togetherWith exit
     }
@@ -462,14 +465,14 @@ object ZXMotionSpecs {
         }
         return (scaleIn(
             initialScale = 0.93f,
-            animationSpec = defaultSpatial(durationScale = durationScale),
+            animationSpec = defaultSpatial(visibilityThreshold = 0.002f, durationScale = durationScale),
         ) + fadeIn(
-            animationSpec = fastEffects(durationScale = durationScale),
+            animationSpec = fastEffects(visibilityThreshold = 0.002f, durationScale = durationScale),
         )) togetherWith (scaleOut(
             targetScale = 0.96f,
-            animationSpec = fastEffects(durationScale = durationScale),
+            animationSpec = fastEffects(visibilityThreshold = 0.002f, durationScale = durationScale),
         ) + fadeOut(
-            animationSpec = fastEffects(durationScale = durationScale),
+            animationSpec = fastEffects(visibilityThreshold = 0.002f, durationScale = durationScale),
         ))
     }
 }
@@ -528,7 +531,7 @@ fun rememberAnimatorDurationScale(): Float {
 fun rememberExpressiveMotionEnabled(): Boolean {
     val context = LocalContext.current
     ZXMotionPreferences.ensureLoaded(context)
-    val prefEnabled by ZXMotionPreferences.expressiveEnabled.collectAsState()
+    val prefEnabled by ZXMotionPreferences.expressiveEnabled.collectAsStateWithLifecycle()
     val durationScale = rememberAnimatorDurationScale()
     return prefEnabled && durationScale > 0f
 }
@@ -547,17 +550,18 @@ fun Modifier.expressivePressScale(
 ): Modifier = composed {
     val motionEnabled = enabled ?: rememberExpressiveMotionEnabled()
     val durationScale = rememberAnimatorDurationScale()
+    if (!motionEnabled || durationScale <= 0f) return@composed this
     val isPressed by interactionSource.collectIsPressedAsState()
     val scaleState = animateFloatAsState(
-        targetValue = if (isPressed && motionEnabled) pressedScale else 1f,
+        targetValue = if (isPressed) pressedScale else 1f,
         animationSpec = if (isPressed) {
-            ZXMotionSpecs.fastEffectsSpec(
-                enabled = motionEnabled,
+            ZXMotionSpecs.fastEffects(
+                visibilityThreshold = 0.002f,
                 durationScale = durationScale,
             )
         } else {
-            ZXMotionSpecs.expressivePopSpec(
-                enabled = motionEnabled,
+            ZXMotionSpecs.expressivePop(
+                visibilityThreshold = 0.002f,
                 durationScale = durationScale,
             )
         },
@@ -571,9 +575,9 @@ fun Modifier.expressivePressScale(
 }
 
 /**
- * Applies Material 3 Expressive press shape morphing + tactile press scale:
- * smoothly morphs corner radius from [restingRadius] to [pressedRadius] on press
- * and springs back with organic bounce on release.
+ * Applies Material 3 Expressive press shape morphing + tactile press scale in a single
+ * draw-phase [graphicsLayer] block so pressing never triggers recomposition or per-frame
+ * modifier allocations.
  */
 fun Modifier.expressivePressMorph(
     interactionSource: InteractionSource,
@@ -584,22 +588,43 @@ fun Modifier.expressivePressMorph(
 ): Modifier = composed {
     val motionEnabled = enabled ?: rememberExpressiveMotionEnabled()
     val durationScale = rememberAnimatorDurationScale()
+    if (!motionEnabled || durationScale <= 0f) {
+        return@composed this.clip(RoundedCornerShape(restingRadius))
+    }
+    val density = LocalDensity.current
+    val restingRadiusPx = with(density) { restingRadius.toPx() }
+    val pressedRadiusPx = with(density) { pressedRadius.toPx() }
     val isPressed by interactionSource.collectIsPressedAsState()
-    val cornerRadius by animateDpAsState(
-        targetValue = if (isPressed && motionEnabled) pressedRadius else restingRadius,
-        animationSpec = ZXMotionSpecs.fastSpatialSpec(
-            enabled = motionEnabled,
+    val scaleState = animateFloatAsState(
+        targetValue = if (isPressed) pressedScale else 1f,
+        animationSpec = if (isPressed) {
+            ZXMotionSpecs.fastEffects(
+                visibilityThreshold = 0.002f,
+                durationScale = durationScale,
+            )
+        } else {
+            ZXMotionSpecs.expressivePop(
+                visibilityThreshold = 0.002f,
+                durationScale = durationScale,
+            )
+        },
+        label = "expressive_press_morph_scale",
+    )
+    val cornerPxState = animateFloatAsState(
+        targetValue = if (isPressed) pressedRadiusPx else restingRadiusPx,
+        animationSpec = ZXMotionSpecs.fastSpatial(
+            visibilityThreshold = 0.25f,
             durationScale = durationScale,
         ),
-        label = "expressive_press_morph_radius",
+        label = "expressive_press_morph_radius_px",
     )
-    this
-        .expressivePressScale(
-            interactionSource = interactionSource,
-            pressedScale = pressedScale,
-            enabled = motionEnabled,
-        )
-        .clip(RoundedCornerShape(cornerRadius))
+    this.graphicsLayer {
+        val s = scaleState.value
+        scaleX = s
+        scaleY = s
+        shape = RoundedCornerShape(cornerPxState.value)
+        clip = true
+    }
 }
 
 /**
@@ -669,7 +694,11 @@ fun Modifier.expressiveBreathe(
     enabled: Boolean? = null,
 ): Modifier = composed {
     val motionEnabled = enabled ?: rememberExpressiveMotionEnabled()
-    if (!motionEnabled) return@composed this
+    val isPowerSaving by SmartBatterySaverManager.isSavingActive.collectAsStateWithLifecycle()
+    val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
+    if (!motionEnabled || isPowerSaving || !lifecycleState.isAtLeast(Lifecycle.State.RESUMED)) {
+        return@composed this
+    }
 
     val infiniteTransition = rememberInfiniteTransition(label = "expressive_breathe")
     val scaleState = infiniteTransition.animateFloat(
@@ -698,13 +727,14 @@ fun Modifier.expressivePressNudge(
 ): Modifier = composed {
     val motionEnabled = enabled ?: rememberExpressiveMotionEnabled()
     val durationScale = rememberAnimatorDurationScale()
+    if (!motionEnabled || durationScale <= 0f) return@composed this
     val isPressed by interactionSource.collectIsPressedAsState()
     val density = LocalDensity.current
-    val targetPx = if (isPressed && motionEnabled) with(density) { nudgeX.toPx() } else 0f
+    val targetPx = if (isPressed) with(density) { nudgeX.toPx() } else 0f
     val offsetXState = animateFloatAsState(
         targetValue = targetPx,
-        animationSpec = ZXMotionSpecs.fastSpatialSpec(
-            enabled = motionEnabled,
+        animationSpec = ZXMotionSpecs.fastSpatial(
+            visibilityThreshold = 0.25f,
             durationScale = durationScale,
         ),
         label = "expressive_press_nudge",

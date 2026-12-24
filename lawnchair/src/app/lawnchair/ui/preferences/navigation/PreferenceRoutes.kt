@@ -164,6 +164,12 @@ data object PresetModes : PreferenceRoute, PreferenceDeepLink {
 
 @Keep
 @Serializable
+data object SmartRoutines : PreferenceRoute, PreferenceDeepLink {
+    override val deepLink = "$URI/smart-routines"
+}
+
+@Keep
+@Serializable
 data object ShakeActionSettings : PreferenceRoute, PreferenceDeepLink {
     override val deepLink = "$URI/shake-action"
 }

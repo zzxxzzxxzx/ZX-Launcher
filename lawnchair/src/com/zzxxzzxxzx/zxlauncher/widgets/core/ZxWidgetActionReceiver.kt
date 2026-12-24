@@ -4,6 +4,7 @@ import android.appwidget.AppWidgetManager
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.os.SystemClock
 import androidx.annotation.Keep
 import com.zzxxzzxxzx.zxlauncher.tools.vault.SmartVaultRepository
 import com.zzxxzzxxzx.zxlauncher.tools.wellbeing.AppWellbeingStorage
@@ -12,6 +13,7 @@ import com.zzxxzzxxzx.zxlauncher.widgets.providers.ZxHabitCountdownWidgetProvide
 import com.zzxxzzxxzx.zxlauncher.widgets.providers.ZxNowPlayingWidgetProvider
 import com.zzxxzzxxzx.zxlauncher.widgets.providers.ZxQuickNoteWidgetProvider
 import com.zzxxzzxxzx.zxlauncher.widgets.providers.ZxScreenTimeWidgetProvider
+import com.zzxxzzxxzx.zxlauncher.widgets.providers.ZxSmartStackWidgetProvider
 import kotlinx.coroutines.delay
 
 /**
@@ -92,6 +94,40 @@ class ZxWidgetActionReceiver : BroadcastReceiver() {
                 WidgetUpdateScheduler.runAsyncWithPendingResult(pendingResult) {
                     SmartVaultRepository.toggleNoteDone(appContext, noteId)
                     WidgetUpdateScheduler.refreshQuickNoteWidgetsSuspend(appContext)
+                }
+            }
+
+            ZxSmartStackWidgetProvider.ACTION_SMART_STACK_PREV,
+            ZxSmartStackWidgetProvider.ACTION_SMART_STACK_NEXT,
+            -> {
+                if (appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) return
+                ZXHaptics.widgetToggleClick(context)
+                val pendingResult = runCatching { goAsync() }.getOrNull()
+                WidgetUpdateScheduler.runAsyncWithPendingResult(pendingResult) {
+                    val state = ZxWidgetPreferences.getSmartStackState(appContext, appWidgetId)
+                    val current = SmartStackCardType.fromIndex(state.cardIndex)
+                    val target = if (action == ZxSmartStackWidgetProvider.ACTION_SMART_STACK_NEXT) {
+                        SmartStackPolicy.nextCard(current)
+                    } else {
+                        SmartStackPolicy.previousCard(current)
+                    }
+                    ZxWidgetPreferences.setSmartStackCard(
+                        context = appContext,
+                        appWidgetId = appWidgetId,
+                        cardIndex = target.index,
+                        manualSwitchElapsedMs = SystemClock.elapsedRealtime(),
+                    )
+                    WidgetUpdateScheduler.refreshSingleWidgetSuspend(appContext, appWidgetId)
+                }
+            }
+
+            ZxSmartStackWidgetProvider.ACTION_SMART_STACK_TOGGLE_AUTO -> {
+                if (appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) return
+                ZXHaptics.widgetToggleClick(context)
+                val pendingResult = runCatching { goAsync() }.getOrNull()
+                WidgetUpdateScheduler.runAsyncWithPendingResult(pendingResult) {
+                    ZxWidgetPreferences.toggleSmartStackAutoContext(appContext, appWidgetId)
+                    WidgetUpdateScheduler.refreshSingleWidgetSuspend(appContext, appWidgetId)
                 }
             }
         }

@@ -39,6 +39,9 @@ class ZxPopupContainerWithArrow<T> @JvmOverloads constructor(
     private var hasCompacted = false
     private var openScaleXAnim: SpringAnimation? = null
     private var openScaleYAnim: SpringAnimation? = null
+    private var openTranslateYAnim: SpringAnimation? = null
+    private var openAlphaAnim: SpringAnimation? = null
+    private var activeSpringCount = 0
 
     override fun setPopupItemDragHandler(popupItemDragHandler: PopupItemDragHandler?) {
         if (popupItemDragHandler == null) {
@@ -76,33 +79,76 @@ class ZxPopupContainerWithArrow<T> @JvmOverloads constructor(
     }
 
     override fun onDetachedFromWindow() {
+        cancelOpenSprings()
+        super.onDetachedFromWindow()
+    }
+
+    private fun cancelOpenSprings() {
         openScaleXAnim?.cancel()
         openScaleXAnim = null
         openScaleYAnim?.cancel()
         openScaleYAnim = null
-        super.onDetachedFromWindow()
+        openTranslateYAnim?.cancel()
+        openTranslateYAnim = null
+        openAlphaAnim?.cancel()
+        openAlphaAnim = null
+        activeSpringCount = 0
+        setLayerType(LAYER_TYPE_NONE, null)
     }
 
     private fun playExpressiveOpenSpring() {
         if (!isAttachedToWindow || width == 0 || height == 0) return
-        scaleX = 0.88f
-        scaleY = 0.88f
+        cancelOpenSprings()
+        val durationScale = ZXMotionSpecs.animatorDurationScale(context)
+        if (durationScale <= 0f) return
 
-        val springForce = SpringForce(1f).apply {
-            dampingRatio = SpringForce.DAMPING_RATIO_LOW_BOUNCY
-            stiffness = 520f
+        val slideStartPx = 8f * resources.displayMetrics.density
+        scaleX = 0.90f
+        scaleY = 0.90f
+        translationY = slideStartPx
+        alpha = 0f
+
+        val stiffness = (560f / (durationScale * durationScale)).coerceIn(120f, 2400f)
+        setLayerType(LAYER_TYPE_HARDWARE, null)
+        activeSpringCount = 4
+
+        val onSpringEnd = DynamicAnimation.OnAnimationEndListener { _, _, _, _ ->
+            activeSpringCount = (activeSpringCount - 1).coerceAtLeast(0)
+            if (activeSpringCount == 0) {
+                setLayerType(LAYER_TYPE_NONE, null)
+            }
         }
-        openScaleXAnim?.cancel()
-        openScaleYAnim?.cancel()
+
         openScaleXAnim = SpringAnimation(this, DynamicAnimation.SCALE_X, 1f).apply {
             spring = SpringForce(1f).apply {
-                dampingRatio = springForce.dampingRatio
-                stiffness = springForce.stiffness
+                dampingRatio = 0.78f
+                this.stiffness = stiffness
             }
+            addEndListener(onSpringEnd)
             start()
         }
         openScaleYAnim = SpringAnimation(this, DynamicAnimation.SCALE_Y, 1f).apply {
-            spring = springForce
+            spring = SpringForce(1f).apply {
+                dampingRatio = 0.78f
+                this.stiffness = stiffness
+            }
+            addEndListener(onSpringEnd)
+            start()
+        }
+        openTranslateYAnim = SpringAnimation(this, DynamicAnimation.TRANSLATION_Y, 0f).apply {
+            spring = SpringForce(0f).apply {
+                dampingRatio = 0.82f
+                this.stiffness = stiffness
+            }
+            addEndListener(onSpringEnd)
+            start()
+        }
+        openAlphaAnim = SpringAnimation(this, DynamicAnimation.ALPHA, 1f).apply {
+            spring = SpringForce(1f).apply {
+                dampingRatio = SpringForce.DAMPING_RATIO_NO_BOUNCY
+                this.stiffness = (stiffness * 1.4f).coerceAtMost(3200f)
+            }
+            addEndListener(onSpringEnd)
             start()
         }
     }

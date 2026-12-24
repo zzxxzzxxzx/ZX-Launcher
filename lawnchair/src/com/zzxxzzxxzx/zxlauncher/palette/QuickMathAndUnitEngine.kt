@@ -32,7 +32,7 @@ object QuickMathAndUnitEngine {
     }
     private val THOUSANDS_COMMA_REGEX = Regex(""",(?=\d{3}(?!\d))""")
 
-    private enum class UnitCategory { LENGTH, WEIGHT, TEMPERATURE, DATA, VOLUME }
+    private enum class UnitCategory { LENGTH, WEIGHT, TEMPERATURE, DATA, VOLUME, CURRENCY }
 
     private data class UnitDef(
         val canonical: String,
@@ -75,6 +75,28 @@ object QuickMathAndUnitEngine {
         UnitDef("mL", UnitCategory.VOLUME, 1.0, setOf("ml", "milliliter", "มล")),
         UnitDef("L", UnitCategory.VOLUME, 1000.0, setOf("l", "liter", "liters", "litre", "ลิตร")),
         UnitDef("gal", UnitCategory.VOLUME, 3785.411784, setOf("gal", "gallon", "gallons", "แกลลอน")),
+
+        // Offline reference currencies (anchored to approximate USD rates for instant offline estimates)
+        UnitDef("USD", UnitCategory.CURRENCY, 1.0, setOf("usd", "$", "dollar", "dollars", "ดอลลาร์", "ดอลล่าร์")),
+        UnitDef("THB", UnitCategory.CURRENCY, 1.0 / 34.5, setOf("thb", "฿", "baht", "บาท")),
+        UnitDef("EUR", UnitCategory.CURRENCY, 1.0 / 0.92, setOf("eur", "€", "euro", "euros", "ยูโร")),
+        UnitDef("JPY", UnitCategory.CURRENCY, 1.0 / 154.0, setOf("jpy", "¥", "yen", "เยน")),
+        UnitDef("GBP", UnitCategory.CURRENCY, 1.0 / 0.79, setOf("gbp", "£", "pound", "pounds", "ปอนด์")),
+        UnitDef("CNY", UnitCategory.CURRENCY, 1.0 / 7.25, setOf("cny", "rmb", "yuan", "หยวน")),
+        UnitDef("KRW", UnitCategory.CURRENCY, 1.0 / 1400.0, setOf("krw", "won", "วอน")),
+        UnitDef("SGD", UnitCategory.CURRENCY, 1.0 / 1.34, setOf("sgd", "สิงคโปร์")),
+    )
+
+    private val SPLIT_REGEX = Regex(
+        """^\s*(?:split|หาร)\s+(\d+(?:,\d{3})*(?:\.\d+)?)\s+(\d+)\s*$""",
+        RegexOption.IGNORE_CASE,
+    )
+    private val PERCENT_OF_REGEX = Regex(
+        """^\s*([+-]?\d+(?:\.\d+)?)\s*%\s*(?:of|ของ)\s*([+-]?\d+(?:,\d{3})*(?:\.\d+)?)\s*$""",
+        RegexOption.IGNORE_CASE,
+    )
+    private val PERCENT_ADJUST_REGEX = Regex(
+        """^\s*([+-]?\d+(?:,\d{3})*(?:\.\d+)?)\s*([+-])\s*(\d+(?:\.\d+)?)\s*%\s*$""",
     )
 
     private val UNIT_REGEX = Regex(
@@ -86,8 +108,54 @@ object QuickMathAndUnitEngine {
         val trimmed = rawInput.trim()
         if (trimmed.length < 2) return null
 
+        tryBillSplit(trimmed)?.let { return it }
+        tryPercentageMath(trimmed)?.let { return it }
         tryUnitConversion(trimmed)?.let { return it }
         tryMathExpression(trimmed)?.let { return it }
+        return null
+    }
+
+    private fun tryBillSplit(input: String): InstantEvalResult? {
+        val match = SPLIT_REGEX.matchEntire(input) ?: return null
+        val total = match.groupValues[1].replace(",", "").toDoubleOrNull() ?: return null
+        val people = match.groupValues[2].toIntOrNull() ?: return null
+        if (people <= 0) return null
+        val perPerson = total / people
+        val cleanNum = formatNumber(perPerson)
+        val plainNum = plainFormat.get()!!.format(perPerson)
+        return InstantEvalResult(
+            expression = "${formatNumber(total)} ÷ $people =",
+            formattedValue = "$cleanNum / person",
+            rawCopyValue = plainNum,
+            isUnitConversion = false,
+        )
+    }
+
+    private fun tryPercentageMath(input: String): InstantEvalResult? {
+        PERCENT_OF_REGEX.matchEntire(input)?.let { match ->
+            val pct = match.groupValues[1].toDoubleOrNull() ?: return null
+            val base = match.groupValues[2].replace(",", "").toDoubleOrNull() ?: return null
+            val result = (pct / 100.0) * base
+            return InstantEvalResult(
+                expression = "${formatNumber(pct)}% of ${formatNumber(base)} =",
+                formattedValue = formatNumber(result),
+                rawCopyValue = plainFormat.get()!!.format(result),
+                isUnitConversion = false,
+            )
+        }
+        PERCENT_ADJUST_REGEX.matchEntire(input)?.let { match ->
+            val base = match.groupValues[1].replace(",", "").toDoubleOrNull() ?: return null
+            val op = match.groupValues[2]
+            val pct = match.groupValues[3].toDoubleOrNull() ?: return null
+            val factor = if (op == "+") 1.0 + pct / 100.0 else 1.0 - pct / 100.0
+            val result = base * factor
+            return InstantEvalResult(
+                expression = "${formatNumber(base)} $op ${formatNumber(pct)}% =",
+                formattedValue = formatNumber(result),
+                rawCopyValue = plainFormat.get()!!.format(result),
+                isUnitConversion = false,
+            )
+        }
         return null
     }
 
@@ -119,9 +187,10 @@ object QuickMathAndUnitEngine {
 
         val cleanNum = formatNumber(converted)
         val plainNum = plainFormat.get()!!.format(converted)
+        val prefix = if (fromUnit.category == UnitCategory.CURRENCY) "≈ " else ""
         return InstantEvalResult(
             expression = "${formatNumber(rawValue)} ${fromUnit.canonical} → ${toUnit.canonical}",
-            formattedValue = "$cleanNum ${toUnit.canonical}",
+            formattedValue = "$prefix$cleanNum ${toUnit.canonical}",
             rawCopyValue = "$plainNum ${toUnit.canonical}",
             isUnitConversion = true,
         )

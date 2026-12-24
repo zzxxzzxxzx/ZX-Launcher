@@ -81,6 +81,14 @@ class BackgroundBlurDepthController(
     private var blurIntensityPercent: Int
 
     private val safeMaxBlurRadiusPx: Int = mMaxBlurRadius.coerceIn(0, Utilities.dpToPx(64f))
+    private val supportsWindowBlur: Boolean = runCatching { BlurUtils.supportsBlursOnWindows() }.getOrDefault(false)
+    private val oneDpPx: Int = Utilities.dpToPx(1f)
+
+    private var lastAppliedWallpaperZoom: Float = Float.NaN
+    private var lastAppliedSurfaceBlur: Int = -1
+    private var lastAppliedOpaque: Boolean? = null
+    private var lastAppliedEarlyWakeUp: Boolean? = null
+    private var lastAppliedWorkspaceBlurRadius: Float = -1f
 
     init {
         val prefs = PreferenceManager2.getInstance(launcher)
@@ -118,6 +126,7 @@ class BackgroundBlurDepthController(
         userBlurEnabled = enabled
         blurIntensityPercent = clamped
         if (changed) {
+            resetRenderCaches()
             runCatching { mLauncher.updateBlurStyle() }
             applyDepthAndBlur()
         }
@@ -127,8 +136,17 @@ class BackgroundBlurDepthController(
      * Re-evaluates blur when Smart Battery Saver or system window blur settings change.
      */
     fun refreshForPowerState() {
+        resetRenderCaches()
         runCatching { mLauncher.updateBlurStyle() }
         applyDepthAndBlur()
+    }
+
+    private fun resetRenderCaches() {
+        lastAppliedWallpaperZoom = Float.NaN
+        lastAppliedSurfaceBlur = -1
+        lastAppliedOpaque = null
+        lastAppliedEarlyWakeUp = null
+        lastAppliedWorkspaceBlurRadius = -1f
     }
 
     override fun applyDepthAndBlur(
@@ -145,13 +163,19 @@ class BackgroundBlurDepthController(
 
         val windowToken = runCatching { mLauncher.rootView?.windowToken }.getOrNull()
         if (windowToken != null && Utilities.ATLEAST_R) {
-            runCatching {
-                val targetZoom = if (Flags.enableScalingRevealHomeAnimation()) {
-                    wallpaperZoom
-                } else {
-                    wallpaperZoom / 3f
+            val targetZoom = if (Flags.enableScalingRevealHomeAnimation()) {
+                wallpaperZoom
+            } else {
+                wallpaperZoom / 3f
+            }
+            val zoomChanged = lastAppliedWallpaperZoom.isNaN() ||
+                abs(targetZoom - lastAppliedWallpaperZoom) >= 0.001f ||
+                ((targetZoom == 0f || targetZoom == 1f) && targetZoom != lastAppliedWallpaperZoom)
+            if (zoomChanged) {
+                lastAppliedWallpaperZoom = targetZoom
+                runCatching {
+                    mWallpaperManager.setWallpaperZoomOut(windowToken, targetZoom)
                 }
-                mWallpaperManager.setWallpaperZoomOut(windowToken, targetZoom)
             }
         }
 
@@ -164,7 +188,6 @@ class BackgroundBlurDepthController(
             depth
         }
 
-        val supportsWindowBlur = runCatching { BlurUtils.supportsBlursOnWindows() }.getOrDefault(false)
         val canBlur = supportsWindowBlur &&
             mCrossWindowBlursEnabled &&
             !hasOpaqueBg &&
@@ -183,7 +206,7 @@ class BackgroundBlurDepthController(
         val previousBlur = mCurrentBlur
         val delta = abs(newBlur - previousBlur)
         val skipUpdate = skipSimilarBlur &&
-            delta < Utilities.dpToPx(1f) &&
+            delta < oneDpPx &&
             newBlur != 0 &&
             previousBlur != 0 &&
             blurAmount != 1f
@@ -226,6 +249,15 @@ class BackgroundBlurDepthController(
             return
         }
 
+        val wantsEarlyWakeUp = blurAmount > 0f && blurAmount < 1f
+        if (transaction == null &&
+            mCurrentBlur == lastAppliedSurfaceBlur &&
+            isSurfaceOpaque == lastAppliedOpaque &&
+            wantsEarlyWakeUp == lastAppliedEarlyWakeUp
+        ) {
+            return
+        }
+
         val finalTransaction = transaction ?: SurfaceControl.Transaction()
         try {
             runCatching {
@@ -233,13 +265,15 @@ class BackgroundBlurDepthController(
                     finalTransaction
                         .setBackgroundBlurRadius(blurSurface, mCurrentBlur)
                         .setOpaque(blurSurface, isSurfaceOpaque)
-                    val wantsEarlyWakeUp = blurAmount > 0f && blurAmount < 1f
                     if (wantsEarlyWakeUp && !mInEarlyWakeUp) {
                         runCatching { setEarlyWakeup(finalTransaction, true) }
                     } else if (!wantsEarlyWakeUp && mInEarlyWakeUp) {
                         runCatching { setEarlyWakeup(finalTransaction, false) }
                     }
                     finalTransaction.apply()
+                    lastAppliedSurfaceBlur = mCurrentBlur
+                    lastAppliedOpaque = isSurfaceOpaque
+                    lastAppliedEarlyWakeUp = wantsEarlyWakeUp
                 }
             }
         } finally {
@@ -261,25 +295,36 @@ class BackgroundBlurDepthController(
             mCurrentBlur <= 0 ||
             (settledState == LauncherState.NORMAL && !stateManager.isInTransition)
         ) {
-            clearWorkspaceRenderEffects()
+            if (lastAppliedWorkspaceBlurRadius != 0f) {
+                clearWorkspaceRenderEffects()
+                lastAppliedWorkspaceBlurRadius = 0f
+            }
             return false
         }
 
         val targetState = stateManager.targetState ?: settledState
         if (!stateManager.currentStableState.shouldBlurWorkspace(targetState)) {
-            clearWorkspaceRenderEffects()
+            if (lastAppliedWorkspaceBlurRadius != 0f) {
+                clearWorkspaceRenderEffects()
+                lastAppliedWorkspaceBlurRadius = 0f
+            }
             return false
         }
 
         val radius = mCurrentBlur.toFloat()
+        if (abs(radius - lastAppliedWorkspaceBlurRadius) < 0.5f) {
+            return true
+        }
         return runCatching {
             val blurEffect = RenderEffect.createBlurEffect(radius, radius, Shader.TileMode.CLAMP)
             mLauncher.depthBlurTargets.forEach { target ->
                 target.setRenderEffect(blurEffect)
             }
+            lastAppliedWorkspaceBlurRadius = radius
             true
         }.getOrElse {
             clearWorkspaceRenderEffects()
+            lastAppliedWorkspaceBlurRadius = 0f
             false
         }
     }

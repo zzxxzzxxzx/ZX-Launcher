@@ -2,6 +2,21 @@
 
 All notable changes to **ZX Launcher** are listed here.
 
+## [16.6.0] - 2026-12-24
+### Added
+- **Mindful Launch:** Optional breathing pause overlay (`3s` / `5s` / `8s` / `10s`) before opening selected distracting apps, with a midnight-resetting daily open counter, usage summary, **Stay Mindful** / **Open 5 min** / **Open 15 min** options, and one-tap **Auto-select Social & Games**.
+- **ZX Smart Routines:** Zero-idle-drain automation by time window (including overnight wrap-around and day-of-week filters), charging state, or low battery to switch **Preset Modes**, **Focus Mode**, and **Mindful Launch** automatically with optional restore-to-Balanced when idle.
+- **Upgraded Quick Command Palette & Triggers:** Added percentage & discount math (`15% of 200`, `1200 - 15%`), bill splitting (`split 850 4` / `หาร 850 4`), offline reference currency estimates (`USD`, `THB`, `EUR`, `JPY`, `GBP`, `CNY`, `KRW`, `SGD`), EN/TH quick actions (`timer`, `alarm`, `wifi`, `bt`, `dnd`, `battery`, `display`, `routine`, `mindful`, `setup`), Pinned & Recent command chips, `OpenCommandPalette` gesture handler, and a **Search Pill opens Command Palette** toggle.
+- **ZX Smart Stack Widget (13th Native Widget):** All-in-one Material You card cycling through **Glance**, **Now Playing**, **Battery**, **Screen Time**, **Calendar**, and **Quick Note** with optional **Smart Context** auto-switching.
+- **First-Run Setup Wizard & Automated Unit Tests:** Added a 4-step Material 3 Expressive onboarding wizard (auto-shown only on fresh installs; accessible anytime from Tools or Command Palette `setup`) and 6 JVM JUnit 4 test suites wired into CI (`testLawnWithQuickstepGithubDebugUnitTest`).
+
+### Improved
+- **App-Wide Performance, Power & Animation Smoothness:** Converted `expressivePressMorph` to a single draw-phase `graphicsLayer` with zero per-frame recomposition, short-circuited disabled motion modifiers, made `expressiveBreathe` lifecycle- and Smart Battery Saver-aware, sharpened spring `visibilityThreshold` for 90/120Hz displays, cached blur/wallpaper-zoom/`SurfaceControl`/`RenderEffect` updates in `BackgroundBlurDepthController`, pre-bound `EdgeGlowOverlayView` shaders and cached `BlurMaskFilter`s, added hardware-layered open springs on `ZxPopupContainerWithArrow`, moved startup initializers off the main thread, added `AppIconCache.trimToHalf()`, and debounced `ACTION_SCREEN_ON` widget refreshes.
+- **Localization & Release Safety:** Added 73 synchronized English & Thai (`values-th`) strings, updated ProGuard/R8 rules (`proguard.pro` & `proguard.flags`), and added `.zxbackup` coverage for Smart Routines & Command Palette preferences.
+
+### Fixed
+- **Upstream Lawnchair `16-dev` Sync (16 commits):** Integrated search result icon tap fix (`#7746`), stale App Drawer folder key recovery on icon/alias changes (`#7736`), App Drawer folder redraw fix (`#7601`), suggested apps alignment (`#7709`), unreadable recent wallpaper cleanup (`#7710`), `BlendModeCompat` submodule update (`#7766`), `HotseatEduController` crash guard (`#7768`), database cleanup hardening (`#7769`), `LawnchairWidgetHolder` binding retention (`#7771`), pre-Q `AppPredictionManager` guard (`#7765`), and cached `AppInfo` categorization flags (`#7686`) while preserving ZX Launcher's encrypted backups, tabs, and branding.
+
 ## [16.5.2] - 2026-12-22
 ### Added
 - **Themed Icons Priority Control:** Reorderable source priority in Themed Icons settings (**Icons from supported apps** vs. **Themed icon pack**) with backported monochrome/calendar/clock themed icon support for Android 12L and below, while keeping ZX Launcher's Material 3 Expressive icons and theme-switch cache optimizations.

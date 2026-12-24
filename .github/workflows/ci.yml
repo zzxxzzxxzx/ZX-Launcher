@@ -21,6 +21,8 @@ jobs:
           distribution: 'zulu'
           java-version: 21
       - uses: gradle/actions/setup-gradle@v6
+      - name: Run ZX Unit Tests
+        run: ./gradlew testLawnWithQuickstepGithubDebugUnitTest --stacktrace
       - name: Build Debug APK
         run: ./gradlew assembleLawnWithQuickstepGithubDebug --stacktrace
       - name: Upload artifact

@@ -1646,4 +1646,87 @@
     <plurals name="apps_count">
             <item quantity="other">%1$d แอป</item>
         </plurals>
+
+    <!-- Mindful Launch -->
+    <string name="zx_mindful_title">ชะลอเปิดแอปอย่างมีสติ</string>
+    <string name="zx_mindful_description">พักหายใจสั้น ๆ ก่อนเปิดแอปที่ดึงความสนใจ</string>
+    <string name="zx_mindful_summary">%1$d แอป • พัก %2$d วินาทีก่อนเปิด</string>
+    <string name="zx_mindful_delay_label">ระยะเวลาพักหายใจ</string>
+    <string name="zx_mindful_delay_seconds">%1$d วิ</string>
+    <string name="zx_mindful_auto_select">เลือกโซเชียลและเกมอัตโนมัติ</string>
+    <string name="zx_mindful_include_in_pause">พักก่อนเปิดแอป (Mindful Launch)</string>
+    <string name="zx_mindful_badge">ชะลอเปิด</string>
+    <string name="zx_mindful_ready_label">พร้อมแล้ว</string>
+    <string name="zx_mindful_prompt_ready">ยังต้องการเปิด %1$s อยู่หรือไม่?</string>
+    <string name="zx_mindful_breathe_in">หายใจเข้าช้า ๆ…</string>
+    <string name="zx_mindful_breathe_out">ค่อย ๆ หายใจออก…</string>
+    <string name="zx_mindful_stats_with_time">%1$s • เปิดแล้ว %2$d ครั้งวันนี้ • ใช้ไป %3$d นาที</string>
+    <string name="zx_mindful_stats_opens_only">%1$s • เปิดแล้ว %2$d ครั้งวันนี้</string>
+    <string name="zx_mindful_stay_close">ปิดไว้ก่อน</string>
+    <string name="zx_mindful_open_5m">เปิด 5 นาที</string>
+    <string name="zx_mindful_open_15m">เปิด 15 นาที</string>
+
+    <!-- ZX Smart Routines -->
+    <string name="zx_routines_title">กิจวัตรอัตโนมัติ</string>
+    <string name="zx_routines_description">สลับโหมดพรีเซต โหมดโฟกัส และชะลอเปิดแอปตามเวลาหรือสถานะแบตอัตโนมัติ</string>
+    <string name="zx_routines_active_banner">กำลังใช้งาน: %1$s</string>
+    <string name="zx_routines_idle_banner">เปิดระบบอัตโนมัติแล้ว • รอเงื่อนไขตรงกัน</string>
+    <string name="zx_routines_disabled_banner">ปิดกิจวัตรอัตโนมัติอยู่</string>
+    <string name="zx_routines_controls_section">การทำงานอัตโนมัติ</string>
+    <string name="zx_routines_master_title">เปิดกิจวัตรอัตโนมัติ</string>
+    <string name="zx_routines_master_desc">ทำงานเฉพาะเหตุการณ์ระบบสำคัญ ไม่กินแบตเบื้องหลัง</string>
+    <string name="zx_routines_restore_balanced_title">กลับสู่โหมดสมดุลเมื่อว่าง</string>
+    <string name="zx_routines_restore_balanced_desc">สลับกลับเป็นพรีเซต Balanced เมื่อไม่มีกฎที่ตรงเงื่อนไข</string>
+    <string name="zx_routines_evaluate_now">ตรวจสอบตอนนี้</string>
+    <string name="zx_routines_evaluated_toast">ตรวจสอบกิจวัตรเรียบร้อย</string>
+    <string name="zx_routines_add_btn">เพิ่ม</string>
+    <string name="zx_routines_edit_btn">แก้ไขกิจวัตร</string>
+    <string name="zx_routines_create_title">สร้างกิจวัตรใหม่</string>
+    <string name="zx_routines_list_section">รายการกิจวัตร</string>
+    <string name="zx_routines_active_tag">ทำงานอยู่</string>
+    <string name="zx_routines_name_label">ชื่อกิจวัตร</string>
+    <string name="zx_routines_trigger_label">เงื่อนไข</string>
+    <string name="zx_routines_trigger_time">ช่วงเวลา</string>
+    <string name="zx_routines_trigger_charging">กำลังชาร์จ</string>
+    <string name="zx_routines_trigger_low_battery">แบตเตอรี่ต่ำ</string>
+    <string name="zx_routines_start_time">เริ่ม: %1$s</string>
+    <string name="zx_routines_end_time">สิ้นสุด: %1$s</string>
+    <string name="zx_routines_preset_label">โหมดพรีเซต</string>
+    <string name="zx_routines_action_unchanged">ไม่เปลี่ยนแปลง</string>
+
+    <!-- Command Palette Upgrades & Gestures -->
+    <string name="gesture_handler_open_command_palette">เปิดคำสั่งด่วน (Command Palette)</string>
+    <string name="zx_palette_quick_action_badge">คำสั่งด่วน</string>
+    <string name="zx_palette_pinned_recent_title">ที่ปักหมุดและล่าสุด</string>
+    <string name="zx_palette_pin_toggle_desc">ปักหมุดหรือยกเลิกปักหมุดคำสั่ง</string>
+    <string name="zx_widget_search_pill_palette_title">แตะ Search Pill เพื่อเปิด Command Palette</string>
+    <string name="zx_widget_search_pill_palette_desc">เปลี่ยนการแตะวิดเจ็ตแถบค้นหาให้เปิดคำสั่งด่วนของ ZX</string>
+
+    <!-- Smart Stack Widget -->
+    <string name="zx_widget_smart_stack_name">ZX Smart Stack</string>
+    <string name="zx_widget_smart_stack_desc">รวม Glance, เพลง, แบตเตอรี่, เวลาหน้าจอ, ปฏิทิน และโน้ตไว้ในการ์ดเดียว</string>
+    <string name="zx_widget_stack_auto_on">อัตโนมัติ</string>
+    <string name="zx_widget_stack_auto_off">สลับเอง</string>
+    <string name="zx_widget_stack_auto_toggle_a11y">สลับโหมดเปลี่ยนการ์ดอัตโนมัติตามบริบท</string>
+    <string name="zx_widget_stack_prev_a11y">การ์ดก่อนหน้า</string>
+    <string name="zx_widget_stack_next_a11y">การ์ดถัดไป</string>
+    <string name="zx_widget_stack_tap_to_open">แตะเพื่อเปิด</string>
+    <string name="zx_widget_stack_tap_to_edit">แตะเพื่อแก้ไขโน้ต</string>
+
+    <!-- First-Run Onboarding Wizard -->
+    <string name="zx_onboarding_title">ตั้งค่าเริ่มต้น</string>
+    <string name="zx_onboarding_subtitle">ปรับแต่ง ZX Launcher ให้เหมาะกับคุณภายใน 30 วินาที</string>
+    <string name="zx_onboarding_step_label">ขั้นตอน %1$d จาก %2$d</string>
+    <string name="zx_onboarding_skip">ข้าม</string>
+    <string name="zx_onboarding_next">ถัดไป</string>
+    <string name="zx_onboarding_finish">เริ่มใช้งาน ZX</string>
+    <string name="zx_onboarding_welcome_title">ยินดีต้อนรับสู่ ZX Launcher</string>
+    <string name="zx_onboarding_welcome_desc">เลือกโหมดเริ่มต้นที่ชอบ สามารถปรับเปลี่ยนภายหลังได้ทุกเมื่อ</string>
+    <string name="zx_onboarding_visual_title">ความสวยงามและประสิทธิภาพ</string>
+    <string name="zx_onboarding_visual_desc">เลือกเปิดเอฟเฟกต์และการประหยัดพลังงานที่ต้องการ</string>
+    <string name="zx_onboarding_wellbeing_title">โฟกัสและระบบอัตโนมัติ</string>
+    <string name="zx_onboarding_wellbeing_desc">เปิดเครื่องมือเสริมเพื่อช่วยให้ใช้งานได้คล่องตัวและมีสมาธิมากขึ้น</string>
+    <string name="zx_onboarding_ready_title">พร้อมใช้งานแล้ว!</string>
+    <string name="zx_onboarding_ready_desc">การตั้งค่าของคุณพร้อมแล้ว สามารถตั้ง ZX Launcher เป็นหน้าจอหลักเริ่มต้นได้ทันที</string>
+    <string name="zx_onboarding_set_default_home">ตั้งเป็นแอปหน้าจอหลักเริ่มต้น</string>
 </resources>

@@ -8,6 +8,8 @@ import androidx.compose.material.icons.rounded.DashboardCustomize
 import androidx.compose.material.icons.rounded.Dock
 import androidx.compose.material.icons.rounded.Inventory2
 import androidx.compose.material.icons.rounded.Language
+import androidx.compose.material.icons.rounded.RocketLaunch
+import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.SelfImprovement
 import androidx.compose.runtime.Composable
@@ -23,9 +25,12 @@ import app.lawnchair.ui.preferences.LocalNavController
 import app.lawnchair.ui.preferences.navigation.AppWellbeing
 import app.lawnchair.ui.preferences.navigation.EdgeSidebarSettings
 import app.lawnchair.ui.preferences.navigation.QuickSettingsTiles
+import app.lawnchair.ui.preferences.navigation.SmartRoutines
 import app.lawnchair.ui.preferences.navigation.WeeklyUsageReport
 import com.android.launcher3.R
+import com.zzxxzzxxzx.zxlauncher.onboarding.ZxOnboardingActivity
 import com.zzxxzzxxzx.zxlauncher.palette.QuickCommandPaletteActivity
+import com.zzxxzzxxzx.zxlauncher.routines.SmartRoutinesStorage
 import com.zzxxzzxxzx.zxlauncher.sidebar.EdgeSidebarStorage
 import com.zzxxzzxxzx.zxlauncher.tools.booster.RamBoosterActivity
 import com.zzxxzzxxzx.zxlauncher.tools.power.SmartBatterySaverManager
@@ -49,12 +54,14 @@ fun ZxToolsPreferences(
         SmartBatterySaverManager.refreshState(context, resyncWidgets = false)
         AppWellbeingStorage.ensureLoaded(context)
         EdgeSidebarStorage.ensureLoaded(context)
+        SmartRoutinesStorage.ensureLoaded(context)
     }
 
     val smartBatterySaverEnabled by SmartBatterySaverManager.enabled.collectAsState()
     val smartBatterySaverActive by SmartBatterySaverManager.isSavingActive.collectAsState()
     val wellbeingState by AppWellbeingStorage.state.collectAsState()
     val sidebarConfig by EdgeSidebarStorage.state.collectAsState()
+    val routinesState by SmartRoutinesStorage.state.collectAsState()
 
     val wellbeingSummary = when {
         wellbeingState.focusModeEnabled -> stringResource(R.string.qs_tile_state_on)
@@ -101,6 +108,18 @@ fun ZxToolsPreferences(
                 summary = stringResource(R.string.zx_usage_insights_description),
                 icon = Icons.Rounded.BarChart,
                 onClick = { navController.navigate(WeeklyUsageReport) },
+            )
+            M3GroupDivider(insetStart = 72.dp)
+            M3PreferenceItem(
+                title = stringResource(R.string.zx_routines_title),
+                summary = if (routinesState.masterEnabled) {
+                    stringResource(R.string.qs_tile_state_on)
+                } else {
+                    stringResource(R.string.zx_routines_description)
+                },
+                icon = Icons.Rounded.Schedule,
+                emphasizedIcon = routinesState.masterEnabled,
+                onClick = { navController.navigate(SmartRoutines) },
             )
         }
 
@@ -170,6 +189,13 @@ fun ZxToolsPreferences(
                 summary = stringResource(R.string.qs_tiles_settings_description),
                 icon = Icons.Rounded.DashboardCustomize,
                 onClick = { navController.navigate(QuickSettingsTiles) },
+            )
+            M3GroupDivider(insetStart = 72.dp)
+            M3PreferenceItem(
+                title = stringResource(R.string.zx_onboarding_title),
+                summary = stringResource(R.string.zx_onboarding_subtitle),
+                icon = Icons.Rounded.RocketLaunch,
+                onClick = { ZxOnboardingActivity.launch(context) },
             )
         }
     }
