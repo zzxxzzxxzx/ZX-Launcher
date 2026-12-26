@@ -10,6 +10,9 @@
 </p>
 
 <p align="center">
+  <a href="https://zzxxzzxxzx.github.io/ZX-Launcher-Web/">
+    <img src="https://img.shields.io/badge/Website-ZX%20Launcher-1E90FF?style=for-the-badge&logo=githubpages&logoColor=white" alt="ZX Launcher Website" />
+  </a>
   <a href="https://github.com/zzxxzzxxzx/ZX-Launcher/releases">
     <img src="https://img.shields.io/badge/Version-v16.6.0%20Pre--release-F59E0B?style=for-the-badge" alt="Version v16.6.0 Pre-release" />
   </a>
@@ -21,6 +24,7 @@
 </p>
 
 <p align="center">
+  <a href="https://zzxxzzxxzx.github.io/ZX-Launcher-Web/">Website</a> •
   <a href="#whats-new-in-v1660--มีอะไรใหม่ใน-v1660">What's New</a> •
   <a href="#highlights--features--จุดเด่นและฟีเจอร์หลัก">Features</a> •
   <a href="#installation--permissions--การติดตั้งและการขอสิทธิ์">Installation &amp; Permissions</a> •
