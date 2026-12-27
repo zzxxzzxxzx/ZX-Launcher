@@ -11,6 +11,8 @@ import com.zzxxzzxxzx.zxlauncher.widgets.core.ZxWidgetSystemInfo
 @Keep
 class ZxSearchPillWidgetProvider : BaseZxWidgetProvider() {
 
+    override val usePillSurfaceBackground: Boolean = true
+
     override suspend fun buildRemoteViewsSuspend(context: Context, appWidgetId: Int): RemoteViews {
         val opensPalette = ZxWidgetPreferences.getSearchPillOpensPalette(context)
         return buildViews(context, opensPalette)

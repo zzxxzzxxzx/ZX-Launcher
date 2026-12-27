@@ -6,24 +6,22 @@
     android:layout_height="match_parent"
     android:padding="4dp">
 
-    <!-- Dynamic-alpha Deep Navy background -->
     <ImageView
         android:id="@+id/zx_glance_background"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:contentDescription="@null"
         android:scaleType="fitXY"
-        android:src="@drawable/zx_glance_bg_navy" />
+        android:src="@drawable/zx_widget_card_bg" />
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:gravity="center_vertical"
         android:orientation="vertical"
-        android:paddingHorizontal="20dp"
-        android:paddingVertical="14dp">
+        android:paddingHorizontal="18dp"
+        android:paddingVertical="12dp">
 
-        <!-- Top row: Date (clickable -> Calendar) & Battery status -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -32,73 +30,76 @@
 
             <TextClock
                 android:id="@+id/zx_glance_date"
-                android:layout_width="0dp"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
+                android:background="@drawable/zx_widget_secondary_container_pill_bg"
                 android:contentDescription="@string/zx_widget_a11y_open_calendar"
                 android:ellipsize="end"
                 android:format12Hour="EEE, d MMM"
                 android:format24Hour="EEE, d MMM"
-                android:letterSpacing="0.04"
+                android:letterSpacing="0.02"
                 android:maxLines="1"
-                android:textColor="@color/zx_glance_on_surface_variant"
-                android:textSize="14sp"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="4dp"
+                android:textColor="@color/zx_widget_on_secondary_container"
+                android:textSize="12sp"
                 android:textStyle="bold"
-                tools:text="Sat, 5 Dec" />
+                tools:text="Sun, 27 Dec" />
+
+            <FrameLayout
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
 
             <LinearLayout
                 android:id="@+id/zx_glance_battery_container"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:background="@drawable/zx_widget_tertiary_container_pill_bg"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:paddingStart="8dp">
+                android:paddingHorizontal="9dp"
+                android:paddingVertical="4dp">
 
                 <ImageView
                     android:id="@+id/zx_glance_battery_icon"
-                    android:layout_width="16dp"
-                    android:layout_height="16dp"
+                    android:layout_width="14dp"
+                    android:layout_height="14dp"
                     android:contentDescription="@null"
                     android:importantForAccessibility="no"
-                    android:src="@drawable/ic_zx_battery" />
+                    android:src="@drawable/ic_zx_battery_tertiary" />
 
                 <TextView
                     android:id="@+id/zx_glance_battery_text"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="4dp"
-                    android:fontFamily="sans-serif-medium"
-                    android:textColor="@color/zx_glance_accent"
-                    android:textSize="13sp"
-                    tools:text="86%" />
+                    android:layout_marginStart="3dp"
+                    android:fontFeatureSettings="tnum"
+                    android:text="88%"
+                    android:textColor="@color/zx_widget_on_tertiary_container"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    tools:text="88%" />
             </LinearLayout>
         </LinearLayout>
 
-        <!-- Minimal Blue Accent Divider -->
-        <ImageView
-            android:layout_width="32dp"
-            android:layout_height="2dp"
-            android:layout_marginTop="6dp"
-            android:layout_marginBottom="4dp"
-            android:contentDescription="@null"
-            android:scaleType="fitXY"
-            android:src="@drawable/zx_glance_accent_bar" />
-
-        <!-- Bottom row: Digital Clock (clickable -> Clock/Alarm) -->
         <TextClock
             android:id="@+id/zx_glance_clock"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
             android:contentDescription="@string/zx_widget_a11y_open_clock"
             android:ellipsize="end"
-            android:fontFamily="sans-serif-light"
+            android:fontFeatureSettings="tnum"
             android:format12Hour="hh:mm"
             android:format24Hour="HH:mm"
-            android:letterSpacing="-0.02"
+            android:includeFontPadding="false"
+            android:letterSpacing="-0.03"
             android:maxLines="1"
-            android:textColor="@color/zx_glance_on_surface"
-            android:textSize="42sp"
-            tools:text="11:40" />
-
+            android:textColor="@color/zx_widget_on_surface"
+            android:textSize="44sp"
+            android:textStyle="bold"
+            tools:text="09:41" />
     </LinearLayout>
 </FrameLayout>
+

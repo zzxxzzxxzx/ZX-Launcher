@@ -2,6 +2,19 @@
 
 All notable changes to **ZX Launcher** are listed here.
 
+## [16.7.0] - 2026-12-27
+### Added
+- **Material 3 Expressive Widget Overhaul (All 13 Widgets):** Full Dynamic Color token system (`values`, `values-night`, `values-v31`, `values-night-v31`), 5 selectable M3 surface styles (**Surface Tonal**, **Primary Tonal**, **Secondary Tonal**, **Tertiary Tonal**, **Outlined Glass**) configurable globally and per widget, 12-lobe scalloped M3 Expressive Analog Clock, semantic progress/chip/ripple drawables, and **ZX Smart Stack 8-in-1** adding **Habit & Countdown** and **Focus Timer**, custom card enable/reorder, and Focus Timer top context priority.
+- **Focus Session / Deep Work Timer:** Dedicated `FocusSessionService`, Material 3 Expressive timer screen (`15m` / `25m` / `45m` / `60m` / Custom), **Focus Session** Quick Settings Tile, Edge Sidebar live Focus tile, notification shielding counter, Weekly Usage Insights Focus Minutes card, and `.zxbackup` coverage.
+- **ZX Smart Routines 2.0:** Added **Bluetooth Audio Connected** and **Manual** triggers, automatic **Home Layout Profile** switching, pre-routine state snapshot & restore, and **Smart Routine** Quick Settings Tile.
+- **Quick Command Palette 2.0:** Inline EN/TH actions (`note`/`จด`, `todo`/`งาน`, `focus <m>`, `mode`, `profile`, `routine`, `habit`, `import`), Clipboard History search, async pinned App Shortcuts search, and Custom Aliases chips + inline editor dialog.
+- **Scheduled Notification Digest:** Opt-in batched notification delivery (`NotificationDigestScheduler` / `JobService`) with configurable time slots, searchable app picker, **Deliver Now**, and Digest Batch history in Notification Vault (zero background drain when disabled).
+- **Shareable Preset Recipes & Offline QR (`ZXP1_` / `.zxpreset`):** Expanded pure-Kotlin QR generator to ISO/IEC 18004 EC-L Versions 1–14, added `zxlauncher://import-preset?data=ZXP1_...` deep links & `.zxpreset` import with confirmation preview (**Apply** / **Save Only**), and QR Share / Import controls in Preset Modes (synced with ZX Launcher Web Preset Studio).
+- **Icon Swipe Actions Hub & 5 Extended ZX Gestures:** Centralized **Icon Swipe Actions** screen reusing Lawnchair's native per-app Swipe Up/Down gestures, plus 5 new gesture handlers (`OpenHiddenSpace`, `ToggleFocusSession`, `TriggerPanicLock`, `ToggleFlashlight`, `OpenSmartRoutines`).
+
+### Improved
+- **Localization, Release Safety & CI Quality Gates:** Added 111 synchronized English & Thai (`values-th`) strings, synchronized `proguard.pro` and `proguard.flags`, added automated `scripts/validate_zx_quality.py` CI checks, and expanded automated JVM JUnit 4 unit tests to 10 suites.
+
 ## [16.6.0] - 2026-12-24
 ### Added
 - **Mindful Launch:** Optional breathing pause overlay (`3s` / `5s` / `8s` / `10s`) before opening selected distracting apps, with a midnight-resetting daily open counter, usage summary, **Stay Mindful** / **Open 5 min** / **Open 15 min** options, and one-tap **Auto-select Social & Games**.

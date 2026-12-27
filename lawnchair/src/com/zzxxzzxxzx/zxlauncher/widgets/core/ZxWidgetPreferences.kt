@@ -29,15 +29,20 @@ data class SmartStackWidgetState(
 @Keep
 object ZxWidgetPreferences {
     private val KEY_GLOBAL_REFRESH_INTERVAL = stringPreferencesKey("global_refresh_interval")
+    private val KEY_GLOBAL_SURFACE_STYLE = stringPreferencesKey("global_widget_surface_style")
     private val KEY_DEFAULT_PINNED_VAULT_NOTE_ID = stringPreferencesKey("default_pinned_vault_note_id")
     private val KEY_SEARCH_PILL_OPENS_PALETTE = booleanPreferencesKey("search_pill_opens_palette")
 
     private fun stackCardIndexKey(appWidgetId: Int) = intPreferencesKey("stack_card_index_$appWidgetId")
     private fun stackAutoContextKey(appWidgetId: Int) = booleanPreferencesKey("stack_auto_context_$appWidgetId")
     private fun stackManualTsKey(appWidgetId: Int) = longPreferencesKey("stack_manual_ts_$appWidgetId")
+    private fun stackEnabledCardsKey(appWidgetId: Int) = stringPreferencesKey("stack_enabled_cards_$appWidgetId")
 
     private fun widgetIntervalKey(appWidgetId: Int) =
         stringPreferencesKey("widget_refresh_interval_$appWidgetId")
+
+    private fun widgetSurfaceStyleKey(appWidgetId: Int) =
+        stringPreferencesKey("widget_surface_style_$appWidgetId")
 
     private fun quickNoteKey(appWidgetId: Int) =
         stringPreferencesKey("widget_quick_note_$appWidgetId")
@@ -250,15 +255,90 @@ object ZxWidgetPreferences {
         return nextValue
     }
 
+    suspend fun getSmartStackEnabledCards(
+        context: Context,
+        appWidgetId: Int,
+    ): List<SmartStackCardType> {
+        val prefs = context.applicationContext.zxWidgetSuiteDataStore.data.first()
+        return SmartStackPolicy.decodeEnabledCards(prefs[stackEnabledCardsKey(appWidgetId)])
+    }
+
+    suspend fun setSmartStackEnabledCards(
+        context: Context,
+        appWidgetId: Int,
+        cards: List<SmartStackCardType>,
+    ) {
+        context.applicationContext.zxWidgetSuiteDataStore.edit { prefs ->
+            prefs[stackEnabledCardsKey(appWidgetId)] = SmartStackPolicy.encodeEnabledCards(cards)
+        }
+    }
+
+    fun observeGlobalSurfaceStyle(context: Context): Flow<ZxWidgetSurfaceStyle> {
+        return context.applicationContext.zxWidgetSuiteDataStore.data.map { prefs ->
+            ZxWidgetSurfaceStyle.fromKey(prefs[KEY_GLOBAL_SURFACE_STYLE])
+        }
+    }
+
+    suspend fun getGlobalSurfaceStyle(context: Context): ZxWidgetSurfaceStyle {
+        val prefs = context.applicationContext.zxWidgetSuiteDataStore.data.first()
+        return ZxWidgetSurfaceStyle.fromKey(prefs[KEY_GLOBAL_SURFACE_STYLE])
+    }
+
+    suspend fun setGlobalSurfaceStyle(context: Context, style: ZxWidgetSurfaceStyle) {
+        ZxMinimalGlancePrefs.setGlobalSurfaceStyleKey(context, style.key)
+        context.applicationContext.zxWidgetSuiteDataStore.edit { prefs ->
+            prefs[KEY_GLOBAL_SURFACE_STYLE] = style.key
+        }
+    }
+
+    suspend fun getWidgetSurfaceStyleOverride(
+        context: Context,
+        appWidgetId: Int,
+    ): ZxWidgetSurfaceStyle? {
+        val prefs = context.applicationContext.zxWidgetSuiteDataStore.data.first()
+        val raw = prefs[widgetSurfaceStyleKey(appWidgetId)] ?: return null
+        return ZxWidgetSurfaceStyle.entries.firstOrNull { it.key == raw }
+    }
+
+    suspend fun getEffectiveSurfaceStyle(
+        context: Context,
+        appWidgetId: Int,
+    ): ZxWidgetSurfaceStyle {
+        val prefs = context.applicationContext.zxWidgetSuiteDataStore.data.first()
+        val rawOverride = prefs[widgetSurfaceStyleKey(appWidgetId)]
+        if (rawOverride != null) {
+            ZxWidgetSurfaceStyle.entries.firstOrNull { it.key == rawOverride }?.let { return it }
+        }
+        return ZxWidgetSurfaceStyle.fromKey(prefs[KEY_GLOBAL_SURFACE_STYLE])
+    }
+
+    suspend fun setWidgetSurfaceStyleOverride(
+        context: Context,
+        appWidgetId: Int,
+        style: ZxWidgetSurfaceStyle?,
+    ) {
+        ZxMinimalGlancePrefs.saveSurfaceStyleOverride(context, appWidgetId, style?.key)
+        context.applicationContext.zxWidgetSuiteDataStore.edit { prefs ->
+            val key = widgetSurfaceStyleKey(appWidgetId)
+            if (style == null) {
+                prefs.remove(key)
+            } else {
+                prefs[key] = style.key
+            }
+        }
+    }
+
     suspend fun deleteWidgetConfig(context: Context, appWidgetId: Int) {
         ZxMinimalGlancePrefs.deleteConfig(context, appWidgetId)
         context.applicationContext.zxWidgetSuiteDataStore.edit { prefs ->
             prefs.remove(widgetIntervalKey(appWidgetId))
+            prefs.remove(widgetSurfaceStyleKey(appWidgetId))
             prefs.remove(quickNoteKey(appWidgetId))
             prefs.remove(linkedVaultNoteIdKey(appWidgetId))
             prefs.remove(stackCardIndexKey(appWidgetId))
             prefs.remove(stackAutoContextKey(appWidgetId))
             prefs.remove(stackManualTsKey(appWidgetId))
+            prefs.remove(stackEnabledCardsKey(appWidgetId))
         }
     }
 }

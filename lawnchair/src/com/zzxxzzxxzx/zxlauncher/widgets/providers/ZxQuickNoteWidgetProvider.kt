@@ -46,9 +46,22 @@ class ZxQuickNoteWidgetProvider : BaseZxWidgetProvider() {
 
             if (linkedNote.isTodo) {
                 views.setViewVisibility(R.id.zx_quick_note_todo_toggle, View.VISIBLE)
-                views.setTextViewText(
+                views.setInt(
                     R.id.zx_quick_note_todo_toggle,
-                    if (linkedNote.isDone) "☑" else "☐",
+                    "setBackgroundResource",
+                    if (linkedNote.isDone) {
+                        R.drawable.zx_widget_primary_pill_ripple
+                    } else {
+                        R.drawable.zx_widget_tonal_chip_ripple
+                    },
+                )
+                views.setImageViewResource(
+                    R.id.zx_quick_note_todo_toggle,
+                    if (linkedNote.isDone) {
+                        R.drawable.ic_zx_check_circle_filled
+                    } else {
+                        R.drawable.ic_zx_check_circle_outline
+                    },
                 )
                 views.setOnClickPendingIntent(
                     R.id.zx_quick_note_todo_toggle,
@@ -70,10 +83,9 @@ class ZxQuickNoteWidgetProvider : BaseZxWidgetProvider() {
             views.setViewVisibility(R.id.zx_quick_note_todo_toggle, View.GONE)
         }
 
-        views.setOnClickPendingIntent(
-            R.id.zx_quick_note_target,
-            ZxWidgetSystemInfo.quickNoteEditorPendingIntent(context, appWidgetId),
-        )
+        val editPi = ZxWidgetSystemInfo.quickNoteEditorPendingIntent(context, appWidgetId)
+        views.setOnClickPendingIntent(R.id.zx_quick_note_target, editPi)
+        views.setOnClickPendingIntent(R.id.zx_quick_note_edit_btn, editPi)
         return views
     }
 
@@ -88,10 +100,9 @@ class ZxQuickNoteWidgetProvider : BaseZxWidgetProvider() {
             context.getString(R.string.zx_widget_quick_note_placeholder),
         )
         views.setViewVisibility(R.id.zx_quick_note_todo_toggle, View.GONE)
-        views.setOnClickPendingIntent(
-            R.id.zx_quick_note_target,
-            ZxWidgetSystemInfo.quickNoteEditorPendingIntent(context, appWidgetId),
-        )
+        val editPi = ZxWidgetSystemInfo.quickNoteEditorPendingIntent(context, appWidgetId)
+        views.setOnClickPendingIntent(R.id.zx_quick_note_target, editPi)
+        views.setOnClickPendingIntent(R.id.zx_quick_note_edit_btn, editPi)
         return views
     }
 

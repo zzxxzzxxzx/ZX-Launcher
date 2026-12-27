@@ -1,10 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/zx_widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:padding="4dp">
 
     <ImageView
+        android:id="@+id/zx_widget_bg"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:contentDescription="@null"
@@ -15,9 +18,9 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="vertical"
-        android:paddingHorizontal="14dp"
-        android:paddingVertical="10dp">
+        android:padding="12dp">
 
+        <!-- Header bar: dynamic colored badge, auto-context pill, page counter, vector chevrons -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -25,48 +28,146 @@
             android:orientation="horizontal">
 
             <TextView
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:text="@string/zx_widget_smart_stack_name"
-                android:textColor="@color/zx_widget_accent"
-                android:textSize="12sp"
-                android:textStyle="bold" />
-
-            <TextView
+                android:id="@+id/zx_stack_card_label"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:background="@drawable/zx_widget_primary_container_pill_bg"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="4dp"
+                android:text="@string/zx_minimal_glance_name"
+                android:textColor="@color/zx_widget_on_primary_container"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                tools:text="Glance" />
+
+            <FrameLayout
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <TextView
+                android:id="@+id/zx_stack_auto_badge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="6dp"
+                android:background="@drawable/zx_widget_tertiary_pill_ripple"
+                android:contentDescription="@string/zx_widget_stack_auto_toggle_a11y"
+                android:gravity="center"
+                android:minHeight="32dp"
+                android:paddingHorizontal="9dp"
                 android:text="@string/zx_widget_stack_auto_on"
-                android:textColor="@color/zx_widget_accent"
+                android:textColor="@color/zx_widget_on_tertiary_container"
+                android:textSize="10sp"
+                android:textStyle="bold" />
+
+            <ImageView
+                android:id="@+id/zx_stack_prev_btn"
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:background="@drawable/zx_widget_tonal_chip_ripple"
+                android:contentDescription="@string/zx_widget_stack_prev_a11y"
+                android:padding="7dp"
+                android:src="@drawable/ic_zx_chevron_left" />
+
+            <TextView
+                android:id="@+id/zx_stack_page_indicator"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFeatureSettings="tnum"
+                android:paddingHorizontal="5dp"
+                android:text="1/8"
+                android:textColor="@color/zx_widget_on_surface_variant"
                 android:textSize="11sp"
                 android:textStyle="bold" />
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:text="‹  1/6  ›"
-                android:textColor="@color/zx_widget_on_surface_variant"
-                android:textSize="12sp" />
+            <ImageView
+                android:id="@+id/zx_stack_next_btn"
+                android:layout_width="34dp"
+                android:layout_height="34dp"
+                android:background="@drawable/zx_widget_tonal_chip_ripple"
+                android:contentDescription="@string/zx_widget_stack_next_a11y"
+                android:padding="7dp"
+                android:src="@drawable/ic_zx_chevron_right" />
         </LinearLayout>
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
+        <!-- Inner M3 surfaceContainerHigh card body -->
+        <LinearLayout
+            android:id="@+id/zx_stack_body_target"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
             android:layout_marginTop="8dp"
-            android:text="09:41"
-            android:textColor="@color/zx_widget_on_surface"
-            android:textSize="22sp"
-            android:textStyle="bold" />
+            android:layout_weight="1"
+            android:background="@drawable/zx_widget_inner_card_bg"
+            android:contentDescription="@string/zx_widget_smart_stack_name"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="14dp"
+            android:paddingVertical="10dp">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:text="@string/zx_preview_glance_date"
-            android:textColor="@color/zx_widget_on_surface_variant"
-            android:textSize="12sp" />
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/zx_stack_primary_text"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:fontFeatureSettings="tnum"
+                    android:includeFontPadding="false"
+                    android:maxLines="2"
+                    android:text="09:41"
+                    android:textColor="@color/zx_widget_on_surface"
+                    android:textSize="22sp"
+                    android:textStyle="bold"
+                    tools:text="09:41" />
+
+                <TextView
+                    android:id="@+id/zx_stack_secondary_text"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:text="Sun, 27 Dec • 88%"
+                    android:textColor="@color/zx_widget_on_surface_variant"
+                    android:textSize="12sp"
+                    tools:text="Sun, 27 Dec • 88%" />
+
+                <ProgressBar
+                    android:id="@+id/zx_stack_progress"
+                    style="?android:attr/progressBarStyleHorizontal"
+                    android:layout_width="match_parent"
+                    android:layout_height="6dp"
+                    android:layout_marginTop="6dp"
+                    android:indeterminate="false"
+                    android:max="100"
+                    android:progress="60"
+                    android:progressDrawable="@drawable/zx_widget_progress_m3"
+                    android:visibility="gone" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/zx_stack_action_pill"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:background="@drawable/zx_widget_primary_pill_ripple"
+                android:gravity="center"
+                android:maxLines="1"
+                android:minHeight="36dp"
+                android:paddingHorizontal="12dp"
+                android:paddingVertical="6dp"
+                android:textColor="@color/zx_widget_on_primary"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                android:visibility="gone"
+                tools:text="Start" />
+        </LinearLayout>
     </LinearLayout>
 </FrameLayout>
+

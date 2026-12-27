@@ -2,4 +2,6 @@
 <resources>
     <dimen name="zx_widget_corner_radius">@android:dimen/system_app_widget_background_radius</dimen>
     <dimen name="zx_widget_inner_radius">@android:dimen/system_app_widget_inner_radius</dimen>
+    <dimen name="zx_widget_pill_radius">999dp</dimen>
+    <dimen name="zx_widget_card_padding">14dp</dimen>
 </resources>

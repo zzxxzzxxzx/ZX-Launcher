@@ -4,7 +4,7 @@ import androidx.annotation.Keep
 import java.util.Locale
 
 /**
- * Pure-Kotlin evaluation engine for ZX Smart Routines.
+ * Pure-Kotlin evaluation engine for ZX Smart Routines 2.0.
  * Deterministic and free of Android framework dependencies so it can be thoroughly unit-tested.
  */
 @Keep
@@ -26,9 +26,6 @@ object SmartRoutineEngine {
         }
     }
 
-    /**
-     * Previous ISO day of week (1=Mon..7=Sun).
-     */
     private fun previousIsoDay(isoDayOfWeek: Int): Int {
         return if (isoDayOfWeek <= 1) 7 else isoDayOfWeek - 1
     }
@@ -39,6 +36,8 @@ object SmartRoutineEngine {
         isoDayOfWeek: Int,
         isCharging: Boolean,
         batteryPercent: Int,
+        isBluetoothAudioConnected: Boolean = false,
+        manualActiveRoutineId: String? = null,
     ): Boolean {
         if (!routine.enabled) return false
         return when (routine.triggerType) {
@@ -48,7 +47,6 @@ object SmartRoutineEngine {
                 val end = clampMinutesOfDay(routine.endMinutesOfDay)
                 if (!isTimeInWindow(now, start, end)) return false
                 if (routine.daysOfWeek.isEmpty()) return true
-                // For overnight windows after midnight (e.g. 23:00-06:30 at 01:00), attribute to the start day.
                 val effectiveDay = if (start > end && now < end) {
                     previousIsoDay(isoDayOfWeek)
                 } else {
@@ -58,11 +56,15 @@ object SmartRoutineEngine {
             }
             RoutineTriggerType.CHARGING -> isCharging
             RoutineTriggerType.LOW_BATTERY -> !isCharging && batteryPercent in 1 until LOW_BATTERY_THRESHOLD_PERCENT
+            RoutineTriggerType.BLUETOOTH_AUDIO -> isBluetoothAudioConnected
+            RoutineTriggerType.MANUAL -> routine.id == manualActiveRoutineId
         }
     }
 
     /**
-     * Selects the highest-priority enabled routine matching the current context.
+     * Selects the winning routine for the current context:
+     * 1. An active enabled MANUAL routine always takes top precedence.
+     * 2. Otherwise the highest-priority enabled automatic routine matching context.
      * Ties are broken by declaration order in [SmartRoutinesState.routines].
      */
     fun selectWinningRoutine(
@@ -71,10 +73,27 @@ object SmartRoutineEngine {
         isoDayOfWeek: Int,
         isCharging: Boolean,
         batteryPercent: Int,
+        isBluetoothAudioConnected: Boolean = false,
     ): ZxRoutine? {
         if (!state.masterEnabled) return null
+        val manualId = state.manualActiveRoutineId
+        if (!manualId.isNullOrBlank()) {
+            state.routines.firstOrNull {
+                it.id == manualId && it.enabled && it.triggerType == RoutineTriggerType.MANUAL
+            }?.let { return it }
+        }
         return state.routines
-            .filter { matchesRoutine(it, nowMinutes, isoDayOfWeek, isCharging, batteryPercent) }
+            .filter {
+                matchesRoutine(
+                    routine = it,
+                    nowMinutes = nowMinutes,
+                    isoDayOfWeek = isoDayOfWeek,
+                    isCharging = isCharging,
+                    batteryPercent = batteryPercent,
+                    isBluetoothAudioConnected = isBluetoothAudioConnected,
+                    manualActiveRoutineId = manualId,
+                )
+            }
             .maxByOrNull { it.priority }
     }
 

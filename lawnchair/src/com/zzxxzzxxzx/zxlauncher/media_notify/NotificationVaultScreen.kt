@@ -463,6 +463,7 @@ private fun NotificationVaultItemRow(
         VaultCaptureReason.LOCKED_APP -> stringResource(R.string.zx_notif_vault_reason_locked)
         VaultCaptureReason.FOCUS_MODE -> stringResource(R.string.zx_notif_vault_reason_focus)
         VaultCaptureReason.PROTECTED_APP -> stringResource(R.string.protected_apps_notif_reason)
+        VaultCaptureReason.DIGEST_BATCH -> stringResource(R.string.zx_notif_vault_reason_digest)
     }
 
     Row(

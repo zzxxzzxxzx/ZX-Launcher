@@ -285,6 +285,9 @@ fun PreferenceNavigation(
             deepLinks = getDeepLink(Gestures),
         ) { GesturePreferences() }
         composable<GesturesPickApp> { PickAppForGesture() }
+        composable<IconSwipeActions>(
+            deepLinks = getDeepLink(IconSwipeActions),
+        ) { com.zzxxzzxxzx.zxlauncher.workspace.IconSwipeActionsScreen() }
 
         composable<Quickstep>(
             deepLinks = getDeepLink(Quickstep),

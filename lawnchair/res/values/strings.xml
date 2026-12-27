@@ -2105,4 +2105,131 @@
     <string name="zx_onboarding_ready_title">All set!</string>
     <string name="zx_onboarding_ready_desc">Your preferences are ready to apply. Set ZX Launcher as your default home app if you haven\'t yet.</string>
     <string name="zx_onboarding_set_default_home">Set as Default Home App</string>
+
+    <!-- Material 3 Expressive Widgets & Smart Stack -->
+    <string name="zx_widget_style_title">Surface Style</string>
+    <string name="zx_widget_style_global_title">Default Material 3 Widget Style</string>
+    <string name="zx_widget_style_desc">Choose a dynamic tonal surface style that adapts to your wallpaper and Day/Night theme</string>
+    <string name="zx_widget_style_surface">Tonal Surface</string>
+    <string name="zx_widget_style_primary">Primary</string>
+    <string name="zx_widget_style_secondary">Secondary</string>
+    <string name="zx_widget_style_tertiary">Tertiary</string>
+    <string name="zx_widget_style_outlined">Outlined</string>
+    <string name="zx_widget_battery_low">Low Battery</string>
+    <string name="zx_widget_habit_name">Habit &amp; Countdown</string>
+    <string name="zx_widget_habit_checkin_short">Check in</string>
+    <string name="zx_widget_habit_done_short">Done today</string>
+    <string name="zx_widget_stack_cards_title">Smart Stack Cards (8-in-1)</string>
+    <string name="zx_widget_stack_cards_desc">Auto-prioritize context cards and toggle or reorder your stack</string>
+    <string name="zx_widget_stack_move_up">Move up</string>
+    <string name="zx_widget_stack_move_down">Move down</string>
+
+    <!-- Focus Session / Deep Work Timer -->
+    <string name="zx_focus_session_title">Focus Session</string>
+    <string name="zx_focus_session_subtitle">Deep work timer with automatic Focus &amp; notification shielding</string>
+    <string name="zx_focus_session_desc">Start a zero-idle-drain deep work timer with automatic restore</string>
+    <string name="zx_focus_session_duration_heading">Session Duration</string>
+    <string name="zx_focus_session_automations_heading">During Focus Session</string>
+    <string name="zx_focus_session_opt_focus_desc">Turn on Focus Mode while the timer runs</string>
+    <string name="zx_focus_session_opt_mindful_desc">Enable Mindful Launch breathing pauses for distracting apps</string>
+    <string name="zx_focus_session_opt_silence_title">Shield notifications</string>
+    <string name="zx_focus_session_opt_silence_desc">Silence Focus Mode app alerts into Notification Vault</string>
+    <string name="zx_focus_session_opt_awake_desc">Keep the screen awake while focusing</string>
+    <string name="zx_focus_session_state_ready">Ready to focus</string>
+    <string name="zx_focus_session_state_running">Focusing</string>
+    <string name="zx_focus_session_state_paused">Paused</string>
+    <string name="zx_focus_session_start">Start Focus</string>
+    <string name="zx_focus_session_start_short">Start</string>
+    <string name="zx_focus_session_pause">Pause</string>
+    <string name="zx_focus_session_paused_short">Paused</string>
+    <string name="zx_focus_session_resume">Resume</string>
+    <string name="zx_focus_session_stop">End Session</string>
+    <string name="zx_focus_session_started_toast">Focus session started for %1$d min</string>
+    <string name="zx_focus_session_pill_running">Focus %1$s</string>
+    <string name="zx_focus_session_notif_running">Focusing • %1$s remaining</string>
+    <string name="zx_focus_session_notif_paused">Focus paused • %1$s remaining</string>
+    <string name="zx_focus_session_notif_shielded">%1$d notifications shielded</string>
+    <string name="zx_focus_session_done_title">Focus Session Complete</string>
+    <string name="zx_focus_session_done_body">Great work! You stayed focused for %1$d minutes.</string>
+    <string name="zx_focus_session_done_body_shielded">You focused for %1$d min and shielded %2$d notifications.</string>
+    <string name="zx_focus_session_streak_summary">Streak: %1$d days • This week: %2$d min</string>
+    <string name="zx_focus_session_report_summary">%1$d min • %2$d sessions • %3$d-day streak</string>
+
+    <!-- Smart Routines 2.0 -->
+    <string name="zx_routines_idle_short">Idle</string>
+    <string name="zx_routines_layout_profile_label">Layout Profile</string>
+    <string name="zx_routines_run_btn">Run</string>
+    <string name="zx_routines_trigger_audio">Headphones / Bluetooth Audio</string>
+    <string name="zx_routines_trigger_manual">Manual Run</string>
+    <string name="zx_routines_triggered_toast">Routine activated: %1$s</string>
+    <string name="zx_layout_profile_switched_toast">Switched layout profile: %1$s</string>
+
+    <!-- Quick Settings Tiles -->
+    <string name="qs_tile_focus_session_label">Focus Timer</string>
+    <string name="qs_tile_focus_session_description">Start, stop, or view your active Focus Session timer</string>
+    <string name="qs_tile_smart_routine_label">Smart Routine</string>
+    <string name="qs_tile_smart_routine_description">View or toggle your active ZX Smart Routine</string>
+
+    <!-- Command Palette 2.0 -->
+    <string name="zx_palette_aliases_title">Custom Aliases</string>
+    <string name="zx_palette_aliases_manage">Manage Aliases</string>
+    <string name="zx_palette_aliases_empty">No aliases yet. Create a shortcut like \"work\" → \"focus 45m\".</string>
+    <string name="zx_palette_alias_trigger_label">Trigger Keyword</string>
+    <string name="zx_palette_alias_trigger_hint">e.g. work or deep</string>
+    <string name="zx_palette_alias_command_label">Command to Run</string>
+    <string name="zx_palette_alias_command_hint">e.g. focus 45m or mode minimal</string>
+    <string name="zx_palette_alias_add_btn">Add Alias</string>
+    <string name="zx_palette_section_clipboard">Recent Clipboard</string>
+    <string name="zx_palette_section_shortcuts">App Shortcuts</string>
+    <string name="zx_palette_captured_note_toast">Saved to Quick Notes</string>
+    <string name="zx_palette_captured_todo_toast">Added to To-do list</string>
+    <string name="zx_palette_habit_checked_toast">Habit check-in updated</string>
+
+    <!-- Scheduled Notification Digest -->
+    <string name="zx_notif_vault_reason_digest">Digest</string>
+    <string name="zx_digest_section_title">Scheduled Notification Digest</string>
+    <string name="zx_digest_enable_title">Enable Notification Digest</string>
+    <string name="zx_digest_enable_desc">Batch selected apps silently and deliver one summary at scheduled times</string>
+    <string name="zx_digest_slots_title">Delivery Times</string>
+    <string name="zx_digest_apps_title">Batched Apps</string>
+    <string name="zx_digest_apps_summary">%1$d apps selected for digest</string>
+    <string name="zx_digest_apps_search_hint">Search apps…</string>
+    <string name="zx_digest_pending_count">%1$d waiting for next digest</string>
+    <string name="zx_digest_deliver_now_btn">Deliver Now</string>
+    <string name="zx_digest_delivered_toast">Delivered digest with %1$d notifications</string>
+    <string name="zx_digest_empty_toast">No new digest notifications waiting</string>
+    <string name="zx_digest_channel_name">Notification Digest</string>
+    <string name="zx_digest_notification_title">Digest: %1$d batched notifications</string>
+    <string name="zx_digest_notification_more">+%1$d more in Notification Vault</string>
+
+    <!-- Shareable Preset Recipes -->
+    <string name="zx_preset_import_title">Import Preset Recipe</string>
+    <string name="zx_preset_import_desc">Preview and confirm a shared ZXP1_ or .zxpreset recipe before applying</string>
+    <string name="zx_preset_import_btn">Import Recipe</string>
+    <string name="zx_preset_import_input_label">Recipe Link, Token, or JSON</string>
+    <string name="zx_preset_import_input_hint">Paste zxlauncher://import-preset?data=ZXP1_… or JSON</string>
+    <string name="zx_preset_import_invalid">Invalid or unsupported preset recipe format</string>
+    <string name="zx_preset_import_save_only">Save Only</string>
+    <string name="zx_preset_import_apply_btn">Import &amp; Apply</string>
+    <string name="zx_preset_import_saved_toast">Saved preset: %1$s</string>
+    <string name="zx_preset_share_btn">Share</string>
+    <string name="zx_preset_share_dialog_title">Share \"%1$s\"</string>
+    <string name="zx_preset_share_copied_toast">Recipe link copied</string>
+    <string name="zx_preset_share_qr_too_long">Recipe is too long for an offline QR code. Use Copy or Share link instead.</string>
+
+    <!-- Icon Swipe Actions & Extended ZX Gesture Handlers -->
+    <string name="zx_icon_swipe_actions_title">Icon Swipe Actions</string>
+    <string name="zx_icon_swipe_actions_desc">Assign Swipe Up and Swipe Down shortcuts to Home Screen app icons</string>
+    <string name="zx_icon_swipe_search_hint">Search apps…</string>
+    <string name="zx_icon_swipe_filter_all">All Apps</string>
+    <string name="zx_icon_swipe_filter_configured">Configured</string>
+    <string name="zx_icon_swipe_apps_section">Apps (%1$d)</string>
+    <string name="zx_icon_swipe_empty_configured">No icons have swipe actions yet</string>
+    <string name="zx_icon_swipe_empty_search">No matching apps found</string>
+    <string name="zx_icon_swipe_clear_btn">Clear Gestures</string>
+    <string name="gesture_handler_open_hidden_space">Open Hidden Space</string>
+    <string name="gesture_handler_toggle_focus_session">Toggle Focus Session</string>
+    <string name="gesture_handler_trigger_panic_lock">Trigger Panic Lock</string>
+    <string name="gesture_handler_toggle_flashlight">Toggle Flashlight</string>
+    <string name="gesture_handler_open_smart_routines">Open Smart Routines</string>
 </resources>

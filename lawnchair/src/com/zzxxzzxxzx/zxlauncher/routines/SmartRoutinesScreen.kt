@@ -22,8 +22,11 @@ import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material.icons.rounded.Headphones
+import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
@@ -53,6 +56,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.lawnchair.ui.preferences.LocalIsExpandedScreen
 import com.android.launcher3.R
+import com.zzxxzzxxzx.zxlauncher.backup.LayoutProfile
+import com.zzxxzzxxzx.zxlauncher.backup.LayoutProfileManager
 import com.zzxxzzxxzx.zxlauncher.effects.PresetModeManager
 import com.zzxxzzxxzx.zxlauncher.ui.m3.M3GroupDivider
 import com.zzxxzzxxzx.zxlauncher.ui.m3.M3PreferenceGroup
@@ -70,9 +75,14 @@ fun SmartRoutinesScreen(
     val context = LocalContext.current
     val view = LocalView.current
 
+    var layoutProfiles by remember { mutableStateOf<List<LayoutProfile>>(emptyList()) }
+
     LaunchedEffect(Unit) {
         SmartRoutinesStorage.ensureLoaded(context)
         PresetModeManager.ensureLoaded(context)
+        layoutProfiles = runCatching {
+            LayoutProfileManager.loadRegistry(context).profiles
+        }.getOrDefault(emptyList())
     }
 
     val state by SmartRoutinesStorage.state.collectAsState()
@@ -211,8 +221,12 @@ fun SmartRoutinesScreen(
         M3PreferenceGroup(heading = stringResource(R.string.zx_routines_list_section)) {
             state.routines.forEachIndexed { index, routine ->
                 val isActive = state.masterEnabled && state.activeRoutineId == routine.id
+                val isManualRunning = state.manualActiveRoutineId == routine.id
                 val presetName = allPresets.firstOrNull { it.id == routine.presetModeId }?.name
                     ?: routine.presetModeId
+                val profileName = routine.layoutProfileId?.let { pid ->
+                    layoutProfiles.firstOrNull { it.id == pid }?.name
+                }
                 val triggerText = when (routine.triggerType) {
                     RoutineTriggerType.TIME_WINDOW -> {
                         "${SmartRoutineEngine.formatMinutesOfDay(routine.startMinutesOfDay)} – " +
@@ -220,11 +234,15 @@ fun SmartRoutinesScreen(
                     }
                     RoutineTriggerType.CHARGING -> stringResource(R.string.zx_routines_trigger_charging)
                     RoutineTriggerType.LOW_BATTERY -> stringResource(R.string.zx_routines_trigger_low_battery)
+                    RoutineTriggerType.BLUETOOTH_AUDIO -> stringResource(R.string.zx_routines_trigger_audio)
+                    RoutineTriggerType.MANUAL -> stringResource(R.string.zx_routines_trigger_manual)
                 }
                 val icon = when (routine.triggerType) {
                     RoutineTriggerType.TIME_WINDOW -> Icons.Rounded.Schedule
                     RoutineTriggerType.CHARGING -> Icons.Rounded.Bolt
                     RoutineTriggerType.LOW_BATTERY -> Icons.Rounded.BatterySaver
+                    RoutineTriggerType.BLUETOOTH_AUDIO -> Icons.Rounded.Headphones
+                    RoutineTriggerType.MANUAL -> Icons.Rounded.PlayArrow
                 }
 
                 Row(
@@ -249,10 +267,33 @@ fun SmartRoutinesScreen(
                             fontWeight = FontWeight.SemiBold,
                         )
                         Text(
-                            text = "$triggerText • $presetName",
+                            text = buildString {
+                                append("$triggerText • $presetName")
+                                if (!profileName.isNullOrBlank()) append(" • $profileName")
+                            },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
+                    }
+                    if (routine.triggerType == RoutineTriggerType.MANUAL) {
+                        IconButton(
+                            onClick = {
+                                ZXHaptics.confirm(view)
+                                if (isManualRunning) {
+                                    SmartRoutinesManager.clearManualRoutine(context)
+                                } else {
+                                    SmartRoutinesManager.triggerManualRoutine(context, routine.id)
+                                }
+                            },
+                        ) {
+                            Icon(
+                                imageVector = if (isManualRunning) Icons.Rounded.Stop else Icons.Rounded.PlayArrow,
+                                contentDescription = stringResource(
+                                    if (isManualRunning) R.string.zx_focus_session_stop else R.string.zx_routines_run_btn,
+                                ),
+                                tint = MaterialTheme.colorScheme.primary,
+                            )
+                        }
                     }
                     IconButton(
                         onClick = {
@@ -298,6 +339,7 @@ fun SmartRoutinesScreen(
         RoutineEditorDialog(
             initial = editingRoutine,
             presetOptions = allPresets.map { it.id to it.name },
+            profileOptions = layoutProfiles.map { it.id to it.name },
             onSave = { updated ->
                 SmartRoutinesStorage.upsertRoutine(context, updated)
                 SmartRoutinesManager.syncAndEvaluate(context, force = true)
@@ -317,6 +359,7 @@ fun SmartRoutinesScreen(
 private fun RoutineEditorDialog(
     initial: ZxRoutine?,
     presetOptions: List<Pair<String, String>>,
+    profileOptions: List<Pair<String, String>>,
     onSave: (ZxRoutine) -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -330,6 +373,7 @@ private fun RoutineEditorDialog(
     var selectedPresetId by remember(initial) {
         mutableStateOf(initial?.presetModeId ?: PresetModeManager.ID_BALANCED)
     }
+    var selectedProfileId by remember(initial) { mutableStateOf(initial?.layoutProfileId) }
     var focusAction by remember(initial) {
         mutableStateOf(initial?.focusModeAction ?: RoutineToggleAction.UNCHANGED)
     }
@@ -387,6 +431,16 @@ private fun RoutineEditorDialog(
                         selected = triggerType == RoutineTriggerType.LOW_BATTERY,
                         onClick = { triggerType = RoutineTriggerType.LOW_BATTERY },
                         label = { Text(stringResource(R.string.zx_routines_trigger_low_battery)) },
+                    )
+                    FilterChip(
+                        selected = triggerType == RoutineTriggerType.BLUETOOTH_AUDIO,
+                        onClick = { triggerType = RoutineTriggerType.BLUETOOTH_AUDIO },
+                        label = { Text(stringResource(R.string.zx_routines_trigger_audio)) },
+                    )
+                    FilterChip(
+                        selected = triggerType == RoutineTriggerType.MANUAL,
+                        onClick = { triggerType = RoutineTriggerType.MANUAL },
+                        label = { Text(stringResource(R.string.zx_routines_trigger_manual)) },
                     )
                 }
 
@@ -457,6 +511,30 @@ private fun RoutineEditorDialog(
                     }
                 }
 
+                if (profileOptions.isNotEmpty()) {
+                    Text(
+                        text = stringResource(R.string.zx_routines_layout_profile_label),
+                        style = MaterialTheme.typography.labelLarge,
+                    )
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        FilterChip(
+                            selected = selectedProfileId == null,
+                            onClick = { selectedProfileId = null },
+                            label = { Text(stringResource(R.string.zx_routines_action_unchanged)) },
+                        )
+                        profileOptions.forEach { (id, label) ->
+                            FilterChip(
+                                selected = selectedProfileId == id,
+                                onClick = { selectedProfileId = id },
+                                label = { Text(label) },
+                            )
+                        }
+                    }
+                }
+
                 Text(
                     text = stringResource(R.string.zx_wellbeing_focus_mode_title),
                     style = MaterialTheme.typography.labelLarge,
@@ -492,6 +570,7 @@ private fun RoutineEditorDialog(
                         presetModeId = selectedPresetId,
                         focusModeAction = focusAction,
                         mindfulLaunchAction = mindfulAction,
+                        layoutProfileId = selectedProfileId,
                         priority = initial?.priority ?: 25,
                     )
                     onSave(updated)

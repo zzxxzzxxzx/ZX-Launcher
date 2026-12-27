@@ -110,6 +110,12 @@ data object Gestures : PreferenceRootRoute, PreferenceDeepLink {
 
 @Keep
 @Serializable
+data object IconSwipeActions : PreferenceRoute, PreferenceDeepLink {
+    override val deepLink = "$URI/icon-swipe-actions"
+}
+
+@Keep
+@Serializable
 data object Smartspace : PreferenceRootRoute, PreferenceDeepLink {
     override val deepLink = "$URI/smartspace"
 }

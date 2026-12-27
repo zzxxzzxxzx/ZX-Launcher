@@ -73,6 +73,7 @@ import androidx.compose.material.icons.rounded.Memory
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Shield
+import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -122,6 +123,9 @@ import com.zzxxzzxxzx.zxlauncher.privacy.PanicLockManager
 import com.zzxxzzxxzx.zxlauncher.tools.booster.RamBoosterActivity
 import com.zzxxzzxxzx.zxlauncher.tools.power.SmartBatterySaverManager
 import com.zzxxzzxxzx.zxlauncher.tools.vault.SmartVaultActivity
+import com.zzxxzzxxzx.zxlauncher.tools.wellbeing.FocusSessionActivity
+import com.zzxxzzxxzx.zxlauncher.tools.wellbeing.FocusSessionPolicy
+import com.zzxxzzxxzx.zxlauncher.tools.wellbeing.FocusSessionService
 
 /**
  * Floating Glassmorphism Quick Launch Pad opened by swiping the Edge Sidebar Handle.
@@ -291,6 +295,7 @@ private fun QuickLaunchPadOverlay(
     val useFullSpringMotion = expressiveEnabled && !isLowPowerMode && durationScale > 0f
     val config by EdgeSidebarStorage.state.collectAsState()
     val hiddenConfig by HiddenSpaceStorage.state.collectAsState()
+    val focusState by FocusSessionService.state.collectAsState()
     val favoriteApps by produceState(initialValue = emptyList<InstalledAppItem>(), config.favoritePackages, hiddenConfig) {
         value = withContext(Dispatchers.IO) {
             EdgeSidebarStorage.resolveFavoriteApps(context)
@@ -740,11 +745,35 @@ private fun QuickLaunchPadOverlay(
                     }
                 }
 
+                // Focus Session quick action tile
+                StaggeredPadItem(
+                    visible = panelVisible,
+                    staggerIndex = shortcutBaseIndex + 6,
+                    expressiveEnabled = expressiveEnabled,
+                    lowPowerMode = isLowPowerMode,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    SidebarQuickActionTile(
+                        icon = Icons.Rounded.Timer,
+                        label = if (focusState.isActive) {
+                            FocusSessionPolicy.formatRemainingMmSs(focusState.remainingSeconds)
+                        } else {
+                            stringResource(R.string.zx_focus_session_title)
+                        },
+                        active = focusState.isActive,
+                        modifier = Modifier.fillMaxWidth(),
+                        onClick = {
+                            FocusSessionActivity.launch(context)
+                            dismissWithSpring()
+                        },
+                    )
+                }
+
                 // Optional Hidden Space shortcut when enabled in Hidden Space settings
                 if (hiddenConfig.enabled && hiddenConfig.accessByEdgeShortcut) {
                     StaggeredPadItem(
                         visible = panelVisible,
-                        staggerIndex = shortcutBaseIndex + 6,
+                        staggerIndex = shortcutBaseIndex + 7,
                         expressiveEnabled = expressiveEnabled,
                         lowPowerMode = isLowPowerMode,
                         modifier = Modifier.fillMaxWidth(),

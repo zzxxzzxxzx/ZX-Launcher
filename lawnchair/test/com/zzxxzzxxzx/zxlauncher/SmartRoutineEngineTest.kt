@@ -93,4 +93,58 @@ class SmartRoutineEngineTest {
             ),
         )
     }
+
+    @Test
+    fun matchesBluetoothAudioAndPrioritizesManualOverride() {
+        val audio = ZxRoutine(
+            id = "audio_focus",
+            name = "Commute Audio",
+            enabled = true,
+            triggerType = RoutineTriggerType.BLUETOOTH_AUDIO,
+            priority = 20,
+        )
+        val manual = ZxRoutine(
+            id = "manual_study",
+            name = "Study",
+            enabled = true,
+            triggerType = RoutineTriggerType.MANUAL,
+            priority = 1,
+        )
+        assertTrue(
+            SmartRoutineEngine.matchesRoutine(
+                routine = audio,
+                nowMinutes = 10 * 60,
+                isoDayOfWeek = 2,
+                isCharging = false,
+                batteryPercent = 80,
+                isBluetoothAudioConnected = true,
+            ),
+        )
+        assertFalse(
+            SmartRoutineEngine.matchesRoutine(
+                routine = audio,
+                nowMinutes = 10 * 60,
+                isoDayOfWeek = 2,
+                isCharging = false,
+                batteryPercent = 80,
+                isBluetoothAudioConnected = false,
+            ),
+        )
+        val state = SmartRoutinesState(
+            masterEnabled = true,
+            manualActiveRoutineId = "manual_study",
+            routines = listOf(audio, manual),
+        )
+        assertEquals(
+            "manual_study",
+            SmartRoutineEngine.selectWinningRoutine(
+                state = state,
+                nowMinutes = 10 * 60,
+                isoDayOfWeek = 2,
+                isCharging = false,
+                batteryPercent = 80,
+                isBluetoothAudioConnected = true,
+            )?.id,
+        )
+    }
 }

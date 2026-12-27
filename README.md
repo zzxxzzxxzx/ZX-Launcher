@@ -14,7 +14,7 @@
     <img src="https://img.shields.io/badge/Website-ZX%20Launcher-1E90FF?style=for-the-badge&logo=githubpages&logoColor=white" alt="ZX Launcher Website" />
   </a>
   <a href="https://github.com/zzxxzzxxzx/ZX-Launcher/releases">
-    <img src="https://img.shields.io/badge/Version-v16.6.0%20Pre--release-F59E0B?style=for-the-badge" alt="Version v16.6.0 Pre-release" />
+    <img src="https://img.shields.io/badge/Version-v16.7.0%20Pre--release-F59E0B?style=for-the-badge" alt="Version v16.7.0 Pre-release" />
   </a>
   <img src="https://img.shields.io/badge/Android-8.0%2B%20(API%2026%2B)-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android 8.0+" />
   <img src="https://img.shields.io/badge/Base-Lawnchair%2016--dev-0B0F19?style=for-the-badge" alt="Lawnchair 16-dev" />
@@ -25,7 +25,7 @@
 
 <p align="center">
   <a href="https://zzxxzzxxzx.github.io/ZX-Launcher-Web/">Website</a> •
-  <a href="#whats-new-in-v1660--มีอะไรใหม่ใน-v1660">What's New</a> •
+  <a href="#whats-new-in-v1670--มีอะไรใหม่ใน-v1670">What's New</a> •
   <a href="#highlights--features--จุดเด่นและฟีเจอร์หลัก">Features</a> •
   <a href="#installation--permissions--การติดตั้งและการขอสิทธิ์">Installation &amp; Permissions</a> •
   <a href="#building-from-source--การคอมไพล์จากซอร์สโค้ด">Build</a> •
@@ -34,7 +34,18 @@
 
 ---
 
-## What's New in v16.6.0 / มีอะไรใหม่ใน v16.6.0
+## What's New in v16.7.0 / มีอะไรใหม่ใน v16.7.0
+
+- **Material 3 Expressive Widget Overhaul (All 13 Widgets):** Full Dynamic Color tokens, 5 selectable M3 surface styles (**Surface Tonal**, **Primary Tonal**, **Secondary Tonal**, **Tertiary Tonal**, **Outlined Glass**) globally and per widget, 12-lobe scalloped Analog Clock, semantic progress/chip/ripple drawables, and **ZX Smart Stack 8-in-1** (adding **Habit & Countdown** and **Focus Timer**, custom card enable/reorder, and Focus Timer priority).
+- **Focus Session / Deep Work Timer:** Dedicated foreground timer (`15m` / `25m` / `45m` / `60m` / Custom), Quick Settings Tile, live Edge Sidebar tile, notification shielding counter, Weekly Usage Insights Focus Minutes card, and `.zxbackup` coverage.
+- **ZX Smart Routines 2.0:** Added **Bluetooth Audio Connected** & **Manual** triggers, automatic **Home Layout Profile** switching, pre-routine state snapshot/restore, and **Smart Routine** Quick Settings Tile.
+- **Quick Command Palette 2.0:** Inline EN/TH actions (`note`/`จด`, `todo`/`งาน`, `focus <m>`, `mode`, `profile`, `routine`, `habit`, `import`), Clipboard History search, async pinned App Shortcuts search, and Custom Aliases chips + editor.
+- **Scheduled Notification Digest:** Opt-in batched notification delivery with time slots, searchable app picker, **Deliver Now**, and Digest Batch history in Notification Vault (zero idle drain when disabled).
+- **Shareable Preset Recipes & Offline QR (`ZXP1_` / `.zxpreset`):** Expanded pure-Kotlin QR generator (ISO/IEC 18004 EC-L Versions 1–14), `zxlauncher://import-preset` deep links & `.zxpreset` import preview (**Apply** / **Save Only**), and QR Share / Import synced with the web Preset Studio.
+- **Icon Swipe Actions Hub & 5 Extended Gestures:** Centralized per-icon Swipe Up/Down hub reusing Lawnchair's native gesture store plus `OpenHiddenSpace`, `ToggleFocusSession`, `TriggerPanicLock`, `ToggleFlashlight`, and `OpenSmartRoutines`.
+- **Localization, Safety & CI Quality Gates:** 111 new synchronized EN/TH strings, synced `proguard.pro` / `proguard.flags`, automated `scripts/validate_zx_quality.py` CI checks, and 10 JVM unit test suites.
+
+### Previously in v16.6.0 / ก่อนหน้านี้ใน v16.6.0
 
 - **Mindful Launch:** Optional breathing pause (`3s` / `5s` / `8s` / `10s`) before opening selected distracting apps, with a daily open counter, usage summary, and **5 min** / **15 min** temporary passes.
 - **ZX Smart Routines:** Zero-idle-drain automation by time window (including overnight schedules), charging state, or low battery to switch **Preset Modes**, **Focus Mode**, and **Mindful Launch** automatically.
@@ -105,7 +116,7 @@ Lightweight, Material You-themed widgets with configurable transparency, TalkBac
 | 10 | **Screen Time & Focus** | เวลาหน้าจอวันนี้ แอปยอดนิยม และสวิตช์โหมดโฟกัส |
 | 11 | **Habit & Countdown** | เช็กอินนิสัยประจำวันหรือนับถอยหลังวันสำคัญ |
 | 12 | **Now Playing** | ควบคุมเพลงพร้อมปกอัลบั้ม |
-| 13 | **ZX Smart Stack** | รวม Glance, เพลง, แบตเตอรี่, เวลาหน้าจอ, ปฏิทิน และโน้ตไว้ในการ์ดเดียวพร้อมสลับตามบริบทอัตโนมัติ |
+| 13 | **ZX Smart Stack** | รวม 8 การ์ด (Glance, เพลง, แบตเตอรี่, เวลาหน้าจอ, ปฏิทิน, โน้ต, นิสัย และโฟกัส) เลือกเปิด/เรียงลำดับได้ พร้อม 5 สไตล์พื้นผิว Material 3 |
 
 ### 3. Privacy, Security & Digital Wellbeing / ความเป็นส่วนตัวและสุขภาพดิจิทัล
 - **Permission & Privacy Audit:** On-demand scanner (zero background drain) listing installed apps granted sensitive permissions (**Location**, **Camera**, **Microphone**, **Contacts**, **Install Unknown Apps**) with one-tap **Add to Protected Apps** and **Manage Permissions** shortcuts.
@@ -133,14 +144,14 @@ Lightweight, Material You-themed widgets with configurable transparency, TalkBac
 ### 6. Signature Effects, Expressive Motion & Smart Power / ลูกเล่นแสง แอนิเมชัน และประหยัดพลังงาน
 - **Ultra-Smooth Edge Glow (3 Core Styles):** True edge-to-edge Dual-Layer Bloom matching physical 4-corner screen radii (`WindowInsets.getRoundedCorner()`) with 600ms/800ms Cubic Ease-In-Out transitions across **Ambient Bloom** (default), **Aurora Sweep**, and **Ripple Pulse**, plus 6 presets, System Dynamic color, Custom Solid / 2–3 Stop Gradient picker, and Live Preview.
 - **Material 3 Expressive Motion & Haptics:** Fluid spring physics (`ZXMotionSpecs`) and Android 14–17 standard tactile haptics (`ZXHaptics`) across Custom Tabs, Edge Sidebar, Smart App Vault, Notification Vault, Hidden Space, and Quick Toggles Widget—respecting system vibration settings and toggleable in **Appearance & Effects**.
-- **Zero-Idle-Drain & Smart Battery Saver Mode:** Dynamically detaches visual layers and sensors when idle or screen-off; below 20% battery or during system Battery Saver, automatically pauses Edge Glow and switches all 12 widgets to **Screen-On Only** refresh until charging or ≥ 20%.
+- **Zero-Idle-Drain & Smart Battery Saver Mode:** Dynamically detaches visual layers and sensors when idle or screen-off; below 20% battery or during system Battery Saver, automatically pauses Edge Glow and switches all 13 widgets to **Screen-On Only** refresh until charging or ≥ 20%.
 - **Shake to Action:** Battery-safe Home Screen shake detection (Flashlight, Camera, Lock Screen, or Jump to First Page).
 - **สรุปภาษาไทย:** แสงขอบจอ 3 สไตล์หลัก (**แสงฟุ้งนุ่มรอบจอ**, **คลื่นแสงหมุนวน**, **แสงกะพริบตามจังหวะ**) แอนิเมชันสปริงพร้อมแรงสั่นแบบ Material 3 Expressive โหมดประหยัดแบตอัตโนมัติ และเขย่าเครื่องสั่งงานด่วน
 
 ### 7. Backup, Reliability, Accessibility & Updates / ระบบสำรองข้อมูล ความเสถียร และการอัปเดต
 - **`.zxbackup`, Layout Profiles & Auto-Backup Scheduler:** Export and restore Home layout, Dock, Preferences, App Drawer Custom Tabs, Biometric App Lock, and ZX feature configs with a preview summary; switch between saved **Home Layout Profiles**; and schedule daily or weekly auto-backups to `Downloads` (`ZXLauncher_AutoBackup_YYYYMMDD.zxbackup`), retaining the 3 latest snapshots.
 - **In-App GitHub Updater & SHA-256 Verification:** View categorized release notes, importance badges, release date, and APK size inside **About**, with automatic pre-install package ID, version, and signing certificate (SHA-256) verification.
-- **Accessibility & TalkBack Polish:** Meaningful TalkBack labels across all 12 widgets and Settings screens, High Contrast outline adaptation, and responsive `FontScale` layouts.
+- **Accessibility & TalkBack Polish:** Meaningful TalkBack labels across all 13 widgets and Settings screens, High Contrast outline adaptation, and responsive `FontScale` layouts.
 - **Crash Catcher:** Built-in `CrashActivity` that captures stack traces for easy copying and one-tap launcher recovery.
 - **สรุปภาษาไทย:** สำรองและกู้คืนข้อมูลครบชุดพร้อมตารางสำรองอัตโนมัติ สลับโปรไฟล์หน้าโฮมได้ อัปเดตแอปจาก GitHub พร้อมตรวจลายเซ็น APK อัตโนมัติ รองรับ TalkBack และมีหน้าจอกู้คืนเมื่อแอปขัดข้อง
 

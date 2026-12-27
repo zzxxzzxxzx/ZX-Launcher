@@ -31,7 +31,7 @@ object ZxQrCodeGenerator {
             get() = group1Blocks * group1DataCodewords + group2Blocks * group2DataCodewords
     }
 
-    // Standard ISO/IEC 18004 EC Level L specifications for Versions 1..10
+    // Standard ISO/IEC 18004 EC Level L specifications for Versions 1..14
     private val VERSION_SPECS = arrayOf(
         VersionSpec(1, 26, 7, 1, 19, 0, 0, intArrayOf()),
         VersionSpec(2, 44, 10, 1, 34, 0, 0, intArrayOf(6, 18)),
@@ -43,9 +43,13 @@ object ZxQrCodeGenerator {
         VersionSpec(8, 242, 24, 2, 97, 0, 0, intArrayOf(6, 24, 42)),
         VersionSpec(9, 292, 30, 2, 116, 0, 0, intArrayOf(6, 26, 46)),
         VersionSpec(10, 346, 18, 2, 68, 2, 69, intArrayOf(6, 28, 50)),
+        VersionSpec(11, 404, 20, 4, 81, 0, 0, intArrayOf(6, 30, 54)),
+        VersionSpec(12, 466, 24, 2, 92, 2, 93, intArrayOf(6, 32, 58)),
+        VersionSpec(13, 532, 26, 4, 107, 0, 0, intArrayOf(6, 34, 62)),
+        VersionSpec(14, 581, 30, 3, 115, 1, 116, intArrayOf(6, 26, 46, 66)),
     )
 
-    const val MAX_UTF8_BYTES = 271
+    const val MAX_UTF8_BYTES = 458
 
     fun encode(text: String): QrMatrix? {
         val payload = text.toByteArray(Charsets.UTF_8)

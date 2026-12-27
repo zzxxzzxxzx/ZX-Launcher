@@ -5,11 +5,12 @@
     android:viewportWidth="160"
     android:viewportHeight="160">
     <path
-        android:pathData="M80,86 L80,28"
-        android:strokeWidth="3.2"
-        android:strokeColor="@color/zx_widget_accent"
+        android:pathData="M80,86 L80,30"
+        android:strokeWidth="6"
+        android:strokeColor="@color/zx_widget_primary"
         android:strokeLineCap="round" />
     <path
-        android:fillColor="@color/zx_widget_accent"
-        android:pathData="M80,75.5 A4.5,4.5 0 1,1 79.99,75.5 Z" />
+        android:fillColor="@color/zx_widget_tertiary"
+        android:pathData="M80,73.5 A6.5,6.5 0 1,1 79.99,73.5 Z" />
 </vector>
+

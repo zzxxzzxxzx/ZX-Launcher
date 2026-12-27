@@ -104,6 +104,13 @@ fun ZxToolsPreferences(
             )
             M3GroupDivider(insetStart = 72.dp)
             M3PreferenceItem(
+                title = stringResource(R.string.zx_focus_session_title),
+                summary = stringResource(R.string.zx_focus_session_subtitle),
+                icon = Icons.Rounded.RocketLaunch,
+                onClick = { com.zzxxzzxxzx.zxlauncher.tools.wellbeing.FocusSessionActivity.launch(context) },
+            )
+            M3GroupDivider(insetStart = 72.dp)
+            M3PreferenceItem(
                 title = stringResource(R.string.zx_usage_insights_title),
                 summary = stringResource(R.string.zx_usage_insights_description),
                 icon = Icons.Rounded.BarChart,

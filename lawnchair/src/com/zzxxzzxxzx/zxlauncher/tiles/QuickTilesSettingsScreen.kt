@@ -30,6 +30,7 @@ import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Coffee
 import androidx.compose.material.icons.rounded.Inventory2
+import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.ScreenLockPortrait
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.SelfImprovement
@@ -130,6 +131,20 @@ fun QuickTilesSettingsScreen(
                 descriptionRes = R.string.qs_tile_panic_lock_description,
                 tileIconRes = R.drawable.ic_qs_panic_lock,
                 settingsIcon = Icons.Rounded.Shield,
+            ),
+            QuickTileDescriptor(
+                serviceClass = FocusSessionTileService::class.java,
+                labelRes = R.string.qs_tile_focus_session_label,
+                descriptionRes = R.string.qs_tile_focus_session_description,
+                tileIconRes = R.drawable.ic_qs_focus_session,
+                settingsIcon = Icons.Rounded.SelfImprovement,
+            ),
+            QuickTileDescriptor(
+                serviceClass = SmartRoutineTileService::class.java,
+                labelRes = R.string.qs_tile_smart_routine_label,
+                descriptionRes = R.string.qs_tile_smart_routine_description,
+                tileIconRes = R.drawable.ic_qs_smart_routine,
+                settingsIcon = Icons.Rounded.Schedule,
             ),
         )
     }

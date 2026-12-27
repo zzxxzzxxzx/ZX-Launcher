@@ -1,8 +1,12 @@
 package com.zzxxzzxxzx.zxlauncher.palette
 
 import android.app.Activity
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.content.pm.LauncherApps
+import android.content.pm.ShortcutInfo
 import android.net.Uri
 import android.os.Bundle
 import android.provider.AlarmClock
@@ -52,9 +56,13 @@ import androidx.compose.material.icons.rounded.Bluetooth
 import androidx.compose.material.icons.rounded.BlurOn
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.Calculate
+import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ContentCopy
+import androidx.compose.material.icons.rounded.ContentPaste
+import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.DoNotDisturbOn
+import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.FlashlightOn
 import androidx.compose.material.icons.rounded.GppGood
 import androidx.compose.material.icons.rounded.Inventory2
@@ -64,17 +72,22 @@ import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.NoteAlt
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.PushPin
+import androidx.compose.material.icons.rounded.QrCodeScanner
 import androidx.compose.material.icons.rounded.RocketLaunch
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.SelfImprovement
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.ShortText
+import androidx.compose.material.icons.rounded.Shortcut
 import androidx.compose.material.icons.rounded.SwapHoriz
+import androidx.compose.material.icons.rounded.TaskAlt
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.Wifi
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -83,6 +96,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -92,6 +106,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -111,18 +126,28 @@ import androidx.compose.ui.unit.dp
 import app.lawnchair.applock.AppLockManager
 import app.lawnchair.ui.theme.LawnchairTheme
 import com.android.launcher3.R
+import com.zzxxzzxxzx.zxlauncher.backup.LayoutProfileManager
+import com.zzxxzzxxzx.zxlauncher.effects.PresetModeManager
+import com.zzxxzzxxzx.zxlauncher.effects.PresetRecipeImportActivity
 import com.zzxxzzxxzx.zxlauncher.onboarding.ZxOnboardingActivity
 import com.zzxxzzxxzx.zxlauncher.privacy.HiddenSpaceActivity
 import com.zzxxzzxxzx.zxlauncher.privacy.HiddenSpaceStorage
 import com.zzxxzzxxzx.zxlauncher.privacy.InstalledAppItem
 import com.zzxxzzxxzx.zxlauncher.privacy.PanicLockManager
+import com.zzxxzzxxzx.zxlauncher.routines.SmartRoutinesManager
+import com.zzxxzzxxzx.zxlauncher.routines.SmartRoutinesStorage
 import com.zzxxzzxxzx.zxlauncher.sidebar.QuickLaunchPadActivity
 import com.zzxxzzxxzx.zxlauncher.tools.booster.RamBoosterActivity
+import com.zzxxzzxxzx.zxlauncher.tools.vault.ClipboardEntry
 import com.zzxxzzxxzx.zxlauncher.tools.vault.PinnedSnippetEntry
 import com.zzxxzzxxzx.zxlauncher.tools.vault.QuickNoteEntry
 import com.zzxxzzxxzx.zxlauncher.tools.vault.SmartVaultActivity
 import com.zzxxzzxxzx.zxlauncher.tools.vault.SmartVaultRepository
 import com.zzxxzzxxzx.zxlauncher.tools.wellbeing.AppWellbeingStorage
+import com.zzxxzzxxzx.zxlauncher.tools.wellbeing.FocusSessionActivity
+import com.zzxxzzxxzx.zxlauncher.tools.wellbeing.FocusSessionConfig
+import com.zzxxzzxxzx.zxlauncher.tools.wellbeing.FocusSessionService
+import com.zzxxzzxxzx.zxlauncher.tools.wellbeing.FocusSessionStorage
 import com.zzxxzzxxzx.zxlauncher.ui.cache.rememberCachedAppIcon
 import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXHaptics
 import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXMotionSpecs
@@ -131,7 +156,14 @@ import com.zzxxzzxxzx.zxlauncher.webapps.WebAppIconHelper
 import com.zzxxzzxxzx.zxlauncher.webapps.WebAppPinManager
 import com.zzxxzzxxzx.zxlauncher.webapps.WebAppRepository
 import com.zzxxzzxxzx.zxlauncher.webapps.WebAppShortcut
+import com.zzxxzzxxzx.zxlauncher.widgets.core.HabitCountdownStorage
+import com.zzxxzzxxzx.zxlauncher.widgets.core.WidgetUpdateScheduler
+import com.zzxxzzxxzx.zxlauncher.widgets.providers.ZxHabitCountdownWidgetProvider
+import java.util.Locale
+import java.util.UUID
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 @Keep
@@ -145,6 +177,9 @@ class QuickCommandPaletteActivity : ComponentActivity() {
         HiddenSpaceStorage.ensureLoaded(this)
         AppWellbeingStorage.ensureLoaded(this)
         QuickCommandPaletteStorage.ensureLoaded(this)
+        PresetModeManager.ensureLoaded(this)
+        SmartRoutinesStorage.ensureLoaded(this)
+        FocusSessionStorage.ensureLoaded(this)
 
         setContent {
             LawnchairTheme {
@@ -188,6 +223,7 @@ private fun QuickCommandPaletteSheet(
     val context = LocalContext.current
     val appContext = context.applicationContext
     val view = LocalView.current
+    val scope = rememberCoroutineScope()
     val expressiveEnabled = rememberExpressiveMotionEnabled()
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val focusRequester = remember { FocusRequester() }
@@ -195,6 +231,7 @@ private fun QuickCommandPaletteSheet(
     val onPrimaryColor = MaterialTheme.colorScheme.onPrimary
 
     var query by remember { mutableStateOf("") }
+    var showAliasDialog by remember { mutableStateOf(false) }
     val vaultData by SmartVaultRepository.data.collectAsState()
     val webApps by WebAppRepository.shortcuts.collectAsState()
     val wellbeingState by AppWellbeingStorage.state.collectAsState()
@@ -211,6 +248,14 @@ private fun QuickCommandPaletteSheet(
 
     val commands = remember(wellbeingState.focusModeEnabled) {
         listOf(
+            PaletteCommand(
+                id = "focus_session",
+                titleRes = R.string.zx_focus_session_title,
+                subtitleRes = R.string.zx_focus_session_desc,
+                icon = Icons.Rounded.Timer,
+                keywords = listOf("deep work", "pomodoro", "timer", "focus session", "โฟกัส", "จับเวลาโฟกัส"),
+                action = { ctx -> FocusSessionActivity.launch(ctx) },
+            ),
             PaletteCommand(
                 id = "focus",
                 titleRes = if (wellbeingState.focusModeEnabled) {
@@ -230,6 +275,14 @@ private fun QuickCommandPaletteSheet(
                         Toast.LENGTH_SHORT,
                     ).show()
                 },
+            ),
+            PaletteCommand(
+                id = "import_recipe",
+                titleRes = R.string.zx_preset_import_title,
+                subtitleRes = R.string.zx_preset_import_desc,
+                icon = Icons.Rounded.QrCodeScanner,
+                keywords = listOf("import", "recipe", "qr", "preset", "นำเข้า", "พรีเซต"),
+                action = { ctx -> PresetRecipeImportActivity.launch(ctx) },
             ),
             PaletteCommand(
                 id = "boost",
@@ -357,12 +410,12 @@ private fun QuickCommandPaletteSheet(
     val evalResult by remember(query) {
         derivedStateOf { QuickMathAndUnitEngine.evaluate(query) }
     }
-    val parsedAction by remember(query) {
-        derivedStateOf { QuickPaletteActionParser.parse(query) }
+    val parsedAction by remember(query, palettePrefs.aliases) {
+        derivedStateOf { QuickPaletteActionParser.parseWithAliases(query, palettePrefs.aliases) }
     }
 
     val trimmedQuery = query.trim()
-    val lowerQuery = trimmedQuery.lowercase()
+    val lowerQuery = trimmedQuery.lowercase(Locale.ROOT)
 
     val matchedCommands by remember(lowerQuery, commands) {
         derivedStateOf {
@@ -370,7 +423,7 @@ private fun QuickCommandPaletteSheet(
                 emptyList()
             } else {
                 commands.filter { cmd ->
-                    context.getString(cmd.titleRes).lowercase().contains(lowerQuery) ||
+                    context.getString(cmd.titleRes).lowercase(Locale.ROOT).contains(lowerQuery) ||
                         cmd.keywords.any { it.contains(lowerQuery) }
                 }.take(5)
             }
@@ -383,8 +436,8 @@ private fun QuickCommandPaletteSheet(
                 emptyList()
             } else {
                 visibleApps.filter {
-                    it.label.lowercase().contains(lowerQuery) ||
-                        it.packageName.lowercase().contains(lowerQuery)
+                    it.label.lowercase(Locale.ROOT).contains(lowerQuery) ||
+                        it.packageName.lowercase(Locale.ROOT).contains(lowerQuery)
                 }.take(8)
             }
         }
@@ -396,8 +449,8 @@ private fun QuickCommandPaletteSheet(
                 emptyList()
             } else {
                 webApps.filter {
-                    it.label.lowercase().contains(lowerQuery) ||
-                        it.url.lowercase().contains(lowerQuery)
+                    it.label.lowercase(Locale.ROOT).contains(lowerQuery) ||
+                        it.url.lowercase(Locale.ROOT).contains(lowerQuery)
                 }.take(5)
             }
         }
@@ -409,7 +462,7 @@ private fun QuickCommandPaletteSheet(
                 emptyList()
             } else {
                 vaultData.quickNotes.filter {
-                    it.content.lowercase().contains(lowerQuery)
+                    it.content.lowercase(Locale.ROOT).contains(lowerQuery)
                 }.take(4)
             }
         }
@@ -421,9 +474,53 @@ private fun QuickCommandPaletteSheet(
                 emptyList()
             } else {
                 vaultData.pinnedSnippets.filter { snippet ->
-                    snippet.title.lowercase().contains(lowerQuery) ||
-                        (!snippet.requireBiometric && snippet.content.lowercase().contains(lowerQuery))
+                    snippet.title.lowercase(Locale.ROOT).contains(lowerQuery) ||
+                        (!snippet.requireBiometric && snippet.content.lowercase(Locale.ROOT).contains(lowerQuery))
                 }.take(4)
+            }
+        }
+    }
+
+    val matchedClipboard by remember(lowerQuery, vaultData.clipboardHistory) {
+        derivedStateOf {
+            if (lowerQuery.isEmpty()) {
+                emptyList()
+            } else {
+                vaultData.clipboardHistory.filter { entry ->
+                    entry.text.lowercase(Locale.ROOT).contains(lowerQuery)
+                }.take(4)
+            }
+        }
+    }
+
+    val matchedShortcuts by produceState<List<ShortcutInfo>>(initialValue = emptyList(), lowerQuery) {
+        value = if (lowerQuery.length < 2) {
+            emptyList()
+        } else {
+            withContext(Dispatchers.IO) {
+                runCatching {
+                    val launcherApps = appContext.getSystemService(LauncherApps::class.java)
+                        ?: return@runCatching emptyList()
+                    if (!launcherApps.hasShortcutHostPermission()) return@runCatching emptyList()
+                    val sq = LauncherApps.ShortcutQuery().apply {
+                        setQueryFlags(
+                            LauncherApps.ShortcutQuery.FLAG_MATCH_DYNAMIC or
+                                LauncherApps.ShortcutQuery.FLAG_MATCH_MANIFEST or
+                                LauncherApps.ShortcutQuery.FLAG_MATCH_PINNED,
+                        )
+                    }
+                    launcherApps.getShortcuts(sq, android.os.Process.myUserHandle())
+                        .orEmpty()
+                        .filter { info ->
+                            !HiddenSpaceStorage.isHiddenPackage(appContext, info.`package`) &&
+                                !AppLockManager.shouldHideFromSearch(appContext, info.`package`) &&
+                                (
+                                    info.shortLabel?.toString()?.lowercase(Locale.ROOT)?.contains(lowerQuery) == true ||
+                                        info.longLabel?.toString()?.lowercase(Locale.ROOT)?.contains(lowerQuery) == true
+                                    )
+                        }
+                        .take(5)
+                }.getOrDefault(emptyList())
             }
         }
     }
@@ -578,6 +675,14 @@ private fun QuickCommandPaletteSheet(
                         PaletteQuickActionType.OPEN_ROUTINES -> Icons.Rounded.Schedule
                         PaletteQuickActionType.OPEN_MINDFUL -> Icons.Rounded.SelfImprovement
                         PaletteQuickActionType.OPEN_ONBOARDING -> Icons.Rounded.RocketLaunch
+                        PaletteQuickActionType.QUICK_NOTE -> Icons.Rounded.NoteAlt
+                        PaletteQuickActionType.QUICK_TODO -> Icons.Rounded.TaskAlt
+                        PaletteQuickActionType.START_FOCUS -> Icons.Rounded.Timer
+                        PaletteQuickActionType.APPLY_PRESET_MODE -> Icons.Rounded.Palette
+                        PaletteQuickActionType.APPLY_LAYOUT_PROFILE -> Icons.Rounded.Backup
+                        PaletteQuickActionType.RUN_ROUTINE -> Icons.Rounded.Schedule
+                        PaletteQuickActionType.HABIT_CHECKIN -> Icons.Rounded.CheckCircle
+                        PaletteQuickActionType.IMPORT_PRESET_RECIPE -> Icons.Rounded.QrCodeScanner
                     }
                     Surface(
                         shape = RoundedCornerShape(22.dp),
@@ -587,7 +692,7 @@ private fun QuickCommandPaletteSheet(
                             .clip(RoundedCornerShape(22.dp))
                             .clickable {
                                 ZXHaptics.confirm(view)
-                                executeParsedPaletteAction(appContext, parsed)
+                                executeParsedPaletteAction(appContext, scope, parsed)
                                 onDismiss()
                             },
                     ) {
@@ -676,6 +781,66 @@ private fun QuickCommandPaletteSheet(
                             }
                         }
                     }
+                    // Custom Aliases / Macros section
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Text(
+                            text = stringResource(R.string.zx_palette_aliases_title),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                        AssistChip(
+                            onClick = {
+                                ZXHaptics.clockTick(view)
+                                showAliasDialog = true
+                            },
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = Icons.Rounded.Edit,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp),
+                                )
+                            },
+                            label = { Text(stringResource(R.string.zx_palette_aliases_manage)) },
+                        )
+                    }
+                    if (palettePrefs.aliases.isNotEmpty()) {
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            palettePrefs.aliases.forEach { alias ->
+                                AssistChip(
+                                    onClick = {
+                                        ZXHaptics.contextClick(view)
+                                        val parsed = QuickPaletteActionParser.parse(alias.commandQuery)
+                                        if (parsed != null) {
+                                            executeParsedPaletteAction(appContext, scope, parsed)
+                                            onDismiss()
+                                        } else {
+                                            query = alias.commandQuery
+                                        }
+                                    },
+                                    leadingIcon = {
+                                        Icon(
+                                            imageVector = Icons.Rounded.Shortcut,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(16.dp),
+                                        )
+                                    },
+                                    label = {
+                                        Text(alias.label.ifBlank { alias.trigger })
+                                    },
+                                )
+                            }
+                        }
+                    }
+
                     // Quick-action chips & helpful examples
                     Text(
                         text = stringResource(R.string.zx_palette_quick_actions_title),
@@ -734,7 +899,9 @@ private fun QuickCommandPaletteSheet(
                     parsedAction != null ||
                     matchedCommands.isNotEmpty() ||
                     matchedApps.isNotEmpty() ||
+                    matchedShortcuts.isNotEmpty() ||
                     matchedWebApps.isNotEmpty() ||
+                    matchedClipboard.isNotEmpty() ||
                     matchedSnippets.isNotEmpty() ||
                     matchedNotes.isNotEmpty()
 
@@ -808,6 +975,36 @@ private fun QuickCommandPaletteSheet(
                             }
                         }
 
+                        if (matchedShortcuts.isNotEmpty()) {
+                            item(key = "header_shortcuts") {
+                                PaletteSectionHeader(stringResource(R.string.zx_palette_section_shortcuts))
+                            }
+                            items(matchedShortcuts, key = { "sc_${it.`package`}_${it.id}" }) { shortcut ->
+                                val label = (shortcut.shortLabel ?: shortcut.longLabel ?: shortcut.id).toString()
+                                val appLabel = remember(shortcut.`package`) {
+                                    runCatching {
+                                        val pm = appContext.packageManager
+                                        pm.getApplicationLabel(pm.getApplicationInfo(shortcut.`package`, 0)).toString()
+                                    }.getOrDefault(shortcut.`package`)
+                                }
+                                PaletteActionRow(
+                                    title = label,
+                                    subtitle = appLabel,
+                                    icon = Icons.Rounded.Shortcut,
+                                    onClick = {
+                                        ZXHaptics.contextClick(view)
+                                        AppLockManager.launchWithAppLock(appContext, shortcut.`package`) {
+                                            runCatching {
+                                                val la = appContext.getSystemService(LauncherApps::class.java)
+                                                la?.startShortcut(shortcut, null, null)
+                                            }
+                                        }
+                                        onDismiss()
+                                    },
+                                )
+                            }
+                        }
+
                         if (matchedWebApps.isNotEmpty()) {
                             item(key = "header_webapps") {
                                 PaletteSectionHeader(stringResource(R.string.webapp_vault_tab_title))
@@ -820,6 +1017,22 @@ private fun QuickCommandPaletteSheet(
                                     onClick = {
                                         ZXHaptics.contextClick(view)
                                         WebAppPinManager.openWebApp(appContext, shortcut, primaryColor.toArgb())
+                                        onDismiss()
+                                    },
+                                )
+                            }
+                        }
+
+                        if (matchedClipboard.isNotEmpty()) {
+                            item(key = "header_clipboard") {
+                                PaletteSectionHeader(stringResource(R.string.zx_palette_section_clipboard))
+                            }
+                            items(matchedClipboard, key = { "clip_${it.id}" }) { entry ->
+                                PaletteClipboardRow(
+                                    entry = entry,
+                                    onClick = {
+                                        ZXHaptics.confirm(view)
+                                        SmartVaultRepository.copyToClipboard(appContext, entry.text)
                                         onDismiss()
                                     },
                                 )
@@ -866,6 +1079,29 @@ private fun QuickCommandPaletteSheet(
                 }
             }
         }
+    }
+
+    if (showAliasDialog) {
+        PaletteAliasesDialog(
+            aliases = palettePrefs.aliases,
+            onDismiss = { showAliasDialog = false },
+            onAddAlias = { trigger, targetQuery ->
+                QuickCommandPaletteStorage.upsertAlias(
+                    appContext,
+                    PaletteAlias(
+                        id = UUID.randomUUID().toString(),
+                        trigger = trigger,
+                        commandQuery = targetQuery,
+                        label = trigger,
+                    ),
+                )
+                ZXHaptics.confirm(view)
+            },
+            onDeleteAlias = { aliasId ->
+                QuickCommandPaletteStorage.deleteAlias(appContext, aliasId)
+                ZXHaptics.contextClick(view)
+            },
+        )
     }
 }
 
@@ -1104,7 +1340,135 @@ private fun PaletteNoteRow(
     )
 }
 
-private fun executeParsedPaletteAction(context: Context, action: ParsedPaletteAction) {
+@Composable
+private fun PaletteClipboardRow(
+    entry: ClipboardEntry,
+    onClick: () -> Unit,
+) {
+    PaletteActionRow(
+        title = entry.text,
+        subtitle = stringResource(R.string.zx_palette_tap_to_copy),
+        icon = Icons.Rounded.ContentPaste,
+        onClick = onClick,
+    )
+}
+
+@Composable
+private fun PaletteAliasesDialog(
+    aliases: List<PaletteAlias>,
+    onDismiss: () -> Unit,
+    onAddAlias: (trigger: String, targetQuery: String) -> Unit,
+    onDeleteAlias: (String) -> Unit,
+) {
+    var triggerText by remember { mutableStateOf("") }
+    var targetText by remember { mutableStateOf("") }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        shape = RoundedCornerShape(28.dp),
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+        title = { Text(stringResource(R.string.zx_palette_aliases_manage)) },
+        text = {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                OutlinedTextField(
+                    value = triggerText,
+                    onValueChange = { triggerText = it },
+                    label = { Text(stringResource(R.string.zx_palette_alias_trigger_label)) },
+                    placeholder = { Text(stringResource(R.string.zx_palette_alias_trigger_hint)) },
+                    singleLine = true,
+                    shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                OutlinedTextField(
+                    value = targetText,
+                    onValueChange = { targetText = it },
+                    label = { Text(stringResource(R.string.zx_palette_alias_command_label)) },
+                    placeholder = { Text(stringResource(R.string.zx_palette_alias_command_hint)) },
+                    singleLine = true,
+                    shape = RoundedCornerShape(14.dp),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                FilledTonalButton(
+                    onClick = {
+                        val t = triggerText.trim()
+                        val c = targetText.trim()
+                        if (t.isNotEmpty() && c.isNotEmpty()) {
+                            onAddAlias(t, c)
+                            triggerText = ""
+                            targetText = ""
+                        }
+                    },
+                    enabled = triggerText.isNotBlank() && targetText.isNotBlank(),
+                    modifier = Modifier.align(Alignment.End),
+                ) {
+                    Text(stringResource(R.string.zx_palette_alias_add_btn))
+                }
+                if (aliases.isEmpty()) {
+                    Text(
+                        text = stringResource(R.string.zx_palette_aliases_empty),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                } else {
+                    aliases.forEach { alias ->
+                        Surface(
+                            shape = RoundedCornerShape(14.dp),
+                            color = MaterialTheme.colorScheme.surfaceContainer,
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = alias.trigger,
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                    )
+                                    Text(
+                                        text = alias.commandQuery,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                }
+                                IconButton(onClick = { onDeleteAlias(alias.id) }) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Delete,
+                                        contentDescription = stringResource(R.string.zx_vault_delete),
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(android.R.string.ok))
+            }
+        },
+    )
+}
+
+private fun executeParsedPaletteAction(
+    context: Context,
+    scope: CoroutineScope,
+    action: ParsedPaletteAction,
+) {
+    val appContext = context.applicationContext
     val started = runCatching {
         when (action.type) {
             PaletteQuickActionType.SET_TIMER -> {
@@ -1113,7 +1477,7 @@ private fun executeParsedPaletteAction(context: Context, action: ParsedPaletteAc
                     putExtra(AlarmClock.EXTRA_SKIP_UI, false)
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 }
-                context.startActivity(intent)
+                appContext.startActivity(intent)
             }
             PaletteQuickActionType.SET_ALARM -> {
                 val intent = Intent(AlarmClock.ACTION_SET_ALARM).apply {
@@ -1122,45 +1486,167 @@ private fun executeParsedPaletteAction(context: Context, action: ParsedPaletteAc
                     putExtra(AlarmClock.EXTRA_SKIP_UI, false)
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 }
-                context.startActivity(intent)
+                appContext.startActivity(intent)
             }
             PaletteQuickActionType.OPEN_WIFI -> {
-                context.startActivity(Intent(Settings.ACTION_WIFI_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                appContext.startActivity(Intent(Settings.ACTION_WIFI_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             }
             PaletteQuickActionType.OPEN_BLUETOOTH -> {
-                context.startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                appContext.startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             }
             PaletteQuickActionType.OPEN_DND -> {
                 val startedZen = runCatching {
-                    context.startActivity(
+                    appContext.startActivity(
                         Intent(Settings.ACTION_ZEN_MODE_PRIORITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                     )
                 }.isSuccess
                 if (!startedZen) {
-                    context.startActivity(
+                    appContext.startActivity(
                         Intent(Settings.ACTION_SOUND_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                     )
                 }
             }
             PaletteQuickActionType.OPEN_BATTERY -> {
-                context.startActivity(Intent(Intent.ACTION_POWER_USAGE_SUMMARY).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                appContext.startActivity(Intent(Intent.ACTION_POWER_USAGE_SUMMARY).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             }
             PaletteQuickActionType.OPEN_DISPLAY -> {
-                context.startActivity(Intent(Settings.ACTION_DISPLAY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                appContext.startActivity(Intent(Settings.ACTION_DISPLAY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             }
             PaletteQuickActionType.OPEN_ROUTINES -> {
-                openSettingsDeepLink(context, "zxlauncher://settings/smart-routines")
+                openSettingsDeepLink(appContext, "zxlauncher://settings/smart-routines")
             }
             PaletteQuickActionType.OPEN_MINDFUL -> {
-                openSettingsDeepLink(context, "zxlauncher://settings/app-wellbeing")
+                openSettingsDeepLink(appContext, "zxlauncher://settings/app-wellbeing")
             }
             PaletteQuickActionType.OPEN_ONBOARDING -> {
-                ZxOnboardingActivity.launch(context)
+                ZxOnboardingActivity.launch(appContext)
+            }
+            PaletteQuickActionType.QUICK_NOTE,
+            PaletteQuickActionType.QUICK_TODO,
+            -> {
+                val isTodo = action.type == PaletteQuickActionType.QUICK_TODO
+                SmartVaultRepository.addQuickNote(appContext, action.textArg, isTodo = isTodo)
+                WidgetUpdateScheduler.refreshQuickNoteWidgetsAsync(appContext)
+                Toast.makeText(
+                    appContext,
+                    if (isTodo) R.string.zx_palette_captured_todo_toast else R.string.zx_palette_captured_note_toast,
+                    Toast.LENGTH_SHORT,
+                ).show()
+            }
+            PaletteQuickActionType.START_FOCUS -> {
+                if (action.arg2 == 1) {
+                    FocusSessionService.startSession(
+                        appContext,
+                        FocusSessionConfig(durationMinutes = action.arg1),
+                    )
+                    Toast.makeText(
+                        appContext,
+                        appContext.getString(R.string.zx_focus_session_started_toast, action.arg1),
+                        Toast.LENGTH_SHORT,
+                    ).show()
+                } else {
+                    FocusSessionActivity.launch(appContext)
+                }
+            }
+            PaletteQuickActionType.APPLY_PRESET_MODE -> {
+                val queryLower = action.textArg.trim().lowercase(Locale.ROOT)
+                val allPresets = PresetModeManager.builtInPresets + PresetModeManager.ensureLoaded(appContext).customPresets
+                val targetId = when {
+                    queryLower.contains("balanced") || queryLower.contains("สมดุล") -> PresetModeManager.ID_BALANCED
+                    queryLower.contains("minimal") || queryLower.contains("มินิมอล") -> PresetModeManager.ID_MINIMALIST
+                    queryLower.contains("neon") || queryLower.contains("นีออน") -> PresetModeManager.ID_EXPRESSIVE_NEON
+                    queryLower.contains("battery") || queryLower.contains("ประหยัด") || queryLower.contains("แบต") ->
+                        PresetModeManager.ID_ULTRA_BATTERY
+                    else -> null
+                }
+                val target = (targetId?.let { id -> allPresets.firstOrNull { it.id == id } })
+                    ?: allPresets.firstOrNull { it.name.lowercase(Locale.ROOT).contains(queryLower) }
+                if (target != null) {
+                    scope.launch {
+                        PresetModeManager.applyPreset(appContext, target)
+                        Toast.makeText(
+                            appContext,
+                            appContext.getString(R.string.zx_presets_applied_toast, target.name),
+                            Toast.LENGTH_SHORT,
+                        ).show()
+                    }
+                } else {
+                    openSettingsDeepLink(appContext, "zxlauncher://settings/preset-modes")
+                }
+            }
+            PaletteQuickActionType.APPLY_LAYOUT_PROFILE -> {
+                val queryLower = action.textArg.trim().lowercase(Locale.ROOT)
+                scope.launch {
+                    val registry = withContext(Dispatchers.IO) {
+                        LayoutProfileManager.loadRegistry(appContext)
+                    }
+                    val target = registry.profiles.firstOrNull {
+                        it.name.lowercase(Locale.ROOT).contains(queryLower)
+                    }
+                    if (target != null) {
+                        val ok = LayoutProfileManager.switchProfile(appContext, target.id)
+                        Toast.makeText(
+                            appContext,
+                            if (ok) {
+                                appContext.getString(R.string.zx_layout_profile_switched_toast, target.name)
+                            } else {
+                                appContext.getString(R.string.zx_no_app_found_action)
+                            },
+                            Toast.LENGTH_SHORT,
+                        ).show()
+                    } else {
+                        openSettingsDeepLink(appContext, "zxlauncher://settings/layout-profiles")
+                    }
+                }
+            }
+            PaletteQuickActionType.RUN_ROUTINE -> {
+                val queryLower = action.textArg.trim().lowercase(Locale.ROOT)
+                val target = SmartRoutinesStorage.ensureLoaded(appContext).routines.firstOrNull {
+                    it.id.equals(queryLower, ignoreCase = true) ||
+                        it.name.lowercase(Locale.ROOT).contains(queryLower)
+                }
+                if (target != null) {
+                    SmartRoutinesManager.triggerManualRoutine(appContext, target.id)
+                    Toast.makeText(
+                        appContext,
+                        appContext.getString(R.string.zx_routines_triggered_toast, target.name),
+                        Toast.LENGTH_SHORT,
+                    ).show()
+                } else {
+                    openSettingsDeepLink(appContext, "zxlauncher://settings/smart-routines")
+                }
+            }
+            PaletteQuickActionType.HABIT_CHECKIN -> {
+                val widgetIds = runCatching {
+                    AppWidgetManager.getInstance(appContext)?.getAppWidgetIds(
+                        ComponentName(appContext, ZxHabitCountdownWidgetProvider::class.java),
+                    )
+                }.getOrNull().orEmpty()
+                val firstId = widgetIds.firstOrNull()
+                if (firstId != null) {
+                    scope.launch(Dispatchers.IO) {
+                        HabitCountdownStorage.toggleHabitCheckInToday(appContext, firstId)
+                        WidgetUpdateScheduler.refreshSingleWidgetSuspend(appContext, firstId)
+                        WidgetUpdateScheduler.refreshSmartStackWidgetsSuspend(appContext)
+                        withContext(Dispatchers.Main) {
+                            Toast.makeText(
+                                appContext,
+                                R.string.zx_palette_habit_checked_toast,
+                                Toast.LENGTH_SHORT,
+                            ).show()
+                        }
+                    }
+                } else {
+                    openSettingsDeepLink(appContext, "zxlauncher://settings/widgets")
+                }
+            }
+            PaletteQuickActionType.IMPORT_PRESET_RECIPE -> {
+                PresetRecipeImportActivity.launch(appContext)
             }
         }
     }.isSuccess
     if (!started) {
-        Toast.makeText(context, R.string.zx_no_app_found_action, Toast.LENGTH_SHORT).show()
+        Toast.makeText(appContext, R.string.zx_no_app_found_action, Toast.LENGTH_SHORT).show()
     }
 }
 

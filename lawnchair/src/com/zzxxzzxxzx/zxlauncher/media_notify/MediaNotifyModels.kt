@@ -9,6 +9,7 @@ enum class VaultCaptureReason {
     LOCKED_APP,
     FOCUS_MODE,
     PROTECTED_APP,
+    DIGEST_BATCH,
 }
 
 @Keep
@@ -29,6 +30,10 @@ data class MediaNotifySettings(
     val notificationVaultEnabled: Boolean = false,
     val quietModeAutoSilence: Boolean = false,
     val protectedNotificationPackages: Set<String> = emptySet(),
+    val digestEnabled: Boolean = false,
+    val digestScheduleMinutes: List<Int> = listOf(12 * 60, 18 * 60),
+    val digestPackages: Set<String> = emptySet(),
+    val lastDigestDeliveredAtMillis: Long = 0L,
 )
 
 @Keep

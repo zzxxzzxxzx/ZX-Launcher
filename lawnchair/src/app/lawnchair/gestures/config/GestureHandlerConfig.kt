@@ -17,11 +17,16 @@ import app.lawnchair.gestures.handlers.OpenAssistantHandler
 import app.lawnchair.gestures.handlers.OpenNotificationsHandler
 import app.lawnchair.gestures.handlers.OpenQuickSettingsHandler
 import app.lawnchair.gestures.handlers.OpenCommandPaletteGestureHandler
+import app.lawnchair.gestures.handlers.OpenHiddenSpaceGestureHandler
 import app.lawnchair.gestures.handlers.OpenRamBoosterGestureHandler
 import app.lawnchair.gestures.handlers.OpenSearchGestureHandler
+import app.lawnchair.gestures.handlers.OpenSmartRoutinesGestureHandler
 import app.lawnchair.gestures.handlers.OpenSmartVaultGestureHandler
 import app.lawnchair.gestures.handlers.RecentsGestureHandler
 import app.lawnchair.gestures.handlers.SleepGestureHandler
+import app.lawnchair.gestures.handlers.ToggleFlashlightGestureHandler
+import app.lawnchair.gestures.handlers.ToggleFocusSessionGestureHandler
+import app.lawnchair.gestures.handlers.TriggerPanicLockGestureHandler
 import app.lawnchair.theme.color.tokens.ColorTokens
 import app.lawnchair.util.kotlinxJson
 import com.android.launcher3.AppFilter
@@ -155,6 +160,51 @@ sealed class GestureHandlerConfig {
     data object OpenCommandPalette :
         Simple(R.string.gesture_handler_open_command_palette, ::OpenCommandPaletteGestureHandler) {
         override val iconRes = R.drawable.ic_search
+
+        override fun isExternallyInvokable() = true
+    }
+
+    @Serializable
+    @SerialName("openHiddenSpace")
+    data object OpenHiddenSpace :
+        Simple(R.string.gesture_handler_open_hidden_space, ::OpenHiddenSpaceGestureHandler) {
+        override val iconRes = R.drawable.ic_lock
+
+        override fun isExternallyInvokable() = true
+    }
+
+    @Serializable
+    @SerialName("toggleFocusSession")
+    data object ToggleFocusSession :
+        Simple(R.string.gesture_handler_toggle_focus_session, ::ToggleFocusSessionGestureHandler) {
+        override val iconRes = R.drawable.ic_qs_focus_session
+
+        override fun isExternallyInvokable() = true
+    }
+
+    @Serializable
+    @SerialName("triggerPanicLock")
+    data object TriggerPanicLock :
+        Simple(R.string.gesture_handler_trigger_panic_lock, ::TriggerPanicLockGestureHandler) {
+        override val iconRes = R.drawable.ic_qs_panic_lock
+
+        override fun isExternallyInvokable() = true
+    }
+
+    @Serializable
+    @SerialName("toggleFlashlight")
+    data object ToggleFlashlight :
+        Simple(R.string.gesture_handler_toggle_flashlight, ::ToggleFlashlightGestureHandler) {
+        override val iconRes = R.drawable.ic_flashlight_off
+
+        override fun isExternallyInvokable() = true
+    }
+
+    @Serializable
+    @SerialName("openSmartRoutines")
+    data object OpenSmartRoutines :
+        Simple(R.string.gesture_handler_open_smart_routines, ::OpenSmartRoutinesGestureHandler) {
+        override val iconRes = R.drawable.ic_qs_smart_routine
 
         override fun isExternallyInvokable() = true
     }

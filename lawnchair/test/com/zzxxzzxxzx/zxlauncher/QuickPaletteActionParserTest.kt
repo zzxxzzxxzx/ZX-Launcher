@@ -51,6 +51,35 @@ class QuickPaletteActionParserTest {
         assertEquals(PaletteQuickActionType.OPEN_ROUTINES, QuickPaletteActionParser.parse("routines")?.type)
         assertEquals(PaletteQuickActionType.OPEN_MINDFUL, QuickPaletteActionParser.parse("mindful")?.type)
         assertEquals(PaletteQuickActionType.OPEN_ONBOARDING, QuickPaletteActionParser.parse("setup")?.type)
+        assertEquals(PaletteQuickActionType.HABIT_CHECKIN, QuickPaletteActionParser.parse("เช็กอิน")?.type)
+        assertEquals(PaletteQuickActionType.IMPORT_PRESET_RECIPE, QuickPaletteActionParser.parse("import")?.type)
         assertNull(QuickPaletteActionParser.parse("random app name"))
+    }
+
+    @Test
+    fun parsesCaptureFocusWorkspaceSwitchingAndAliases() {
+        val note = QuickPaletteActionParser.parse("จด ซื้อกาแฟ")
+        assertEquals(PaletteQuickActionType.QUICK_NOTE, note?.type)
+        assertEquals("ซื้อกาแฟ", note?.textArg)
+
+        val todo = QuickPaletteActionParser.parse("todo submit PR")
+        assertEquals(PaletteQuickActionType.QUICK_TODO, todo?.type)
+        assertEquals("submit PR", todo?.textArg)
+
+        val focusTimed = QuickPaletteActionParser.parse("focus 45m")
+        assertEquals(PaletteQuickActionType.START_FOCUS, focusTimed?.type)
+        assertEquals(45, focusTimed?.arg1)
+        assertEquals(1, focusTimed?.arg2)
+
+        assertEquals(PaletteQuickActionType.APPLY_PRESET_MODE, QuickPaletteActionParser.parse("mode minimal")?.type)
+        assertEquals(PaletteQuickActionType.APPLY_LAYOUT_PROFILE, QuickPaletteActionParser.parse("profile work")?.type)
+        assertEquals(PaletteQuickActionType.RUN_ROUTINE, QuickPaletteActionParser.parse("กิจวัตร นอน")?.type)
+
+        val aliases = listOf(
+            com.zzxxzzxxzx.zxlauncher.palette.PaletteAlias("a1", "deep", "focus 50m", "Deep Work"),
+        )
+        val resolved = QuickPaletteActionParser.parseWithAliases("DEEP", aliases)
+        assertEquals(PaletteQuickActionType.START_FOCUS, resolved?.type)
+        assertEquals(50, resolved?.arg1)
     }
 }

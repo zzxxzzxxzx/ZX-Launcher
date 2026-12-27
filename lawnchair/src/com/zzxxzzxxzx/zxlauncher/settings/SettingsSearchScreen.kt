@@ -73,6 +73,7 @@ import app.lawnchair.ui.preferences.navigation.HiddenSpaceSettings
 import app.lawnchair.ui.preferences.navigation.HomeScreen
 import app.lawnchair.ui.preferences.navigation.HomeScreenGrid
 import app.lawnchair.ui.preferences.navigation.HomeScreenPopupEditor
+import app.lawnchair.ui.preferences.navigation.IconSwipeActions
 import app.lawnchair.ui.preferences.navigation.LayoutProfiles
 import app.lawnchair.ui.preferences.navigation.MediaNotifySettings
 import app.lawnchair.ui.preferences.navigation.NotificationVault
@@ -92,10 +93,12 @@ import app.lawnchair.ui.preferences.navigation.Widgets
 import app.lawnchair.ui.preferences.navigation.ZxEffects
 import app.lawnchair.ui.preferences.navigation.ZxTools
 import com.android.launcher3.R
+import com.zzxxzzxxzx.zxlauncher.effects.PresetRecipeImportActivity
 import com.zzxxzzxxzx.zxlauncher.onboarding.ZxOnboardingActivity
 import com.zzxxzzxxzx.zxlauncher.palette.QuickCommandPaletteActivity
 import com.zzxxzzxxzx.zxlauncher.tools.booster.RamBoosterActivity
 import com.zzxxzzxxzx.zxlauncher.tools.vault.SmartVaultActivity
+import com.zzxxzzxxzx.zxlauncher.tools.wellbeing.FocusSessionActivity
 import com.zzxxzzxxzx.zxlauncher.ui.m3.M3BadgePill
 import com.zzxxzzxxzx.zxlauncher.ui.m3.M3CapsuleSearchBar
 import com.zzxxzzxxzx.zxlauncher.ui.m3.M3GroupDivider
@@ -517,6 +520,38 @@ private val SETTINGS_SEARCH_ENTRIES: List<SettingsSearchEntry> = listOf(
         categoryRes = R.string.gestures_label,
         keywords = "shake action sensor flashlight camera lock screen เขย่าเครื่อง ไฟฉาย กล้อง ล็อกหน้าจอ",
         route = ShakeActionSettings,
+    ),
+    SettingsSearchEntry(
+        id = "icon_swipe_actions",
+        titleRes = R.string.zx_icon_swipe_actions_title,
+        subtitleRes = R.string.zx_icon_swipe_actions_desc,
+        categoryRes = R.string.gestures_label,
+        keywords = "icon swipe up down per app shortcut gesture ปัดไอคอน ปัดขึ้น ปัดลง ท่าทางแอป",
+        route = IconSwipeActions,
+    ),
+    SettingsSearchEntry(
+        id = "focus_session",
+        titleRes = R.string.zx_focus_session_title,
+        subtitleRes = R.string.zx_focus_session_desc,
+        categoryRes = R.string.zx_tools_label,
+        keywords = "focus session deep work pomodoro timer streak จับเวลาโฟกัส สมาธิ โพโมโดโร",
+        customAction = { ctx -> FocusSessionActivity.launch(ctx) },
+    ),
+    SettingsSearchEntry(
+        id = "notification_digest",
+        titleRes = R.string.zx_digest_section_title,
+        subtitleRes = R.string.zx_digest_enable_desc,
+        categoryRes = R.string.zx_tools_label,
+        keywords = "notification digest batch schedule summary สรุปแจ้งเตือน รวบแจ้งเตือน ตั้งเวลา",
+        route = MediaNotifySettings,
+    ),
+    SettingsSearchEntry(
+        id = "preset_recipe_import",
+        titleRes = R.string.zx_preset_import_title,
+        subtitleRes = R.string.zx_preset_import_desc,
+        categoryRes = R.string.zx_effects_title,
+        keywords = "preset recipe import qr zxp1 zxpreset share นำเข้าพรีเซต คิวอาร์ แชร์ธีม",
+        customAction = { ctx -> PresetRecipeImportActivity.launch(ctx) },
     ),
 
     // 7. Backup & Restore

@@ -17,6 +17,11 @@ val gestureHandlerOptions = listOf(
     GestureHandlerOption.OpenSmartVault,
     GestureHandlerOption.OpenRamBooster,
     GestureHandlerOption.OpenCommandPalette,
+    GestureHandlerOption.OpenHiddenSpace,
+    GestureHandlerOption.ToggleFocusSession,
+    GestureHandlerOption.TriggerPanicLock,
+    GestureHandlerOption.ToggleFlashlight,
+    GestureHandlerOption.OpenSmartRoutines,
 )
 
 suspend fun GestureHandlerOption.buildConfigFrom(context: Context): GestureHandlerConfig? {

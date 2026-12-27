@@ -1,10 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/zx_widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:padding="4dp">
 
     <ImageView
+        android:id="@+id/zx_widget_bg"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:contentDescription="@null"
@@ -12,11 +15,12 @@
         android:src="@drawable/zx_widget_card_bg" />
 
     <LinearLayout
+        android:id="@+id/zx_quick_note_target"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:contentDescription="@string/zx_widget_quick_note_edit"
         android:orientation="vertical"
-        android:paddingHorizontal="16dp"
-        android:paddingVertical="14dp">
+        android:padding="12dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -25,31 +29,66 @@
             android:orientation="horizontal">
 
             <TextView
-                android:layout_width="0dp"
+                android:id="@+id/zx_quick_note_title"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
+                android:background="@drawable/zx_widget_primary_container_pill_bg"
+                android:ellipsize="end"
                 android:maxLines="1"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="4dp"
                 android:text="@string/zx_widget_quick_note_header"
-                android:textColor="@color/zx_widget_accent"
-                android:textSize="13sp"
+                android:textColor="@color/zx_widget_on_primary_container"
+                android:textSize="11sp"
                 android:textStyle="bold" />
 
+            <FrameLayout
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
             <ImageView
-                android:layout_width="16dp"
-                android:layout_height="16dp"
-                android:contentDescription="@null"
+                android:id="@+id/zx_quick_note_todo_toggle"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:layout_marginEnd="6dp"
+                android:background="@drawable/zx_widget_tonal_chip_ripple"
+                android:contentDescription="@string/zx_widget_quick_note_toggle_todo"
+                android:padding="8dp"
+                android:src="@drawable/ic_zx_check_circle_outline"
+                android:visibility="gone" />
+
+            <ImageView
+                android:id="@+id/zx_quick_note_edit_btn"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:background="@drawable/zx_widget_tonal_chip_ripple"
+                android:contentDescription="@string/zx_widget_quick_note_edit"
+                android:padding="9dp"
                 android:src="@drawable/ic_zx_note_edit" />
         </LinearLayout>
 
-        <TextView
+        <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_marginTop="8dp"
             android:layout_weight="1"
-            android:lineSpacingExtra="2dp"
-            android:maxLines="5"
-            android:text="@string/zx_widget_quick_note_preview_sample"
-            android:textColor="@color/zx_widget_on_surface"
-            android:textSize="13sp" />
+            android:background="@drawable/zx_widget_inner_card_bg"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="10dp">
+
+            <TextView
+                android:id="@+id/zx_quick_note_body"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:lineSpacingExtra="2dp"
+                android:maxLines="5"
+                android:text="@string/zx_widget_quick_note_placeholder"
+                android:textColor="@color/zx_widget_on_surface"
+                android:textSize="13sp"
+                tools:text="Tap to write a quick reminder or checklist..." />
+        </FrameLayout>
     </LinearLayout>
 </FrameLayout>
+

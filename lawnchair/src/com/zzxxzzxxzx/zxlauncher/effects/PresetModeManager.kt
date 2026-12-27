@@ -12,6 +12,7 @@ import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXMotionPreferences
 import com.zzxxzzxxzx.zxlauncher.widgets.core.WidgetRefreshInterval
 import com.zzxxzzxxzx.zxlauncher.widgets.core.WidgetUpdateScheduler
 import com.zzxxzzxxzx.zxlauncher.widgets.core.ZxWidgetPreferences
+import com.zzxxzzxxzx.zxlauncher.widgets.core.ZxWidgetSurfaceStyle
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -38,6 +39,7 @@ data class ZxPresetMode(
     val expressiveMotionEnabled: Boolean = true,
     val smartBatterySaverEnabled: Boolean = true,
     val widgetRefreshIntervalKey: String = WidgetRefreshInterval.SMART_SCREEN_ON.key,
+    val widgetSurfaceStyleKey: String? = null,
 )
 
 @Keep
@@ -183,7 +185,12 @@ object PresetModeManager {
 
         val interval = WidgetRefreshInterval.fromKey(preset.widgetRefreshIntervalKey)
         ZxWidgetPreferences.setGlobalRefreshInterval(appContext, interval)
+        preset.widgetSurfaceStyleKey?.let { key ->
+            val style = ZxWidgetSurfaceStyle.fromKey(key)
+            ZxWidgetPreferences.setGlobalSurfaceStyle(appContext, style)
+        }
         WidgetUpdateScheduler.sync(appContext)
+        WidgetUpdateScheduler.refreshAllWidgetsAsync(appContext)
         ZXNotificationService.syncServiceNeed(appContext)
 
         update(appContext) { it.copy(activePresetId = preset.id) }
@@ -214,14 +221,24 @@ object PresetModeManager {
             expressiveMotionEnabled = ZXMotionPreferences.expressiveEnabled.value,
             smartBatterySaverEnabled = SmartBatterySaverManager.enabled.value,
             widgetRefreshIntervalKey = ZxWidgetPreferences.getGlobalRefreshInterval(appContext).key,
+            widgetSurfaceStyleKey = ZxWidgetPreferences.getGlobalSurfaceStyle(appContext).key,
         )
-        update(appContext) { current ->
+        return saveCustomPreset(appContext, preset, setActive = true)
+    }
+
+    fun saveCustomPreset(
+        context: Context,
+        preset: ZxPresetMode,
+        setActive: Boolean = false,
+    ): ZxPresetMode {
+        val sanitized = preset.copy(isBuiltIn = false)
+        update(context) { current ->
             current.copy(
-                activePresetId = preset.id,
-                customPresets = listOf(preset) + current.customPresets,
+                activePresetId = if (setActive) sanitized.id else current.activePresetId,
+                customPresets = listOf(sanitized) + current.customPresets.filterNot { it.id == sanitized.id },
             )
         }
-        return preset
+        return sanitized
     }
 
     fun deleteCustomPreset(context: Context, presetId: String) {

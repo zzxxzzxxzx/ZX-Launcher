@@ -105,11 +105,12 @@ class ZxWidgetActionReceiver : BroadcastReceiver() {
                 val pendingResult = runCatching { goAsync() }.getOrNull()
                 WidgetUpdateScheduler.runAsyncWithPendingResult(pendingResult) {
                     val state = ZxWidgetPreferences.getSmartStackState(appContext, appWidgetId)
+                    val enabledCards = ZxWidgetPreferences.getSmartStackEnabledCards(appContext, appWidgetId)
                     val current = SmartStackCardType.fromIndex(state.cardIndex)
                     val target = if (action == ZxSmartStackWidgetProvider.ACTION_SMART_STACK_NEXT) {
-                        SmartStackPolicy.nextCard(current)
+                        SmartStackPolicy.nextCard(current, enabledCards)
                     } else {
-                        SmartStackPolicy.previousCard(current)
+                        SmartStackPolicy.previousCard(current, enabledCards)
                     }
                     ZxWidgetPreferences.setSmartStackCard(
                         context = appContext,
@@ -129,6 +130,26 @@ class ZxWidgetActionReceiver : BroadcastReceiver() {
                     ZxWidgetPreferences.toggleSmartStackAutoContext(appContext, appWidgetId)
                     WidgetUpdateScheduler.refreshSingleWidgetSuspend(appContext, appWidgetId)
                 }
+            }
+
+            ZxSmartStackWidgetProvider.ACTION_SMART_STACK_HABIT_CHECKIN -> {
+                if (appWidgetId == AppWidgetManager.INVALID_APPWIDGET_ID) return
+                val habitWidgetId = intent.getIntExtra(
+                    ZxSmartStackWidgetProvider.EXTRA_HABIT_WIDGET_ID,
+                    appWidgetId,
+                )
+                ZXHaptics.widgetToggleClick(context)
+                val pendingResult = runCatching { goAsync() }.getOrNull()
+                WidgetUpdateScheduler.runAsyncWithPendingResult(pendingResult) {
+                    HabitCountdownStorage.toggleHabitCheckInToday(appContext, habitWidgetId)
+                    WidgetUpdateScheduler.refreshSingleWidgetSuspend(appContext, habitWidgetId)
+                    WidgetUpdateScheduler.refreshSmartStackWidgetsSuspend(appContext)
+                }
+            }
+
+            ZxSmartStackWidgetProvider.ACTION_SMART_STACK_STOP_FOCUS -> {
+                ZXHaptics.widgetToggleClick(context)
+                com.zzxxzzxxzx.zxlauncher.tools.wellbeing.FocusSessionService.stopSession(appContext)
             }
         }
     }

@@ -18,7 +18,7 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:contentDescription="@string/zx_widget_a11y_analog_clock"
-        android:padding="12dp">
+        android:padding="8dp">
 
         <AnalogClock
             android:id="@+id/zx_analog_clock"
@@ -31,3 +31,4 @@
             android:hand_minute="@drawable/zx_analog_minute_hand" />
     </FrameLayout>
 </FrameLayout>
+

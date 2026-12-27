@@ -20,8 +20,7 @@
         android:layout_height="match_parent"
         android:contentDescription="@string/zx_widget_screen_time_a11y"
         android:orientation="vertical"
-        android:paddingHorizontal="16dp"
-        android:paddingVertical="12dp">
+        android:padding="14dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -42,8 +41,8 @@
                     android:ellipsize="end"
                     android:maxLines="1"
                     android:text="@string/zx_widget_screen_time_header"
-                    android:textColor="@color/zx_widget_accent"
-                    android:textSize="12sp"
+                    android:textColor="@color/zx_widget_primary"
+                    android:textSize="11sp"
                     android:textStyle="bold" />
 
                 <TextView
@@ -52,9 +51,12 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
                     android:ellipsize="end"
+                    android:fontFeatureSettings="tnum"
+                    android:includeFontPadding="false"
                     android:maxLines="1"
+                    android:text="2h 15m"
                     android:textColor="@color/zx_widget_on_surface"
-                    android:textSize="22sp"
+                    android:textSize="24sp"
                     android:textStyle="bold"
                     tools:text="2h 15m" />
             </LinearLayout>
@@ -63,31 +65,43 @@
                 android:id="@+id/zx_screen_time_focus_btn"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:background="@drawable/zx_widget_chip_ripple"
+                android:background="@drawable/zx_widget_tonal_chip_ripple"
                 android:contentDescription="@string/zx_widget_screen_time_toggle_focus_a11y"
                 android:ellipsize="end"
+                android:fontFeatureSettings="tnum"
                 android:gravity="center"
                 android:maxLines="1"
                 android:minHeight="44dp"
-                android:paddingHorizontal="12dp"
+                android:paddingHorizontal="14dp"
                 android:paddingVertical="8dp"
                 android:text="@string/zx_widget_focus_off_pill"
-                android:textColor="@color/zx_widget_accent"
-                android:textSize="11sp"
+                android:textColor="@color/zx_widget_on_secondary_container"
+                android:textSize="12sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
-        <TextView
-            android:id="@+id/zx_screen_time_top_apps"
+        <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_marginTop="6dp"
+            android:layout_marginTop="8dp"
             android:layout_weight="1"
-            android:ellipsize="end"
-            android:lineSpacingExtra="2dp"
-            android:maxLines="3"
-            android:textColor="@color/zx_widget_on_surface_variant"
-            android:textSize="12sp"
-            tools:text="YouTube 48m • Chrome 32m • LINE 20m" />
+            android:background="@drawable/zx_widget_inner_card_bg"
+            android:paddingHorizontal="12dp"
+            android:paddingVertical="8dp">
+
+            <TextView
+                android:id="@+id/zx_screen_time_top_apps"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_vertical"
+                android:ellipsize="end"
+                android:lineSpacingExtra="2dp"
+                android:maxLines="2"
+                android:text="@string/zx_widget_screen_time_no_usage"
+                android:textColor="@color/zx_widget_on_surface_variant"
+                android:textSize="12sp"
+                tools:text="YouTube 48m • Chrome 32m • LINE 20m" />
+        </FrameLayout>
     </LinearLayout>
 </FrameLayout>
+

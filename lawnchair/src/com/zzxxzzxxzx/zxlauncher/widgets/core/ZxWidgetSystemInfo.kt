@@ -34,6 +34,7 @@ object ZxWidgetSystemInfo {
     private const val RC_DEVICE_SETTINGS = 2110
     private const val RC_BATTERY_SETTINGS = 2111
     private const val RC_COMMAND_PALETTE = 2112
+    private const val RC_FOCUS_SESSION = 2113
     private const val RC_NOTE_BASE = 2200
     private const val RC_REFRESH_BASE = 2600
 
@@ -83,6 +84,35 @@ object ZxWidgetSystemInfo {
             val stat = StatFs(Environment.getDataDirectory().path)
             Formatter.formatShortFileSize(context, stat.availableBytes)
         }.getOrDefault("--")
+    }
+
+    fun readRamUsedPercent(context: Context): Int {
+        val am = context.getSystemService(ActivityManager::class.java) ?: return 0
+        val info = ActivityManager.MemoryInfo()
+        am.getMemoryInfo(info)
+        if (info.totalMem <= 0L) return 0
+        val used = (info.totalMem - info.availMem).coerceAtLeast(0L)
+        return ((used * 100L) / info.totalMem).toInt().coerceIn(0, 100)
+    }
+
+    fun readStorageUsedPercent(): Int {
+        return runCatching {
+            val stat = StatFs(Environment.getDataDirectory().path)
+            val total = stat.totalBytes
+            if (total <= 0L) return 0
+            val used = (total - stat.availableBytes).coerceAtLeast(0L)
+            ((used * 100L) / total).toInt().coerceIn(0, 100)
+        }.getOrDefault(0)
+    }
+
+    fun focusSessionPendingIntent(context: Context): PendingIntent {
+        val intent = Intent(
+            context,
+            com.zzxxzzxxzx.zxlauncher.tools.wellbeing.FocusSessionActivity::class.java,
+        ).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        }
+        return activityPendingIntent(context, RC_FOCUS_SESSION, intent)
     }
 
     fun clockPendingIntent(context: Context): PendingIntent {

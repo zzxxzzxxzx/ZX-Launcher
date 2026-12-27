@@ -43,7 +43,7 @@ class ZxNowPlayingWidgetProvider : BaseZxWidgetProvider() {
                 R.id.zx_now_playing_artist,
                 context.getString(R.string.zx_widget_now_playing_grant_subtitle),
             )
-            views.setImageViewResource(R.id.zx_now_playing_play_pause, R.drawable.ic_zx_media_play)
+            views.setImageViewResource(R.id.zx_now_playing_play_pause, R.drawable.ic_zx_media_play_on_primary)
             val grantIntent = openNotificationAccessPendingIntent(context)
             views.setOnClickPendingIntent(R.id.zx_now_playing_info, grantIntent)
             views.setOnClickPendingIntent(R.id.zx_now_playing_art, grantIntent)
@@ -73,7 +73,11 @@ class ZxNowPlayingWidgetProvider : BaseZxWidgetProvider() {
             )
             views.setImageViewResource(
                 R.id.zx_now_playing_play_pause,
-                if (snapshot.isPlaying) R.drawable.ic_zx_media_pause else R.drawable.ic_zx_media_play,
+                if (snapshot.isPlaying) {
+                    R.drawable.ic_zx_media_pause_on_primary
+                } else {
+                    R.drawable.ic_zx_media_play_on_primary
+                },
             )
         } else {
             views.setImageViewResource(R.id.zx_now_playing_art, R.drawable.ic_zx_music_note)
@@ -85,7 +89,7 @@ class ZxNowPlayingWidgetProvider : BaseZxWidgetProvider() {
                 R.id.zx_now_playing_artist,
                 context.getString(R.string.zx_widget_now_playing_idle_subtitle),
             )
-            views.setImageViewResource(R.id.zx_now_playing_play_pause, R.drawable.ic_zx_media_play)
+            views.setImageViewResource(R.id.zx_now_playing_play_pause, R.drawable.ic_zx_media_play_on_primary)
         }
 
         bindMediaControlIntents(context, views, appWidgetId)

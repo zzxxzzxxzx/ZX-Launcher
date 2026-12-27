@@ -1,10 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/zx_widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:padding="4dp">
 
     <ImageView
+        android:id="@+id/zx_widget_bg"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:contentDescription="@null"
@@ -12,8 +15,10 @@
         android:src="@drawable/zx_widget_card_bg" />
 
     <LinearLayout
+        android:id="@+id/zx_battery_gauge_target"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:contentDescription="@string/zx_widget_a11y_battery_gauge"
         android:gravity="center_vertical"
         android:orientation="vertical"
         android:paddingHorizontal="14dp"
@@ -25,39 +30,63 @@
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
-            <ImageView
-                android:layout_width="18dp"
-                android:layout_height="18dp"
-                android:contentDescription="@null"
-                android:src="@drawable/ic_zx_battery_charging" />
+            <FrameLayout
+                android:id="@+id/zx_battery_icon_pill"
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:background="@drawable/zx_widget_primary_container_pill_bg">
+
+                <ImageView
+                    android:id="@+id/zx_battery_gauge_icon"
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="@null"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_zx_battery" />
+            </FrameLayout>
 
             <TextView
+                android:id="@+id/zx_battery_gauge_percent"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
+                android:layout_marginStart="8dp"
                 android:layout_weight="1"
-                android:text="92%"
+                android:fontFeatureSettings="tnum"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:text="88%"
                 android:textColor="@color/zx_widget_on_surface"
-                android:textSize="22sp"
-                android:textStyle="bold" />
+                android:textSize="26sp"
+                android:textStyle="bold"
+                tools:text="88%" />
 
             <TextView
+                android:id="@+id/zx_battery_gauge_status"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/zx_widget_battery_charging"
-                android:textColor="@color/zx_widget_accent"
+                android:background="@drawable/zx_widget_secondary_container_pill_bg"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:paddingHorizontal="9dp"
+                android:paddingVertical="4dp"
+                android:text="@string/zx_widget_battery_ready"
+                android:textColor="@color/zx_widget_on_secondary_container"
                 android:textSize="11sp"
-                android:textStyle="bold" />
+                android:textStyle="bold"
+                tools:text="Ready" />
         </LinearLayout>
 
         <ProgressBar
+            android:id="@+id/zx_battery_gauge_progress"
             style="?android:attr/progressBarStyleHorizontal"
             android:layout_width="match_parent"
-            android:layout_height="8dp"
-            android:layout_marginTop="8dp"
+            android:layout_height="10dp"
+            android:layout_marginTop="10dp"
             android:indeterminate="false"
             android:max="100"
-            android:progress="92"
-            android:progressDrawable="@drawable/zx_battery_progress_drawable" />
+            android:progress="88"
+            android:progressDrawable="@drawable/zx_widget_progress_m3" />
     </LinearLayout>
 </FrameLayout>
+

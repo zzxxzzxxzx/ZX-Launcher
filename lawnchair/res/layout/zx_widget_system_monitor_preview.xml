@@ -1,10 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/zx_widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:padding="4dp">
 
     <ImageView
+        android:id="@+id/zx_widget_bg"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:contentDescription="@null"
@@ -12,132 +15,153 @@
         android:src="@drawable/zx_widget_card_bg" />
 
     <LinearLayout
+        android:id="@+id/zx_sysmon_card_target"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:contentDescription="@string/zx_widget_a11y_system_monitor"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingStart="14dp"
-        android:paddingEnd="8dp">
+        android:padding="10dp">
 
+        <!-- Battery sub-card -->
         <LinearLayout
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="match_parent"
+            android:layout_marginEnd="6dp"
             android:layout_weight="1"
+            android:background="@drawable/zx_widget_inner_card_bg"
             android:gravity="center"
-            android:orientation="vertical">
+            android:orientation="vertical"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="6dp">
 
-            <LinearLayout
+            <ImageView
+                android:id="@+id/zx_sysmon_battery_icon"
+                android:layout_width="16dp"
+                android:layout_height="16dp"
+                android:contentDescription="@null"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_zx_battery" />
+
+            <TextView
+                android:id="@+id/zx_sysmon_battery_value"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <ImageView
-                    android:layout_width="16dp"
-                    android:layout_height="16dp"
-                    android:contentDescription="@null"
-                    android:src="@drawable/ic_zx_battery" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="4dp"
-                    android:text="88%"
-                    android:textColor="@color/zx_widget_on_surface"
-                    android:textSize="15sp"
-                    android:textStyle="bold" />
-            </LinearLayout>
+                android:layout_marginTop="2dp"
+                android:fontFeatureSettings="tnum"
+                android:maxLines="1"
+                android:text="88%"
+                android:textColor="@color/zx_widget_on_surface"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                tools:text="88%" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
+                android:maxLines="1"
                 android:text="@string/zx_widget_sysmon_battery"
                 android:textColor="@color/zx_widget_on_surface_variant"
-                android:textSize="11sp" />
+                android:textSize="10sp" />
         </LinearLayout>
 
+        <!-- RAM sub-card -->
         <LinearLayout
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="match_parent"
+            android:layout_marginEnd="6dp"
             android:layout_weight="1"
+            android:background="@drawable/zx_widget_inner_card_bg"
             android:gravity="center"
-            android:orientation="vertical">
+            android:orientation="vertical"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="6dp">
 
-            <LinearLayout
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <ImageView
-                    android:layout_width="16dp"
-                    android:layout_height="16dp"
-                    android:contentDescription="@null"
-                    android:src="@drawable/ic_zx_ram" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="4dp"
-                    android:text="@string/zx_preview_sysmon_ram"
-                    android:textColor="@color/zx_widget_on_surface"
-                    android:textSize="15sp"
-                    android:textStyle="bold" />
-            </LinearLayout>
+            <ImageView
+                android:layout_width="16dp"
+                android:layout_height="16dp"
+                android:contentDescription="@null"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_zx_ram" />
 
             <TextView
+                android:id="@+id/zx_sysmon_ram_value"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:text="@string/zx_widget_sysmon_ram"
-                android:textColor="@color/zx_widget_on_surface_variant"
-                android:textSize="11sp" />
+                android:fontFeatureSettings="tnum"
+                android:maxLines="1"
+                android:text="4.2 GB"
+                android:textColor="@color/zx_widget_on_surface"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                tools:text="4.2 GB" />
+
+            <ProgressBar
+                android:id="@+id/zx_sysmon_ram_progress"
+                style="?android:attr/progressBarStyleHorizontal"
+                android:layout_width="match_parent"
+                android:layout_height="5dp"
+                android:layout_marginTop="3dp"
+                android:indeterminate="false"
+                android:max="100"
+                android:progress="52"
+                android:progressDrawable="@drawable/zx_widget_progress_m3" />
         </LinearLayout>
 
+        <!-- Storage sub-card -->
         <LinearLayout
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
+            android:layout_height="match_parent"
+            android:layout_marginEnd="6dp"
             android:layout_weight="1"
+            android:background="@drawable/zx_widget_inner_card_bg"
             android:gravity="center"
-            android:orientation="vertical">
+            android:orientation="vertical"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="6dp">
 
-            <LinearLayout
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal">
-
-                <ImageView
-                    android:layout_width="16dp"
-                    android:layout_height="16dp"
-                    android:contentDescription="@null"
-                    android:src="@drawable/ic_zx_storage" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="4dp"
-                    android:text="@string/zx_preview_sysmon_storage"
-                    android:textColor="@color/zx_widget_on_surface"
-                    android:textSize="15sp"
-                    android:textStyle="bold" />
-            </LinearLayout>
+            <ImageView
+                android:layout_width="16dp"
+                android:layout_height="16dp"
+                android:contentDescription="@null"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_zx_storage" />
 
             <TextView
+                android:id="@+id/zx_sysmon_storage_value"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
-                android:text="@string/zx_widget_sysmon_storage"
-                android:textColor="@color/zx_widget_on_surface_variant"
-                android:textSize="11sp" />
+                android:fontFeatureSettings="tnum"
+                android:maxLines="1"
+                android:text="64 GB"
+                android:textColor="@color/zx_widget_on_surface"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                tools:text="64 GB" />
+
+            <ProgressBar
+                android:id="@+id/zx_sysmon_storage_progress"
+                style="?android:attr/progressBarStyleHorizontal"
+                android:layout_width="match_parent"
+                android:layout_height="5dp"
+                android:layout_marginTop="3dp"
+                android:indeterminate="false"
+                android:max="100"
+                android:progress="40"
+                android:progressDrawable="@drawable/zx_widget_progress_m3_tertiary" />
         </LinearLayout>
 
+        <!-- Circular tonal refresh button -->
         <ImageView
-            android:layout_width="34dp"
-            android:layout_height="34dp"
-            android:contentDescription="@null"
-            android:padding="7dp"
+            android:id="@+id/zx_sysmon_refresh_btn"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="@drawable/zx_widget_tonal_chip_ripple"
+            android:contentDescription="@string/zx_widget_refresh_now"
+            android:padding="10dp"
             android:src="@drawable/ic_zx_refresh" />
     </LinearLayout>
 </FrameLayout>
+

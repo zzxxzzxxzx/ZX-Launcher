@@ -3,14 +3,29 @@ package com.zzxxzzxxzx.zxlauncher.palette
 import android.content.Context
 import android.content.SharedPreferences
 import androidx.annotation.Keep
+import androidx.compose.runtime.Immutable
+import app.lawnchair.util.kotlinxJson
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.encodeToString
+
+@Keep
+@Immutable
+@Serializable
+data class PaletteAlias(
+    val id: String,
+    val trigger: String,
+    val commandQuery: String,
+    val label: String = "",
+)
 
 @Keep
 data class PalettePrefsState(
     val pinnedIds: Set<String> = emptySet(),
     val recentIds: List<String> = emptyList(),
+    val aliases: List<PaletteAlias> = emptyList(),
 )
 
 @Keep
@@ -19,7 +34,9 @@ object QuickCommandPaletteStorage {
     private const val PREFS_NAME = "zx_command_palette_prefs"
     private const val KEY_PINNED = "pinned_command_ids"
     private const val KEY_RECENT = "recent_command_ids"
+    private const val KEY_ALIASES_JSON = "custom_aliases_json"
     private const val MAX_RECENTS = 6
+    private const val MAX_ALIASES = 24
 
     @Volatile
     private var initialized = false
@@ -41,7 +58,19 @@ object QuickCommandPaletteStorage {
             } else {
                 recentRaw.split(',').map { it.trim() }.filter { it.isNotEmpty() }.take(MAX_RECENTS)
             }
-            _state.value = PalettePrefsState(pinnedIds = pinned, recentIds = recent)
+            val aliasesRaw = sp.getString(KEY_ALIASES_JSON, null)
+            val aliases = if (aliasesRaw.isNullOrBlank()) {
+                emptyList()
+            } else {
+                runCatching {
+                    kotlinxJson.decodeFromString<List<PaletteAlias>>(aliasesRaw)
+                }.getOrDefault(emptyList())
+            }
+            _state.value = PalettePrefsState(
+                pinnedIds = pinned,
+                recentIds = recent,
+                aliases = aliases,
+            )
             initialized = true
         }
         return _state.value
@@ -67,5 +96,39 @@ object QuickCommandPaletteStorage {
         val next = current.copy(recentIds = updatedRecent)
         _state.value = next
         prefs(context).edit().putString(KEY_RECENT, updatedRecent.joinToString(",")).apply()
+    }
+
+    @Synchronized
+    fun upsertAlias(context: Context, alias: PaletteAlias) {
+        val current = ensureLoaded(context)
+        val cleanTrigger = alias.trigger.trim()
+        val cleanQuery = alias.commandQuery.trim()
+        if (cleanTrigger.isEmpty() || cleanQuery.isEmpty()) return
+        val sanitized = alias.copy(
+            trigger = cleanTrigger,
+            commandQuery = cleanQuery,
+            label = alias.label.trim(),
+        )
+        val updated = (current.aliases.filterNot {
+            it.id == sanitized.id || it.trigger.equals(cleanTrigger, ignoreCase = true)
+        } + sanitized).take(MAX_ALIASES)
+        _state.value = current.copy(aliases = updated)
+        runCatching {
+            prefs(context).edit()
+                .putString(KEY_ALIASES_JSON, kotlinxJson.encodeToString(updated))
+                .apply()
+        }
+    }
+
+    @Synchronized
+    fun deleteAlias(context: Context, aliasId: String) {
+        val current = ensureLoaded(context)
+        val updated = current.aliases.filterNot { it.id == aliasId }
+        _state.value = current.copy(aliases = updated)
+        runCatching {
+            prefs(context).edit()
+                .putString(KEY_ALIASES_JSON, kotlinxJson.encodeToString(updated))
+                .apply()
+        }
     }
 }

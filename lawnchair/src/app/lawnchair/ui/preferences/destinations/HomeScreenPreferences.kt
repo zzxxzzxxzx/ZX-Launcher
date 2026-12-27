@@ -84,6 +84,7 @@ import app.lawnchair.ui.preferences.components.layout.PreferenceLayout
 import app.lawnchair.ui.preferences.navigation.Dock
 import app.lawnchair.ui.preferences.navigation.Folders
 import app.lawnchair.ui.preferences.navigation.HomeScreenGrid
+import app.lawnchair.ui.preferences.navigation.IconSwipeActions
 import app.lawnchair.ui.preferences.navigation.LayoutProfiles
 import app.lawnchair.ui.preferences.navigation.Search
 import app.lawnchair.ui.preferences.navigation.Smartspace
@@ -144,6 +145,12 @@ fun HomeScreenPreferences(
                 destination = Widgets,
                 subtitle = stringResource(id = R.string.zx_widgets_settings_description),
                 icon = Icons.Rounded.Widgets,
+            )
+            NavigationActionPreference(
+                label = stringResource(id = R.string.zx_icon_swipe_actions_title),
+                destination = IconSwipeActions,
+                subtitle = stringResource(id = R.string.zx_icon_swipe_actions_desc),
+                icon = Icons.Rounded.SwapVert,
             )
             NavigationActionPreference(
                 label = stringResource(id = R.string.smartspace_widget),

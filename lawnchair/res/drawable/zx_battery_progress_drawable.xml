@@ -3,15 +3,16 @@
     <item android:id="@android:id/background">
         <shape android:shape="rectangle">
             <corners android:radius="999dp" />
-            <solid android:color="@color/zx_widget_progress_track" />
+            <solid android:color="@color/zx_widget_surface_container_highest" />
         </shape>
     </item>
     <item android:id="@android:id/progress">
-        <clip>
+        <scale android:scaleWidth="100%">
             <shape android:shape="rectangle">
                 <corners android:radius="999dp" />
-                <solid android:color="@color/zx_widget_accent" />
+                <solid android:color="@color/zx_widget_primary" />
             </shape>
-        </clip>
+        </scale>
     </item>
 </layer-list>
+

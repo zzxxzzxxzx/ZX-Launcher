@@ -29,6 +29,7 @@ import app.lawnchair.ui.preferences.components.controls.ClickablePreference
 import app.lawnchair.ui.preferences.components.controls.ListPreference
 import app.lawnchair.ui.preferences.components.layout.PreferenceGroup
 import app.lawnchair.ui.preferences.components.layout.PreferenceLayout
+import app.lawnchair.ui.preferences.navigation.IconSwipeActions
 import app.lawnchair.ui.preferences.navigation.Quickstep
 import app.lawnchair.ui.preferences.navigation.ShakeActionSettings
 import com.android.launcher3.R
@@ -108,6 +109,14 @@ fun GesturePreferences(
             "${stringResource(R.string.qs_tile_state_on)} • $actionLabel"
         } else {
             stringResource(R.string.qs_tile_state_off)
+        }
+        PreferenceGroup(heading = stringResource(id = R.string.zx_icon_swipe_actions_title)) {
+            ClickablePreference(
+                label = stringResource(id = R.string.zx_icon_swipe_actions_title),
+                subtitle = stringResource(id = R.string.zx_icon_swipe_actions_desc),
+                icon = Icons.Rounded.SwipeUp,
+                onClick = { navController.navigate(IconSwipeActions) },
+            )
         }
         PreferenceGroup(heading = stringResource(id = R.string.zx_shake_section)) {
             ClickablePreference(

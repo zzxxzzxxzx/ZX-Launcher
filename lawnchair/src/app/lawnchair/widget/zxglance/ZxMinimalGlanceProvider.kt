@@ -152,22 +152,40 @@ class ZxMinimalGlanceProvider : AppWidgetProvider() {
         ) {
             val bgOpacity = ZxMinimalGlancePrefs.getBgOpacity(context, appWidgetId)
             val showBattery = ZxMinimalGlancePrefs.getShowBattery(context, appWidgetId)
+            val surfaceStyle = com.zzxxzzxxzx.zxlauncher.widgets.core.ZxWidgetSurfaceStyle.fromKey(
+                ZxMinimalGlancePrefs.getEffectiveSurfaceStyleKey(context, appWidgetId),
+            )
 
             val views = RemoteViews(context.packageName, R.layout.zx_minimal_glance_widget)
+            views.setImageViewResource(R.id.zx_glance_background, surfaceStyle.cardDrawableRes)
             val alphaInt = (bgOpacity * 255f).toInt().coerceIn(0, 255)
             views.setInt(R.id.zx_glance_background, "setImageAlpha", alphaInt)
 
             if (showBattery) {
+                val isLow = !batteryState.isCharging && batteryState.levelPercent in 1 until 20
+                val pillBgRes = when {
+                    isLow -> R.drawable.zx_widget_error_pill_bg
+                    batteryState.isCharging -> R.drawable.zx_widget_primary_container_pill_bg
+                    else -> R.drawable.zx_widget_tertiary_container_pill_bg
+                }
+                val textColorRes = when {
+                    isLow -> R.color.zx_widget_on_error_container
+                    batteryState.isCharging -> R.color.zx_widget_on_primary_container
+                    else -> R.color.zx_widget_on_tertiary_container
+                }
+                val iconRes = when {
+                    isLow -> R.drawable.ic_zx_battery_error
+                    batteryState.isCharging -> R.drawable.ic_zx_battery_charging
+                    else -> R.drawable.ic_zx_battery_tertiary
+                }
                 views.setViewVisibility(R.id.zx_glance_battery_container, View.VISIBLE)
+                views.setInt(R.id.zx_glance_battery_container, "setBackgroundResource", pillBgRes)
                 views.setTextViewText(R.id.zx_glance_battery_text, "${batteryState.levelPercent}%")
-                views.setImageViewResource(
-                    R.id.zx_glance_battery_icon,
-                    if (batteryState.isCharging) {
-                        R.drawable.ic_zx_battery_charging
-                    } else {
-                        R.drawable.ic_zx_battery
-                    },
+                views.setTextColor(
+                    R.id.zx_glance_battery_text,
+                    ContextCompat.getColor(context, textColorRes),
                 )
+                views.setImageViewResource(R.id.zx_glance_battery_icon, iconRes)
             } else {
                 views.setViewVisibility(R.id.zx_glance_battery_container, View.GONE)
             }

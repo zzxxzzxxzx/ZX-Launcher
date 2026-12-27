@@ -1729,4 +1729,131 @@
     <string name="zx_onboarding_ready_title">พร้อมใช้งานแล้ว!</string>
     <string name="zx_onboarding_ready_desc">การตั้งค่าของคุณพร้อมแล้ว สามารถตั้ง ZX Launcher เป็นหน้าจอหลักเริ่มต้นได้ทันที</string>
     <string name="zx_onboarding_set_default_home">ตั้งเป็นแอปหน้าจอหลักเริ่มต้น</string>
+
+    <!-- Material 3 Expressive Widgets & Smart Stack -->
+    <string name="zx_widget_style_title">สไตล์พื้นผิว</string>
+    <string name="zx_widget_style_global_title">สไตล์พื้นผิววิดเจ็ต Material 3 เริ่มต้น</string>
+    <string name="zx_widget_style_desc">เลือกโทนพื้นผิวแบบไดนามิกที่ปรับตามวอลเปเปอร์และธีมสว่าง/มืดอัตโนมัติ</string>
+    <string name="zx_widget_style_surface">พื้นผิว Tonal</string>
+    <string name="zx_widget_style_primary">สีหลัก Primary</string>
+    <string name="zx_widget_style_secondary">สีรอง Secondary</string>
+    <string name="zx_widget_style_tertiary">สีเสริม Tertiary</string>
+    <string name="zx_widget_style_outlined">แบบมีกรอบ</string>
+    <string name="zx_widget_battery_low">แบตเตอรี่ต่ำ</string>
+    <string name="zx_widget_habit_name">นิสัยและนับถอยหลัง</string>
+    <string name="zx_widget_habit_checkin_short">เช็กอิน</string>
+    <string name="zx_widget_habit_done_short">ทำแล้ววันนี้</string>
+    <string name="zx_widget_stack_cards_title">การ์ดใน Smart Stack (8-in-1)</string>
+    <string name="zx_widget_stack_cards_desc">จัดลำดับการ์ดสำคัญตามบริบทอัตโนมัติ พร้อมเปิด-ปิดและเรียงลำดับเองได้</string>
+    <string name="zx_widget_stack_move_up">เลื่อนขึ้น</string>
+    <string name="zx_widget_stack_move_down">เลื่อนลง</string>
+
+    <!-- Focus Session / Deep Work Timer -->
+    <string name="zx_focus_session_title">ช่วงเวลาโฟกัส</string>
+    <string name="zx_focus_session_subtitle">ตัวจับเวลาทำงานลึกพร้อมเปิดโหมดโฟกัสและกันการแจ้งเตือนอัตโนมัติ</string>
+    <string name="zx_focus_session_desc">ตัวจับเวลาโฟกัสแบบไม่กินแบตตอนพัก พร้อมคืนค่าสถานะเดิมอัตโนมัติ</string>
+    <string name="zx_focus_session_duration_heading">ระยะเวลาโฟกัส</string>
+    <string name="zx_focus_session_automations_heading">ระหว่างโฟกัส</string>
+    <string name="zx_focus_session_opt_focus_desc">เปิดโหมดโฟกัสตลอดช่วงจับเวลา</string>
+    <string name="zx_focus_session_opt_mindful_desc">เปิด Mindful Launch เพื่อพักหายใจก่อนเข้าแอปที่รบกวน</string>
+    <string name="zx_focus_session_opt_silence_title">พักการแจ้งเตือน</string>
+    <string name="zx_focus_session_opt_silence_desc">เก็บการแจ้งเตือนของแอปในโหมดโฟกัสไว้ในคลังเงียบๆ</string>
+    <string name="zx_focus_session_opt_awake_desc">เปิดหน้าจอค้างไว้ระหว่างจับเวลาโฟกัส</string>
+    <string name="zx_focus_session_state_ready">พร้อมเริ่มโฟกัส</string>
+    <string name="zx_focus_session_state_running">กำลังโฟกัส</string>
+    <string name="zx_focus_session_state_paused">พักชั่วคราว</string>
+    <string name="zx_focus_session_start">เริ่มโฟกัส</string>
+    <string name="zx_focus_session_start_short">เริ่ม</string>
+    <string name="zx_focus_session_pause">พัก</string>
+    <string name="zx_focus_session_paused_short">พักอยู่</string>
+    <string name="zx_focus_session_resume">ทำต่อ</string>
+    <string name="zx_focus_session_stop">จบช่วงโฟกัส</string>
+    <string name="zx_focus_session_started_toast">เริ่มจับเวลาโฟกัส %1$d นาทีแล้ว</string>
+    <string name="zx_focus_session_pill_running">โฟกัส %1$s</string>
+    <string name="zx_focus_session_notif_running">กำลังโฟกัส • เหลือ %1$s</string>
+    <string name="zx_focus_session_notif_paused">พักโฟกัส • เหลือ %1$s</string>
+    <string name="zx_focus_session_notif_shielded">พักการแจ้งเตือนไว้ %1$d รายการ</string>
+    <string name="zx_focus_session_done_title">จบช่วงเวลาโฟกัสแล้ว</string>
+    <string name="zx_focus_session_done_body">เยี่ยมมาก! คุณโฟกัสต่อเนื่องครบ %1$d นาทีแล้ว</string>
+    <string name="zx_focus_session_done_body_shielded">คุณโฟกัสครบ %1$d นาที และพักการแจ้งเตือนไว้ %2$d รายการ</string>
+    <string name="zx_focus_session_streak_summary">ต่อเนื่อง: %1$d วัน • สัปดาห์นี้: %2$d นาที</string>
+    <string name="zx_focus_session_report_summary">%1$d นาที • %2$d รอบ • ต่อเนื่อง %3$d วัน</string>
+
+    <!-- Smart Routines 2.0 -->
+    <string name="zx_routines_idle_short">พร้อมใช้</string>
+    <string name="zx_routines_layout_profile_label">โปรไฟล์ผังหน้าจอ</string>
+    <string name="zx_routines_run_btn">รัน</string>
+    <string name="zx_routines_trigger_audio">หูฟัง / เสียงบลูทูธ</string>
+    <string name="zx_routines_trigger_manual">เปิดใช้งานเอง</string>
+    <string name="zx_routines_triggered_toast">เปิดกิจวัตรแล้ว: %1$s</string>
+    <string name="zx_layout_profile_switched_toast">สลับโปรไฟล์ผังหน้าจอ: %1$s</string>
+
+    <!-- Quick Settings Tiles -->
+    <string name="qs_tile_focus_session_label">จับเวลาโฟกัส</string>
+    <string name="qs_tile_focus_session_description">เริ่ม หยุด หรือดูเวลาโฟกัสที่กำลังทำงานอยู่</string>
+    <string name="qs_tile_smart_routine_label">กิจวัตรอัจฉริยะ</string>
+    <string name="qs_tile_smart_routine_description">ดูหรือสลับสถานะกิจวัตรอัตโนมัติของ ZX Launcher</string>
+
+    <!-- Command Palette 2.0 -->
+    <string name="zx_palette_aliases_title">คำสั่งลัดกำหนดเอง</string>
+    <string name="zx_palette_aliases_manage">จัดการคำสั่งลัด</string>
+    <string name="zx_palette_aliases_empty">ยังไม่มีคำสั่งลัด ลองสร้างเช่น \"work\" → \"focus 45m\"</string>
+    <string name="zx_palette_alias_trigger_label">คำเรียก</string>
+    <string name="zx_palette_alias_trigger_hint">เช่น work หรือ deep</string>
+    <string name="zx_palette_alias_command_label">คำสั่งที่จะทำงาน</string>
+    <string name="zx_palette_alias_command_hint">เช่น focus 45m หรือ mode minimal</string>
+    <string name="zx_palette_alias_add_btn">เพิ่มคำสั่งลัด</string>
+    <string name="zx_palette_section_clipboard">คลิปบอร์ดล่าสุด</string>
+    <string name="zx_palette_section_shortcuts">ทางลัดในแอป</string>
+    <string name="zx_palette_captured_note_toast">บันทึกลงโน้ตด่วนแล้ว</string>
+    <string name="zx_palette_captured_todo_toast">เพิ่มลงรายการสิ่งที่ต้องทำแล้ว</string>
+    <string name="zx_palette_habit_checked_toast">อัปเดตการเช็กอินนิสัยแล้ว</string>
+
+    <!-- Scheduled Notification Digest -->
+    <string name="zx_notif_vault_reason_digest">สรุปตามเวลา</string>
+    <string name="zx_digest_section_title">สรุปการแจ้งเตือนตามเวลา</string>
+    <string name="zx_digest_enable_title">เปิดสรุปการแจ้งเตือนตามเวลา</string>
+    <string name="zx_digest_enable_desc">รวบการแจ้งเตือนจากแอปที่เลือกแบบเงียบๆ แล้วส่งสรุปตามรอบเวลา</string>
+    <string name="zx_digest_slots_title">รอบเวลาส่งสรุป</string>
+    <string name="zx_digest_apps_title">แอปที่รวบแจ้งเตือน</string>
+    <string name="zx_digest_apps_summary">เลือกไว้ %1$d แอปสำหรับรอบสรุป</string>
+    <string name="zx_digest_apps_search_hint">ค้นหาแอป…</string>
+    <string name="zx_digest_pending_count">รอส่งรอบถัดไป %1$d รายการ</string>
+    <string name="zx_digest_deliver_now_btn">ส่งสรุปทันที</string>
+    <string name="zx_digest_delivered_toast">ส่งสรุป %1$d รายการแล้ว</string>
+    <string name="zx_digest_empty_toast">ยังไม่มีการแจ้งเตือนใหม่ในรอบสรุป</string>
+    <string name="zx_digest_channel_name">สรุปการแจ้งเตือน</string>
+    <string name="zx_digest_notification_title">สรุปแจ้งเตือน: %1$d รายการ</string>
+    <string name="zx_digest_notification_more">และอีก %1$d รายการในคลังแจ้งเตือน</string>
+
+    <!-- Shareable Preset Recipes -->
+    <string name="zx_preset_import_title">นำเข้าพรีเซต</string>
+    <string name="zx_preset_import_desc">ตรวจสอบพรีวิวและยืนยันก่อนใช้งานสูตรพรีเซต ZXP1_ หรือ .zxpreset</string>
+    <string name="zx_preset_import_btn">นำเข้าสูตร</string>
+    <string name="zx_preset_import_input_label">ลิงก์ รหัส หรือไฟล์ JSON ของพรีเซต</string>
+    <string name="zx_preset_import_input_hint">วาง zxlauncher://import-preset?data=ZXP1_… หรือ JSON</string>
+    <string name="zx_preset_import_invalid">รูปแบบสูตรพรีเซตไม่ถูกต้องหรือไม่รองรับ</string>
+    <string name="zx_preset_import_save_only">บันทึกอย่างเดียว</string>
+    <string name="zx_preset_import_apply_btn">นำเข้าและใช้งาน</string>
+    <string name="zx_preset_import_saved_toast">บันทึกพรีเซตแล้ว: %1$s</string>
+    <string name="zx_preset_share_btn">แชร์</string>
+    <string name="zx_preset_share_dialog_title">แชร์ \"%1$s\"</string>
+    <string name="zx_preset_share_copied_toast">คัดลอกลิงก์พรีเซตแล้ว</string>
+    <string name="zx_preset_share_qr_too_long">ข้อมูลยาวเกินขนาด QR ออฟไลน์ กรุณาใช้ปุ่มคัดลอกหรือแชร์ลิงก์แทน</string>
+
+    <!-- Icon Swipe Actions & Extended ZX Gesture Handlers -->
+    <string name="zx_icon_swipe_actions_title">ท่าทางปัดบนไอคอน</string>
+    <string name="zx_icon_swipe_actions_desc">ตั้งค่าการปัดขึ้นและปัดลงบนไอคอนแอปแต่ละตัวบนหน้าจอหลัก</string>
+    <string name="zx_icon_swipe_search_hint">ค้นหาแอป…</string>
+    <string name="zx_icon_swipe_filter_all">แอปทั้งหมด</string>
+    <string name="zx_icon_swipe_filter_configured">ตั้งค่าแล้ว</string>
+    <string name="zx_icon_swipe_apps_section">แอป (%1$d)</string>
+    <string name="zx_icon_swipe_empty_configured">ยังไม่มีไอคอนที่ตั้งค่าท่าทางปัด</string>
+    <string name="zx_icon_swipe_empty_search">ไม่พบแอปที่ค้นหา</string>
+    <string name="zx_icon_swipe_clear_btn">ล้างท่าทาง</string>
+    <string name="gesture_handler_open_hidden_space">เปิดพื้นที่ลับ</string>
+    <string name="gesture_handler_toggle_focus_session">สลับช่วงเวลาโฟกัส</string>
+    <string name="gesture_handler_trigger_panic_lock">สั่งล็อกด่วน</string>
+    <string name="gesture_handler_toggle_flashlight">เปิด/ปิดไฟฉาย</string>
+    <string name="gesture_handler_open_smart_routines">เปิดกิจวัตรอัจฉริยะ</string>
 </resources>

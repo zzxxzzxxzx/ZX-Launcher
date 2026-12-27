@@ -55,7 +55,23 @@ class ZxHabitCountdownWidgetProvider : BaseZxWidgetProvider() {
                 ),
             )
             views.setViewVisibility(R.id.zx_habit_check_btn, View.VISIBLE)
-            views.setTextViewText(R.id.zx_habit_check_btn, if (checked) "☑" else "☐")
+            views.setInt(
+                R.id.zx_habit_check_btn,
+                "setBackgroundResource",
+                if (checked) {
+                    R.drawable.zx_widget_fab_squircle_ripple
+                } else {
+                    R.drawable.zx_widget_tonal_chip_ripple
+                },
+            )
+            views.setImageViewResource(
+                R.id.zx_habit_check_btn,
+                if (checked) {
+                    R.drawable.ic_zx_check_circle_filled
+                } else {
+                    R.drawable.ic_zx_check_circle_outline
+                },
+            )
             views.setOnClickPendingIntent(
                 R.id.zx_habit_check_btn,
                 toggleCheckInPendingIntent(context, appWidgetId),

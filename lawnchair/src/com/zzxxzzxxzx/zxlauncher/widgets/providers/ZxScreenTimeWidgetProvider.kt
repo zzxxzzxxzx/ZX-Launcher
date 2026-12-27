@@ -9,11 +9,15 @@ import android.net.Uri
 import android.util.TypedValue
 import android.widget.RemoteViews
 import androidx.annotation.Keep
+import androidx.core.content.ContextCompat
 import com.android.launcher3.R
 import com.zzxxzzxxzx.zxlauncher.tools.wellbeing.AppUsageStatsHelper
 import com.zzxxzzxxzx.zxlauncher.tools.wellbeing.AppWellbeingStorage
+import com.zzxxzzxxzx.zxlauncher.tools.wellbeing.FocusSessionPolicy
+import com.zzxxzzxxzx.zxlauncher.tools.wellbeing.FocusSessionService
 import com.zzxxzzxxzx.zxlauncher.widgets.core.BaseZxWidgetProvider
 import com.zzxxzzxxzx.zxlauncher.widgets.core.ZxWidgetActionReceiver
+import com.zzxxzzxxzx.zxlauncher.widgets.core.ZxWidgetSystemInfo
 import java.util.concurrent.TimeUnit
 
 @Keep
@@ -22,21 +26,44 @@ class ZxScreenTimeWidgetProvider : BaseZxWidgetProvider() {
     override suspend fun buildRemoteViewsSuspend(context: Context, appWidgetId: Int): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.zx_widget_screen_time)
         val wellbeing = AppWellbeingStorage.ensureLoaded(context)
+        val session = FocusSessionService.state.value
         val hasPerm = AppUsageStatsHelper.hasUsageStatsPermission(context)
 
+        val focusActive = session.isActive || wellbeing.focusModeEnabled
+        views.setInt(
+            R.id.zx_screen_time_focus_btn,
+            "setBackgroundResource",
+            if (focusActive) {
+                R.drawable.zx_widget_primary_pill_ripple
+            } else {
+                R.drawable.zx_widget_tonal_chip_ripple
+            },
+        )
+        views.setTextColor(
+            R.id.zx_screen_time_focus_btn,
+            ContextCompat.getColor(
+                context,
+                if (focusActive) R.color.zx_widget_on_primary else R.color.zx_widget_on_secondary_container,
+            ),
+        )
         views.setTextViewText(
             R.id.zx_screen_time_focus_btn,
-            context.getString(
-                if (wellbeing.focusModeEnabled) {
-                    R.string.zx_widget_focus_on_pill
-                } else {
-                    R.string.zx_widget_focus_off_pill
-                },
-            ),
+            when {
+                session.isActive -> {
+                    val mmss = FocusSessionPolicy.formatRemainingMmSs(session.remainingSeconds)
+                    context.getString(R.string.zx_focus_session_pill_running, mmss)
+                }
+                wellbeing.focusModeEnabled -> context.getString(R.string.zx_widget_focus_on_pill)
+                else -> context.getString(R.string.zx_widget_focus_off_pill)
+            },
         )
         views.setOnClickPendingIntent(
             R.id.zx_screen_time_focus_btn,
-            toggleFocusPendingIntent(context, appWidgetId),
+            if (session.isActive) {
+                ZxWidgetSystemInfo.focusSessionPendingIntent(context)
+            } else {
+                toggleFocusPendingIntent(context, appWidgetId)
+            },
         )
 
         if (!hasPerm) {
@@ -56,7 +83,7 @@ class ZxScreenTimeWidgetProvider : BaseZxWidgetProvider() {
             return views
         }
 
-        views.setTextViewTextSize(R.id.zx_screen_time_total, TypedValue.COMPLEX_UNIT_SP, 22f)
+        views.setTextViewTextSize(R.id.zx_screen_time_total, TypedValue.COMPLEX_UNIT_SP, 24f)
         val usageMap = AppUsageStatsHelper.getTodayUsageMapMs(context)
             .filterKeys { it != context.packageName }
         val totalMs = usageMap.values.sum()

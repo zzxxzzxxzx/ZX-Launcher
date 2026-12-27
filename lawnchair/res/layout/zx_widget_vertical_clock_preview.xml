@@ -1,10 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/zx_widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:padding="4dp">
 
     <ImageView
+        android:id="@+id/zx_widget_bg"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:contentDescription="@null"
@@ -12,44 +15,63 @@
         android:src="@drawable/zx_widget_card_bg" />
 
     <LinearLayout
+        android:id="@+id/zx_vertical_clock_target"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:contentDescription="@string/zx_widget_a11y_open_clock"
         android:gravity="center"
         android:orientation="vertical"
-        android:paddingHorizontal="14dp"
+        android:paddingHorizontal="12dp"
         android:paddingVertical="10dp">
 
-        <TextView
+        <TextClock
+            android:id="@+id/zx_vertical_hour"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:fontFeatureSettings="tnum"
+            android:format12Hour="hh"
+            android:format24Hour="HH"
+            android:includeFontPadding="false"
+            android:letterSpacing="-0.04"
+            android:maxLines="1"
+            android:textColor="@color/zx_widget_primary"
+            android:textSize="48sp"
+            android:textStyle="bold"
+            tools:text="09" />
+
+        <TextClock
+            android:id="@+id/zx_vertical_minute"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="-10dp"
+            android:fontFeatureSettings="tnum"
+            android:format12Hour="mm"
+            android:format24Hour="mm"
             android:includeFontPadding="false"
             android:letterSpacing="-0.03"
             android:maxLines="1"
-            android:text="09"
-            android:textColor="@color/zx_widget_accent"
-            android:textSize="44sp"
-            android:textStyle="bold" />
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="-8dp"
-            android:includeFontPadding="false"
-            android:letterSpacing="-0.02"
-            android:maxLines="1"
-            android:text="41"
             android:textColor="@color/zx_widget_on_surface"
-            android:textSize="42sp" />
+            android:textSize="46sp"
+            android:textStyle="normal"
+            tools:text="41" />
 
-        <TextView
+        <TextClock
+            android:id="@+id/zx_vertical_date"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:letterSpacing="0.03"
+            android:layout_marginTop="6dp"
+            android:background="@drawable/zx_widget_secondary_container_pill_bg"
+            android:ellipsize="end"
+            android:format12Hour="EEE, d MMM"
+            android:format24Hour="EEE, d MMM"
+            android:letterSpacing="0.02"
             android:maxLines="1"
-            android:text="@string/zx_preview_vertical_clock_date"
-            android:textColor="@color/zx_widget_on_surface_variant"
-            android:textSize="12sp"
-            android:textStyle="bold" />
+            android:paddingHorizontal="10dp"
+            android:paddingVertical="3dp"
+            android:textColor="@color/zx_widget_on_secondary_container"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            tools:text="Sun, 27 Dec" />
     </LinearLayout>
 </FrameLayout>
+

@@ -44,6 +44,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -161,6 +162,68 @@ fun WeeklyUsageReportScreen(
             } else {
                 val data = report ?: return@PreferenceLazyColumn
                 val selectedDay = data.days.getOrNull(selectedDayIndex)
+
+                item(key = "focus_sessions_summary") {
+                    LaunchedEffect(Unit) { FocusSessionStorage.ensureLoaded(context) }
+                    val focusHistory by FocusSessionStorage.history.collectAsState()
+                    val streakDays = remember(focusHistory) {
+                        FocusSessionPolicy.computeStreakDays(focusHistory.days)
+                    }
+                    val weeklyMins = remember(focusHistory) {
+                        FocusSessionPolicy.lastSevenDaysMinutes(focusHistory.days)
+                    }
+                    val weeklyCount = remember(focusHistory) {
+                        FocusSessionPolicy.lastSevenDaysSessions(focusHistory.days)
+                    }
+                    Card(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 6.dp)
+                            .clickable { FocusSessionActivity.launch(context) },
+                        shape = RoundedCornerShape(28.dp),
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                            contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+                        ),
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 18.dp, vertical = 14.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = stringResource(R.string.zx_focus_session_title),
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold,
+                                )
+                                Text(
+                                    text = stringResource(
+                                        R.string.zx_focus_session_report_summary,
+                                        weeklyMins,
+                                        weeklyCount,
+                                        streakDays,
+                                    ),
+                                    style = MaterialTheme.typography.bodySmall,
+                                )
+                            }
+                            Surface(
+                                color = MaterialTheme.colorScheme.tertiary,
+                                contentColor = MaterialTheme.colorScheme.onTertiary,
+                                shape = RoundedCornerShape(999.dp),
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.zx_focus_session_start_short),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                                )
+                            }
+                        }
+                    }
+                }
 
                 item(key = "summary_kpis") {
                     WeeklySummaryKpiRow(report = data)

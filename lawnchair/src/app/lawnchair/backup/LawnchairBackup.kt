@@ -303,6 +303,7 @@ class LawnchairBackup(
         )
         private val ZX_NON_SENSITIVE_EXTRA_PREFS_FILES = listOf(
             "zx_app_wellbeing.xml",
+            "zx_focus_sessions.xml",
             "zx_smart_battery_saver_prefs.xml",
             "zx_auto_backup_prefs.xml",
             "zx_command_palette_prefs.xml",

@@ -5,8 +5,9 @@
     android:viewportWidth="160"
     android:viewportHeight="160">
     <path
-        android:pathData="M80,82 L80,44"
-        android:strokeWidth="5"
-        android:strokeColor="@color/zx_widget_on_surface"
+        android:pathData="M80,82 L80,45"
+        android:strokeWidth="9"
+        android:strokeColor="@color/zx_widget_on_primary_container"
         android:strokeLineCap="round" />
 </vector>
+

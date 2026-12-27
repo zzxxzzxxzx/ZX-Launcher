@@ -197,3 +197,36 @@
 }
 -keep class com.zzxxzzxxzx.zxlauncher.widgets.**$$serializer { *; }
 -keep class com.zzxxzzxxzx.zxlauncher.widgets.**$Companion { *; }
+
+# Keep Command Palette 2.0, Preset Recipes, Notification Digest, Focus Session, Workspace & Gesture Handlers
+-keepclassmembers enum com.zzxxzzxxzx.zxlauncher.palette.** {
+    public static **[] values();
+    public static ** valueOf(java.lang.String);
+}
+-keep class com.zzxxzzxxzx.zxlauncher.palette.**$$serializer { *; }
+-keep class com.zzxxzzxxzx.zxlauncher.palette.**$Companion { *; }
+-keep class com.zzxxzzxxzx.zxlauncher.effects.** { *; }
+-keepclassmembers class com.zzxxzzxxzx.zxlauncher.effects.** { *; }
+-keepclassmembers enum com.zzxxzzxxzx.zxlauncher.effects.** {
+    public static **[] values();
+    public static ** valueOf(java.lang.String);
+}
+-keep class com.zzxxzzxxzx.zxlauncher.effects.**$$serializer { *; }
+-keep class com.zzxxzzxxzx.zxlauncher.effects.**$Companion { *; }
+-keep class com.zzxxzzxxzx.zxlauncher.media_notify.** { *; }
+-keepclassmembers class com.zzxxzzxxzx.zxlauncher.media_notify.** { *; }
+-keepclassmembers enum com.zzxxzzxxzx.zxlauncher.media_notify.** {
+    public static **[] values();
+    public static ** valueOf(java.lang.String);
+}
+-keep class com.zzxxzzxxzx.zxlauncher.media_notify.**$$serializer { *; }
+-keep class com.zzxxzzxxzx.zxlauncher.media_notify.**$Companion { *; }
+-keep class com.zzxxzzxxzx.zxlauncher.workspace.** { *; }
+-keepclassmembers class com.zzxxzzxxzx.zxlauncher.workspace.** { *; }
+-keep class com.zzxxzzxxzx.zxlauncher.tools.wellbeing.** { *; }
+-keepclassmembers class com.zzxxzzxxzx.zxlauncher.tools.wellbeing.** { *; }
+-keep class app.lawnchair.gestures.config.GestureHandlerConfig** { *; }
+-keepclassmembers class app.lawnchair.gestures.config.GestureHandlerConfig** { *; }
+-keep class app.lawnchair.gestures.config.GestureHandlerConfig**$$serializer { *; }
+-keep class app.lawnchair.gestures.config.GestureHandlerConfig**$Companion { *; }
+-keep class app.lawnchair.gestures.handlers.*GestureHandler { *; }

@@ -21,20 +21,21 @@
         android:contentDescription="@string/zx_widget_a11y_open_clock"
         android:gravity="center"
         android:orientation="vertical"
-        android:paddingHorizontal="14dp"
+        android:paddingHorizontal="12dp"
         android:paddingVertical="10dp">
 
         <TextClock
             android:id="@+id/zx_vertical_hour"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:fontFeatureSettings="tnum"
             android:format12Hour="hh"
             android:format24Hour="HH"
             android:includeFontPadding="false"
-            android:letterSpacing="-0.03"
+            android:letterSpacing="-0.04"
             android:maxLines="1"
-            android:textColor="@color/zx_widget_accent"
-            android:textSize="44sp"
+            android:textColor="@color/zx_widget_primary"
+            android:textSize="48sp"
             android:textStyle="bold"
             tools:text="09" />
 
@@ -42,14 +43,15 @@
             android:id="@+id/zx_vertical_minute"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="-8dp"
+            android:layout_marginTop="-10dp"
+            android:fontFeatureSettings="tnum"
             android:format12Hour="mm"
             android:format24Hour="mm"
             android:includeFontPadding="false"
-            android:letterSpacing="-0.02"
+            android:letterSpacing="-0.03"
             android:maxLines="1"
             android:textColor="@color/zx_widget_on_surface"
-            android:textSize="42sp"
+            android:textSize="46sp"
             android:textStyle="normal"
             tools:text="41" />
 
@@ -57,15 +59,19 @@
             android:id="@+id/zx_vertical_date"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
+            android:layout_marginTop="6dp"
+            android:background="@drawable/zx_widget_secondary_container_pill_bg"
             android:ellipsize="end"
             android:format12Hour="EEE, d MMM"
             android:format24Hour="EEE, d MMM"
-            android:letterSpacing="0.03"
+            android:letterSpacing="0.02"
             android:maxLines="1"
-            android:textColor="@color/zx_widget_on_surface_variant"
-            android:textSize="12sp"
+            android:paddingHorizontal="10dp"
+            android:paddingVertical="3dp"
+            android:textColor="@color/zx_widget_on_secondary_container"
+            android:textSize="11sp"
             android:textStyle="bold"
-            tools:text="Sun, 6 Dec" />
+            tools:text="Sun, 27 Dec" />
     </LinearLayout>
 </FrameLayout>
+

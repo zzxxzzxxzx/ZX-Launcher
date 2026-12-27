@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/zx_widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:padding="4dp">
 
     <ImageView
+        android:id="@+id/zx_widget_bg"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:contentDescription="@null"
@@ -16,39 +18,65 @@
         android:layout_height="match_parent"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:paddingStart="16dp"
-        android:paddingEnd="10dp">
+        android:paddingStart="8dp"
+        android:paddingEnd="8dp">
 
-        <ImageView
-            android:layout_width="22dp"
-            android:layout_height="22dp"
-            android:contentDescription="@null"
-            android:src="@drawable/ic_zx_search" />
-
-        <TextView
+        <LinearLayout
+            android:id="@+id/zx_search_bar_target"
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="12dp"
+            android:layout_height="match_parent"
             android:layout_weight="1"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:text="@string/zx_widget_search_hint"
-            android:textColor="@color/zx_widget_on_surface_variant"
-            android:textSize="15sp" />
+            android:contentDescription="@string/zx_widget_search_hint"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <FrameLayout
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:background="@drawable/zx_widget_primary_container_pill_bg">
+
+                <ImageView
+                    android:id="@+id/zx_search_leading_icon"
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:layout_gravity="center"
+                    android:contentDescription="@null"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_zx_search_on_primary_container" />
+            </FrameLayout>
+
+            <TextView
+                android:id="@+id/zx_search_hint"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="@string/zx_widget_search_hint"
+                android:textColor="@color/zx_widget_on_surface_variant"
+                android:textSize="15sp"
+                android:textStyle="normal" />
+        </LinearLayout>
 
         <ImageView
-            android:layout_width="36dp"
-            android:layout_height="36dp"
-            android:contentDescription="@null"
-            android:padding="8dp"
+            android:id="@+id/zx_search_voice_btn"
+            android:layout_width="38dp"
+            android:layout_height="38dp"
+            android:background="@drawable/zx_widget_tonal_chip_ripple"
+            android:contentDescription="@string/zx_widget_voice_search_desc"
+            android:padding="9dp"
             android:src="@drawable/ic_zx_mic" />
 
         <ImageView
-            android:layout_width="36dp"
-            android:layout_height="36dp"
-            android:layout_marginStart="2dp"
-            android:contentDescription="@null"
-            android:padding="8dp"
+            android:id="@+id/zx_search_camera_btn"
+            android:layout_width="38dp"
+            android:layout_height="38dp"
+            android:layout_marginStart="6dp"
+            android:background="@drawable/zx_widget_tonal_chip_ripple"
+            android:contentDescription="@string/zx_widget_camera_shortcut_desc"
+            android:padding="9dp"
             android:src="@drawable/ic_zx_camera" />
     </LinearLayout>
 </FrameLayout>
+

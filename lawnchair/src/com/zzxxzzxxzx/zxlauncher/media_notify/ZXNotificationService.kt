@@ -15,6 +15,7 @@ import app.lawnchair.applock.AppLockManager
 import com.zzxxzzxxzx.zxlauncher.effects.EdgeGlowController
 import com.zzxxzzxxzx.zxlauncher.effects.ZxEffectsStorage
 import com.zzxxzzxxzx.zxlauncher.tools.wellbeing.AppWellbeingStorage
+import com.zzxxzzxxzx.zxlauncher.tools.wellbeing.FocusSessionService
 import com.zzxxzzxxzx.zxlauncher.widgets.core.WidgetUpdateScheduler
 import java.lang.ref.WeakReference
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -112,7 +113,12 @@ class ZXNotificationService : NotificationListenerService() {
         }
 
         val persisted = MediaNotifyStorage.ensureLoaded(applicationContext)
-        if (!persisted.settings.notificationVaultEnabled) return
+        val focusState = FocusSessionService.state.value
+        val shouldProcessDigest = persisted.settings.digestEnabled && pkg in persisted.settings.digestPackages
+        val shouldProcessFocusShield = focusState.isRunning && focusState.config.silenceNotifications
+        if (!persisted.settings.notificationVaultEnabled && !shouldProcessDigest && !shouldProcessFocusShield) {
+            return
+        }
 
         val captureReason = resolveCaptureReason(applicationContext, pkg) ?: return
 
@@ -137,8 +143,16 @@ class ZXNotificationService : NotificationListenerService() {
             reason = captureReason,
         )
 
+        if (captureReason == VaultCaptureReason.FOCUS_MODE && focusState.isRunning) {
+            FocusSessionService.recordShieldedNotification()
+        }
+
         val isProtectedNotification = pkg in persisted.settings.protectedNotificationPackages
-        if ((persisted.settings.quietModeAutoSilence || isProtectedNotification) && sbn.isClearable) {
+        val shouldAutoSilence = persisted.settings.quietModeAutoSilence ||
+            isProtectedNotification ||
+            captureReason == VaultCaptureReason.DIGEST_BATCH ||
+            (captureReason == VaultCaptureReason.FOCUS_MODE && shouldProcessFocusShield)
+        if (shouldAutoSilence && sbn.isClearable) {
             runCatching { cancelNotification(sbn.key) }
         }
     }
@@ -154,6 +168,9 @@ class ZXNotificationService : NotificationListenerService() {
         val wellbeing = AppWellbeingStorage.ensureLoaded(context)
         if (wellbeing.focusModeEnabled && packageName in wellbeing.focusModePackages) {
             return VaultCaptureReason.FOCUS_MODE
+        }
+        if (persisted.settings.digestEnabled && packageName in persisted.settings.digestPackages) {
+            return VaultCaptureReason.DIGEST_BATCH
         }
         return null
     }
@@ -180,8 +197,10 @@ class ZXNotificationService : NotificationListenerService() {
 
         @JvmStatic
         fun isAnyFeatureNeedingListener(context: Context): Boolean {
-            val vaultEnabled = MediaNotifyStorage.ensureLoaded(context).settings.notificationVaultEnabled
-            if (vaultEnabled) return true
+            val settings = MediaNotifyStorage.ensureLoaded(context).settings
+            if (settings.notificationVaultEnabled) return true
+            if (settings.digestEnabled && settings.digestPackages.isNotEmpty()) return true
+            if (FocusSessionService.state.value.isRunning) return true
             val edgeGlow = ZxEffectsStorage.ensureLoaded(context).edgeGlow
             if (edgeGlow.enabled && edgeGlow.triggerOnNotification) return true
             return WidgetUpdateScheduler.getActiveNowPlayingWidgetIds(context).isNotEmpty()

@@ -11,6 +11,8 @@ enum class RoutineTriggerType {
     TIME_WINDOW,
     CHARGING,
     LOW_BATTERY,
+    BLUETOOTH_AUDIO,
+    MANUAL,
 }
 
 @Keep
@@ -20,6 +22,16 @@ enum class RoutineToggleAction {
     ENABLE,
     DISABLE,
 }
+
+@Keep
+@Immutable
+@Serializable
+data class RoutinePreStateSnapshot(
+    val presetModeId: String? = null,
+    val focusModeEnabled: Boolean = false,
+    val mindfulLaunchEnabled: Boolean = false,
+    val layoutProfileId: String? = null,
+)
 
 @Keep
 @Immutable
@@ -39,6 +51,7 @@ data class ZxRoutine(
     val presetModeId: String = PresetModeManager.ID_BALANCED,
     val focusModeAction: RoutineToggleAction = RoutineToggleAction.UNCHANGED,
     val mindfulLaunchAction: RoutineToggleAction = RoutineToggleAction.UNCHANGED,
+    val layoutProfileId: String? = null,
     val priority: Int = 10,
 )
 
@@ -49,6 +62,8 @@ data class SmartRoutinesState(
     val masterEnabled: Boolean = false,
     val restoreBalancedWhenIdle: Boolean = true,
     val activeRoutineId: String? = null,
+    val manualActiveRoutineId: String? = null,
+    val preRoutineSnapshot: RoutinePreStateSnapshot? = null,
     val routines: List<ZxRoutine> = defaultBuiltInRoutines(),
 )
 
@@ -92,5 +107,16 @@ fun defaultBuiltInRoutines(): List<ZxRoutine> = listOf(
         focusModeAction = RoutineToggleAction.UNCHANGED,
         mindfulLaunchAction = RoutineToggleAction.UNCHANGED,
         priority = 10,
+    ),
+    ZxRoutine(
+        id = "routine_audio_mode",
+        name = "Headphones Connected",
+        enabled = false,
+        isBuiltIn = true,
+        triggerType = RoutineTriggerType.BLUETOOTH_AUDIO,
+        presetModeId = PresetModeManager.ID_BALANCED,
+        focusModeAction = RoutineToggleAction.UNCHANGED,
+        mindfulLaunchAction = RoutineToggleAction.UNCHANGED,
+        priority = 15,
     ),
 )

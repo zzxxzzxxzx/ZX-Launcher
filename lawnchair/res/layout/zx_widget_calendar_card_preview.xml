@@ -1,10 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/zx_widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:padding="4dp">
 
     <ImageView
+        android:id="@+id/zx_widget_bg"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:contentDescription="@null"
@@ -12,42 +15,64 @@
         android:src="@drawable/zx_widget_card_bg" />
 
     <LinearLayout
+        android:id="@+id/zx_calendar_card_target"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:contentDescription="@string/zx_widget_a11y_open_calendar"
         android:gravity="center_vertical"
         android:orientation="vertical"
-        android:paddingHorizontal="18dp"
-        android:paddingVertical="14dp">
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="12dp">
 
-        <TextView
-            android:layout_width="match_parent"
+        <TextClock
+            android:id="@+id/zx_calendar_weekday"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:letterSpacing="0.04"
+            android:background="@drawable/zx_widget_primary_container_pill_bg"
+            android:ellipsize="end"
+            android:format12Hour="EEEE"
+            android:format24Hour="EEEE"
+            android:letterSpacing="0.03"
             android:maxLines="1"
-            android:text="@string/zx_preview_calendar_day"
-            android:textColor="@color/zx_widget_accent"
-            android:textSize="13sp"
-            android:textStyle="bold" />
+            android:paddingHorizontal="11dp"
+            android:paddingVertical="4dp"
+            android:textColor="@color/zx_widget_on_primary_container"
+            android:textSize="12sp"
+            android:textStyle="bold"
+            tools:text="Sunday" />
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:includeFontPadding="false"
-            android:letterSpacing="-0.03"
-            android:maxLines="1"
-            android:text="6"
-            android:textColor="@color/zx_widget_on_surface"
-            android:textSize="52sp"
-            android:textStyle="bold" />
-
-        <TextView
+        <TextClock
+            android:id="@+id/zx_calendar_day"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
+            android:fontFeatureSettings="tnum"
+            android:format12Hour="d"
+            android:format24Hour="d"
+            android:includeFontPadding="false"
+            android:letterSpacing="-0.04"
             android:maxLines="1"
-            android:text="@string/zx_preview_calendar_month_year"
-            android:textColor="@color/zx_widget_on_surface_variant"
-            android:textSize="13sp" />
+            android:textColor="@color/zx_widget_on_surface"
+            android:textSize="52sp"
+            android:textStyle="bold"
+            tools:text="27" />
+
+        <TextClock
+            android:id="@+id/zx_calendar_month_year"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:background="@drawable/zx_widget_secondary_container_pill_bg"
+            android:ellipsize="end"
+            android:format12Hour="MMMM yyyy"
+            android:format24Hour="MMMM yyyy"
+            android:maxLines="1"
+            android:paddingHorizontal="10dp"
+            android:paddingVertical="3dp"
+            android:textColor="@color/zx_widget_on_secondary_container"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            tools:text="December 2026" />
     </LinearLayout>
 </FrameLayout>
+

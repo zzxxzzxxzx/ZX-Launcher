@@ -7,6 +7,7 @@ import app.lawnchair.util.kotlinxJson
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.serialization.encodeToString
 
 @Keep
 object SmartRoutinesStorage {
@@ -67,11 +68,24 @@ object SmartRoutinesStorage {
         update(context) { it.copy(activeRoutineId = routineId) }
     }
 
+    fun setManualActiveRoutine(context: Context, routineId: String?) {
+        update(context) { it.copy(manualActiveRoutineId = routineId) }
+    }
+
+    fun savePreRoutineSnapshot(context: Context, snapshot: RoutinePreStateSnapshot?) {
+        update(context) { it.copy(preRoutineSnapshot = snapshot) }
+    }
+
     fun toggleRoutine(context: Context, routineId: String, enabled: Boolean) {
         update(context) { current ->
             current.copy(
                 routines = current.routines.map { routine ->
                     if (routine.id == routineId) routine.copy(enabled = enabled) else routine
+                },
+                manualActiveRoutineId = if (!enabled && current.manualActiveRoutineId == routineId) {
+                    null
+                } else {
+                    current.manualActiveRoutineId
                 },
             )
         }
@@ -95,6 +109,11 @@ object SmartRoutinesStorage {
             if (target.isBuiltIn) return@update current
             current.copy(
                 activeRoutineId = if (current.activeRoutineId == routineId) null else current.activeRoutineId,
+                manualActiveRoutineId = if (current.manualActiveRoutineId == routineId) {
+                    null
+                } else {
+                    current.manualActiveRoutineId
+                },
                 routines = current.routines.filterNot { it.id == routineId },
             )
         }

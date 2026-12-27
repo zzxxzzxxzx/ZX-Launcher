@@ -1,12 +1,43 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="zx_widget_surface">@color/zx_glance_surface</color>
-    <color name="zx_widget_on_surface">@color/zx_glance_on_surface</color>
-    <color name="zx_widget_on_surface_variant">@color/zx_glance_on_surface_variant</color>
-    <color name="zx_widget_accent">@color/zx_glance_accent</color>
-    <color name="zx_widget_accent_secondary">#5F6368</color>
-    <color name="zx_widget_on_accent">#FFFFFF</color>
-    <color name="zx_widget_outline">@color/zx_glance_outline</color>
-    <color name="zx_widget_chip_surface">#1A1A1C1E</color>
-    <color name="zx_widget_progress_track">#261A73E8</color>
+    <!-- Material 3 Surface Hierarchy (Light fallback — ZX Sky Blue palette) -->
+    <color name="zx_widget_surface_container_low">#F7F9FF</color>
+    <color name="zx_widget_surface_container">#EEF2FA</color>
+    <color name="zx_widget_surface_container_high">#E4E9F4</color>
+    <color name="zx_widget_surface_container_highest">#DAE1EE</color>
+
+    <!-- Material 3 Content & Outline Roles -->
+    <color name="zx_widget_on_surface">#181C22</color>
+    <color name="zx_widget_on_surface_variant">#414754</color>
+    <color name="zx_widget_outline">#727887</color>
+    <color name="zx_widget_outline_variant">#C2C7D4</color>
+
+    <!-- Material 3 Primary / Secondary / Tertiary / Error Roles -->
+    <color name="zx_widget_primary">#0061A4</color>
+    <color name="zx_widget_on_primary">#FFFFFF</color>
+    <color name="zx_widget_primary_container">#D1E4FF</color>
+    <color name="zx_widget_on_primary_container">#001D36</color>
+
+    <color name="zx_widget_secondary">#4C6078</color>
+    <color name="zx_widget_on_secondary">#FFFFFF</color>
+    <color name="zx_widget_secondary_container">#D7E4F7</color>
+    <color name="zx_widget_on_secondary_container">#0A1D31</color>
+
+    <color name="zx_widget_tertiary">#006874</color>
+    <color name="zx_widget_on_tertiary">#FFFFFF</color>
+    <color name="zx_widget_tertiary_container">#9EEFFD</color>
+    <color name="zx_widget_on_tertiary_container">#001F24</color>
+
+    <color name="zx_widget_error">#BA1A1A</color>
+    <color name="zx_widget_on_error">#FFFFFF</color>
+    <color name="zx_widget_error_container">#FFDAD6</color>
+    <color name="zx_widget_on_error_container">#410002</color>
+
+    <!-- Legacy aliases kept for compatibility -->
+    <color name="zx_widget_surface">@color/zx_widget_surface_container</color>
+    <color name="zx_widget_accent">@color/zx_widget_primary</color>
+    <color name="zx_widget_accent_secondary">@color/zx_widget_secondary</color>
+    <color name="zx_widget_on_accent">@color/zx_widget_on_primary</color>
+    <color name="zx_widget_chip_surface">@color/zx_widget_secondary_container</color>
+    <color name="zx_widget_progress_track">@color/zx_widget_surface_container_highest</color>
 </resources>

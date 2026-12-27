@@ -20,8 +20,7 @@
         android:layout_height="match_parent"
         android:contentDescription="@string/zx_widget_habit_edit_a11y"
         android:orientation="vertical"
-        android:paddingHorizontal="16dp"
-        android:paddingVertical="12dp">
+        android:padding="14dp">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -31,20 +30,29 @@
 
             <TextView
                 android:id="@+id/zx_habit_badge"
-                android:layout_width="0dp"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
+                android:background="@drawable/zx_widget_tertiary_container_pill_bg"
                 android:ellipsize="end"
                 android:maxLines="1"
+                android:paddingHorizontal="10dp"
+                android:paddingVertical="3dp"
                 android:text="@string/zx_widget_habit_mode_habit"
-                android:textColor="@color/zx_widget_accent"
+                android:textColor="@color/zx_widget_on_tertiary_container"
                 android:textSize="11sp"
                 android:textStyle="bold" />
 
+            <FrameLayout
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
             <ImageView
-                android:layout_width="16dp"
-                android:layout_height="16dp"
+                android:layout_width="28dp"
+                android:layout_height="28dp"
+                android:background="@drawable/zx_widget_surface_circle_ripple"
                 android:contentDescription="@string/zx_widget_habit_edit_a11y"
+                android:padding="6dp"
                 android:src="@drawable/ic_zx_note_edit" />
         </LinearLayout>
 
@@ -52,9 +60,10 @@
             android:id="@+id/zx_habit_title"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
+            android:layout_marginTop="6dp"
             android:ellipsize="end"
             android:maxLines="1"
+            android:text="@string/zx_widget_habit_default_title"
             android:textColor="@color/zx_widget_on_surface"
             android:textSize="14sp"
             android:textStyle="bold"
@@ -79,9 +88,12 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:ellipsize="end"
+                    android:fontFeatureSettings="tnum"
+                    android:includeFontPadding="false"
                     android:maxLines="1"
-                    android:textColor="@color/zx_widget_accent"
-                    android:textSize="24sp"
+                    android:text="5d"
+                    android:textColor="@color/zx_widget_tertiary"
+                    android:textSize="26sp"
                     android:textStyle="bold"
                     tools:text="D-12" />
 
@@ -89,25 +101,25 @@
                     android:id="@+id/zx_habit_subtitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
                     android:ellipsize="end"
                     android:maxLines="1"
+                    android:text="@string/zx_widget_habit_tap_to_checkin"
                     android:textColor="@color/zx_widget_on_surface_variant"
                     android:textSize="11sp"
                     tools:text="5-day streak" />
             </LinearLayout>
 
-            <TextView
+            <ImageView
                 android:id="@+id/zx_habit_check_btn"
                 android:layout_width="48dp"
                 android:layout_height="48dp"
-                android:background="@drawable/zx_widget_chip_ripple"
+                android:background="@drawable/zx_widget_tonal_chip_ripple"
                 android:contentDescription="@string/zx_widget_habit_checkin_a11y"
-                android:gravity="center"
-                android:text="☐"
-                android:textColor="@color/zx_widget_accent"
-                android:textSize="20sp"
-                android:textStyle="bold"
+                android:padding="12dp"
+                android:src="@drawable/ic_zx_check_circle_outline"
                 android:visibility="visible" />
         </LinearLayout>
     </LinearLayout>
 </FrameLayout>
+

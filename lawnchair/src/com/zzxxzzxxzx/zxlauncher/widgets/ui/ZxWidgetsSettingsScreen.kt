@@ -25,6 +25,7 @@ import com.zzxxzzxxzx.zxlauncher.ui.m3.M3SwitchPreference
 import com.zzxxzzxxzx.zxlauncher.widgets.core.WidgetRefreshInterval
 import com.zzxxzzxxzx.zxlauncher.widgets.core.WidgetUpdateScheduler
 import com.zzxxzzxxzx.zxlauncher.widgets.core.ZxWidgetPreferences
+import com.zzxxzzxxzx.zxlauncher.widgets.core.ZxWidgetSurfaceStyle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -38,10 +39,14 @@ fun ZxWidgetsSettingsScreen(
     val intervalFlow = remember(context) {
         ZxWidgetPreferences.observeGlobalRefreshInterval(context)
     }
+    val styleFlow = remember(context) {
+        ZxWidgetPreferences.observeGlobalSurfaceStyle(context)
+    }
     val searchPillPaletteFlow = remember(context) {
         ZxWidgetPreferences.observeSearchPillOpensPalette(context)
     }
     val selectedInterval by intervalFlow.collectAsState(initial = WidgetRefreshInterval.DEFAULT)
+    val selectedStyle by styleFlow.collectAsState(initial = ZxWidgetSurfaceStyle.DEFAULT)
     val searchPillOpensPalette by searchPillPaletteFlow.collectAsState(initial = false)
 
     M3SettingsColumnScreen(
@@ -49,6 +54,30 @@ fun ZxWidgetsSettingsScreen(
         backArrowVisible = !LocalIsExpandedScreen.current,
         modifier = modifier,
     ) {
+        M3PreferenceGroup(
+            heading = stringResource(id = R.string.zx_widget_style_global_title),
+            description = stringResource(id = R.string.zx_widget_style_desc),
+        ) {
+            M3FilterChipSelector(
+                options = ZxWidgetSurfaceStyle.entries.map { style ->
+                    M3Option(
+                        value = style,
+                        label = stringResource(id = style.labelRes),
+                    )
+                },
+                selected = selectedStyle,
+                summary = stringResource(id = selectedStyle.labelRes),
+                onSelect = { style ->
+                    scope.launch {
+                        ZxWidgetPreferences.setGlobalSurfaceStyle(context, style)
+                        withContext(Dispatchers.IO) {
+                            WidgetUpdateScheduler.refreshAllWidgetsSuspend(context, onlyAutoEligible = false)
+                        }
+                    }
+                },
+            )
+        }
+
         M3PreferenceGroup(
             heading = stringResource(id = R.string.zx_widget_refresh_interval_title),
             description = stringResource(id = R.string.zx_widget_refresh_interval_global_desc),

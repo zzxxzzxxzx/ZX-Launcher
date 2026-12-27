@@ -611,6 +611,64 @@
             </intent-filter>
         </service>
 
+        <service
+            android:name="com.zzxxzzxxzx.zxlauncher.tools.wellbeing.FocusSessionService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Run an active user-initiated Focus Session countdown timer" />
+        </service>
+
+        <activity
+            android:name="com.zzxxzzxxzx.zxlauncher.tools.wellbeing.FocusSessionActivity"
+            android:exported="false"
+            android:label="@string/zx_focus_session_title"
+            android:theme="@style/Theme.Lawnchair"
+            android:enableOnBackInvokedCallback="true" />
+
+        <activity
+            android:name="com.zzxxzzxxzx.zxlauncher.effects.PresetRecipeImportActivity"
+            android:exported="true"
+            android:label="@string/zx_preset_import_title"
+            android:theme="@style/Theme.Lawnchair"
+            android:launchMode="singleTop"
+            android:enableOnBackInvokedCallback="true">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="zxlauncher" android:host="import-preset" />
+            </intent-filter>
+        </activity>
+
+        <service
+            android:name="com.zzxxzzxxzx.zxlauncher.media_notify.NotificationDigestJobService"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+
+        <service
+            android:name="com.zzxxzzxxzx.zxlauncher.tiles.FocusSessionTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_qs_focus_session"
+            android:label="@string/qs_tile_focus_session_label"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <service
+            android:name="com.zzxxzzxxzx.zxlauncher.tiles.SmartRoutineTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_qs_smart_routine"
+            android:label="@string/qs_tile_smart_routine_label"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
         <meta-data
             android:name="xyz.paphonb.quickstepswitcher.minSdk"
             android:value="${quickstepMinSdk}" />

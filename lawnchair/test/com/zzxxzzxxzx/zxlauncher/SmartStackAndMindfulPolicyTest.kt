@@ -13,8 +13,9 @@ class SmartStackAndMindfulPolicyTest {
     @Test
     fun smartStackCyclesForwardAndBackwardWithWrapAround() {
         assertEquals(SmartStackCardType.NOW_PLAYING, SmartStackPolicy.nextCard(SmartStackCardType.GLANCE))
-        assertEquals(SmartStackCardType.GLANCE, SmartStackPolicy.nextCard(SmartStackCardType.QUICK_NOTE))
-        assertEquals(SmartStackCardType.QUICK_NOTE, SmartStackPolicy.previousCard(SmartStackCardType.GLANCE))
+        assertEquals(SmartStackCardType.HABIT_COUNTDOWN, SmartStackPolicy.nextCard(SmartStackCardType.QUICK_NOTE))
+        assertEquals(SmartStackCardType.GLANCE, SmartStackPolicy.nextCard(SmartStackCardType.FOCUS_TIMER))
+        assertEquals(SmartStackCardType.FOCUS_TIMER, SmartStackPolicy.previousCard(SmartStackCardType.GLANCE))
     }
 
     @Test
