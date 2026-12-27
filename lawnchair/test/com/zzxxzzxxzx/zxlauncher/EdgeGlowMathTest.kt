@@ -33,6 +33,6 @@ class EdgeGlowMathTest {
         assertEquals(0f, positions.first(), 1e-5f)
         assertEquals(1f, positions.last(), 1e-5f)
         assertEquals(colors.first(), colors.last())
-        assertTrue(positions.zipWithNext().all { (a, b) -> b > a })
+        assertTrue(positions.toList().zipWithNext().all { (a, b) -> b > a })
     }
 }
