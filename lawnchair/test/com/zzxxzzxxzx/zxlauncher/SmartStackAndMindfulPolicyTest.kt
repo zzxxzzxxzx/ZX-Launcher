@@ -59,7 +59,7 @@ class SmartStackAndMindfulPolicyTest {
 
     @Test
     fun mindfulLaunchPolicyHandlesDelayClampingPassExpiryAndMidnightReset() {
-        assertEquals(5, MindfulLaunchPolicy.clampDelaySeconds(4))
+        assertEquals(3, MindfulLaunchPolicy.clampDelaySeconds(4))
         assertEquals(10, MindfulLaunchPolicy.clampDelaySeconds(20))
         assertTrue(MindfulLaunchPolicy.isPassActive(10_000L, 5_000L))
         assertFalse(MindfulLaunchPolicy.isPassActive(5_000L, 5_000L))

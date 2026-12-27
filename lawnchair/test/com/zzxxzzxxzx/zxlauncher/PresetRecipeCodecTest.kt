@@ -24,7 +24,7 @@ class PresetRecipeCodecTest {
             bi = 65,
             em = true,
             sb = false,
-            wr = "30m",
+            wr = "minutes_30",
             ws = "primary_tonal",
         )
         val token = PresetRecipeCodec.encodeToToken(original)
@@ -44,8 +44,13 @@ class PresetRecipeCodecTest {
         assertEquals("CYBER_BLUE", normalized.gp)
         assertEquals(12f, normalized.gw, 0.001f)
         assertEquals(0, normalized.bi)
-        assertEquals("smart", normalized.wr)
+        assertEquals("smart_screen_on", normalized.wr)
         assertEquals("surface_tonal", normalized.ws)
+
+        assertEquals(
+            "minutes_30",
+            PresetRecipeCodec.decode("""{"v":1,"n":"Alias","wr":"30m"}""")?.wr,
+        )
     }
 
     @Test

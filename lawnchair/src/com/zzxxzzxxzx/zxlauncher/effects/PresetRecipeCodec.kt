@@ -6,6 +6,7 @@ import com.zzxxzzxxzx.zxlauncher.widgets.core.WidgetRefreshInterval
 import com.zzxxzzxxzx.zxlauncher.widgets.core.ZxWidgetSurfaceStyle
 import java.net.URLDecoder
 import java.util.Base64
+import java.util.Locale
 import java.util.UUID
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.SerialName
@@ -64,13 +65,22 @@ object PresetRecipeCodec {
         return stripped.take(MAX_NAME_LENGTH)
     }
 
+    private fun resolveRefreshKey(raw: String?): String = when (raw?.trim()?.lowercase(Locale.ROOT)) {
+        "smart", "smart_screen_on" -> WidgetRefreshInterval.SMART_SCREEN_ON.key
+        "15m", "minutes_15" -> WidgetRefreshInterval.MINUTES_15.key
+        "30m", "minutes_30" -> WidgetRefreshInterval.MINUTES_30.key
+        "60m", "1h", "hour_1" -> WidgetRefreshInterval.HOUR_1.key
+        "manual", "manual_only" -> WidgetRefreshInterval.MANUAL_ONLY.key
+        else -> WidgetRefreshInterval.fromKey(raw).key
+    }
+
     fun normalize(recipe: ZxPresetRecipe): ZxPresetRecipe {
         val safeStyle = EdgeGlowStyle.fromNameOrDefault(recipe.gs).name
         val safeColorMode = EdgeGlowColorMode.entries.firstOrNull { it.name == recipe.gm }?.name
             ?: EdgeGlowColorMode.SYSTEM_DYNAMIC.name
         val safeColorPreset = EdgeGlowColorPreset.entries.firstOrNull { it.name == recipe.gp }?.name
             ?: EdgeGlowColorPreset.CYBER_BLUE.name
-        val safeRefresh = WidgetRefreshInterval.fromKey(recipe.wr).key
+        val safeRefresh = resolveRefreshKey(recipe.wr)
         val safeSurface = ZxWidgetSurfaceStyle.fromKey(recipe.ws).key
         val safeWidth = recipe.gw.takeIf { it.isFinite() }?.coerceIn(2f, 12f) ?: 5f
         val safeBlur = recipe.bi.coerceIn(0, 100)
