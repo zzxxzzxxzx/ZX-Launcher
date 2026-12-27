@@ -240,9 +240,13 @@ private fun FocusSessionScreen(onClose: () -> Unit) {
                     }
                     ExpressiveRollingValue(
                         text = displayedTime,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.Bold),
-                    )
+                    ) { value ->
+                        Text(
+                            text = value,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.Bold),
+                        )
+                    }
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
                         text = when {

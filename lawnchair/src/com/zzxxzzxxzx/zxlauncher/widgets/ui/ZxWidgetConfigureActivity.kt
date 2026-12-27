@@ -475,10 +475,14 @@ private fun ZxWidgetConfigureScreen(
                         ) {
                             ExpressiveRollingValue(
                                 text = "${(bgOpacity * 100).roundToInt()}%",
-                                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
-                                color = MaterialTheme.colorScheme.onPrimaryContainer,
                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                            )
+                            ) { value ->
+                                Text(
+                                    text = value,
+                                    style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                )
+                            }
                         }
                     }
                     Spacer(modifier = Modifier.height(6.dp))

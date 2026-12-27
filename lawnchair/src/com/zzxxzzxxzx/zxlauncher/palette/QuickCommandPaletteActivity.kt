@@ -1621,7 +1621,7 @@ private fun executeParsedPaletteAction(
                     AppWidgetManager.getInstance(appContext)?.getAppWidgetIds(
                         ComponentName(appContext, ZxHabitCountdownWidgetProvider::class.java),
                     )
-                }.getOrNull().orEmpty()
+                }.getOrNull() ?: IntArray(0)
                 val firstId = widgetIds.firstOrNull()
                 if (firstId != null) {
                     scope.launch(Dispatchers.IO) {
