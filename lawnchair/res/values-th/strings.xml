@@ -1184,7 +1184,7 @@
     <string name="wallpaper_background_blur">ความเข้มเบลอ</string>
     <string name="wallpaper_background_blur_factor">ระดับความเบลอขั้นต่ำ</string>
     <string name="wallpaper_blur">เบลอวอลเปเปอร์ (ทดลอง)</string>
-    <string name="wallpaper_depth_effect_description">ซูมวอลเปเปอร์เข้า–ออกอย่างนุ่มนวลเมื่อสลับหน้าใน Launcher</string>
+    <string name="wallpaper_depth_effect_description">ซูมและเบลอวอลเปเปอร์เมื่อสลับระหว่างหน้าต่างๆ เช่น หน้ารวมแอปและแอปล่าสุด</string>
     <string name="wallpaper_depth_effect_label">เอฟเฟกต์มิติวอลเปเปอร์</string>
     <string name="wallpaper_scrolling_label">เลื่อนวอลเปเปอร์ตามหน้า</string>
     <string name="warn_contact_permission_content">เพื่อค้นหารายชื่อติดต่อ โปรดอนุญาตสิทธิ์รายชื่อติดต่อและโทรศัพท์ให้ <xliff:g id="name" example="My App">%1$s</xliff:g></string>
@@ -1223,21 +1223,6 @@
     <string name="app_drawer_tabs_reset_skipped_desc">ซ่อนแอปที่ข้ามไว้ %1$d แอปจากรายการยังไม่จัดหมวดหมู่</string>
     <string name="app_drawer_tabs_empty_tab_title">ไม่มีแอปในแท็บนี้</string>
     <string name="app_drawer_tabs_empty_tab_desc">เพิ่มแอปได้จากหน้าตั้งค่าหมวดหมู่แอป</string>
-    <string name="background_blur_title">ความเบลอพื้นหลัง</string>
-    <string name="background_blur_section_controls">การควบคุมความเบลอ</string>
-    <string name="background_blur_enable_title">เปิดใช้งานความเบลอพื้นหลัง</string>
-    <string name="background_blur_enable_desc">แสดงเอฟเฟกต์เบลอพื้นหลังแบบไล่ระดับเมื่อปัดขึ้นเปิดหน้ารวมแอปและเปลี่ยนสถานะหน้าจอ</string>
-    <string name="background_blur_intensity_title">ระดับความเบลอ</string>
-    <string name="background_blur_intensity_desc">ปรับความเข้มของเอฟเฟกต์เบลอพื้นหลังตามต้องการ</string>
-    <string name="background_blur_intensity_value">%1$d%%</string>
-    <string name="background_blur_footer_desc">มีผลกับแอนิเมชันปัดขึ้นเปิดหน้ารวมแอปและพื้นหลังของ Launcher โดยจะหยุดพักอัตโนมัติเมื่อเปิดโหมดประหยัดแบตเตอรี่อัจฉริยะ</string>
-    <string name="background_blur_reset_default">รีเซ็ตเป็นค่าเริ่มต้น</string>
-    <string name="background_blur_unsupported_title">อุปกรณ์ไม่รองรับความเบลอพื้นหลัง</string>
-    <string name="background_blur_unsupported_desc">อุปกรณ์นี้ไม่รองรับการเบลอพื้นหลังระดับหน้าต่างของระบบ</string>
-    <string name="background_blur_system_disabled_title">ถูกปิดไว้ในการตั้งค่าระบบ</string>
-    <string name="background_blur_system_disabled_desc">เอฟเฟกต์เบลอระดับหน้าต่างถูกปิดอยู่ในตัวเลือกสำหรับนักพัฒนา (อนุญาตให้เบลอระดับหน้าต่าง) หรือโหมดประหยัดพลังงานของระบบ</string>
-    <string name="background_blur_battery_saver_title">หยุดพักชั่วคราวโดยโหมดประหยัดแบตเตอรี่อัจฉริยะ</string>
-    <string name="background_blur_battery_saver_desc">ความเบลอพื้นหลังถูกปิดไว้ชั่วคราวเพื่อช่วยประหยัดพลังงานระหว่างที่โหมดประหยัดแบตเตอรี่อัจฉริยะทำงานอยู่</string>
 
     <!-- Quick Command Palette -->
     <string name="zx_palette_title">ค้นหาด่วนและคำสั่งลัด</string>
@@ -1865,4 +1850,47 @@
     <string name="gesture_handler_trigger_panic_lock">สั่งล็อกด่วน</string>
     <string name="gesture_handler_toggle_flashlight">เปิด/ปิดไฟฉาย</string>
     <string name="gesture_handler_open_smart_routines">เปิดกิจวัตรอัจฉริยะ</string>
+
+    <!-- Upstream Lawnchair sync: Navigation, Search & Glass & Blur -->
+    <string name="more_options">ตัวเลือกเพิ่มเติม</string>
+    <string name="back">ย้อนกลับ</string>
+    <string name="hide_private_space_in_search_results">ซ่อนแอป Private Space ในผลการค้นหา</string>
+    <string name="glass_blur_label">กระจกและความเบลอ</string>
+    <string name="glass_blur_description">Liquid glass, ความเบลอ, พื้นผิว</string>
+    <string name="glass_blur_enable">ใช้เอฟเฟกต์กระจกและความเบลอ</string>
+    <string name="glass_blur_unsupported">กระจกและความเบลอต้องใช้ Android 10 ขึ้นไป ระบบจะใช้ความเบลอเริ่มต้นแทน</string>
+    <string name="glass_blur_style_label">สไตล์กระจก</string>
+    <string name="glass_blur_style_standard">เบลอมาตรฐาน</string>
+    <string name="glass_blur_style_liquid">Liquid glass</string>
+    <string name="glass_blur_style_liquid_note">กระจกฝ้าพร้อมขอบใสคล้ายเลนส์</string>
+    <string name="glass_blur_radius">รัศมีความเบลอ</string>
+    <string name="glass_blur_max_opacity">ความทึบสูงสุด</string>
+    <string name="glass_blur_max_opacity_description">แต่ละพื้นผิวคงสีและความโปร่งใสของตัวเอง โดยพื้นผิวที่ทึบจะถูกจำกัดไว้ที่นี่เพื่อให้เห็นความเบลอด้านหลัง</string>
+    <string name="glass_texture_enable">พื้นผิวขั้นสูง</string>
+    <string name="glass_texture_enable_description">เพิ่มเกรนละเอียดบนพื้นผิวกระจก</string>
+    <string name="glass_texture_intensity">ความเข้มพื้นผิว</string>
+    <string name="glass_panels_label">เมนูและแผงควบคุม</string>
+    <string name="glass_surface_sheets">ชีตและกล่องโต้ตอบการตั้งค่า</string>
+    <string name="glass_surface_folders">โฟลเดอร์และไอคอนโฟลเดอร์</string>
+    <string name="glass_surface_dock">พื้นหลัง Dock</string>
+    <string name="glass_surface_dock_description">มีผลเมื่อเปิด Dock → แสดงพื้นหลัง</string>
+    <string name="glass_surface_search">แถบค้นหา</string>
+    <string name="glass_surface_drawer">ฉากหลังหน้ารวมแอป แอปล่าสุด และโฟลเดอร์</string>
+    <string name="glass_surface_drawer_description">เมื่อปิดจะลบความเบลอด้านหลังออก แต่ยังคงการซูมวอลเปเปอร์ไว้</string>
+    <string name="glass_surface_popups">เมนูป๊อปอัปและสแน็กบาร์</string>
+    <string name="glass_surface_widgets">ตัวเลือกวิดเจ็ต</string>
+    <string name="glass_surface_wallpaper">วอลเปเปอร์หน้าจอหลัก</string>
+    <string name="glass_surface_wallpaper_description">เบลอวอลเปเปอร์ด้านหลังไอคอนและวิดเจ็ตไว้ตลอดเวลา</string>
+    <string name="glass_smoother_home_label">ความเบลอหน้าจอหลักที่ลื่นขึ้น</string>
+    <string name="glass_wallpaper_access_label">อนุญาตการเข้าถึงวอลเปเปอร์</string>
+    <string name="glass_live_wallpaper_unsupported">อุปกรณ์นี้ไม่สามารถเบลอด้านหลังลอนเชอร์ได้ และไม่สามารถคัดลอกวอลเปเปอร์เคลื่อนไหวมาเบลอได้โดยไม่มี Shizuku กรุณาเปิดการจับภาพวอลเปเปอร์เคลื่อนไหวหรือเลือกวอลเปเปอร์ภาพนิ่ง</string>
+    <string name="glass_live_wallpaper_capture_label">จับภาพวอลเปเปอร์เคลื่อนไหว</string>
+    <string name="glass_live_wallpaper_capture_description">ใช้ Shizuku คัดลอกวอลเปเปอร์เคลื่อนไหวขณะเปิดหน้าจอหลักเพื่อให้เอฟเฟกต์กระจกเบลอได้ จะใช้แบตเตอรี่มากขึ้น (อัตราเฟรมที่ต่ำกว่าจะประหยัดกว่า)</string>
+    <string name="glass_live_wallpaper_fps_label">อัตราเฟรมวอลเปเปอร์เคลื่อนไหว</string>
+    <string name="glass_live_wallpaper_fps_display">ตามหน้าจอ</string>
+    <string name="glass_live_wallpaper_fps_value">%1$d fps</string>
+    <string name="glass_live_wallpaper_capture_no_shizuku">ต้องใช้ Shizuku กรุณาติดตั้งและเปิดใช้งาน Shizuku แล้วกลับมาอีกครั้ง</string>
+    <string name="glass_wallpaper_access_required_description">อุปกรณ์นี้ไม่สามารถเบลอด้านหลังลอนเชอร์ได้ ZX Launcher จึงจะเบลอสำเนาวอลเปเปอร์ของคุณเอง ต้องใช้สิทธิ์นี้เพื่อทำการเบลอ (ไม่สามารถเบลอวอลเปเปอร์เคลื่อนไหวได้)</string>
+    <string name="glass_smoother_home_description">อนุญาตการเข้าถึงวอลเปเปอร์เพื่อให้ ZX Launcher เบลอวอลเปเปอร์เพียงครั้งเดียวแทนให้ระบบเบลอใหม่ทุกเฟรม (วอลเปเปอร์เคลื่อนไหวจะยังคงใช้ความเบลอของระบบ)</string>
+    <string name="glass_blur_system_note">พื้นผิวหน้าจอหลักจะเบลอวอลเปเปอร์ผ่านตัวประมวลผลของระบบ ในเครื่องที่ไม่รองรับ ZX Launcher จะเบลอสำเนาวอลเปเปอร์เอง และจะปิดความเบลออัตโนมัติเมื่อเปิดโหมดประหยัดพลังงาน</string>
 </resources>

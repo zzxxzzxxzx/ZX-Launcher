@@ -342,11 +342,11 @@ private fun QuickCommandPaletteSheet(
             ),
             PaletteCommand(
                 id = "blur",
-                titleRes = R.string.background_blur_title,
-                subtitleRes = R.string.background_blur_enable_desc,
+                titleRes = R.string.glass_blur_label,
+                subtitleRes = R.string.glass_blur_description,
                 icon = Icons.Rounded.BlurOn,
-                keywords = listOf("blur", "background", "เบลอ", "พื้นหลัง"),
-                action = { ctx -> openSettingsDeepLink(ctx, "zxlauncher://settings/background-blur") },
+                keywords = listOf("blur", "glass", "liquid", "background", "เบลอ", "กระจก", "พื้นหลัง"),
+                action = { ctx -> openSettingsDeepLink(ctx, "zxlauncher://settings/glass-blur") },
             ),
             PaletteCommand(
                 id = "edge_glow",

@@ -496,6 +496,11 @@ class PreferenceManager2 @Inject constructor(
         onSet = { reloadHelper.recreate() },
     )
 
+    val hidePrivateSpaceInSearch = preference(
+        key = booleanPreferencesKey(name = "hide_private_space_in_search"),
+        defaultValue = context.resources.getBoolean(R.bool.config_default_hide_private_space_in_search),
+    )
+
     val searchAlgorithm = preference(
         key = stringPreferencesKey(name = "search_algorithm"),
         defaultValue = LawnchairSearchAlgorithm.LOCAL_SEARCH,
@@ -844,16 +849,6 @@ class PreferenceManager2 @Inject constructor(
         key = booleanPreferencesKey(name = "enable_wallpaper_depth_effect"),
         defaultValue = true,
         onSet = { reloadHelper.recreate() },
-    )
-
-    val backgroundBlurEnabled = preference(
-        key = booleanPreferencesKey(name = "enable_background_blur"),
-        defaultValue = true,
-    )
-
-    val backgroundBlurIntensity = preference(
-        key = intPreferencesKey(name = "background_blur_intensity"),
-        defaultValue = 100,
     )
 
     // Retained solely for upstream AOSP `src/` compile compatibility (Deck layout removed).

@@ -14,7 +14,7 @@
     <img src="https://img.shields.io/badge/Website-ZX%20Launcher-1E90FF?style=for-the-badge&logo=githubpages&logoColor=white" alt="ZX Launcher Website" />
   </a>
   <a href="https://github.com/zzxxzzxxzx/ZX-Launcher/releases">
-    <img src="https://img.shields.io/badge/Version-v16.7.1%20Pre--release-F59E0B?style=for-the-badge" alt="Version v16.7.1 Pre-release" />
+    <img src="https://img.shields.io/badge/Version-v16.7.2%20Pre--release-F59E0B?style=for-the-badge" alt="Version v16.7.2 Pre-release" />
   </a>
   <img src="https://img.shields.io/badge/Android-8.0%2B%20(API%2026%2B)-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android 8.0+" />
   <img src="https://img.shields.io/badge/Base-Lawnchair%2016--dev-0B0F19?style=for-the-badge" alt="Lawnchair 16-dev" />
@@ -25,7 +25,7 @@
 
 <p align="center">
   <a href="https://zzxxzzxxzx.github.io/ZX-Launcher-Web/">Website</a> •
-  <a href="#whats-new-in-v1671--มีอะไรใหม่ใน-v1671">What's New</a> •
+  <a href="#whats-new-in-v1672--มีอะไรใหม่ใน-v1672">What's New</a> •
   <a href="#highlights--features--จุดเด่นและฟีเจอร์หลัก">Features</a> •
   <a href="#installation--permissions--การติดตั้งและการขอสิทธิ์">Installation &amp; Permissions</a> •
   <a href="#building-from-source--การคอมไพล์จากซอร์สโค้ด">Build</a> •
@@ -34,7 +34,13 @@
 
 ---
 
-## What's New in v16.7.1 / มีอะไรใหม่ใน v16.7.1
+## What's New in v16.7.2 / มีอะไรใหม่ใน v16.7.2
+
+- **Launcher-Wide Glass & Blur (Upstream Lawnchair `#7809`):** Adopted Lawnchair's full frosted **Glass & blur** system (**Standard** & **Liquid glass**, blur radius, max opacity cap, optional fine grain texture, per-surface toggles, in-app wallpaper blur fallback, and optional **Shizuku** live wallpaper capture fallback), replacing ZX's duplicate Background Blur while staying synced with **Preset Modes**, **Onboarding**, **Command Palette**, `.zxbackup`, and `.zxpreset`.
+- **Hide Private Space Apps in Search (`#7802`):** Added a Drawer Search setting to hide Private Space apps in search results, working alongside ZX Launcher's **Hidden Space** and **App Lock** filters.
+- **Upstream Lawnchair `16-dev` Sync (43 commits):** Integrated stability, widget lifecycle, prediction, folder, popup, gesture, Gradle, and Crowdin fixes (`1ca9f981d8` → `b8504b85a5`), added 42 synchronized Thai (`values-th`) translations, mirrored upstream ProGuard rules into `proguard.flags`, and ensured `Glass & blur` updates from Presets/Backup run safely on `Dispatchers.Main`.
+
+### Previously in v16.7.1 / ก่อนหน้านี้ใน v16.7.1
 
 - **Settings UI Reorganization & Cleanup:** Grouped the Settings Dashboard into 3 labeled Material 3 Expressive sections (**Personalization**, **Controls & Privacy**, **System**), moved **Setup Wizard** to the overflow menu, standardized chevron indicators (`showChevron`) and divider insets, clarified overlapping section headings (`General`, `Appearance`, `Notification Vault & Digest`, `Hidden apps in drawer`), and updated expanded-screen two-pane navigation to start on **Home Screen**.
 - **Removed Dead, Phantom & Duplicate Entries:** Removed unused `DummyPreference` / `Dummy` route, dead upstream Live Information toggles and sync calls, no-op Debug Menu entry, stale descriptions (`Circle to Search`, `Scrolling style`), and duplicate shortcuts across Home Screen, Gestures, Privacy & Security, App Lock, Preset Modes, ZX Tools, and App Wellbeing while keeping all `zxlauncher://settings/...` deep links intact.

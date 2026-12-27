@@ -2,6 +2,18 @@
 
 All notable changes to **ZX Launcher** are listed here.
 
+## [16.7.2] - 2026-12-28
+### Added
+- **Launcher-Wide Glass & Blur (Upstream Lawnchair `#7809`):** Adopted Lawnchair's full frosted **Glass & blur** system (**Standard** & **Liquid glass**, blur radius, max opacity cap, optional fine grain texture, per-surface toggles, in-app wallpaper blur fallback, and optional **Shizuku** live wallpaper capture fallback), synced with **Preset Modes**, **Onboarding**, **Settings Search**, **Command Palette**, and `.zxbackup` / `.zxpreset` (keeping full backward compatibility).
+- **Hide Private Space Apps in Search (`#7802`):** Added a Drawer Search toggle to hide Private Space apps from search results while keeping ZX Launcher's **Hidden Space** and **App Lock** search filters intact.
+
+### Improved
+- **Upstream Lawnchair `16-dev` Sync (43 commits):** Synced all latest upstream improvements and fixes (`#7868`–`#7809`) covering `LawnchairWidgetHolder` lifecycle serialization, widget persistence after background recreate, rounded widget corners, Private Space & hidden-app prediction filtering, quick-launch search result marking, folder cover close clipping & notification counts, infinite-scroll indicator animation, quick switch with third-party recents, Shizuku/blur-engine dependencies, and Gradle cleanup.
+- **Removed Duplicate ZX Background Blur:** Replaced ZX's standalone `BackgroundBlurDepthController` / `BackgroundBlurPreferences` and unused `background_blur_*` strings with upstream **Glass & blur** (`GlassBlur` route on Settings Dashboard), and added full Thai (`values-th`) translations for 42 new upstream strings.
+
+### Fixed
+- **Merge Safety & Release Hardening:** Guarded `PreferenceManager.glassBlurEnabled` / `glassBlurRadius` updates from Presets, Onboarding, and Backup restore onto `Dispatchers.Main` (only when changed), mirrored upstream ProGuard rules (`enum *`, `WallpaperCaptureService`) into `proguard.flags`, and restored `@Keep` on `Quickstep` route.
+
 ## [16.7.1] - 2026-12-27
 ### Improved
 - **Settings UI Reorganization & Cleanup:** Grouped the Settings Dashboard into 3 labeled Material 3 Expressive sections (**Personalization**, **Controls & Privacy**, **System**), moved **Setup Wizard** to the overflow menu, standardized chevron indicators (`showChevron`) and divider insets across M3 Settings screens, clarified overlapping section headings (`General`, `Appearance`, `Notification Vault & Digest`, `Hidden apps in drawer`), and updated expanded-screen two-pane navigation to start on **Home Screen**.

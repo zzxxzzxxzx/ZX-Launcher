@@ -45,6 +45,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.unit.dp
+import app.lawnchair.blur.GlassSurface
+import app.lawnchair.blur.glassBlur
+import app.lawnchair.blur.rememberGlassConfig
 import com.android.launcher3.R
 import com.android.systemui.shared.system.BlurUtils
 import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXMotionSpecs
@@ -132,6 +135,7 @@ fun ProvideBottomSheetHandler(
         )
 
         val clampedFraction = animatedFraction.coerceIn(0f, 1f)
+        val glass = rememberGlassConfig(GlassSurface.SHEETS)
         val supportsBlur = BlurUtils.supportsBlursOnWindows()
         val blur = dimensionResource(R.dimen.max_depth_blur_radius_enhanced) * clampedFraction
         val scrimAlpha = 0.34f * clampedFraction
@@ -145,15 +149,30 @@ fun ProvideBottomSheetHandler(
                         scaleX = depthScale
                         scaleY = depthScale
                     }
-                    .addIf(supportsBlur && clampedFraction > 0.005f) {
+                    .addIf(supportsBlur && glass == null && clampedFraction > 0.005f) {
                         blur(blur)
                     },
             ) {
                 content()
             }
 
+            if (glass != null && (showBottomSheet || animatedFraction > 0f)) {
+                // blur-engine blur sits over the page and under the sheet window, only while a
+                // sheet is showing. It is a backdrop, not a panel, so it never uses liquid glass.
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .glassBlur(
+                            config = glass.copy(liquidGlass = false),
+                            // Same scrim as without glass; glass only adds the blur under it.
+                            tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.32f),
+                            progress = { animatedFraction },
+                        ),
+                )
+            }
+
             if (showBottomSheet) {
-                if (supportsBlur) {
+                if (supportsBlur && glass == null) {
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
@@ -176,7 +195,7 @@ fun ProvideBottomSheetHandler(
                     contentWindowInsets = {
                         windowInsets
                     },
-                    scrimColor = if (supportsBlur) Color.Transparent else BottomSheetDefaults.ScrimColor,
+                    scrimColor = if (supportsBlur || glass != null) Color.Transparent else BottomSheetDefaults.ScrimColor,
                 ) {
                     bottomSheetContent.content()
                 }

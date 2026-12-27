@@ -88,6 +88,12 @@ data object Folders : PreferenceRootRoute, PreferenceDeepLink {
 
 @Keep
 @Serializable
+data object GlassBlur : PreferenceRootRoute, PreferenceDeepLink {
+    override val deepLink = "$URI/glass-blur"
+}
+
+@Keep
+@Serializable
 data object Quickstep : PreferenceRootRoute, PreferenceDeepLink {
     override val deepLink = "$URI/quickstep"
 }
@@ -150,12 +156,6 @@ data object WeeklyUsageReport : PreferenceRoute, PreferenceDeepLink {
 @Serializable
 data object ZxEffects : PreferenceRoute, PreferenceDeepLink {
     override val deepLink = "$URI/zx-effects"
-}
-
-@Keep
-@Serializable
-data object BackgroundBlur : PreferenceRoute, PreferenceDeepLink {
-    override val deepLink = "$URI/background-blur"
 }
 
 @Keep

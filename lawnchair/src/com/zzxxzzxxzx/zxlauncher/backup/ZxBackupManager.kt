@@ -6,15 +6,19 @@ import android.provider.OpenableColumns
 import androidx.annotation.Keep
 import app.lawnchair.allapps.tabs.DrawerTabPosition
 import app.lawnchair.backup.LawnchairBackup
+import app.lawnchair.preferences.PreferenceManager
 import app.lawnchair.preferences2.PreferenceManager2
 import com.android.launcher3.BuildConfig
 import com.android.launcher3.LauncherAppState
 import com.zzxxzzxxzx.zxlauncher.tabs.CustomTabLifecycleManager
 import com.zzxxzzxxzx.zxlauncher.tabs.DrawerTabNewAppBehavior
 import java.io.InputStream
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import kotlin.math.roundToInt
 
 @Keep
 object ZxBackupManager {
@@ -64,9 +68,12 @@ object ZxBackupManager {
             null
         }
 
+        val prefs = PreferenceManager.getInstance(context)
         val backgroundBlurBackup = ZxBackgroundBlurBackup(
-            enabled = prefs2.backgroundBlurEnabled.get().first(),
-            intensity = prefs2.backgroundBlurIntensity.get().first().coerceIn(0, 100),
+            enabled = prefs.glassBlurEnabled.get(),
+            intensity = (((prefs.glassBlurRadius.get().coerceIn(4, 64) - 4) * 100f) / 60f)
+                .roundToInt()
+                .coerceIn(0, 100),
         )
 
         return ZxBackupMetadata(
@@ -126,8 +133,18 @@ object ZxBackupManager {
         }
 
         metadata.backgroundBlur?.let { blurData ->
-            prefs2.backgroundBlurEnabled.set(blurData.enabled)
-            prefs2.backgroundBlurIntensity.set(blurData.intensity.coerceIn(0, 100))
+            val prefs = PreferenceManager.getInstance(context)
+            val radiusDp = (4 + (blurData.intensity.coerceIn(0, 100) * 60f / 100f))
+                .roundToInt()
+                .coerceIn(4, 64)
+            withContext(Dispatchers.Main) {
+                if (prefs.glassBlurEnabled.get() != blurData.enabled) {
+                    prefs.glassBlurEnabled.set(blurData.enabled)
+                }
+                if (prefs.glassBlurRadius.get() != radiusDp) {
+                    prefs.glassBlurRadius.set(radiusDp)
+                }
+            }
         }
     }
 

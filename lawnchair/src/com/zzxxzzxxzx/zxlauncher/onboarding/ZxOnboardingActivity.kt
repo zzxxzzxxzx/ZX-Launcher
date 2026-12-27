@@ -67,7 +67,7 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import app.lawnchair.preferences2.PreferenceManager2
+import app.lawnchair.preferences.PreferenceManager
 import app.lawnchair.ui.theme.EdgeToEdge
 import app.lawnchair.ui.theme.LawnchairTheme
 import com.android.launcher3.R
@@ -290,8 +290,8 @@ private fun OnboardingWizardContent(
                                 onCheckedChange = { edgeGlowEnabled = it },
                             )
                             OnboardingToggleCard(
-                                title = stringResource(R.string.background_blur_title),
-                                subtitle = stringResource(R.string.background_blur_enable_desc),
+                                title = stringResource(R.string.glass_blur_label),
+                                subtitle = stringResource(R.string.glass_blur_description),
                                 icon = Icons.Rounded.BlurOn,
                                 checked = backgroundBlurEnabled,
                                 onCheckedChange = { backgroundBlurEnabled = it },
@@ -411,8 +411,12 @@ private fun OnboardingWizardContent(
                                     ZxEffectsStorage.updateEdgeGlow(appContext) {
                                         it.copy(enabled = edgeGlowEnabled)
                                     }
-                                    val prefs2 = PreferenceManager2.getInstance(appContext)
-                                    prefs2.backgroundBlurEnabled.set(backgroundBlurEnabled)
+                                    val prefs = PreferenceManager.getInstance(appContext)
+                                    withContext(Dispatchers.Main) {
+                                        if (prefs.glassBlurEnabled.get() != backgroundBlurEnabled) {
+                                            prefs.glassBlurEnabled.set(backgroundBlurEnabled)
+                                        }
+                                    }
                                     ZXMotionPreferences.setEnabled(appContext, expressiveMotionEnabled)
                                     SmartBatterySaverManager.setEnabled(appContext, smartBatterySaverEnabled)
                                     EdgeSidebarStorage.update(appContext) {

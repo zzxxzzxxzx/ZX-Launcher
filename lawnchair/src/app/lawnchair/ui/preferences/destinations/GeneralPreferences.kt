@@ -20,7 +20,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Animation
 import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.BlurOn
 import androidx.compose.material.icons.rounded.Category
 import androidx.compose.material.icons.rounded.ColorLens
 import androidx.compose.material.icons.rounded.FontDownload
@@ -67,7 +66,6 @@ import app.lawnchair.ui.preferences.components.layout.PreferenceLayout
 import app.lawnchair.ui.preferences.components.notificationDotsEnabled
 import app.lawnchair.ui.preferences.components.notificationServiceEnabled
 import app.lawnchair.ui.preferences.destinations.icons.ThemedIconsState
-import app.lawnchair.ui.preferences.navigation.BackgroundBlur
 import app.lawnchair.ui.preferences.navigation.GeneralAdvancedIcons
 import app.lawnchair.ui.preferences.navigation.GeneralIconPack
 import app.lawnchair.ui.preferences.navigation.GeneralIconShape
@@ -176,19 +174,6 @@ fun GeneralPreferences(modifier: Modifier = Modifier) {
                 label = stringResource(id = R.string.expressive_motion_haptics_title),
                 description = stringResource(id = R.string.expressive_motion_haptics_description),
                 icon = Icons.Rounded.Animation,
-            )
-            val backgroundBlurEnabled = prefs2.backgroundBlurEnabled.asState().value
-            val backgroundBlurIntensity = prefs2.backgroundBlurIntensity.asState().value.coerceIn(0, 100)
-            val backgroundBlurSummary = if (backgroundBlurEnabled) {
-                "${stringResource(R.string.qs_tile_state_on)} • ${stringResource(R.string.background_blur_intensity_value, backgroundBlurIntensity)}"
-            } else {
-                stringResource(R.string.qs_tile_state_off)
-            }
-            NavigationActionPreference(
-                label = stringResource(id = R.string.background_blur_title),
-                destination = BackgroundBlur,
-                subtitle = backgroundBlurSummary,
-                icon = Icons.Rounded.BlurOn,
             )
             val effectsState by ZxEffectsStorage.state.collectAsState()
             val edgeGlowSummary = if (effectsState.edgeGlow.enabled) {

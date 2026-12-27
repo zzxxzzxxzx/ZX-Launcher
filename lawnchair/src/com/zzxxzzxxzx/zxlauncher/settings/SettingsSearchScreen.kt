@@ -54,8 +54,8 @@ import app.lawnchair.ui.preferences.navigation.AppDrawerHiddenApps
 import app.lawnchair.ui.preferences.navigation.AppDrawerTabs
 import app.lawnchair.ui.preferences.navigation.AppLock
 import app.lawnchair.ui.preferences.navigation.AppWellbeing
-import app.lawnchair.ui.preferences.navigation.BackgroundBlur
 import app.lawnchair.ui.preferences.navigation.BackupAndRestore
+import app.lawnchair.ui.preferences.navigation.GlassBlur
 import app.lawnchair.ui.preferences.navigation.CreateBackup
 import app.lawnchair.ui.preferences.navigation.PresetModes
 import app.lawnchair.ui.preferences.navigation.SecurityLog
@@ -261,12 +261,12 @@ private val SETTINGS_SEARCH_ENTRIES: List<SettingsSearchEntry> = listOf(
         route = ZxEffects,
     ),
     SettingsSearchEntry(
-        id = "background_blur",
-        titleRes = R.string.background_blur_title,
-        subtitleRes = R.string.background_blur_enable_desc,
-        categoryRes = R.string.general_label,
-        keywords = "background blur depth intensity slider app drawer slide up transition frosted glass เบลอพื้นหลัง ความเบลอ ระดับความเบลอ ปัดขึ้น หน้ารวมแอป",
-        route = BackgroundBlur,
+        id = "glass_blur",
+        titleRes = R.string.glass_blur_label,
+        subtitleRes = R.string.glass_blur_description,
+        categoryRes = R.string.glass_blur_label,
+        keywords = "glass blur liquid glass frosted texture shizuku wallpaper depth intensity slider app drawer เบลอพื้นหลัง ความเบลอ กระจก ระดับความเบลอ ปัดขึ้น หน้ารวมแอป",
+        route = GlassBlur,
     ),
     SettingsSearchEntry(
         id = "preset_modes",

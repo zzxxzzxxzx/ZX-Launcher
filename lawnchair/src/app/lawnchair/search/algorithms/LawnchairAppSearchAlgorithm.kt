@@ -70,7 +70,7 @@ class LawnchairAppSearchAlgorithm(context: Context) : LawnchairSearchAlgorithm(c
             // late-arriving result from being delivered after reset. See issue #7325.
             currentJob?.cancel()
             currentJob = coroutineScope.launch(Dispatchers.Default) {
-                val results = getResult(apps.data, query)
+                val results = getResult(apps.data.filterPrivateSpace(context), query)
                 withContext(Dispatchers.Main) {
                     callback.onSearchResult(query, results)
                 }
@@ -93,7 +93,7 @@ class LawnchairAppSearchAlgorithm(context: Context) : LawnchairSearchAlgorithm(c
     }
 
     private fun getResult(
-        apps: MutableList<AppInfo>,
+        apps: List<AppInfo>,
         query: String,
     ): ArrayList<BaseAllAppsAdapter.AdapterItem> {
         val appResults = if (enableFuzzySearch) {

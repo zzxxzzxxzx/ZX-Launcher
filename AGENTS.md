@@ -52,3 +52,15 @@ Whenever creating a new version or preparing a release:
 4. **Include a concise changelog in every GitHub Release**:
    - `.github/workflows/release-zx-apk.yml` automatically extracts the matching `## [<version>]` section from `CHANGELOG.md` into every GitHub Release (both tagged releases and branch pre-releases).
    - Ensure `versionDisplayName` in `build.gradle` matches the `## [<version>]` heading in `CHANGELOG.md` so the workflow always attaches the right summary, and include the same concise changelog if creating a release manually.
+5. **Keep the companion website (`ZX-Launcher-Web`) in sync**:
+   - Follow Section 8 whenever releasing a new version, updating `CHANGELOG.md`, or shipping user-facing changes.
+
+## 8. Companion Website Sync (`ZX-Launcher-Web`)
+- **Repository & Live URL:** `https://github.com/zzxxzzxxzx/ZX-Launcher-Web.git` (`https://zzxxzzxxzx.github.io/ZX-Launcher-Web/`, branch `main`).
+- **When to Update:** Whenever updating ZX Launcher with user-facing feature additions/changes, UI/Settings changes, widget/theme changes, Preset Studio / `.zxpreset` / `ZXP1_` schema changes, or new versions/changelogs, update the website repository in the same task so the site stays 1:1 with the app.
+- **Local Workspace Convention:** Use the sibling checkout `../ZX-Launcher-Web` (clone from `https://github.com/zzxxzzxxzx/ZX-Launcher-Web.git` if not yet present locally, and run `git pull --ff-only origin main` before editing).
+- **What to Keep Synchronized:**
+  - `index.html` & `app.js`: Version labels, meta/OG descriptions, download/release CTAs, feature cards, widget gallery items, changelog modal entries, and bilingual **Thai & English** (`data-i18n` / i18n dictionary) copy.
+  - `app.js`, `qr.js`, `styles.css`: Preset Studio parameters and `ZXP1_` / `.zxpreset` encoding keys (e.g., `WidgetRefreshInterval`, surface styles, Edge Glow / blur presets) so QR and preset imports remain 1:1 compatible with the Android app.
+  - `README.md`: Website version reference and feature highlights.
+- **Zero-Dependency Static Site:** Keep `ZX-Launcher-Web` pure static HTML5, Vanilla CSS, and Vanilla ES modules ready for GitHub Pages (no build step unless explicitly requested). Report changes made in both repositories clearly in the completion summary.

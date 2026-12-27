@@ -85,6 +85,7 @@ import app.lawnchair.ui.preferences.navigation.DebugMenu
 import app.lawnchair.ui.preferences.navigation.ExperimentalFeatures
 import app.lawnchair.ui.preferences.navigation.General
 import app.lawnchair.ui.preferences.navigation.Gestures
+import app.lawnchair.ui.preferences.navigation.GlassBlur
 import app.lawnchair.ui.preferences.navigation.HomeScreen
 import app.lawnchair.ui.preferences.navigation.PreferenceRootRoute
 import app.lawnchair.ui.preferences.navigation.PrivacySecurity
@@ -240,6 +241,17 @@ fun PreferencesDashboard(
                 showChevron = !isExpandedScreen,
                 onClick = { onNavigate(General) },
             )
+
+            // 4. Glass & blur (upstream Lawnchair)
+            M3GroupDivider()
+            M3PreferenceItem(
+                title = stringResource(R.string.glass_blur_label),
+                summary = stringResource(R.string.glass_blur_description),
+                iconRes = R.drawable.ic_glass_blur,
+                selected = currentRoute is GlassBlur,
+                showChevron = !isExpandedScreen,
+                onClick = { onNavigate(GlassBlur) },
+            )
         }
 
         // Cluster 2: Controls, Privacy & Tools
@@ -247,7 +259,7 @@ fun PreferencesDashboard(
             heading = stringResource(R.string.settings_group_controls_privacy),
             entranceIndex = 2,
         ) {
-            // 4. Gestures & Actions
+            // 5. Gestures & Actions
             M3PreferenceItem(
                 title = stringResource(id = R.string.gestures_label),
                 summary = stringResource(R.string.gestures_description),

@@ -40,6 +40,7 @@ import app.lawnchair.ui.preferences.destinations.FolderPreferences
 import app.lawnchair.ui.preferences.destinations.FontSelection
 import app.lawnchair.ui.preferences.destinations.GeneralPreferences
 import app.lawnchair.ui.preferences.destinations.GesturePreferences
+import app.lawnchair.ui.preferences.destinations.GlassBlurPreferences
 import app.lawnchair.ui.preferences.destinations.HiddenAppsPreferences
 import app.lawnchair.ui.preferences.destinations.HomeScreenGridPreferences
 import app.lawnchair.ui.preferences.destinations.HomeScreenPreferences
@@ -61,7 +62,6 @@ import app.lawnchair.ui.preferences.destinations.icons.IconPackPreferences
 import app.lawnchair.ui.preferences.destinations.icons.ThemedIconsPreferences
 import com.android.launcher3.util.ComponentKey
 import com.zzxxzzxxzx.zxlauncher.backup.LayoutProfilesScreen
-import com.zzxxzzxxzx.zxlauncher.effects.BackgroundBlurPreferences
 import com.zzxxzzxxzx.zxlauncher.effects.PresetModesScreen
 import com.zzxxzzxxzx.zxlauncher.effects.ZxEffectsPreferences
 import com.zzxxzzxxzx.zxlauncher.media_notify.MediaNotifySettingsScreen
@@ -220,10 +220,6 @@ fun PreferenceNavigation(
             deepLinks = getDeepLink(ZxEffects),
         ) { ZxEffectsPreferences(showEdgeGlow = true, showShakeAction = false) }
 
-        composable<BackgroundBlur>(
-            deepLinks = getDeepLink(BackgroundBlur),
-        ) { BackgroundBlurPreferences() }
-
         composable<PresetModes>(
             deepLinks = getDeepLink(PresetModes),
         ) { PresetModesScreen() }
@@ -276,6 +272,10 @@ fun PreferenceNavigation(
         composable<Folders>(
             deepLinks = getDeepLink(Folders),
         ) { FolderPreferences() }
+
+        composable<GlassBlur>(
+            deepLinks = getDeepLink(GlassBlur),
+        ) { GlassBlurPreferences() }
 
         composable<Gestures>(
             deepLinks = getDeepLink(Gestures),

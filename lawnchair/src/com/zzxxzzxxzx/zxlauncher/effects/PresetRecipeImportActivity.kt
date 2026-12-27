@@ -234,7 +234,7 @@ private fun PresetRecipeImportScreen(
                     )
                     RecipePreviewRow(
                         icon = Icons.Rounded.BlurOn,
-                        label = stringResource(R.string.background_blur_title),
+                        label = stringResource(R.string.glass_blur_label),
                         value = blurSummary,
                     )
                     RecipePreviewRow(

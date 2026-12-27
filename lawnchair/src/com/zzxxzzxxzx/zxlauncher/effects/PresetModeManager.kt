@@ -4,7 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import androidx.annotation.Keep
 import androidx.compose.runtime.Immutable
-import app.lawnchair.preferences2.PreferenceManager2
+import app.lawnchair.preferences.PreferenceManager
 import app.lawnchair.util.kotlinxJson
 import com.zzxxzzxxzx.zxlauncher.media_notify.ZXNotificationService
 import com.zzxxzzxxzx.zxlauncher.tools.power.SmartBatterySaverManager
@@ -13,12 +13,14 @@ import com.zzxxzzxxzx.zxlauncher.widgets.core.WidgetRefreshInterval
 import com.zzxxzzxxzx.zxlauncher.widgets.core.WidgetUpdateScheduler
 import com.zzxxzzxxzx.zxlauncher.widgets.core.ZxWidgetPreferences
 import com.zzxxzzxxzx.zxlauncher.widgets.core.ZxWidgetSurfaceStyle
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import java.util.UUID
+import kotlin.math.roundToInt
 
 @Keep
 @Immutable
@@ -160,9 +162,19 @@ object PresetModeManager {
         prefs(context).edit().putString(KEY_STATE_JSON, encoded).apply()
     }
 
+    private fun intensityToRadiusDp(intensity: Int): Int {
+        val clamped = intensity.coerceIn(0, 100)
+        return (4 + (clamped * 60f / 100f)).roundToInt().coerceIn(4, 64)
+    }
+
+    private fun radiusDpToIntensity(radiusDp: Int): Int {
+        val clamped = radiusDp.coerceIn(4, 64)
+        return (((clamped - 4) * 100f) / 60f).roundToInt().coerceIn(0, 100)
+    }
+
     suspend fun applyPreset(context: Context, preset: ZxPresetMode) {
         val appContext = context.applicationContext
-        val prefs2 = PreferenceManager2.getInstance(appContext)
+        val prefs = PreferenceManager.getInstance(appContext)
 
         ZxEffectsStorage.updateEdgeGlow(appContext) { current ->
             current.copy(
@@ -177,8 +189,15 @@ object PresetModeManager {
             )
         }
 
-        prefs2.backgroundBlurEnabled.set(preset.backgroundBlurEnabled)
-        prefs2.backgroundBlurIntensity.set(preset.backgroundBlurIntensity.coerceIn(0, 100))
+        val targetRadius = intensityToRadiusDp(preset.backgroundBlurIntensity)
+        withContext(Dispatchers.Main) {
+            if (prefs.glassBlurEnabled.get() != preset.backgroundBlurEnabled) {
+                prefs.glassBlurEnabled.set(preset.backgroundBlurEnabled)
+            }
+            if (prefs.glassBlurRadius.get() != targetRadius) {
+                prefs.glassBlurRadius.set(targetRadius)
+            }
+        }
 
         ZXMotionPreferences.setEnabled(appContext, preset.expressiveMotionEnabled)
         SmartBatterySaverManager.setEnabled(appContext, preset.smartBatterySaverEnabled)
@@ -200,7 +219,7 @@ object PresetModeManager {
         val trimmed = name.trim()
         if (trimmed.isEmpty()) return null
         val appContext = context.applicationContext
-        val prefs2 = PreferenceManager2.getInstance(appContext)
+        val prefs = PreferenceManager.getInstance(appContext)
         val edgeGlow = ZxEffectsStorage.ensureLoaded(appContext).edgeGlow
         ZXMotionPreferences.ensureLoaded(appContext)
         SmartBatterySaverManager.initialize(appContext)
@@ -216,8 +235,8 @@ object PresetModeManager {
             edgeGlowCustomSolidColor = edgeGlow.customSolidColor,
             edgeGlowCustomGradientColors = edgeGlow.customGradientColors,
             edgeGlowStrokeWidthDp = edgeGlow.strokeWidthDp,
-            backgroundBlurEnabled = prefs2.backgroundBlurEnabled.get().first(),
-            backgroundBlurIntensity = prefs2.backgroundBlurIntensity.get().first().coerceIn(0, 100),
+            backgroundBlurEnabled = prefs.glassBlurEnabled.get(),
+            backgroundBlurIntensity = radiusDpToIntensity(prefs.glassBlurRadius.get()),
             expressiveMotionEnabled = ZXMotionPreferences.expressiveEnabled.value,
             smartBatterySaverEnabled = SmartBatterySaverManager.enabled.value,
             widgetRefreshIntervalKey = ZxWidgetPreferences.getGlobalRefreshInterval(appContext).key,

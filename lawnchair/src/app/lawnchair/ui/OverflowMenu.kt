@@ -29,6 +29,7 @@ fun OverflowMenu(
     ) {
         ClickableIcon(
             imageVector = Icons.Rounded.MoreVert,
+            contentDescription = stringResource(R.string.more_options),
             onClick = { showMenu.value = true },
             contentDescription = stringResource(id = R.string.action_more_options),
         )
