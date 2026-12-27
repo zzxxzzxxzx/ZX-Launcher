@@ -8,7 +8,6 @@ import androidx.compose.material.icons.rounded.Restore
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import app.lawnchair.backup.ui.restoreBackupOpener
 import app.lawnchair.backup.ui.restoreNovaBackupOpener
 import app.lawnchair.ui.preferences.LocalIsExpandedScreen
@@ -41,6 +40,7 @@ fun BackupAndRestorePreference(
                 summary = stringResource(R.string.zx_layout_profiles_subtitle),
                 icon = Icons.Rounded.DashboardCustomize,
                 emphasizedIcon = true,
+                showChevron = true,
                 onClick = { navController.navigate(LayoutProfiles) },
             )
         }
@@ -49,13 +49,15 @@ fun BackupAndRestorePreference(
                 title = stringResource(R.string.create_backup),
                 summary = stringResource(R.string.create_backup_description),
                 icon = Icons.Rounded.Backup,
+                showChevron = true,
                 onClick = { navController.navigate(CreateBackup) },
             )
-            M3GroupDivider(insetStart = 72.dp)
+            M3GroupDivider()
             M3PreferenceItem(
                 title = stringResource(R.string.restore_backup),
                 summary = stringResource(R.string.restore_backup_description),
                 icon = Icons.Rounded.Restore,
+                showChevron = true,
                 onClick = onRestoreBackup,
             )
         }
@@ -65,6 +67,7 @@ fun BackupAndRestorePreference(
                 title = stringResource(R.string.restore_nova_backup),
                 summary = stringResource(R.string.restore_nova_backup_description),
                 icon = Icons.Rounded.ImportExport,
+                showChevron = true,
                 onClick = onRestoreNova,
             )
         }

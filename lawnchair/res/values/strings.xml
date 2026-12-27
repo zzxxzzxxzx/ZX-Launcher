@@ -193,11 +193,20 @@
     <!-- Shown on large screens until a settings page is picked from the menu beside it. -->
     <string name="settings_pick_a_page">Pick a setting from the menu</string>
 
+    <string name="settings_group_personalization">Personalization</string>
+    <string name="settings_group_controls_privacy">Controls, Privacy &amp; Tools</string>
+    <string name="settings_group_system">System</string>
+    <string name="settings_section_general">General</string>
+    <string name="home_screen_appearance_section">Wallpaper &amp; Style</string>
+    <string name="gestures_screen_section">Home Screen Gestures</string>
+    <string name="gestures_actions_section">Actions &amp; Controls</string>
+    <string name="privacy_security_notifications_section">Notifications &amp; Security</string>
+
     <string name="general_label">Appearance &amp; Effects</string>
-    <string name="general_description">Theme colors, icons, fonts, and Edge Glow</string>
+    <string name="general_description">Theme colors, icons, blur, Edge Glow, and presets</string>
 
     <string name="home_screen_label">Home Screen</string>
-    <string name="home_screen_description">Layout, Dock, folders, widgets, and auto-pack</string>
+    <string name="home_screen_description">Layout, Dock, folders, widgets, and Smartspace</string>
     <string name="home_screen_components_section">Home Screen Components</string>
 
     <string name="home_screen_actions">Home screen actions</string>
@@ -206,7 +215,7 @@
     <string name="dock_description">Bottom shortcut bar and search bar</string>
 
     <string name="app_drawer_label">App Drawer</string>
-    <string name="app_drawer_description">Scrolling style, background, and category tabs</string>
+    <string name="app_drawer_description">Category tabs, folders, search, grid, and background</string>
 
     <string name="drawer_search_label">Search</string>
     <string name="drawer_search_description">Search bar and web suggestions</string>
@@ -215,18 +224,18 @@
     <string name="folders_description">Folder layout, shape, and preview style</string>
 
     <string name="gestures_label">Gestures &amp; Actions</string>
-    <string name="gestures_description">Swipes, taps, Shake to Action, and Circle to Search</string>
+    <string name="gestures_description">Swipes, taps, icon swipes, and Shake to Action</string>
 
     <string name="quickstep_label">Recents screen</string>
     <string name="quickstep_description">Clear all button, corner radius</string>
 
     <string name="backup_and_restore_label">Backup &amp; Restore</string>
-    <string name="backup_and_restore_description">Save and restore layout, tabs, and App Lock (.zxbackup)</string>
+    <string name="backup_and_restore_description">Layout profiles, auto backup, and .zxbackup import/export</string>
 
     <string name="about_label">About</string>
 
     <string name="privacy_security_label">Privacy &amp; Security</string>
-    <string name="privacy_security_description">App Lock, Hidden Apps, Hidden Space &amp; Notification Vault</string>
+    <string name="privacy_security_description">Protected Apps, Hidden Space, Notification Vault &amp; Audit</string>
     <string name="privacy_security_apps_section">App Privacy</string>
     <string name="hidden_apps_summary">Hide apps from App Drawer and search</string>
 
@@ -1328,7 +1337,7 @@
     <string name="home_screen_auto_pack_icons_already_packed">Home screen icons are already neatly packed</string>
     <!-- Tools & Digital Wellbeing -->
     <string name="zx_tools_label">Tools &amp; Digital Wellbeing</string>
-    <string name="zx_tools_description">App Timer, Focus Mode, RAM Booster, and Smart App Vault</string>
+    <string name="zx_tools_description">Focus, Smart Routines, Battery Saver, Palette &amp; Sidebar</string>
     <string name="zx_tools_wellbeing_section">Digital Wellbeing</string>
     <string name="zx_tools_performance_section">Performance</string>
     <string name="zx_tools_productivity_section">Productivity</string>
@@ -1383,7 +1392,7 @@
 
     <string name="zx_vault_title">Smart App Vault</string>
     <string name="zx_vault_subtitle">Clipboard history, saved links, and to-do notes</string>
-    <string name="zx_vault_description">Quick access to clipboard history, saved links, and to-do lists</string>
+    <string name="zx_vault_description">Clipboard history, Web Apps, quick notes, and snippets</string>
     <string name="zx_vault_tab_clipboard">Clipboard</string>
     <string name="zx_vault_tab_notes">Notes &amp; To-Do</string>
     <string name="zx_vault_clear_unpinned">Clear</string>
@@ -1512,8 +1521,8 @@
 
     <!-- Notification Vault -->
     <string name="zx_notification_service_label">Notification Vault Service</string>
-    <string name="zx_media_notify_title">Notification Vault</string>
-    <string name="zx_media_notify_description">Save notifications from locked and Focus Mode apps</string>
+    <string name="zx_media_notify_title">Notification Vault &amp; Digest</string>
+    <string name="zx_media_notify_description">Archive notifications, Quiet Mode, and scheduled digests</string>
     <string name="zx_media_notify_permission_section">Notification Access</string>
     <string name="zx_media_notify_permission_granted">Notification access granted</string>
     <string name="zx_media_notify_permission_required">Notification access required</string>

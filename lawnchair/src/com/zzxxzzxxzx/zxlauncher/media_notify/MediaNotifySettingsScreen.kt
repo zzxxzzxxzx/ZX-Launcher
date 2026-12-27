@@ -132,7 +132,7 @@ fun MediaNotifySettingsScreen(
             )
 
             if (settings.notificationVaultEnabled) {
-                M3GroupDivider(insetStart = 72.dp)
+                M3GroupDivider()
                 M3SwitchPreference(
                     title = stringResource(R.string.zx_notif_vault_quiet_silence_title),
                     summary = stringResource(R.string.zx_notif_vault_quiet_silence_desc),
@@ -146,7 +146,7 @@ fun MediaNotifySettingsScreen(
                 )
             }
 
-            M3GroupDivider(insetStart = 72.dp)
+            M3GroupDivider()
             M3PreferenceItem(
                 title = stringResource(R.string.zx_notif_vault_open_title),
                 summary = stringResource(
@@ -154,6 +154,7 @@ fun MediaNotifySettingsScreen(
                     persisted.entries.size,
                 ),
                 icon = Icons.Rounded.NotificationsActive,
+                showChevron = true,
                 onClick = { navController.navigate(NotificationVault) },
             )
         }
@@ -225,11 +226,12 @@ fun MediaNotifySettingsScreen(
                     }
                 }
 
-                M3GroupDivider(insetStart = 72.dp)
+                M3GroupDivider()
                 M3PreferenceItem(
                     title = stringResource(R.string.zx_digest_apps_title),
                     summary = stringResource(R.string.zx_digest_apps_summary, settings.digestPackages.size),
                     icon = Icons.Rounded.Apps,
+                    showChevron = true,
                     onClick = { showDigestAppPicker = true },
                 )
 

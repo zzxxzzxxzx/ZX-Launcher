@@ -14,7 +14,7 @@
     <img src="https://img.shields.io/badge/Website-ZX%20Launcher-1E90FF?style=for-the-badge&logo=githubpages&logoColor=white" alt="ZX Launcher Website" />
   </a>
   <a href="https://github.com/zzxxzzxxzx/ZX-Launcher/releases">
-    <img src="https://img.shields.io/badge/Version-v16.7.0%20Pre--release-F59E0B?style=for-the-badge" alt="Version v16.7.0 Pre-release" />
+    <img src="https://img.shields.io/badge/Version-v16.7.1%20Pre--release-F59E0B?style=for-the-badge" alt="Version v16.7.1 Pre-release" />
   </a>
   <img src="https://img.shields.io/badge/Android-8.0%2B%20(API%2026%2B)-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android 8.0+" />
   <img src="https://img.shields.io/badge/Base-Lawnchair%2016--dev-0B0F19?style=for-the-badge" alt="Lawnchair 16-dev" />
@@ -25,7 +25,7 @@
 
 <p align="center">
   <a href="https://zzxxzzxxzx.github.io/ZX-Launcher-Web/">Website</a> •
-  <a href="#whats-new-in-v1670--มีอะไรใหม่ใน-v1670">What's New</a> •
+  <a href="#whats-new-in-v1671--มีอะไรใหม่ใน-v1671">What's New</a> •
   <a href="#highlights--features--จุดเด่นและฟีเจอร์หลัก">Features</a> •
   <a href="#installation--permissions--การติดตั้งและการขอสิทธิ์">Installation &amp; Permissions</a> •
   <a href="#building-from-source--การคอมไพล์จากซอร์สโค้ด">Build</a> •
@@ -34,7 +34,14 @@
 
 ---
 
-## What's New in v16.7.0 / มีอะไรใหม่ใน v16.7.0
+## What's New in v16.7.1 / มีอะไรใหม่ใน v16.7.1
+
+- **Settings UI Reorganization & Cleanup:** Grouped the Settings Dashboard into 3 labeled Material 3 Expressive sections (**Personalization**, **Controls & Privacy**, **System**), moved **Setup Wizard** to the overflow menu, standardized chevron indicators (`showChevron`) and divider insets, clarified overlapping section headings (`General`, `Appearance`, `Notification Vault & Digest`, `Hidden apps in drawer`), and updated expanded-screen two-pane navigation to start on **Home Screen**.
+- **Removed Dead, Phantom & Duplicate Entries:** Removed unused `DummyPreference` / `Dummy` route, dead upstream Live Information toggles and sync calls, no-op Debug Menu entry, stale descriptions (`Circle to Search`, `Scrolling style`), and duplicate shortcuts across Home Screen, Gestures, Privacy & Security, App Lock, Preset Modes, ZX Tools, and App Wellbeing while keeping all `zxlauncher://settings/...` deep links intact.
+- **Cleaner Settings Search:** Merged 6 duplicate search entries while preserving all English & Thai keywords, fixed category badges, and gated **Quickstep / Recents** in both Gestures and Settings Search when recents integration is unavailable.
+- **Local App Search Toggle (`searchResultApps`):** Wired `PreferenceManager.searchResultApps` into `LawnchairLocalSearchAlgorithm.doSearch` so disabling app results in Drawer Search settings takes effect properly.
+
+### Previously in v16.7.0 / ก่อนหน้านี้ใน v16.7.0
 
 - **Material 3 Expressive Widget Overhaul (All 13 Widgets):** Full Dynamic Color tokens, 5 selectable M3 surface styles (**Surface Tonal**, **Primary Tonal**, **Secondary Tonal**, **Tertiary Tonal**, **Outlined Glass**) globally and per widget, 12-lobe scalloped Analog Clock, semantic progress/chip/ripple drawables, and **ZX Smart Stack 8-in-1** (adding **Habit & Countdown** and **Focus Timer**, custom card enable/reorder, and Focus Timer priority).
 - **Focus Session / Deep Work Timer:** Dedicated foreground timer (`15m` / `25m` / `45m` / `60m` / Custom), Quick Settings Tile, live Edge Sidebar tile, notification shielding counter, Weekly Usage Insights Focus Minutes card, and `.zxbackup` coverage.

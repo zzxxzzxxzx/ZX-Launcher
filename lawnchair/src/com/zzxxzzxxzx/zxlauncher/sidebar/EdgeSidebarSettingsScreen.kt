@@ -80,11 +80,12 @@ fun EdgeSidebarSettingsScreen(
             )
 
             if (config.enabled) {
-                M3GroupDivider(insetStart = 72.dp)
+                M3GroupDivider()
                 M3PreferenceItem(
                     title = stringResource(R.string.zx_sidebar_preview_title),
                     summary = stringResource(R.string.zx_sidebar_preview_desc),
                     icon = Icons.Rounded.PlayArrow,
+                    showChevron = true,
                     onClick = { QuickLaunchPadActivity.launch(context) },
                 )
             }
@@ -148,6 +149,7 @@ fun EdgeSidebarSettingsScreen(
                         EdgeSidebarConfig.MAX_FAVORITE_APPS,
                     ),
                     icon = Icons.Rounded.Apps,
+                    showChevron = true,
                     onClick = { showFavoritePicker = true },
                 )
             }

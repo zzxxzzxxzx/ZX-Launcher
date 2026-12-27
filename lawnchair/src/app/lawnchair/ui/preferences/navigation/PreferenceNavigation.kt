@@ -34,7 +34,6 @@ import app.lawnchair.ui.preferences.destinations.CustomIconShapePreference
 import app.lawnchair.ui.preferences.destinations.DebugMenuPreferences
 import app.lawnchair.ui.preferences.destinations.DismissedPredictionAppsPreferences
 import app.lawnchair.ui.preferences.destinations.DockPreferences
-import app.lawnchair.ui.preferences.destinations.DummyPreference
 import app.lawnchair.ui.preferences.destinations.ExperimentalFeaturesPreferences
 import app.lawnchair.ui.preferences.destinations.FeatureFlagsPreference
 import app.lawnchair.ui.preferences.destinations.FolderPreferences
@@ -129,15 +128,12 @@ fun PreferenceNavigation(
 
             LaunchedEffect(isExpandedScreen) {
                 if (isExpandedScreen) {
-                    navController.navigate(General) {
+                    navController.navigate(HomeScreen) {
                         launchSingleTop = true
                         popUpTo(navController.graph.id)
                     }
                 }
             }
-        }
-        composable<Dummy> {
-            DummyPreference()
         }
         composable<SettingsSearch>(
             deepLinks = getDeepLink(SettingsSearch),

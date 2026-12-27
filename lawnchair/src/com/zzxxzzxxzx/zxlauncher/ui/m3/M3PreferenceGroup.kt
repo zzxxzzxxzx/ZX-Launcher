@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -335,6 +336,7 @@ fun M3PreferenceItem(
     enabled: Boolean = true,
     badgeText: String? = null,
     nudgeTrailingOnPress: Boolean = true,
+    showChevron: Boolean = false,
     trailingContent: (@Composable () -> Unit)? = null,
     onClick: (() -> Unit)? = null,
 ) {
@@ -459,7 +461,18 @@ fun M3PreferenceItem(
             }
         }
 
-        if (trailingContent != null) {
+        val resolvedTrailingContent: (@Composable () -> Unit)? = trailingContent ?: if (showChevron) {
+            {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        } else {
+            null
+        }
+        if (resolvedTrailingContent != null) {
             Spacer(modifier = Modifier.width(M3SettingsTokens.TextToTrailingSpacing))
             Box(
                 modifier = if (nudgeTrailingOnPress && onClick != null && enabled) {
@@ -471,7 +484,7 @@ fun M3PreferenceItem(
                     Modifier
                 },
             ) {
-                trailingContent()
+                resolvedTrailingContent()
             }
         }
     }

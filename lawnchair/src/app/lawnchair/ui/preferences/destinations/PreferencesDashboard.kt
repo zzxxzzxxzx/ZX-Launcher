@@ -39,9 +39,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Build
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.RocketLaunch
 import androidx.compose.material.icons.rounded.Science
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.TipsAndUpdates
@@ -78,7 +78,6 @@ import app.lawnchair.ui.preferences.components.controls.WarningPreference
 import app.lawnchair.ui.preferences.components.layout.ClickableIcon
 import app.lawnchair.ui.preferences.components.layout.PreferenceTemplate
 import app.lawnchair.ui.preferences.components.layout.ProvideDescriptionTextStyle
-import app.lawnchair.ui.preferences.data.liveinfo.SyncLiveInformation
 import app.lawnchair.ui.preferences.navigation.About
 import app.lawnchair.ui.preferences.navigation.AppDrawer
 import app.lawnchair.ui.preferences.navigation.BackupAndRestore
@@ -98,6 +97,7 @@ import com.android.launcher3.BuildConfig
 import com.android.launcher3.R
 import com.android.launcher3.util.MSDLPlayerWrapper
 import com.google.android.msdl.data.model.MSDLToken
+import com.zzxxzzxxzx.zxlauncher.onboarding.ZxOnboardingActivity
 import com.zzxxzzxxzx.zxlauncher.ui.accessibility.highContrastBorderStroke
 import com.zzxxzzxxzx.zxlauncher.ui.m3.M3GroupDivider
 import com.zzxxzzxxzx.zxlauncher.ui.m3.M3PreferenceGroup
@@ -119,7 +119,6 @@ fun PreferencesDashboard(
     val context = LocalContext.current
     val view = LocalView.current
     val navController = LocalNavController.current
-    SyncLiveInformation()
     val prefs = preferenceManager()
 
     val aboutDescription = if (prefs.hideVersionInfo.get()) {
@@ -204,27 +203,19 @@ fun PreferencesDashboard(
         }
 
         val isExpandedScreen = LocalIsExpandedScreen.current
-        val trailingChevron: (@Composable () -> Unit)? = if (!isExpandedScreen) {
-            {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        } else {
-            null
-        }
 
-        // Cluster 1: Visual Personalization
-        M3PreferenceGroup(entranceIndex = 1) {
+        // Cluster 1: Personalization
+        M3PreferenceGroup(
+            heading = stringResource(R.string.settings_group_personalization),
+            entranceIndex = 1,
+        ) {
             // 1. Home Screen
             M3PreferenceItem(
                 title = stringResource(R.string.home_screen_label),
                 summary = stringResource(R.string.home_screen_description),
                 iconRes = R.drawable.ic_home_screen,
                 selected = currentRoute is HomeScreen,
-                trailingContent = trailingChevron,
+                showChevron = !isExpandedScreen,
                 onClick = { onNavigate(HomeScreen) },
             )
 
@@ -235,7 +226,7 @@ fun PreferencesDashboard(
                 summary = stringResource(R.string.app_drawer_description),
                 iconRes = R.drawable.ic_apps,
                 selected = currentRoute is AppDrawer,
-                trailingContent = trailingChevron,
+                showChevron = !isExpandedScreen,
                 onClick = { onNavigate(AppDrawer) },
             )
 
@@ -246,55 +237,61 @@ fun PreferencesDashboard(
                 summary = stringResource(R.string.general_description),
                 iconRes = R.drawable.ic_general,
                 selected = currentRoute is General,
-                trailingContent = trailingChevron,
+                showChevron = !isExpandedScreen,
                 onClick = { onNavigate(General) },
             )
         }
 
-        // Cluster 2: Privacy, Tools & Gestures
-        M3PreferenceGroup(entranceIndex = 2) {
-            // 4. Privacy & Security
+        // Cluster 2: Controls, Privacy & Tools
+        M3PreferenceGroup(
+            heading = stringResource(R.string.settings_group_controls_privacy),
+            entranceIndex = 2,
+        ) {
+            // 4. Gestures & Actions
+            M3PreferenceItem(
+                title = stringResource(id = R.string.gestures_label),
+                summary = stringResource(R.string.gestures_description),
+                iconRes = R.drawable.ic_gestures,
+                selected = currentRoute is Gestures,
+                showChevron = !isExpandedScreen,
+                onClick = { onNavigate(Gestures) },
+            )
+
+            // 5. Privacy & Security
+            M3GroupDivider()
             M3PreferenceItem(
                 title = stringResource(R.string.privacy_security_label),
                 summary = stringResource(R.string.privacy_security_description),
                 iconRes = R.drawable.ic_lock,
                 selected = currentRoute is PrivacySecurity,
-                trailingContent = trailingChevron,
+                showChevron = !isExpandedScreen,
                 onClick = { onNavigate(PrivacySecurity) },
             )
 
-            // 5. Tools & Digital Wellbeing
+            // 6. Tools & Digital Wellbeing
             M3GroupDivider()
             M3PreferenceItem(
                 title = stringResource(id = R.string.zx_tools_label),
                 summary = stringResource(R.string.zx_tools_description),
                 iconRes = R.drawable.ic_lightbulb,
                 selected = currentRoute is ZxTools,
-                trailingContent = trailingChevron,
+                showChevron = !isExpandedScreen,
                 onClick = { onNavigate(ZxTools) },
-            )
-
-            // 6. Gestures & Actions
-            M3GroupDivider()
-            M3PreferenceItem(
-                title = stringResource(id = R.string.gestures_label),
-                summary = stringResource(R.string.gestures_description),
-                iconRes = R.drawable.ic_gestures,
-                selected = currentRoute is Gestures,
-                trailingContent = trailingChevron,
-                onClick = { onNavigate(Gestures) },
             )
         }
 
-        // Cluster 3: System & About
-        M3PreferenceGroup(entranceIndex = 3) {
+        // Cluster 3: System
+        M3PreferenceGroup(
+            heading = stringResource(R.string.settings_group_system),
+            entranceIndex = 3,
+        ) {
             // 7. Backup & Restore
             M3PreferenceItem(
                 title = stringResource(R.string.backup_and_restore_label),
                 summary = stringResource(R.string.backup_and_restore_description),
                 iconRes = R.drawable.backup_restore,
                 selected = currentRoute is BackupAndRestore,
-                trailingContent = trailingChevron,
+                showChevron = !isExpandedScreen,
                 onClick = { onNavigate(BackupAndRestore) },
             )
 
@@ -305,7 +302,7 @@ fun PreferencesDashboard(
                 summary = aboutDescription,
                 iconRes = R.drawable.ic_about,
                 selected = currentRoute is About,
-                trailingContent = trailingChevron,
+                showChevron = !isExpandedScreen,
                 onClick = { onNavigate(About) },
             )
         }
@@ -350,6 +347,22 @@ fun RowScope.PreferencesOverflowMenu(
         DropdownMenuGroup(
             shapes = MenuDefaults.groupShape(0, 1),
         ) {
+            DropdownMenuItem(
+                leadingIcon = {
+                    Icon(
+                        imageVector = Icons.Rounded.RocketLaunch,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                },
+                onClick = {
+                    ZxOnboardingActivity.launch(context)
+                    hideMenu()
+                },
+                text = {
+                    Text(text = stringResource(id = R.string.zx_onboarding_title))
+                },
+            )
             DropdownMenuItem(
                 leadingIcon = {
                     Icon(

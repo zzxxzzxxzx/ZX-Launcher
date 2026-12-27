@@ -25,7 +25,6 @@ import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.QrCode2
 import androidx.compose.material.icons.rounded.QrCodeScanner
-import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.SelfImprovement
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Tune
@@ -60,15 +59,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import app.lawnchair.ui.preferences.LocalIsExpandedScreen
-import app.lawnchair.ui.preferences.LocalNavController
-import app.lawnchair.ui.preferences.navigation.SmartRoutines
 import app.lawnchair.widget.zxglance.ZxMinimalGlancePrefs
 import com.android.launcher3.R
 import com.zzxxzzxxzx.zxlauncher.tools.vault.SmartVaultRepository
 import com.zzxxzzxxzx.zxlauncher.tools.vault.ZxQrCodeGenerator
 import com.zzxxzzxxzx.zxlauncher.ui.m3.M3GroupDivider
 import com.zzxxzzxxzx.zxlauncher.ui.m3.M3PreferenceGroup
-import com.zzxxzzxxzx.zxlauncher.ui.m3.M3PreferenceItem
 import com.zzxxzzxxzx.zxlauncher.ui.m3.M3SettingsColumnScreen
 import com.zzxxzzxxzx.zxlauncher.ui.m3.M3TonalIconContainer
 import com.zzxxzzxxzx.zxlauncher.ui.motion.ZXHaptics
@@ -80,7 +76,6 @@ fun PresetModesScreen(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
-    val navController = LocalNavController.current
     val view = LocalView.current
     val scope = rememberCoroutineScope()
 
@@ -223,15 +218,6 @@ fun PresetModesScreen(
                     Text(stringResource(R.string.zx_presets_save_current))
                 }
             }
-        }
-
-        M3PreferenceGroup(heading = stringResource(R.string.zx_routines_controls_section)) {
-            M3PreferenceItem(
-                title = stringResource(R.string.zx_routines_title),
-                summary = stringResource(R.string.zx_routines_description),
-                icon = Icons.Rounded.Schedule,
-                onClick = { navController.navigate(SmartRoutines) },
-            )
         }
     }
 

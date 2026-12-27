@@ -27,8 +27,17 @@
     <string name="restore_backup_description">นำเข้าไฟล์ .zxbackup และตรวจสอบเนื้อหาก่อนกู้คืน</string>
 
     <!-- Main Settings Categories (8 Categories) -->
+    <string name="settings_group_personalization">การปรับแต่ง</string>
+    <string name="settings_group_controls_privacy">การควบคุม ความเป็นส่วนตัว และเครื่องมือ</string>
+    <string name="settings_group_system">ระบบ</string>
+    <string name="settings_section_general">ทั่วไป</string>
+    <string name="home_screen_appearance_section">วอลเปเปอร์และสไตล์</string>
+    <string name="gestures_screen_section">ท่าทางบนหน้าจอหลัก</string>
+    <string name="gestures_actions_section">คำสั่งและการควบคุม</string>
+    <string name="privacy_security_notifications_section">การแจ้งเตือนและความปลอดภัย</string>
+
     <string name="home_screen_label">หน้าจอหลัก</string>
-    <string name="home_screen_description">ผังหน้าจอ แถบ Dock โฟลเดอร์ วิดเจ็ต และจัดเรียงไอคอน</string>
+    <string name="home_screen_description">ผังหน้าจอ แถบ Dock โฟลเดอร์ วิดเจ็ต และ Smartspace</string>
     <string name="home_screen_components_section">องค์ประกอบหน้าจอหลัก</string>
     <string name="dock_label">แถบ Dock</string>
     <string name="dock_description">แถบแอปด้านล่างและช่องค้นหา</string>
@@ -36,18 +45,18 @@
     <string name="folders_description">รูปแบบและจำนวนแอปในโฟลเดอร์</string>
     <string name="drawer_search_description">แถบค้นหาและคำแนะนำการค้นหา</string>
     <string name="app_drawer_label">หน้ารวมแอป</string>
-    <string name="app_drawer_description">รูปแบบการเลื่อน พื้นหลัง และแท็บหมวดหมู่แอป</string>
+    <string name="app_drawer_description">แท็บหมวดหมู่ โฟลเดอร์ ช่องค้นหา ตารางไอคอน และพื้นหลัง</string>
     <string name="general_label">รูปลักษณ์และเอฟเฟกต์</string>
-    <string name="general_description">โทนสีธีม ไอคอน ฟอนต์ และแสงขอบจอ</string>
+    <string name="general_description">โทนสีธีม ไอคอน ความเบลอ แสงขอบจอ และพรีเซต</string>
     <string name="privacy_security_label">ความเป็นส่วนตัวและความปลอดภัย</string>
-    <string name="privacy_security_description">ล็อกแอป ซ่อนแอป พื้นที่ลับ และคลังการแจ้งเตือน</string>
+    <string name="privacy_security_description">พื้นที่ปกป้องแอป พื้นที่ลับ คลังแจ้งเตือน และตรวจสอบสิทธิ์</string>
     <string name="privacy_security_apps_section">ความเป็นส่วนตัวของแอป</string>
-    <string name="hidden_apps_label">พื้นที่ซ่อนแอป</string>
+    <string name="hidden_apps_label">ซ่อนแอปในหน้ารวมแอป</string>
     <string name="hidden_apps_summary">ซ่อนแอปออกจากหน้ารวมแอปและช่องค้นหา</string>
     <string name="gestures_label">ท่าทางสั่งงานด่วน</string>
-    <string name="gestures_description">ปัด แตะ เขย่าเครื่องสั่งงาน และ Circle to Search</string>
+    <string name="gestures_description">ปัด แตะ ปัดไอคอน และเขย่าเครื่องสั่งงาน</string>
     <string name="backup_and_restore_label">สำรองและกู้คืนข้อมูล</string>
-    <string name="backup_and_restore_description">สำรองและนำเข้าผังหน้าจอ แท็บ และรายการล็อกแอป (.zxbackup)</string>
+    <string name="backup_and_restore_description">โปรไฟล์หน้าจอ สำรองอัตโนมัติ และนำเข้า/ส่งออก (.zxbackup)</string>
     <string name="about_label">เกี่ยวกับแอป</string>
 
     <!-- Minimal Glance Widget -->
@@ -266,7 +275,7 @@
     <string name="home_screen_auto_pack_icons_already_packed">ไอคอนบนหน้าจอหลักเรียงชิดกันเรียบร้อยอยู่แล้ว</string>
     <!-- ZX Tools & Digital Wellbeing (Phase 2) -->
     <string name="zx_tools_label">เครื่องมือและสุขภาพดิจิทัล</string>
-    <string name="zx_tools_description">ตัวจับเวลาแอป โหมดโฟกัส ตัวช่วยเร่งความเร็ว และแผงเก็บข้อความ</string>
+    <string name="zx_tools_description">โหมดโฟกัส กิจวัตรอัตโนมัติ ประหยัดแบต ค้นหาด่วน และแถบข้าง</string>
     <string name="zx_tools_wellbeing_section">สุขภาพดิจิทัล</string>
     <string name="zx_tools_performance_section">ประสิทธิภาพเครื่อง</string>
     <string name="zx_tools_productivity_section">การทำงานด่วน</string>
@@ -321,7 +330,7 @@
 
     <string name="zx_vault_title">แผงเก็บข้อความและโน้ตด่วน</string>
     <string name="zx_vault_subtitle">ประวัติการคัดลอก ลิงก์สำคัญ และรายการสิ่งที่ต้องทำ</string>
-    <string name="zx_vault_description">ประวัติการคัดลอก ลิงก์สำคัญ และรายการสิ่งที่ต้องทำ</string>
+    <string name="zx_vault_description">ประวัติคลิปบอร์ด เว็บแอป โน้ตด่วน และข้อความใช้บ่อย</string>
     <string name="zx_vault_tab_clipboard">คลิปบอร์ด</string>
     <string name="zx_vault_tab_notes">โน้ตด่วน &amp; To-Do</string>
     <string name="zx_vault_clear_unpinned">ล้างรายการ</string>
@@ -450,8 +459,8 @@
 
     <!-- ZX Notification Vault & Now Playing Pill -->
     <string name="zx_notification_service_label">บริการคลังการแจ้งเตือน</string>
-    <string name="zx_media_notify_title">คลังการแจ้งเตือน</string>
-    <string name="zx_media_notify_description">บันทึกการแจ้งเตือนจากแอปที่ล็อกและโหมดโฟกัส</string>
+    <string name="zx_media_notify_title">คลังแจ้งเตือนและสรุปตามเวลา</string>
+    <string name="zx_media_notify_description">เก็บประวัติการแจ้งเตือน โหมดเงียบ และสรุปแจ้งเตือนตามเวลา</string>
     <string name="zx_media_notify_permission_section">สิทธิ์เข้าถึงการแจ้งเตือน</string>
     <string name="zx_media_notify_permission_granted">ได้รับสิทธิ์เข้าถึงการแจ้งเตือนแล้ว</string>
     <string name="zx_media_notify_permission_required">ต้องเปิดสิทธิ์เข้าถึงการแจ้งเตือน</string>

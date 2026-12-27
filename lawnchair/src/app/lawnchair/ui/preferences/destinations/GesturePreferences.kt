@@ -23,9 +23,8 @@ import app.lawnchair.gestures.handlers.SleepMode
 import app.lawnchair.preferences.getAdapter
 import app.lawnchair.preferences2.preferenceManager2
 import app.lawnchair.ui.preferences.LocalIsExpandedScreen
-import app.lawnchair.ui.preferences.LocalNavController
 import app.lawnchair.ui.preferences.components.GestureHandlerPreference
-import app.lawnchair.ui.preferences.components.controls.ClickablePreference
+import app.lawnchair.ui.preferences.components.NavigationActionPreference
 import app.lawnchair.ui.preferences.components.controls.ListPreference
 import app.lawnchair.ui.preferences.components.layout.PreferenceGroup
 import app.lawnchair.ui.preferences.components.layout.PreferenceLayout
@@ -46,7 +45,7 @@ fun GesturePreferences(
         backArrowVisible = !LocalIsExpandedScreen.current,
         modifier = modifier,
     ) {
-        PreferenceGroup {
+        PreferenceGroup(heading = stringResource(id = R.string.gestures_screen_section)) {
             GestureHandlerPreference(
                 adapter = prefs.doubleTapGestureHandler.getAdapter(),
                 label = stringResource(id = R.string.gesture_double_tap),
@@ -83,15 +82,6 @@ fun GesturePreferences(
                 icon = Icons.AutoMirrored.Rounded.ArrowBack,
             )
         }
-        PreferenceGroup(heading = stringResource(id = R.string.sleep_mode_label)) {
-            ListPreference(
-                adapter = prefs.sleepMode.getAdapter(),
-                entries = SleepMode.entries(),
-                label = stringResource(id = R.string.sleep_mode_label),
-                icon = Icons.Rounded.Bedtime,
-            )
-        }
-        val navController = LocalNavController.current
         val context = LocalContext.current
         LaunchedEffect(Unit) {
             ZxEffectsStorage.ensureLoaded(context)
@@ -110,29 +100,31 @@ fun GesturePreferences(
         } else {
             stringResource(R.string.qs_tile_state_off)
         }
-        PreferenceGroup(heading = stringResource(id = R.string.zx_icon_swipe_actions_title)) {
-            ClickablePreference(
+        PreferenceGroup(heading = stringResource(id = R.string.gestures_actions_section)) {
+            NavigationActionPreference(
                 label = stringResource(id = R.string.zx_icon_swipe_actions_title),
                 subtitle = stringResource(id = R.string.zx_icon_swipe_actions_desc),
+                destination = IconSwipeActions,
                 icon = Icons.Rounded.SwipeUp,
-                onClick = { navController.navigate(IconSwipeActions) },
             )
-        }
-        PreferenceGroup(heading = stringResource(id = R.string.zx_shake_section)) {
-            ClickablePreference(
+            NavigationActionPreference(
                 label = stringResource(id = R.string.zx_shake_section),
                 subtitle = shakeSummary,
+                destination = ShakeActionSettings,
                 icon = Icons.Rounded.Vibration,
-                onClick = { navController.navigate(ShakeActionSettings) },
             )
-        }
-        if (LawnchairApp.isRecentsEnabled) {
-            PreferenceGroup(heading = stringResource(id = R.string.quickstep_label)) {
-                ClickablePreference(
+            ListPreference(
+                adapter = prefs.sleepMode.getAdapter(),
+                entries = SleepMode.entries(),
+                label = stringResource(id = R.string.sleep_mode_label),
+                icon = Icons.Rounded.Bedtime,
+            )
+            if (LawnchairApp.isRecentsEnabled) {
+                NavigationActionPreference(
                     label = stringResource(id = R.string.quickstep_label),
                     subtitle = stringResource(id = R.string.quickstep_description),
+                    destination = Quickstep,
                     icon = Icons.Rounded.ViewCarousel,
-                    onClick = { navController.navigate(Quickstep) },
                 )
             }
         }

@@ -65,7 +65,8 @@ class LawnchairLocalSearchAlgorithm(context: Context) : LawnchairSearchAlgorithm
     override fun doSearch(query: String, callback: SearchCallback<BaseAllAppsAdapter.AdapterItem>) {
         modelRetryJob?.cancel()
         modelRetryJob = appState.model.runWhenModelLoaded(coroutineScope) { apps ->
-            val appResults = appSearchProvider.search(context, query, apps)
+            val showAppResults = PreferenceManager.getInstance(context).searchResultApps.get()
+            val appResults = if (showAppResults) appSearchProvider.search(context, query, apps) else emptyList()
             val shortcutResults = shortcutSearchProvider.search(context, appResults)
 
             currentJob?.cancel()

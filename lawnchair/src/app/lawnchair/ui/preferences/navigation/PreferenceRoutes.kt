@@ -46,10 +46,6 @@ data object SettingsSearch : PreferenceRoute, PreferenceDeepLink {
     override val deepLink = "$URI/settings-search"
 }
 
-@Keep
-@Serializable
-data object Dummy : PreferenceRootRoute
-
 // Top-level destinations
 @Keep
 @Serializable

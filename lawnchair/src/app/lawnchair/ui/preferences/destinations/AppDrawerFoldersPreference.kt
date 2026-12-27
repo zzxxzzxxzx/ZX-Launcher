@@ -11,7 +11,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.Delete
-import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.FolderOpen
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.Button
@@ -53,34 +52,10 @@ import app.lawnchair.ui.preferences.components.layout.PreferenceTemplate
 import app.lawnchair.ui.preferences.components.reorderable.ReorderableDragHandle
 import app.lawnchair.ui.preferences.components.reorderable.ReorderablePreferenceGroup
 import app.lawnchair.ui.preferences.navigation.AppDrawerAppListToFolder
-import app.lawnchair.ui.preferences.navigation.AppDrawerFolder
 import app.lawnchair.ui.util.bottomSheetHandler
 import com.android.launcher3.R
 import com.android.launcher3.util.MSDLPlayerWrapper
 import com.google.android.msdl.data.model.MSDLToken
-
-@Composable
-fun AppDrawerFolderPreferenceItem(
-    modifier: Modifier = Modifier,
-) {
-    val mMSDLPlayerWrapper = MSDLPlayerWrapper.INSTANCE.get(LocalContext.current)
-    val navController = LocalNavController.current
-
-    PreferenceGroup(
-        modifier = modifier,
-    ) {
-        ClickablePreference(
-            label = stringResource(R.string.app_drawer_folder),
-            modifier = Modifier,
-            icon = Icons.Rounded.Folder,
-            hapticToken = null,
-            onClick = {
-                mMSDLPlayerWrapper.playToken(MSDLToken.TAP_HIGH_EMPHASIS)
-                navController.navigate(route = AppDrawerFolder)
-            },
-        )
-    }
-}
 
 @Composable
 fun AppDrawerFoldersPreference(

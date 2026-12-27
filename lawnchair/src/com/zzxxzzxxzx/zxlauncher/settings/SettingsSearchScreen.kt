@@ -44,6 +44,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import app.lawnchair.LawnchairApp
 import app.lawnchair.ui.preferences.LocalNavController
 import app.lawnchair.ui.preferences.navigation.About
 import app.lawnchair.ui.preferences.navigation.AboutLicenses
@@ -121,6 +122,7 @@ private data class SettingsSearchEntry(
     val keywords: String,
     val route: PreferenceRoute? = null,
     val customAction: ((Context) -> Unit)? = null,
+    val isAvailable: () -> Boolean = { true },
 )
 
 private val SETTINGS_SEARCH_ENTRIES: List<SettingsSearchEntry> = listOf(
@@ -161,7 +163,7 @@ private val SETTINGS_SEARCH_ENTRIES: List<SettingsSearchEntry> = listOf(
         id = "dock_search_provider",
         titleRes = R.string.search_provider,
         subtitleRes = R.string.dock_label,
-        categoryRes = R.string.dock_label,
+        categoryRes = R.string.home_screen_label,
         keywords = "dock search provider google duckduckgo brave bing ecosia แถบค้นหา ผู้ให้บริการค้นหา",
         route = DockSearchProvider,
     ),
@@ -169,9 +171,10 @@ private val SETTINGS_SEARCH_ENTRIES: List<SettingsSearchEntry> = listOf(
         id = "quickstep",
         titleRes = R.string.quickstep_label,
         subtitleRes = R.string.quickstep_description,
-        categoryRes = R.string.home_screen_label,
+        categoryRes = R.string.gestures_label,
         keywords = "quickstep recents overview multitasking task switcher แอปล่าสุด สลับแอป มัลติทาสก์",
         route = Quickstep,
+        isAvailable = { LawnchairApp.isRecentsEnabled },
     ),
     SettingsSearchEntry(
         id = "folders",
@@ -212,15 +215,7 @@ private val SETTINGS_SEARCH_ENTRIES: List<SettingsSearchEntry> = listOf(
         titleRes = R.string.app_drawer_tabs_label,
         subtitleRes = R.string.app_drawer_tabs_description,
         categoryRes = R.string.app_drawer_label,
-        keywords = "custom tabs category auto categorize reorder top bottom new app uncategorized uninstall cleanup แท็บ หมวดหมู่ จัดหมวดหมู่อัตโนมัติ เรียงลำดับแท็บ แอปใหม่ ยังไม่จัดหมวดหมู่ ล้างแอปที่ถูกลบ",
-        route = AppDrawerTabs,
-    ),
-    SettingsSearchEntry(
-        id = "app_drawer_new_app_handling",
-        titleRes = R.string.app_drawer_tabs_new_app_handling_title,
-        subtitleRes = R.string.app_drawer_tabs_new_app_handling_desc,
-        categoryRes = R.string.app_drawer_label,
-        keywords = "new app handling auto assign uncategorized queue custom tabs install uninstall cleanup จัดการแอปที่ติดตั้งใหม่ จัดเข้าแท็บอัตโนมัติ รวมไว้รอจัดเอง แอปใหม่ ยังไม่จัดหมวดหมู่ แท็บหมวดหมู่",
+        keywords = "custom tabs category auto categorize reorder top bottom new app handling auto assign uncategorized queue install uninstall cleanup แท็บ หมวดหมู่ จัดหมวดหมู่อัตโนมัติ เรียงลำดับแท็บ จัดการแอปที่ติดตั้งใหม่ จัดเข้าแท็บอัตโนมัติ รวมไว้รอจัดเอง แอปใหม่ ยังไม่จัดหมวดหมู่ แท็บหมวดหมู่ ล้างแอปที่ถูกลบ",
         route = AppDrawerTabs,
     ),
     SettingsSearchEntry(
@@ -254,15 +249,7 @@ private val SETTINGS_SEARCH_ENTRIES: List<SettingsSearchEntry> = listOf(
         titleRes = R.string.general_label,
         subtitleRes = R.string.general_description,
         categoryRes = R.string.general_label,
-        keywords = "appearance theme dark mode material you dynamic color font icon รูปลักษณ์ ธีม โหมดมืด สี ฟอนต์ ไอคอน",
-        route = General,
-    ),
-    SettingsSearchEntry(
-        id = "expressive_motion_haptics",
-        titleRes = R.string.expressive_motion_haptics_title,
-        subtitleRes = R.string.expressive_motion_haptics_description,
-        categoryRes = R.string.general_label,
-        keywords = "expressive motion haptics vibration spring animation feedback material 3 การสั่น แอนิเมชัน สปริง ตอบสนอง ไดนามิก",
+        keywords = "appearance theme dark mode material you dynamic color font icon expressive motion haptics vibration spring animation feedback material 3 รูปลักษณ์ ธีม โหมดมืด สี ฟอนต์ ไอคอน การสั่น แอนิเมชัน สปริง ตอบสนอง ไดนามิก",
         route = General,
     ),
     SettingsSearchEntry(
@@ -392,7 +379,7 @@ private val SETTINGS_SEARCH_ENTRIES: List<SettingsSearchEntry> = listOf(
         titleRes = R.string.zx_media_notify_title,
         subtitleRes = R.string.zx_media_notify_description,
         categoryRes = R.string.privacy_security_label,
-        keywords = "notification vault quiet mode silence history คลังแจ้งเตือน ประวัติแจ้งเตือน โหมดเงียบ การแจ้งเตือน",
+        keywords = "notification vault quiet mode silence history digest batch schedule summary คลังแจ้งเตือน ประวัติแจ้งเตือน โหมดเงียบ การแจ้งเตือน สรุปแจ้งเตือน รวบแจ้งเตือน ตั้งเวลา",
         route = MediaNotifySettings,
     ),
     SettingsSearchEntry(
@@ -410,7 +397,7 @@ private val SETTINGS_SEARCH_ENTRIES: List<SettingsSearchEntry> = listOf(
         titleRes = R.string.zx_tools_label,
         subtitleRes = R.string.zx_tools_description,
         categoryRes = R.string.zx_tools_label,
-        keywords = "tools digital wellbeing focus timer booster vault sidebar เครื่องมือ สุขภาพดิจิทัล โฟกัส บูสต์แรม",
+        keywords = "tools digital wellbeing focus timer booster vault sidebar smart battery saver power save low battery 20% edge glow widgets screen on เครื่องมือ สุขภาพดิจิทัล โฟกัส บูสต์แรม ประหยัดพลังงาน แบตเตอรี่ โหมดประหยัดแบต",
         route = ZxTools,
     ),
     SettingsSearchEntry(
@@ -418,7 +405,7 @@ private val SETTINGS_SEARCH_ENTRIES: List<SettingsSearchEntry> = listOf(
         titleRes = R.string.zx_wellbeing_title,
         subtitleRes = R.string.zx_wellbeing_description,
         categoryRes = R.string.zx_tools_label,
-        keywords = "app timer focus mode daily limit digital wellbeing usage stats จำกัดเวลา โหมดโฟกัส สุขภาพดิจิทัล",
+        keywords = "app timer focus mode daily limit digital wellbeing usage stats mindful launch breathe pause delay social media จำกัดเวลา โหมดโฟกัส สุขภาพดิจิทัล ชะลอเปิดแอป หายใจ พักก่อนเปิดแอป",
         route = AppWellbeing,
     ),
     SettingsSearchEntry(
@@ -428,14 +415,6 @@ private val SETTINGS_SEARCH_ENTRIES: List<SettingsSearchEntry> = listOf(
         categoryRes = R.string.zx_tools_label,
         keywords = "weekly usage insights report chart screen time unlocks รายงาน สถิติการใช้งาน กราฟ รายสัปดาห์ ปลดล็อก",
         route = WeeklyUsageReport,
-    ),
-    SettingsSearchEntry(
-        id = "smart_battery_saver",
-        titleRes = R.string.smart_battery_saver_title,
-        subtitleRes = R.string.smart_battery_saver_description,
-        categoryRes = R.string.zx_tools_label,
-        keywords = "smart battery saver power save low battery 20% edge glow widgets screen on ประหยัดพลังงาน แบตเตอรี่ โหมดประหยัดแบต",
-        route = ZxTools,
     ),
     SettingsSearchEntry(
         id = "ram_booster",
@@ -454,18 +433,10 @@ private val SETTINGS_SEARCH_ENTRIES: List<SettingsSearchEntry> = listOf(
         customAction = { ctx -> QuickCommandPaletteActivity.launch(ctx) },
     ),
     SettingsSearchEntry(
-        id = "mindful_launch",
-        titleRes = R.string.zx_mindful_title,
-        subtitleRes = R.string.zx_mindful_description,
-        categoryRes = R.string.zx_tools_label,
-        keywords = "mindful launch breathe pause delay social media digital wellbeing ชะลอเปิดแอป หายใจ พักก่อนเปิดแอป สุขภาพดิจิทัล",
-        route = AppWellbeing,
-    ),
-    SettingsSearchEntry(
         id = "onboarding_wizard",
         titleRes = R.string.zx_onboarding_title,
         subtitleRes = R.string.zx_onboarding_subtitle,
-        categoryRes = R.string.zx_tools_label,
+        categoryRes = R.string.settings,
         keywords = "setup wizard onboarding first run welcome guide ตั้งค่าเริ่มต้น วิซาร์ด แนะนำใช้งาน",
         customAction = { ctx -> ZxOnboardingActivity.launch(ctx) },
     ),
@@ -474,18 +445,8 @@ private val SETTINGS_SEARCH_ENTRIES: List<SettingsSearchEntry> = listOf(
         titleRes = R.string.zx_vault_title,
         subtitleRes = R.string.zx_vault_description,
         categoryRes = R.string.zx_tools_label,
-        keywords = "smart app vault clipboard notes todo links snippets qr code คลิปบอร์ด โน้ต บันทึก ลิงก์ ข้อความใช้บ่อย คิวอาร์โค้ด",
+        keywords = "smart app vault clipboard notes todo links snippets qr code web app shortcut pin url favicon custom tabs browser คลิปบอร์ด โน้ต บันทึก ลิงก์ ข้อความใช้บ่อย คิวอาร์โค้ด เว็บแอป ทางลัด ปักหมุด เบราว์เซอร์",
         customAction = { ctx -> SmartVaultActivity.launch(ctx) },
-    ),
-    SettingsSearchEntry(
-        id = "web_app_shortcuts",
-        titleRes = R.string.webapp_settings_title,
-        subtitleRes = R.string.webapp_settings_description,
-        categoryRes = R.string.zx_tools_label,
-        keywords = "web app shortcut pin url favicon custom tabs browser เว็บแอป ทางลัด ปักหมุด ลิงก์ เบราว์เซอร์",
-        customAction = { ctx ->
-            SmartVaultActivity.launch(ctx, initialTab = SmartVaultActivity.TAB_WEB_APPS)
-        },
     ),
     SettingsSearchEntry(
         id = "edge_sidebar",
@@ -538,18 +499,10 @@ private val SETTINGS_SEARCH_ENTRIES: List<SettingsSearchEntry> = listOf(
         customAction = { ctx -> FocusSessionActivity.launch(ctx) },
     ),
     SettingsSearchEntry(
-        id = "notification_digest",
-        titleRes = R.string.zx_digest_section_title,
-        subtitleRes = R.string.zx_digest_enable_desc,
-        categoryRes = R.string.zx_tools_label,
-        keywords = "notification digest batch schedule summary สรุปแจ้งเตือน รวบแจ้งเตือน ตั้งเวลา",
-        route = MediaNotifySettings,
-    ),
-    SettingsSearchEntry(
         id = "preset_recipe_import",
         titleRes = R.string.zx_preset_import_title,
         subtitleRes = R.string.zx_preset_import_desc,
-        categoryRes = R.string.zx_effects_title,
+        categoryRes = R.string.general_label,
         keywords = "preset recipe import qr zxp1 zxpreset share นำเข้าพรีเซต คิวอาร์ แชร์ธีม",
         customAction = { ctx -> PresetRecipeImportActivity.launch(ctx) },
     ),
@@ -617,18 +570,20 @@ fun SettingsSearchScreen(
 
     val configuration = LocalConfiguration.current
     val resolvedItems = remember(context, configuration) {
-        SETTINGS_SEARCH_ENTRIES.map { entry ->
-            val title = runCatching { context.getString(entry.titleRes) }.getOrDefault("")
-            val subtitle = runCatching { context.getString(entry.subtitleRes) }.getOrDefault("")
-            val category = runCatching { context.getString(entry.categoryRes) }.getOrDefault("")
-            ResolvedSearchItem(
-                entry = entry,
-                title = title,
-                subtitle = subtitle,
-                category = category,
-                searchableText = "$title $subtitle $category ${entry.keywords}".lowercase(),
-            )
-        }
+        SETTINGS_SEARCH_ENTRIES
+            .filter { it.isAvailable() }
+            .map { entry ->
+                val title = runCatching { context.getString(entry.titleRes) }.getOrDefault("")
+                val subtitle = runCatching { context.getString(entry.subtitleRes) }.getOrDefault("")
+                val category = runCatching { context.getString(entry.categoryRes) }.getOrDefault("")
+                ResolvedSearchItem(
+                    entry = entry,
+                    title = title,
+                    subtitle = subtitle,
+                    category = category,
+                    searchableText = "$title $subtitle $category ${entry.keywords}".lowercase(),
+                )
+            }
     }
 
     val filteredItems by remember(resolvedItems) {

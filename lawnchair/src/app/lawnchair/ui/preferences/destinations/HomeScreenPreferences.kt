@@ -28,7 +28,6 @@ import androidx.compose.material.icons.rounded.AutoFixHigh
 import androidx.compose.material.icons.rounded.CalendarToday
 import androidx.compose.material.icons.rounded.CreateNewFolder
 import androidx.compose.material.icons.rounded.DarkMode
-import androidx.compose.material.icons.rounded.Dashboard
 import androidx.compose.material.icons.rounded.DeleteSweep
 import androidx.compose.material.icons.rounded.Dock
 import androidx.compose.material.icons.rounded.Folder
@@ -47,11 +46,9 @@ import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.RoundedCorner
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.ScreenRotation
-import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material.icons.rounded.SwapVert
-import androidx.compose.material.icons.rounded.TouchApp
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.Wallpaper
 import androidx.compose.material.icons.rounded.Widgets
@@ -71,7 +68,6 @@ import app.lawnchair.preferences2.preferenceManager2
 import app.lawnchair.theme.color.ColorMode
 import app.lawnchair.ui.preferences.LocalIsExpandedScreen
 import app.lawnchair.ui.preferences.components.FeedPreference
-import app.lawnchair.ui.preferences.components.GestureHandlerPreference
 import app.lawnchair.ui.preferences.components.NavigationActionPreference
 import app.lawnchair.ui.preferences.components.OverlayHandlerPreference
 import app.lawnchair.ui.preferences.components.controls.ClickablePreference
@@ -84,9 +80,6 @@ import app.lawnchair.ui.preferences.components.layout.PreferenceLayout
 import app.lawnchair.ui.preferences.navigation.Dock
 import app.lawnchair.ui.preferences.navigation.Folders
 import app.lawnchair.ui.preferences.navigation.HomeScreenGrid
-import app.lawnchair.ui.preferences.navigation.IconSwipeActions
-import app.lawnchair.ui.preferences.navigation.LayoutProfiles
-import app.lawnchair.ui.preferences.navigation.Search
 import app.lawnchair.ui.preferences.navigation.Smartspace
 import app.lawnchair.ui.preferences.navigation.Widgets
 import app.lawnchair.util.collectAsStateBlocking
@@ -98,11 +91,6 @@ import com.android.launcher3.celllayout.CellPosMapper
 import com.zzxxzzxxzx.zxlauncher.smartfolder.HomeAutoGrouper
 import com.zzxxzzxxzx.zxlauncher.workspace.HomeAutoPacker
 import kotlinx.coroutines.launch
-
-object HomeScreenRoutes {
-    const val GRID = "grid"
-    const val POPUP_EDITOR = "popup_editor"
-}
 
 @Composable
 fun HomeScreenPreferences(
@@ -126,7 +114,9 @@ fun HomeScreenPreferences(
         modifier = modifier,
     ) {
         val lockHomeScreenAdapter = prefs2.lockHomeScreen.getAdapter()
+        val isHomeLocked = lockHomeScreenAdapter.state.value
 
+        // 1. Home Screen Components
         PreferenceGroup(heading = stringResource(id = R.string.home_screen_components_section)) {
             NavigationActionPreference(
                 label = stringResource(id = R.string.dock_label),
@@ -147,39 +137,137 @@ fun HomeScreenPreferences(
                 icon = Icons.Rounded.Widgets,
             )
             NavigationActionPreference(
-                label = stringResource(id = R.string.zx_icon_swipe_actions_title),
-                destination = IconSwipeActions,
-                subtitle = stringResource(id = R.string.zx_icon_swipe_actions_desc),
-                icon = Icons.Rounded.SwapVert,
-            )
-            NavigationActionPreference(
                 label = stringResource(id = R.string.smartspace_widget),
                 destination = Smartspace,
                 subtitle = stringResource(id = R.string.smartspace_widget_description),
                 icon = Icons.Rounded.CalendarToday,
             )
+        }
+
+        // 2. Layout
+        val columns by prefs.workspaceColumns.getAdapter()
+        val rows by prefs.workspaceRows.getAdapter()
+        PreferenceGroup(heading = stringResource(id = R.string.layout)) {
             NavigationActionPreference(
-                label = stringResource(id = R.string.search_bar_label),
-                destination = Search(),
-                subtitle = stringResource(id = R.string.drawer_search_description),
-                icon = Icons.Rounded.Search,
+                label = stringResource(id = R.string.home_screen_grid),
+                destination = HomeScreenGrid,
+                subtitle = stringResource(id = R.string.x_by_y, columns, rows),
+                icon = Icons.Rounded.GridView,
+            )
+            SliderPreference(
+                label = stringResource(id = R.string.horizontal_padding_label),
+                adapter = prefs2.workspacePaddingHorizontalFactor.getAdapter(),
+                step = 0.05f,
+                valueRange = 0F..2F,
+                showAsPercentage = true,
+                icon = Icons.Rounded.SwapHoriz,
+            )
+            SliderPreference(
+                label = stringResource(id = R.string.vertical_padding_label),
+                adapter = prefs2.workspacePaddingVerticalFactor.getAdapter(),
+                step = 0.05f,
+                valueRange = 0F..2F,
+                showAsPercentage = true,
+                icon = Icons.Rounded.SwapVert,
+            )
+            SwitchPreference(
+                adapter = prefs.allowRotation.getAdapter(),
+                label = stringResource(id = R.string.home_screen_rotation_label),
+                description = stringResource(id = R.string.home_screen_rotation_description),
+                icon = Icons.Rounded.ScreenRotation,
+            )
+            SwitchPreference(
+                adapter = lockHomeScreenAdapter,
+                label = stringResource(id = R.string.home_screen_lock),
+                description = stringResource(id = R.string.home_screen_lock_description),
+                icon = Icons.Rounded.Lock,
             )
         }
 
-        PreferenceGroup(heading = stringResource(id = R.string.general_label)) {
+        // 3. Icons
+        val homeScreenLabelsAdapter = prefs2.showIconLabelsOnHomeScreen.getAdapter()
+        val overrideRepo = IconOverrideRepository.INSTANCE.get(LocalContext.current)
+        val customIconsCount by remember { overrideRepo.observeCount() }.collectAsStateBlocking()
+        PreferenceGroup(heading = stringResource(id = R.string.icons)) {
+            SliderPreference(
+                label = stringResource(id = R.string.icon_sizes),
+                adapter = prefs2.homeIconSizeFactor.getAdapter(),
+                step = 0.1f,
+                valueRange = 0.5F..1.5F,
+                showAsPercentage = true,
+                icon = Icons.Rounded.PhotoSizeSelectLarge,
+            )
+            SwitchPreference(
+                adapter = homeScreenLabelsAdapter,
+                label = stringResource(id = R.string.show_labels),
+                icon = Icons.Rounded.Label,
+            )
+            ExpandAndShrink(visible = homeScreenLabelsAdapter.state.value) {
+                SliderPreference(
+                    label = stringResource(id = R.string.label_size),
+                    adapter = prefs2.homeIconLabelSizeFactor.getAdapter(),
+                    step = 0.1f,
+                    valueRange = 0.5F..1.5F,
+                    showAsPercentage = true,
+                    icon = Icons.Rounded.FormatSize,
+                )
+            }
+            if (customIconsCount > 0) {
+                ClickablePreference(
+                    label = stringResource(id = R.string.reset_custom_icons),
+                    confirmationText = stringResource(id = R.string.reset_custom_icons_confirmation),
+                    icon = Icons.Rounded.RestartAlt,
+                    onClick = { scope.launch { overrideRepo.deleteAll() } },
+                )
+            }
+        }
+
+        // 4. Widgets
+        PreferenceGroup(heading = stringResource(id = R.string.widget_button_text)) {
+            SwitchPreference(
+                adapter = prefs2.roundedWidgets.getAdapter(),
+                label = stringResource(id = R.string.force_rounded_widgets),
+                icon = Icons.Rounded.RoundedCorner,
+            )
+            SwitchPreference(
+                adapter = prefs2.allowWidgetOverlap.getAdapter(),
+                label = stringResource(id = R.string.allow_widget_overlap),
+                icon = Icons.Rounded.Layers,
+            )
+            SwitchPreference(
+                adapter = prefs2.widgetUnlimitedSize.getAdapter(),
+                label = stringResource(id = R.string.widget_unlimited_size_label),
+                description = stringResource(id = R.string.widget_unlimited_size_description),
+                icon = Icons.Rounded.OpenInFull,
+            )
+            SwitchPreference(
+                adapter = prefs2.forceWidgetResize.getAdapter(),
+                label = stringResource(id = R.string.force_widget_resize_label),
+                description = stringResource(id = R.string.force_widget_resize_description),
+                icon = Icons.Rounded.AspectRatio,
+            )
+            SliderPreference(
+                label = stringResource(id = R.string.widget_padding_label),
+                adapter = prefs2.widgetPaddingFactor.getAdapter(),
+                step = 0.05f,
+                valueRange = 0F..2F,
+                showAsPercentage = true,
+                icon = Icons.Rounded.Padding,
+            )
+        }
+
+        // 5. General
+        val feedAvailable = OverlayCallbackImpl.minusOneAvailable(LocalContext.current)
+        val enableFeedAdapter = prefs2.enableFeed.getAdapter()
+        PreferenceGroup(heading = stringResource(id = R.string.settings_section_general)) {
             val addIconToHomeAdapter = prefs.addIconToHome.getAdapter()
             SwitchPreference(
-                checked = !lockHomeScreenAdapter.state.value && addIconToHomeAdapter.state.value,
+                checked = !isHomeLocked && addIconToHomeAdapter.state.value,
                 onCheckedChange = addIconToHomeAdapter::onChange,
                 label = stringResource(id = R.string.auto_add_shortcuts_label),
-                description = if (lockHomeScreenAdapter.state.value) stringResource(id = R.string.home_screen_locked) else null,
-                enabled = lockHomeScreenAdapter.state.value.not(),
+                description = if (isHomeLocked) stringResource(id = R.string.home_screen_locked) else null,
+                enabled = isHomeLocked.not(),
                 icon = Icons.Rounded.AddToHomeScreen,
-            )
-            GestureHandlerPreference(
-                adapter = prefs2.doubleTapGestureHandler.getAdapter(),
-                label = stringResource(id = R.string.gesture_double_tap),
-                icon = Icons.Rounded.TouchApp,
             )
             SwitchPreference(
                 prefs.infiniteScrolling.getAdapter(),
@@ -205,8 +293,72 @@ fun HomeScreenPreferences(
                     )
                 }
             }
+            LauncherPopupPreferenceItem()
+            SwitchPreference(
+                adapter = enableFeedAdapter,
+                label = stringResource(id = R.string.minus_one_enable),
+                description = if (feedAvailable) null else stringResource(id = R.string.minus_one_unavailable),
+                enabled = feedAvailable,
+                icon = Icons.Rounded.Newspaper,
+            )
+            ExpandAndShrink(visible = feedAvailable && enableFeedAdapter.state.value) {
+                FeedPreference()
+            }
         }
-        val isHomeLocked = lockHomeScreenAdapter.state.value
+
+        // 6. Wallpaper & Style
+        PreferenceGroup(heading = stringResource(R.string.home_screen_appearance_section)) {
+            HomeScreenTextColorPreference()
+            OverlayHandlerPreference(
+                adapter = prefs2.closingAppOverlay.getAdapter(),
+                label = stringResource(id = R.string.app_closing_animation),
+            )
+            SwitchPreference(
+                prefs.wallpaperScrolling.getAdapter(),
+                label = stringResource(id = R.string.wallpaper_scrolling_label),
+                icon = Icons.Rounded.Wallpaper,
+            )
+            ExpandAndShrink(visible = Utilities.ATLEAST_R) {
+                SwitchPreference(
+                    prefs2.wallpaperDepthEffect.getAdapter(),
+                    label = stringResource(id = R.string.wallpaper_depth_effect_label),
+                    description = stringResource(id = R.string.wallpaper_depth_effect_description),
+                    icon = Icons.Rounded.Layers,
+                )
+            }
+            SwitchPreference(
+                adapter = prefs2.showTopShadow.getAdapter(),
+                label = stringResource(id = R.string.show_sys_ui_scrim),
+                icon = Icons.Rounded.Gradient,
+            )
+        }
+
+        // 7. Status Bar
+        val showStatusBarAdapter = prefs2.showStatusBar.getAdapter()
+        PreferenceGroup(heading = stringResource(id = R.string.status_bar_label)) {
+            SwitchPreference(
+                adapter = showStatusBarAdapter,
+                label = stringResource(id = R.string.show_status_bar),
+                icon = Icons.Rounded.Visibility,
+            )
+            ExpandAndShrink(visible = showStatusBarAdapter.state.value) {
+                SwitchPreference(
+                    adapter = prefs2.darkStatusBar.getAdapter(),
+                    label = stringResource(id = R.string.dark_status_bar_label),
+                    icon = Icons.Rounded.DarkMode,
+                )
+            }
+            ExpandAndShrink(visible = showStatusBarAdapter.state.value && LawnchairApp.isRecentsEnabled) {
+                SwitchPreference(
+                    adapter = prefs2.statusBarClock.getAdapter(),
+                    label = stringResource(id = R.string.status_bar_clock_label),
+                    description = stringResource(id = R.string.status_bar_clock_description),
+                    icon = Icons.Rounded.Schedule,
+                )
+            }
+        }
+
+        // 8. Home Screen Actions
         PreferenceGroup(heading = stringResource(id = R.string.home_screen_actions)) {
             ClickablePreference(
                 label = stringResource(id = R.string.home_screen_auto_pack_icons),
@@ -276,181 +428,6 @@ fun HomeScreenPreferences(
                         clearAllViewsFromHomeScreen(context, LauncherSettings.Favorites.CONTAINER_DESKTOP)
                     }
                 },
-            )
-        }
-        val feedAvailable = OverlayCallbackImpl.minusOneAvailable(LocalContext.current)
-        val enableFeedAdapter = prefs2.enableFeed.getAdapter()
-        PreferenceGroup(heading = stringResource(id = R.string.minus_one)) {
-            SwitchPreference(
-                adapter = enableFeedAdapter,
-                label = stringResource(id = R.string.minus_one_enable),
-                description = if (feedAvailable) null else stringResource(id = R.string.minus_one_unavailable),
-                enabled = feedAvailable,
-                icon = Icons.Rounded.Newspaper,
-            )
-            ExpandAndShrink(visible = feedAvailable && enableFeedAdapter.state.value) {
-                FeedPreference()
-            }
-        }
-        PreferenceGroup(heading = stringResource(R.string.style)) {
-            HomeScreenTextColorPreference()
-            OverlayHandlerPreference(
-                adapter = prefs2.closingAppOverlay.getAdapter(),
-                label = stringResource(id = R.string.app_closing_animation),
-            )
-        }
-        PreferenceGroup(heading = stringResource(id = R.string.wallpaper)) {
-            SwitchPreference(
-                prefs.wallpaperScrolling.getAdapter(),
-                label = stringResource(id = R.string.wallpaper_scrolling_label),
-                icon = Icons.Rounded.Wallpaper,
-            )
-            ExpandAndShrink(visible = Utilities.ATLEAST_R) {
-                SwitchPreference(
-                    prefs2.wallpaperDepthEffect.getAdapter(),
-                    label = stringResource(id = R.string.wallpaper_depth_effect_label),
-                    description = stringResource(id = R.string.wallpaper_depth_effect_description),
-                    icon = Icons.Rounded.Layers,
-                )
-            }
-            SwitchPreference(
-                adapter = prefs2.showTopShadow.getAdapter(),
-                label = stringResource(id = R.string.show_sys_ui_scrim),
-                icon = Icons.Rounded.Gradient,
-            )
-        }
-        val columns by prefs.workspaceColumns.getAdapter()
-        val rows by prefs.workspaceRows.getAdapter()
-        PreferenceGroup(heading = stringResource(id = R.string.layout)) {
-            NavigationActionPreference(
-                label = stringResource(id = R.string.zx_layout_profiles_title),
-                destination = LayoutProfiles,
-                subtitle = stringResource(id = R.string.zx_layout_profiles_subtitle),
-                icon = Icons.Rounded.Dashboard,
-            )
-            NavigationActionPreference(
-                label = stringResource(id = R.string.home_screen_grid),
-                destination = HomeScreenGrid,
-                subtitle = stringResource(id = R.string.x_by_y, columns, rows),
-                icon = Icons.Rounded.GridView,
-            )
-            SliderPreference(
-                label = stringResource(id = R.string.horizontal_padding_label),
-                adapter = prefs2.workspacePaddingHorizontalFactor.getAdapter(),
-                step = 0.05f,
-                valueRange = 0F..2F,
-                showAsPercentage = true,
-                icon = Icons.Rounded.SwapHoriz,
-            )
-            SliderPreference(
-                label = stringResource(id = R.string.vertical_padding_label),
-                adapter = prefs2.workspacePaddingVerticalFactor.getAdapter(),
-                step = 0.05f,
-                valueRange = 0F..2F,
-                showAsPercentage = true,
-                icon = Icons.Rounded.SwapVert,
-            )
-            SwitchPreference(
-                adapter = lockHomeScreenAdapter,
-                label = stringResource(id = R.string.home_screen_lock),
-                description = stringResource(id = R.string.home_screen_lock_description),
-                icon = Icons.Rounded.Lock,
-            )
-        }
-        PreferenceGroup(heading = stringResource(id = R.string.popup_menu)) {
-            LauncherPopupPreferenceItem()
-        }
-        val showStatusBarAdapter = prefs2.showStatusBar.getAdapter()
-        PreferenceGroup(heading = stringResource(id = R.string.status_bar_label)) {
-            SwitchPreference(
-                adapter = showStatusBarAdapter,
-                label = stringResource(id = R.string.show_status_bar),
-                icon = Icons.Rounded.Visibility,
-            )
-            ExpandAndShrink(visible = showStatusBarAdapter.state.value) {
-                SwitchPreference(
-                    adapter = prefs2.darkStatusBar.getAdapter(),
-                    label = stringResource(id = R.string.dark_status_bar_label),
-                    icon = Icons.Rounded.DarkMode,
-                )
-            }
-            ExpandAndShrink(visible = showStatusBarAdapter.state.value && LawnchairApp.isRecentsEnabled) {
-                SwitchPreference(
-                    adapter = prefs2.statusBarClock.getAdapter(),
-                    label = stringResource(id = R.string.status_bar_clock_label),
-                    description = stringResource(id = R.string.status_bar_clock_description),
-                    icon = Icons.Rounded.Schedule,
-                )
-            }
-        }
-        val homeScreenLabelsAdapter = prefs2.showIconLabelsOnHomeScreen.getAdapter()
-        PreferenceGroup(heading = stringResource(id = R.string.icons)) {
-            SliderPreference(
-                label = stringResource(id = R.string.icon_sizes),
-                adapter = prefs2.homeIconSizeFactor.getAdapter(),
-                step = 0.1f,
-                valueRange = 0.5F..1.5F,
-                showAsPercentage = true,
-                icon = Icons.Rounded.PhotoSizeSelectLarge,
-            )
-            SwitchPreference(
-                adapter = homeScreenLabelsAdapter,
-                label = stringResource(id = R.string.show_labels),
-                icon = Icons.Rounded.Label,
-            )
-            ExpandAndShrink(visible = homeScreenLabelsAdapter.state.value) {
-                SliderPreference(
-                    label = stringResource(id = R.string.label_size),
-                    adapter = prefs2.homeIconLabelSizeFactor.getAdapter(),
-                    step = 0.1f,
-                    valueRange = 0.5F..1.5F,
-                    showAsPercentage = true,
-                    icon = Icons.Rounded.FormatSize,
-                )
-            }
-        }
-        val overrideRepo = IconOverrideRepository.INSTANCE.get(LocalContext.current)
-        val customIconsCount by remember { overrideRepo.observeCount() }.collectAsStateBlocking()
-        if (customIconsCount > 0) {
-            PreferenceGroup {
-                ClickablePreference(
-                    label = stringResource(id = R.string.reset_custom_icons),
-                    confirmationText = stringResource(id = R.string.reset_custom_icons_confirmation),
-                    icon = Icons.Rounded.RestartAlt,
-                    onClick = { scope.launch { overrideRepo.deleteAll() } },
-                )
-            }
-        }
-        PreferenceGroup(heading = stringResource(id = R.string.widget_button_text)) {
-            SwitchPreference(
-                adapter = prefs2.roundedWidgets.getAdapter(),
-                label = stringResource(id = R.string.force_rounded_widgets),
-                icon = Icons.Rounded.RoundedCorner,
-            )
-            SwitchPreference(
-                adapter = prefs2.allowWidgetOverlap.getAdapter(),
-                label = stringResource(id = R.string.allow_widget_overlap),
-                icon = Icons.Rounded.Layers,
-            )
-            SwitchPreference(
-                adapter = prefs2.widgetUnlimitedSize.getAdapter(),
-                label = stringResource(id = R.string.widget_unlimited_size_label),
-                description = stringResource(id = R.string.widget_unlimited_size_description),
-                icon = Icons.Rounded.OpenInFull,
-            )
-            SwitchPreference(
-                adapter = prefs2.forceWidgetResize.getAdapter(),
-                label = stringResource(id = R.string.force_widget_resize_label),
-                description = stringResource(id = R.string.force_widget_resize_description),
-                icon = Icons.Rounded.AspectRatio,
-            )
-            SliderPreference(
-                label = stringResource(id = R.string.widget_padding_label),
-                adapter = prefs2.widgetPaddingFactor.getAdapter(),
-                step = 0.05f,
-                valueRange = 0F..2F,
-                showAsPercentage = true,
-                icon = Icons.Rounded.Padding,
             )
         }
     }

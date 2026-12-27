@@ -1,17 +1,16 @@
 package com.zzxxzzxxzx.zxlauncher.tools
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.BatterySaver
 import androidx.compose.material.icons.rounded.Bolt
-import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.DashboardCustomize
 import androidx.compose.material.icons.rounded.Dock
 import androidx.compose.material.icons.rounded.Inventory2
-import androidx.compose.material.icons.rounded.Language
-import androidx.compose.material.icons.rounded.RocketLaunch
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.SelfImprovement
+import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -19,7 +18,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import app.lawnchair.ui.preferences.LocalIsExpandedScreen
 import app.lawnchair.ui.preferences.LocalNavController
 import app.lawnchair.ui.preferences.navigation.AppWellbeing
@@ -28,7 +26,6 @@ import app.lawnchair.ui.preferences.navigation.QuickSettingsTiles
 import app.lawnchair.ui.preferences.navigation.SmartRoutines
 import app.lawnchair.ui.preferences.navigation.WeeklyUsageReport
 import com.android.launcher3.R
-import com.zzxxzzxxzx.zxlauncher.onboarding.ZxOnboardingActivity
 import com.zzxxzzxxzx.zxlauncher.palette.QuickCommandPaletteActivity
 import com.zzxxzzxxzx.zxlauncher.routines.SmartRoutinesStorage
 import com.zzxxzzxxzx.zxlauncher.sidebar.EdgeSidebarStorage
@@ -36,6 +33,7 @@ import com.zzxxzzxxzx.zxlauncher.tools.booster.RamBoosterActivity
 import com.zzxxzzxxzx.zxlauncher.tools.power.SmartBatterySaverManager
 import com.zzxxzzxxzx.zxlauncher.tools.vault.SmartVaultActivity
 import com.zzxxzzxxzx.zxlauncher.tools.wellbeing.AppWellbeingStorage
+import com.zzxxzzxxzx.zxlauncher.tools.wellbeing.FocusSessionActivity
 import com.zzxxzzxxzx.zxlauncher.ui.m3.M3GroupDivider
 import com.zzxxzzxxzx.zxlauncher.ui.m3.M3PreferenceGroup
 import com.zzxxzzxxzx.zxlauncher.ui.m3.M3PreferenceItem
@@ -100,23 +98,26 @@ fun ZxToolsPreferences(
                 summary = wellbeingSummary,
                 icon = Icons.Rounded.SelfImprovement,
                 emphasizedIcon = wellbeingState.focusModeEnabled,
+                showChevron = true,
                 onClick = { navController.navigate(AppWellbeing) },
             )
-            M3GroupDivider(insetStart = 72.dp)
+            M3GroupDivider()
             M3PreferenceItem(
                 title = stringResource(R.string.zx_focus_session_title),
                 summary = stringResource(R.string.zx_focus_session_subtitle),
-                icon = Icons.Rounded.RocketLaunch,
-                onClick = { com.zzxxzzxxzx.zxlauncher.tools.wellbeing.FocusSessionActivity.launch(context) },
+                icon = Icons.Rounded.Timer,
+                showChevron = true,
+                onClick = { FocusSessionActivity.launch(context) },
             )
-            M3GroupDivider(insetStart = 72.dp)
+            M3GroupDivider()
             M3PreferenceItem(
                 title = stringResource(R.string.zx_usage_insights_title),
                 summary = stringResource(R.string.zx_usage_insights_description),
                 icon = Icons.Rounded.BarChart,
+                showChevron = true,
                 onClick = { navController.navigate(WeeklyUsageReport) },
             )
-            M3GroupDivider(insetStart = 72.dp)
+            M3GroupDivider()
             M3PreferenceItem(
                 title = stringResource(R.string.zx_routines_title),
                 summary = if (routinesState.masterEnabled) {
@@ -126,6 +127,7 @@ fun ZxToolsPreferences(
                 },
                 icon = Icons.Rounded.Schedule,
                 emphasizedIcon = routinesState.masterEnabled,
+                showChevron = true,
                 onClick = { navController.navigate(SmartRoutines) },
             )
         }
@@ -147,11 +149,12 @@ fun ZxToolsPreferences(
                     SmartBatterySaverManager.setEnabled(context, enabled)
                 },
             )
-            M3GroupDivider(insetStart = 72.dp)
+            M3GroupDivider()
             M3PreferenceItem(
                 title = stringResource(R.string.zx_booster_title),
                 summary = stringResource(R.string.zx_booster_description),
                 icon = Icons.Rounded.Bolt,
+                showChevron = true,
                 onClick = { RamBoosterActivity.launch(context) },
             )
         }
@@ -164,45 +167,33 @@ fun ZxToolsPreferences(
                 summary = stringResource(R.string.zx_palette_description),
                 icon = Icons.Rounded.Search,
                 emphasizedIcon = true,
+                showChevron = true,
                 onClick = { QuickCommandPaletteActivity.launch(context) },
             )
-            M3GroupDivider(insetStart = 72.dp)
+            M3GroupDivider()
             M3PreferenceItem(
                 title = stringResource(R.string.zx_vault_title),
                 summary = stringResource(R.string.zx_vault_description),
                 icon = Icons.Rounded.Inventory2,
+                showChevron = true,
                 onClick = { SmartVaultActivity.launch(context) },
             )
-            M3GroupDivider(insetStart = 72.dp)
-            M3PreferenceItem(
-                title = stringResource(R.string.webapp_settings_title),
-                summary = stringResource(R.string.webapp_settings_description),
-                icon = Icons.Rounded.Language,
-                onClick = {
-                    SmartVaultActivity.launch(context, initialTab = SmartVaultActivity.TAB_WEB_APPS)
-                },
-            )
-            M3GroupDivider(insetStart = 72.dp)
+            M3GroupDivider()
             M3PreferenceItem(
                 title = stringResource(R.string.zx_sidebar_title),
                 summary = sidebarSummary,
                 icon = Icons.Rounded.Dock,
                 emphasizedIcon = sidebarConfig.enabled,
+                showChevron = true,
                 onClick = { navController.navigate(EdgeSidebarSettings) },
             )
-            M3GroupDivider(insetStart = 72.dp)
+            M3GroupDivider()
             M3PreferenceItem(
                 title = stringResource(R.string.qs_tiles_settings_title),
                 summary = stringResource(R.string.qs_tiles_settings_description),
                 icon = Icons.Rounded.DashboardCustomize,
+                showChevron = true,
                 onClick = { navController.navigate(QuickSettingsTiles) },
-            )
-            M3GroupDivider(insetStart = 72.dp)
-            M3PreferenceItem(
-                title = stringResource(R.string.zx_onboarding_title),
-                summary = stringResource(R.string.zx_onboarding_subtitle),
-                icon = Icons.Rounded.RocketLaunch,
-                onClick = { ZxOnboardingActivity.launch(context) },
             )
         }
     }

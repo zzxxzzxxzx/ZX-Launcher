@@ -24,7 +24,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Clear
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.NotificationsOff
-import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.SearchOff
 import androidx.compose.material.icons.rounded.Timer
@@ -63,11 +62,9 @@ import app.lawnchair.ui.preferences.LocalIsExpandedScreen
 import app.lawnchair.ui.preferences.LocalNavController
 import app.lawnchair.ui.preferences.components.AppItem
 import app.lawnchair.ui.preferences.components.AppItemPlaceholder
-import app.lawnchair.ui.preferences.components.controls.ClickablePreference
 import app.lawnchair.ui.preferences.components.controls.ListPreference
 import app.lawnchair.ui.preferences.components.controls.ListPreferenceEntry
 import app.lawnchair.ui.preferences.components.controls.SwitchPreference
-import app.lawnchair.ui.preferences.navigation.AppWellbeing
 import app.lawnchair.ui.preferences.components.layout.PreferenceGroup
 import app.lawnchair.ui.preferences.components.layout.PreferenceLazyColumn
 import app.lawnchair.ui.preferences.components.layout.PreferenceScaffold
@@ -272,7 +269,7 @@ private fun AppLockContent(
             }
 
             item(key = "app_lock_settings_group") {
-                PreferenceGroup(heading = stringResource(id = R.string.general_label)) {
+                PreferenceGroup(heading = stringResource(id = R.string.settings_section_general)) {
                     ListPreference(
                         adapter = timeoutAdapter,
                         entries = timeoutEntries,
@@ -290,13 +287,6 @@ private fun AppLockContent(
                         label = stringResource(id = R.string.app_lock_hide_notifications_label),
                         description = stringResource(id = R.string.app_lock_hide_notifications_description),
                         icon = Icons.Rounded.NotificationsOff,
-                    )
-                    val navController = LocalNavController.current
-                    ClickablePreference(
-                        label = stringResource(id = R.string.zx_wellbeing_title),
-                        subtitle = stringResource(id = R.string.zx_wellbeing_description),
-                        icon = Icons.Rounded.Schedule,
-                        onClick = { navController.navigate(AppWellbeing) },
                     )
                 }
             }

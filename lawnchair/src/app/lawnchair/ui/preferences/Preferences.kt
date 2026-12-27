@@ -45,7 +45,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.window.layout.DisplayFeature
 import app.lawnchair.ui.preferences.destinations.PreferencesDashboard
-import app.lawnchair.ui.preferences.navigation.General
+import app.lawnchair.ui.preferences.navigation.HomeScreen
 import app.lawnchair.ui.preferences.navigation.IconPicker
 import app.lawnchair.ui.preferences.navigation.PreferenceNavigation
 import app.lawnchair.ui.preferences.navigation.PreferenceRootRoute
@@ -75,18 +75,13 @@ val twoPaneBlacklist = setOf(
 
 private val PreferenceTopLevelRoutes: List<PreferenceRootRoute> = listOf(
     Root,
-    General,
-    app.lawnchair.ui.preferences.navigation.HomeScreen,
-    app.lawnchair.ui.preferences.navigation.Dock,
+    HomeScreen,
     app.lawnchair.ui.preferences.navigation.AppDrawer,
-    app.lawnchair.ui.preferences.navigation.Folders,
-    app.lawnchair.ui.preferences.navigation.Quickstep,
-    app.lawnchair.ui.preferences.navigation.BackupAndRestore,
+    app.lawnchair.ui.preferences.navigation.General,
     app.lawnchair.ui.preferences.navigation.Gestures,
-    app.lawnchair.ui.preferences.navigation.Smartspace,
-    app.lawnchair.ui.preferences.navigation.Widgets,
     app.lawnchair.ui.preferences.navigation.PrivacySecurity,
     app.lawnchair.ui.preferences.navigation.ZxTools,
+    app.lawnchair.ui.preferences.navigation.BackupAndRestore,
     app.lawnchair.ui.preferences.navigation.About,
     app.lawnchair.ui.preferences.navigation.ExperimentalFeatures,
     app.lawnchair.ui.preferences.navigation.DebugMenu,
@@ -106,7 +101,7 @@ fun Preferences(
         windowSizeClass.heightSizeClass in
         setOf(WindowHeightSizeClass.Expanded, WindowHeightSizeClass.Medium)
 
-    val defaultStartingRoute = if (isExpandedScreen) General else Root
+    val defaultStartingRoute = if (isExpandedScreen) HomeScreen else Root
     val startingRoute = startDestination ?: defaultStartingRoute
 
     val blacklistedRoute = startingRoute::class in twoPaneBlacklist

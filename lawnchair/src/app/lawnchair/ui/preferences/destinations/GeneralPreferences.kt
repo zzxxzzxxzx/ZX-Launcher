@@ -21,14 +21,12 @@ import androidx.compose.material.icons.rounded.Animation
 import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.BlurOn
-import androidx.compose.material.icons.rounded.Campaign
 import androidx.compose.material.icons.rounded.Category
 import androidx.compose.material.icons.rounded.ColorLens
 import androidx.compose.material.icons.rounded.FontDownload
 import androidx.compose.material.icons.rounded.FormatSize
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Palette
-import androidx.compose.material.icons.rounded.ScreenRotation
 import androidx.compose.material.icons.rounded.Style
 import androidx.compose.material.icons.rounded.TextFields
 import androidx.compose.material.icons.rounded.Title
@@ -68,13 +66,12 @@ import app.lawnchair.ui.preferences.components.layout.PreferenceGroup
 import app.lawnchair.ui.preferences.components.layout.PreferenceLayout
 import app.lawnchair.ui.preferences.components.notificationDotsEnabled
 import app.lawnchair.ui.preferences.components.notificationServiceEnabled
-import app.lawnchair.ui.preferences.data.liveinfo.liveInformationManager
 import app.lawnchair.ui.preferences.destinations.icons.ThemedIconsState
+import app.lawnchair.ui.preferences.navigation.BackgroundBlur
 import app.lawnchair.ui.preferences.navigation.GeneralAdvancedIcons
 import app.lawnchair.ui.preferences.navigation.GeneralIconPack
 import app.lawnchair.ui.preferences.navigation.GeneralIconShape
 import app.lawnchair.ui.preferences.navigation.GeneralThemedIcons
-import app.lawnchair.ui.preferences.navigation.BackgroundBlur
 import app.lawnchair.ui.preferences.navigation.PresetModes
 import app.lawnchair.ui.preferences.navigation.ZxEffects
 import com.android.launcher3.R
@@ -89,7 +86,6 @@ fun GeneralPreferences(modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val prefs = preferenceManager()
     val prefs2 = preferenceManager2()
-    val liveInfoManager = liveInformationManager()
     val iconPacks by LocalPreferenceInteractor.current.iconPacks.collectAsStateWithLifecycle()
     val themedIconsAdapter = prefs.themedIcons.getAdapter()
     val drawerThemedIconsAdapter = prefs.drawerThemedIcons.getAdapter()
@@ -115,52 +111,20 @@ fun GeneralPreferences(modifier: Modifier = Modifier) {
         label = stringResource(id = R.string.general_label),
         modifier = modifier,
     ) {
-        PreferenceGroup {
-            SwitchPreference(
-                adapter = prefs.allowRotation.getAdapter(),
-                label = stringResource(id = R.string.home_screen_rotation_label),
-                description = stringResource(id = R.string.home_screen_rotation_description),
-                icon = Icons.Rounded.ScreenRotation,
-            )
-        }
-        PreferenceGroup {
-            SwitchPreference(
-                adapter = liveInfoManager.enabled.getAdapter(),
-                label = stringResource(id = R.string.live_information_label),
-                description = stringResource(id = R.string.live_information_description),
-                icon = Icons.Rounded.Campaign,
-            )
-        }
-        ExpandAndShrink(visible = prefs2.enableFontSelection.asState().value) {
-            PreferenceGroup(heading = stringResource(id = R.string.font_label)) {
-                FontPreference(
-                    fontPref = prefs.fontWorkspace,
-                    label = stringResource(R.string.fontWorkspace),
-                    icon = Icons.Rounded.FontDownload,
-                )
-                FontPreference(
-                    fontPref = prefs.fontHeading,
-                    label = stringResource(R.string.fontHeading),
-                    icon = Icons.Rounded.Title,
-                )
-                FontPreference(
-                    fontPref = prefs.fontHeadingMedium,
-                    label = stringResource(R.string.fontHeadingMedium),
-                    icon = Icons.Rounded.TextFields,
-                )
-                FontPreference(
-                    fontPref = prefs.fontBody,
-                    label = stringResource(R.string.fontBody),
-                    icon = Icons.Rounded.FormatSize,
-                )
-                FontPreference(
-                    fontPref = prefs.fontBodyMedium,
-                    label = stringResource(R.string.fontBodyMedium),
-                    icon = Icons.Rounded.FormatSize,
-                )
+        val accentColorAdapter = prefs2.accentColor.getAdapter()
+        val showColorStyle = !(Utilities.ATLEAST_S && accentColorAdapter.state.value == ColorOption.SystemAccent) ||
+            !Utilities.ATLEAST_S
+
+        // 1. Colors
+        PreferenceGroup(heading = stringResource(id = R.string.colors)) {
+            ThemePreference()
+            ColorPreference(preference = prefs2.accentColor)
+            ExpandAndShrink(visible = showColorStyle) {
+                ColorStylePreference(prefs2.colorStyle.getAdapter())
             }
         }
 
+        // 2. Icons
         PreferenceGroup(
             modifier = Modifier,
             heading = stringResource(id = R.string.icons),
@@ -193,18 +157,7 @@ fun GeneralPreferences(modifier: Modifier = Modifier) {
             )
         }
 
-        val accentColorAdapter = prefs2.accentColor.getAdapter()
-        val showColorStyle = !(Utilities.ATLEAST_S && accentColorAdapter.state.value == ColorOption.SystemAccent) ||
-            !Utilities.ATLEAST_S
-
-        PreferenceGroup(heading = stringResource(id = R.string.colors)) {
-            ThemePreference()
-            ColorPreference(preference = prefs2.accentColor)
-            ExpandAndShrink(visible = showColorStyle) {
-                ColorStylePreference(prefs2.colorStyle.getAdapter())
-            }
-        }
-
+        // 3. Effects
         PreferenceGroup(heading = stringResource(id = R.string.zx_effects_section)) {
             val view = LocalView.current
             LaunchedEffect(Unit) {
@@ -224,6 +177,19 @@ fun GeneralPreferences(modifier: Modifier = Modifier) {
                 description = stringResource(id = R.string.expressive_motion_haptics_description),
                 icon = Icons.Rounded.Animation,
             )
+            val backgroundBlurEnabled = prefs2.backgroundBlurEnabled.asState().value
+            val backgroundBlurIntensity = prefs2.backgroundBlurIntensity.asState().value.coerceIn(0, 100)
+            val backgroundBlurSummary = if (backgroundBlurEnabled) {
+                "${stringResource(R.string.qs_tile_state_on)} • ${stringResource(R.string.background_blur_intensity_value, backgroundBlurIntensity)}"
+            } else {
+                stringResource(R.string.qs_tile_state_off)
+            }
+            NavigationActionPreference(
+                label = stringResource(id = R.string.background_blur_title),
+                destination = BackgroundBlur,
+                subtitle = backgroundBlurSummary,
+                icon = Icons.Rounded.BlurOn,
+            )
             val effectsState by ZxEffectsStorage.state.collectAsState()
             val edgeGlowSummary = if (effectsState.edgeGlow.enabled) {
                 val styleName = when (effectsState.edgeGlow.style) {
@@ -241,19 +207,6 @@ fun GeneralPreferences(modifier: Modifier = Modifier) {
                 subtitle = edgeGlowSummary,
                 icon = Icons.Rounded.AutoAwesome,
             )
-            val backgroundBlurEnabled = prefs2.backgroundBlurEnabled.asState().value
-            val backgroundBlurIntensity = prefs2.backgroundBlurIntensity.asState().value.coerceIn(0, 100)
-            val backgroundBlurSummary = if (backgroundBlurEnabled) {
-                "${stringResource(R.string.qs_tile_state_on)} • ${stringResource(R.string.background_blur_intensity_value, backgroundBlurIntensity)}"
-            } else {
-                stringResource(R.string.qs_tile_state_off)
-            }
-            NavigationActionPreference(
-                label = stringResource(id = R.string.background_blur_title),
-                destination = BackgroundBlur,
-                subtitle = backgroundBlurSummary,
-                icon = Icons.Rounded.BlurOn,
-            )
             NavigationActionPreference(
                 label = stringResource(id = R.string.zx_presets_title),
                 destination = PresetModes,
@@ -262,6 +215,38 @@ fun GeneralPreferences(modifier: Modifier = Modifier) {
             )
         }
 
+        // 4. Fonts (conditional on Experimental flag)
+        ExpandAndShrink(visible = prefs2.enableFontSelection.asState().value) {
+            PreferenceGroup(heading = stringResource(id = R.string.font_label)) {
+                FontPreference(
+                    fontPref = prefs.fontWorkspace,
+                    label = stringResource(R.string.fontWorkspace),
+                    icon = Icons.Rounded.FontDownload,
+                )
+                FontPreference(
+                    fontPref = prefs.fontHeading,
+                    label = stringResource(R.string.fontHeading),
+                    icon = Icons.Rounded.Title,
+                )
+                FontPreference(
+                    fontPref = prefs.fontHeadingMedium,
+                    label = stringResource(R.string.fontHeadingMedium),
+                    icon = Icons.Rounded.TextFields,
+                )
+                FontPreference(
+                    fontPref = prefs.fontBody,
+                    label = stringResource(R.string.fontBody),
+                    icon = Icons.Rounded.FormatSize,
+                )
+                FontPreference(
+                    fontPref = prefs.fontBodyMedium,
+                    label = stringResource(R.string.fontBodyMedium),
+                    icon = Icons.Rounded.FormatSize,
+                )
+            }
+        }
+
+        // 5. Notification Dots
         val notificationEnabled by remember { notificationDotsEnabled(context) }.collectAsStateWithLifecycle(initialValue = false)
         val serviceEnabled = notificationServiceEnabled()
         val showNotificationCountAdapter = prefs2.showNotificationCount.getAdapter()

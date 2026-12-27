@@ -4,7 +4,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.GppGood
 import androidx.compose.material.icons.rounded.Key
 import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.NotificationsOff
 import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material.icons.rounded.Shield
@@ -16,7 +15,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import app.lawnchair.preferences.getAdapter
 import app.lawnchair.preferences2.preferenceManager2
 import app.lawnchair.ui.preferences.LocalIsExpandedScreen
@@ -25,7 +23,6 @@ import app.lawnchair.ui.preferences.navigation.AppDrawerHiddenApps
 import app.lawnchair.ui.preferences.navigation.AppLock
 import app.lawnchair.ui.preferences.navigation.HiddenSpaceSettings
 import app.lawnchair.ui.preferences.navigation.MediaNotifySettings
-import app.lawnchair.ui.preferences.navigation.NotificationVault
 import app.lawnchair.ui.preferences.navigation.PermissionAudit
 import app.lawnchair.ui.preferences.navigation.ProtectedApps
 import app.lawnchair.ui.preferences.navigation.SecurityLog
@@ -81,20 +78,22 @@ fun PrivacySecurityPreferences(
                 },
                 icon = Icons.Rounded.Shield,
                 emphasizedIcon = totalProtectedApps > 0,
+                showChevron = true,
                 onClick = { navController.navigate(ProtectedApps) },
             )
-            M3GroupDivider(insetStart = 72.dp)
+            M3GroupDivider()
             M3PreferenceItem(
-                title = stringResource(id = R.string.zx_notif_vault_title),
-                summary = if (mediaNotifyState.entries.isNotEmpty()) {
-                    stringResource(id = R.string.zx_notif_vault_count_summary, mediaNotifyState.entries.size)
+                title = stringResource(id = R.string.app_lock_label),
+                summary = if (lockedApps.isNotEmpty()) {
+                    resources.getQuantityString(R.plurals.apps_count, lockedApps.size, lockedApps.size)
                 } else {
-                    stringResource(id = R.string.zx_notif_vault_description)
+                    stringResource(id = R.string.app_lock_description)
                 },
-                icon = Icons.Rounded.NotificationsOff,
-                onClick = { navController.navigate(NotificationVault) },
+                icon = Icons.Rounded.Lock,
+                showChevron = true,
+                onClick = { navController.navigate(AppLock) },
             )
-            M3GroupDivider(insetStart = 72.dp)
+            M3GroupDivider()
             M3PreferenceItem(
                 title = stringResource(id = R.string.protected_apps_secret_decoy_title),
                 summary = if (hiddenSpaceConfig.hiddenPackages.isNotEmpty()) {
@@ -107,16 +106,50 @@ fun PrivacySecurityPreferences(
                     stringResource(id = R.string.zx_hidden_space_description)
                 },
                 icon = Icons.Rounded.Key,
+                showChevron = true,
                 onClick = { navController.navigate(HiddenSpaceSettings) },
             )
-            M3GroupDivider(insetStart = 72.dp)
+            M3GroupDivider()
+            M3PreferenceItem(
+                title = stringResource(id = R.string.hidden_apps_label),
+                summary = if (hiddenApps.isEmpty()) {
+                    stringResource(id = R.string.hidden_apps_summary)
+                } else {
+                    resources.getQuantityString(R.plurals.apps_count, hiddenApps.size, hiddenApps.size)
+                },
+                icon = Icons.Rounded.VisibilityOff,
+                showChevron = true,
+                onClick = { navController.navigate(AppDrawerHiddenApps) },
+            )
+        }
+
+        M3PreferenceGroup(heading = stringResource(id = R.string.privacy_security_notifications_section)) {
+            M3PreferenceItem(
+                title = stringResource(id = R.string.zx_media_notify_title),
+                summary = when {
+                    mediaNotifyState.entries.isNotEmpty() -> {
+                        stringResource(id = R.string.zx_notif_vault_count_summary, mediaNotifyState.entries.size)
+                    }
+                    mediaNotifyState.settings.notificationVaultEnabled || mediaNotifyState.settings.digestEnabled -> {
+                        stringResource(id = R.string.qs_tile_state_on)
+                    }
+                    else -> {
+                        stringResource(id = R.string.zx_media_notify_description)
+                    }
+                },
+                icon = Icons.Rounded.NotificationsOff,
+                showChevron = true,
+                onClick = { navController.navigate(MediaNotifySettings) },
+            )
+            M3GroupDivider()
             M3PreferenceItem(
                 title = stringResource(id = R.string.privacy_audit_title),
                 summary = stringResource(id = R.string.privacy_audit_description),
                 icon = Icons.Rounded.Security,
+                showChevron = true,
                 onClick = { navController.navigate(PermissionAudit) },
             )
-            M3GroupDivider(insetStart = 72.dp)
+            M3GroupDivider()
             M3PreferenceItem(
                 title = stringResource(id = R.string.zx_security_log_title),
                 summary = if (unreadSecurityAlerts > 0) {
@@ -126,42 +159,8 @@ fun PrivacySecurityPreferences(
                 },
                 icon = Icons.Rounded.GppGood,
                 emphasizedIcon = unreadSecurityAlerts > 0,
+                showChevron = true,
                 onClick = { navController.navigate(SecurityLog) },
-            )
-        }
-
-        M3PreferenceGroup(heading = stringResource(id = R.string.privacy_security_apps_section)) {
-            M3PreferenceItem(
-                title = stringResource(id = R.string.app_lock_label),
-                summary = if (lockedApps.isNotEmpty()) {
-                    resources.getQuantityString(R.plurals.apps_count, lockedApps.size, lockedApps.size)
-                } else {
-                    stringResource(id = R.string.app_lock_description)
-                },
-                icon = Icons.Rounded.Lock,
-                onClick = { navController.navigate(AppLock) },
-            )
-            M3GroupDivider(insetStart = 72.dp)
-            M3PreferenceItem(
-                title = stringResource(id = R.string.hidden_apps_label),
-                summary = if (hiddenApps.isEmpty()) {
-                    stringResource(id = R.string.hidden_apps_summary)
-                } else {
-                    resources.getQuantityString(R.plurals.apps_count, hiddenApps.size, hiddenApps.size)
-                },
-                icon = Icons.Rounded.VisibilityOff,
-                onClick = { navController.navigate(AppDrawerHiddenApps) },
-            )
-            M3GroupDivider(insetStart = 72.dp)
-            M3PreferenceItem(
-                title = stringResource(id = R.string.zx_media_notify_title),
-                summary = if (mediaNotifyState.settings.notificationVaultEnabled) {
-                    stringResource(id = R.string.qs_tile_state_on)
-                } else {
-                    stringResource(id = R.string.zx_media_notify_description)
-                },
-                icon = Icons.Rounded.Notifications,
-                onClick = { navController.navigate(MediaNotifySettings) },
             )
         }
     }

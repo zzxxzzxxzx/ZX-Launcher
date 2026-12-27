@@ -2,6 +2,15 @@
 
 All notable changes to **ZX Launcher** are listed here.
 
+## [16.7.1] - 2026-12-27
+### Improved
+- **Settings UI Reorganization & Cleanup:** Grouped the Settings Dashboard into 3 labeled Material 3 Expressive sections (**Personalization**, **Controls & Privacy**, **System**), moved **Setup Wizard** to the overflow menu, standardized chevron indicators (`showChevron`) and divider insets across M3 Settings screens, clarified overlapping section headings (`General`, `Appearance`, `Notification Vault & Digest`, `Hidden apps in drawer`), and updated expanded-screen two-pane navigation to start on **Home Screen**.
+- **Removed Dead, Phantom & Duplicate Entries:** Removed unused `DummyPreference` / `Dummy` route, dead upstream Live Information toggles and sync calls, no-op Debug Menu entry, stale descriptions (`Circle to Search`, `Scrolling style`), and duplicate shortcuts across Home Screen, Gestures, Privacy & Security, App Lock, Preset Modes, ZX Tools, and App Wellbeing while keeping all `zxlauncher://settings/...` deep links intact.
+- **Cleaner Settings Search:** Merged 6 duplicate search entries while preserving all English & Thai keywords, fixed category badges, and gated **Quickstep / Recents** in both Gestures and Settings Search when recents integration is unavailable.
+
+### Fixed
+- **Local App Search Toggle (`searchResultApps`):** Wired `PreferenceManager.searchResultApps` into `LawnchairLocalSearchAlgorithm.doSearch` so disabling app results in Drawer Search settings takes effect properly.
+
 ## [16.7.0] - 2026-12-27
 ### Added
 - **Material 3 Expressive Widget Overhaul (All 13 Widgets):** Full Dynamic Color token system (`values`, `values-night`, `values-v31`, `values-night-v31`), 5 selectable M3 surface styles (**Surface Tonal**, **Primary Tonal**, **Secondary Tonal**, **Tertiary Tonal**, **Outlined Glass**) configurable globally and per widget, 12-lobe scalloped M3 Expressive Analog Clock, semantic progress/chip/ripple drawables, and **ZX Smart Stack 8-in-1** adding **Habit & Countdown** and **Focus Timer**, custom card enable/reorder, and Focus Timer top context priority.

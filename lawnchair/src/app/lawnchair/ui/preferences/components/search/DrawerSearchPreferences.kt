@@ -61,7 +61,7 @@ fun DrawerSearchPreference(
         icon = Icons.Rounded.Search,
         modifier = modifier,
     ) {
-        PreferenceGroup(heading = stringResource(R.string.general_label)) {
+        PreferenceGroup(heading = stringResource(R.string.settings_section_general)) {
             if (hiddenApps.isNotEmpty()) {
                 HiddenAppsInSearchPreference()
             }

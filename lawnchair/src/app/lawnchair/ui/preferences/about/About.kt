@@ -322,6 +322,7 @@ fun About(
                 M3PreferenceItem(
                     title = stringResource(id = R.string.acknowledgements),
                     icon = Icons.Rounded.Description,
+                    showChevron = true,
                     onClick = {
                         runCatching {
                             navController.navigate(AboutLicenses) {
