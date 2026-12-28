@@ -453,6 +453,7 @@
     <string name="zx_layout_profiles_save_action">บันทึก</string>
     <string name="zx_layout_profiles_saved_toast">บันทึกโปรไฟล์ \"%1$s\" แล้ว</string>
     <string name="zx_layout_profiles_save_error">ไม่สามารถบันทึกโปรไฟล์หน้าจอได้</string>
+    <string name="zx_layout_profiles_action_error">ไม่สามารถอัปเดตโปรไฟล์หน้าจอได้</string>
     <string name="zx_layout_profiles_preset_work">โหมดทำงาน</string>
     <string name="zx_layout_profiles_preset_weekend">โหมดวันหยุด</string>
     <string name="zx_layout_profiles_preset_minimal">โหมดมินิมอล</string>
@@ -583,6 +584,7 @@
     <string name="zx_auto_backup_now_btn">สำรองตอนนี้</string>
     <string name="zx_auto_backup_now_success">บันทึก %1$s ลงใน Downloads แล้ว</string>
     <string name="zx_auto_backup_now_failed">การสำรองข้อมูลอัตโนมัติล้มเหลว</string>
+    <string name="zx_auto_backup_last_failed">ครั้งล่าสุดล้มเหลว: %1$s</string>
 
     <!-- Settings Search & Missing Core Translations -->
     <string name="settings_search_placeholder">ค้นหาการตั้งค่า…</string>
@@ -1331,6 +1333,9 @@
     <string name="zx_backup_encrypted_prompt_desc">กรอกรหัสผ่านที่ตั้งไว้ตอนสร้างไฟล์ .zxbackup เพื่อถอดรหัสและกู้คืนข้อมูล</string>
     <string name="zx_backup_wrong_password">รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง</string>
     <string name="zx_backup_decrypt_button">ปลดล็อกไฟล์สำรอง</string>
+    <string name="zx_backup_show_password">แสดงรหัสผ่าน</string>
+    <string name="zx_backup_hide_password">ซ่อนรหัสผ่าน</string>
+    <string name="zx_backup_live_wallpaper_unavailable">ไม่สามารถสำรองภาพพื้นหลังแบบเคลื่อนไหวได้</string>
 
     <!-- Security Log & Panic Lock -->
     <string name="zx_security_log_title">ประวัติความปลอดภัยและล็อกด่วน</string>

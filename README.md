@@ -14,7 +14,7 @@
     <img src="https://img.shields.io/badge/Website-ZX%20Launcher-1E90FF?style=for-the-badge&logo=githubpages&logoColor=white" alt="ZX Launcher Website" />
   </a>
   <a href="https://github.com/zzxxzzxxzx/ZX-Launcher/releases">
-    <img src="https://img.shields.io/badge/Version-v16.7.2%20Pre--release-F59E0B?style=for-the-badge" alt="Version v16.7.2 Pre-release" />
+    <img src="https://img.shields.io/badge/Version-v16.7.3%20Pre--release-F59E0B?style=for-the-badge" alt="Version v16.7.3 Pre-release" />
   </a>
   <img src="https://img.shields.io/badge/Android-8.0%2B%20(API%2026%2B)-3DDC84?style=for-the-badge&logo=android&logoColor=white" alt="Android 8.0+" />
   <img src="https://img.shields.io/badge/Base-Lawnchair%2016--dev-0B0F19?style=for-the-badge" alt="Lawnchair 16-dev" />
@@ -25,7 +25,7 @@
 
 <p align="center">
   <a href="https://zzxxzzxxzx.github.io/ZX-Launcher-Web/">Website</a> •
-  <a href="#whats-new-in-v1672--มีอะไรใหม่ใน-v1672">What's New</a> •
+  <a href="#whats-new-in-v1673--มีอะไรใหม่ใน-v1673">What's New</a> •
   <a href="#highlights--features--จุดเด่นและฟีเจอร์หลัก">Features</a> •
   <a href="#installation--permissions--การติดตั้งและการขอสิทธิ์">Installation &amp; Permissions</a> •
   <a href="#building-from-source--การคอมไพล์จากซอร์สโค้ด">Build</a> •
@@ -34,7 +34,13 @@
 
 ---
 
-## What's New in v16.7.2 / มีอะไรใหม่ใน v16.7.2
+## What's New in v16.7.3 / มีอะไรใหม่ใน v16.7.3
+
+- **Backup & Restore Fixes:** Fixed portrait scrolling and keyboard overlap on **Create Backup** and **Restore Backup** (with encryption inputs & visible loading spinners), switched Backup/Nova navigation URIs to URL-safe Base64, refreshed wallpaper permission on resume, and hid blank 1×1 placeholder previews for Auto-Backups and Layout Profiles.
+- **Safer Restore & Auto-Backup Reliability:** Validated staged `launcher.db` before replacing live databases, guaranteed decrypted cache cleanup on exit/failure, published new Auto-Backup files (`IS_PENDING = 0`) before removing prior same-day snapshots, kept manual **Back Up Now** running if you leave Settings, and displayed failed Auto-Backup error messages inline.
+- **Layout Profiles Polish:** Prevented long profile names from clipping the **Active** badge, kept profile cards visible while actions run, hardened rename/delete/switch error handling, and added 5 synchronized EN/TH backup strings.
+
+### Previously in v16.7.2 / ก่อนหน้านี้ใน v16.7.2
 
 - **Launcher-Wide Glass & Blur (Upstream Lawnchair `#7809`):** Adopted Lawnchair's full frosted **Glass & blur** system (**Standard** & **Liquid glass**, blur radius, max opacity cap, optional fine grain texture, per-surface toggles, in-app wallpaper blur fallback, and optional **Shizuku** live wallpaper capture fallback), replacing ZX's duplicate Background Blur while staying synced with **Preset Modes**, **Onboarding**, **Command Palette**, `.zxbackup`, and `.zxpreset`.
 - **Hide Private Space Apps in Search (`#7802`):** Added a Drawer Search setting to hide Private Space apps in search results, working alongside ZX Launcher's **Hidden Space** and **App Lock** filters.

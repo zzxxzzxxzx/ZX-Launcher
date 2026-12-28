@@ -15,10 +15,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Visibility
@@ -30,12 +34,14 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -50,6 +56,8 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
@@ -76,23 +84,30 @@ import java.util.Base64
 import java.util.Date
 import kotlinx.coroutines.launch
 
+internal fun decodeBackupUri(encoded: String): android.net.Uri? {
+    val decodedBytes = runCatching {
+        Base64.getUrlDecoder().decode(encoded)
+    }.recoverCatching {
+        Base64.getDecoder().decode(encoded)
+    }.getOrNull() ?: return null
+    return runCatching { String(decodedBytes).toUri() }.getOrNull()
+}
+
+internal fun encodeBackupUri(uri: android.net.Uri): String {
+    return Base64.getUrlEncoder().withoutPadding().encodeToString(uri.toString().toByteArray())
+}
+
 fun NavGraphBuilder.restoreBackupGraph() {
     composable<RestoreBackup> { backStackEntry ->
         val route: RestoreBackup = backStackEntry.toRoute()
-        val backupUri = remember(route.base64Uri) {
-            runCatching {
-                val backupUriString = String(Base64.getDecoder().decode(route.base64Uri))
-                backupUriString.toUri()
-            }.getOrNull()
-        }
+        val backupUri = remember(route.base64Uri) { decodeBackupUri(route.base64Uri) }
         val viewModel: RestoreBackupViewModel = viewModel()
         if (backupUri == null) {
             val context = LocalContext.current
             val backDispatcher = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
-            DisposableEffect(Unit) {
+            LaunchedEffect(Unit) {
                 Toast.makeText(context, R.string.invalid_backup_file, Toast.LENGTH_SHORT).show()
                 backDispatcher?.onBackPressed()
-                onDispose { }
             }
             return@composable
         }
@@ -100,7 +115,7 @@ fun NavGraphBuilder.restoreBackupGraph() {
             viewModel.init(backupUri)
             onDispose { }
         }
-        RestoreBackupScreen()
+        RestoreBackupScreen(viewModel = viewModel)
     }
 }
 
@@ -115,21 +130,30 @@ fun RestoreBackupScreen(
 
     PreferenceLayout(
         label = stringResource(id = R.string.restore_backup),
-        modifier = modifier,
+        modifier = modifier.imePadding(),
         backArrowVisible = !LocalIsExpandedScreen.current,
-        scrollState = if (isPortrait) null else scrollState,
+        scrollState = scrollState,
     ) {
         when (uiState) {
-            is RestoreBackupUiState.Success -> RestoreBackupOptions(isPortrait, uiState.backup)
+            is RestoreBackupUiState.Success -> RestoreBackupOptions(
+                isPortrait = isPortrait,
+                backup = uiState.backup,
+                viewModel = viewModel,
+            )
 
             is RestoreBackupUiState.PasswordRequired -> EncryptedBackupUnlockPanel(
                 wrongPassword = uiState.wrongPassword,
                 unlocking = uiState.unlocking,
+                onPasswordChanged = viewModel::clearWrongPassword,
                 onUnlock = viewModel::unlockWithPassword,
             )
 
             is RestoreBackupUiState.Loading -> {
-                Box(modifier = Modifier.fillMaxSize()) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 64.dp),
+                ) {
                     CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
                 }
             }
@@ -137,10 +161,9 @@ fun RestoreBackupScreen(
             is RestoreBackupUiState.Error -> {
                 val context = LocalContext.current
                 val backDispatcher = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
-                DisposableEffect(null) {
+                LaunchedEffect(Unit) {
                     Toast.makeText(context, R.string.invalid_backup_file, Toast.LENGTH_SHORT).show()
                     backDispatcher?.onBackPressed()
-                    onDispose { }
                 }
             }
         }
@@ -151,10 +174,14 @@ fun RestoreBackupScreen(
 private fun EncryptedBackupUnlockPanel(
     wrongPassword: Boolean,
     unlocking: Boolean,
+    onPasswordChanged: () -> Unit,
     onUnlock: (String) -> Unit,
 ) {
     var password by remember { mutableStateOf("") }
     var showPassword by remember { mutableStateOf(false) }
+    val togglePasswordDesc = stringResource(
+        id = if (showPassword) R.string.zx_backup_hide_password else R.string.zx_backup_show_password,
+    )
 
     Surface(
         shape = RoundedCornerShape(28.dp),
@@ -189,17 +216,31 @@ private fun EncryptedBackupUnlockPanel(
             )
             OutlinedTextField(
                 value = password,
-                onValueChange = { password = it },
+                onValueChange = {
+                    password = it
+                    onPasswordChanged()
+                },
                 label = { Text(stringResource(id = R.string.zx_backup_password_label)) },
                 singleLine = true,
                 enabled = !unlocking,
                 visualTransformation = if (showPassword) VisualTransformation.None else PasswordVisualTransformation(),
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Password,
+                    imeAction = ImeAction.Done,
+                ),
+                keyboardActions = KeyboardActions(
+                    onDone = {
+                        if (password.isNotEmpty() && !unlocking) {
+                            onUnlock(password)
+                        }
+                    },
+                ),
                 shape = RoundedCornerShape(14.dp),
                 trailingIcon = {
                     IconButton(onClick = { showPassword = !showPassword }) {
                         Icon(
                             imageVector = if (showPassword) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
-                            contentDescription = null,
+                            contentDescription = togglePasswordDesc,
                         )
                     }
                 },
@@ -221,6 +262,7 @@ private fun EncryptedBackupUnlockPanel(
                     CircularProgressIndicator(
                         modifier = Modifier.size(20.dp),
                         strokeWidth = 2.dp,
+                        color = LocalContentColor.current,
                     )
                 } else {
                     Text(text = stringResource(id = R.string.zx_backup_decrypt_button))
@@ -258,21 +300,26 @@ fun ColumnScope.RestoreBackupOptions(
             } catch (t: Throwable) {
                 Log.e("RestoreBackupScreen", "failed to restore backup", t)
                 Toast.makeText(context, R.string.backup_restore_error, Toast.LENGTH_SHORT).show()
+            } finally {
+                restoringBackup = false
             }
-            restoringBackup = false
         }
     }
 
-    if (isPortrait) {
+    val wallpaper = backup.wallpaper
+    val screenshot = backup.screenshot?.takeIf { it.width > 1 && it.height > 1 }
+    val hasPreview = (contents.hasFlag(LawnchairBackup.INCLUDE_WALLPAPER) && wallpaper != null) ||
+        (contents.hasFlag(LawnchairBackup.INCLUDE_LAYOUT_AND_SETTINGS) && screenshot != null)
+
+    if (isPortrait && hasPreview) {
         DummyLauncherBox(
             modifier = Modifier
                 .padding(top = 8.dp)
-                .weight(1f)
+                .height(240.dp)
                 .align(Alignment.CenterHorizontally)
                 .clip(MaterialTheme.shapes.large),
             darkText = backup.info.previewDarkText,
         ) {
-            val wallpaper = backup.wallpaper
             if (contents.hasFlag(LawnchairBackup.INCLUDE_WALLPAPER) && wallpaper != null) {
                 Image(
                     bitmap = wallpaper.asImageBitmap(),
@@ -281,7 +328,6 @@ fun ColumnScope.RestoreBackupOptions(
                     contentScale = ContentScale.FillHeight,
                 )
             }
-            val screenshot = backup.screenshot
             if (contents.hasFlag(LawnchairBackup.INCLUDE_LAYOUT_AND_SETTINGS) && screenshot != null) {
                 Image(
                     bitmap = screenshot.asImageBitmap(),
@@ -342,7 +388,15 @@ fun ColumnScope.RestoreBackupOptions(
             enabled = contents != 0 && !restoringBackup,
             shapes = ButtonDefaults.shapes(),
         ) {
-            Text(text = stringResource(id = R.string.action_restore))
+            if (restoringBackup) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(20.dp),
+                    strokeWidth = 2.dp,
+                    color = LocalContentColor.current,
+                )
+            } else {
+                Text(text = stringResource(id = R.string.action_restore))
+            }
         }
     }
 }
@@ -355,8 +409,7 @@ fun restoreBackupOpener(): () -> Unit {
         if (it.resultCode != Activity.RESULT_OK) return@rememberLauncherForActivityResult
         val uri = it.data?.data ?: return@rememberLauncherForActivityResult
 
-        val base64Uri = Base64.getEncoder().encodeToString(uri.toString().toByteArray())
-        navController.navigate(RestoreBackup(base64Uri))
+        navController.navigate(RestoreBackup(encodeBackupUri(uri)))
     }
 
     return {
@@ -385,43 +438,55 @@ private fun BackupSummaryCard(backup: LawnchairBackup, modifier: Modifier = Modi
     Card(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+            .padding(horizontal = 16.dp),
+        shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
     ) {
-        Column(modifier = Modifier.padding(16.dp)) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
             Text(
                 text = stringResource(id = R.string.backup_summary_title),
                 style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onPrimaryContainer,
+                modifier = Modifier.padding(bottom = 2.dp),
             )
             Text(
                 text = stringResource(id = R.string.backup_summary_version, version),
+                style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onPrimaryContainer,
             )
             Text(
                 text = stringResource(id = R.string.backup_summary_date, date),
+                style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onPrimaryContainer,
             )
             Text(
                 text = stringResource(id = R.string.backup_summary_items, items),
+                style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onPrimaryContainer,
             )
             backup.zxMetadata?.let { meta ->
                 if (meta.gridColumns > 0 && meta.gridRows > 0) {
                     Text(
                         text = stringResource(id = R.string.backup_summary_grid, meta.gridColumns, meta.gridRows),
+                        style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onPrimaryContainer,
                     )
                 }
                 meta.drawerTabs?.let { tabs ->
                     Text(
                         text = stringResource(id = R.string.backup_summary_drawer_tabs, tabs.tabs.size),
+                        style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onPrimaryContainer,
                     )
                 }
                 meta.appLock?.let { lock ->
                     Text(
                         text = stringResource(id = R.string.backup_summary_app_lock, lock.lockedPackages.size),
+                        style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onPrimaryContainer,
                     )
                 }
@@ -429,7 +494,8 @@ private fun BackupSummaryCard(backup: LawnchairBackup, modifier: Modifier = Modi
             Text(
                 text = stringResource(id = R.string.backup_summary_warning),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f),
+                modifier = Modifier.padding(top = 6.dp),
             )
         }
     }

@@ -36,7 +36,7 @@ sealed interface RestoreBackupUiState {
     }
 
     data object Error : RestoreBackupUiState {
-        override val isLoading: Boolean = true
+        override val isLoading: Boolean = false
     }
 }
 
@@ -101,7 +101,7 @@ class RestoreBackupViewModel(
     }
 
     fun unlockWithPassword(password: String) {
-        if (!initialized || password.isEmpty()) return
+        if (!initialized || password.isEmpty() || viewModelState.value.unlocking) return
         viewModelScope.launch {
             viewModelState.update { it.copy(unlocking = true, wrongPassword = false) }
             try {
@@ -131,7 +131,18 @@ class RestoreBackupViewModel(
         }
     }
 
+    fun clearWrongPassword() {
+        if (viewModelState.value.wrongPassword) {
+            viewModelState.update { it.copy(wrongPassword = false) }
+        }
+    }
+
     fun setBackupContents(contents: Int) {
         savedStateHandle["contents"] = contents
+    }
+
+    override fun onCleared() {
+        super.onCleared()
+        viewModelState.value.backup?.clearCache()
     }
 }

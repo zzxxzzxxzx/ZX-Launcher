@@ -75,7 +75,7 @@ class PreferenceActivity : ComponentActivity() {
         val uri = intent.data ?: return null
         if (intent.action != Intent.ACTION_VIEW || uri.scheme == "zxlauncher") return null
         if (!ZxBackupManager.isBackupUri(this, uri)) return null
-        return RestoreBackup(Base64.getEncoder().encodeToString(uri.toString().toByteArray()))
+        return RestoreBackup(Base64.getUrlEncoder().withoutPadding().encodeToString(uri.toString().toByteArray()))
     }
 
     companion object {

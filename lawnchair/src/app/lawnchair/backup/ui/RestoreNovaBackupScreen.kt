@@ -12,8 +12,10 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -24,7 +26,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraphBuilder
@@ -42,21 +43,22 @@ import app.lawnchair.ui.preferences.navigation.RestoreNovaBackup
 import app.lawnchair.util.BackHandler
 import app.lawnchair.util.restartLauncher
 import com.android.launcher3.R
-import java.util.Base64
 import kotlinx.coroutines.flow.Flow
 
 fun NavGraphBuilder.restoreNovaBackupGraph() {
     composable<RestoreNovaBackup> { backStackEntry ->
         val route: RestoreNovaBackup = backStackEntry.toRoute()
-        val backupUri = remember {
-            String(Base64.getDecoder().decode(route.base64Uri)).toUri()
+        val backupUri = remember(route.base64Uri) { decodeBackupUri(route.base64Uri) }
+        if (backupUri == null) {
+            RestoreNovaBackupError()
+            return@composable
         }
         val viewModel: RestoreNovaBackupViewModel = viewModel()
-        DisposableEffect(key1 = null) {
+        DisposableEffect(backupUri) {
             viewModel.init(backupUri)
             onDispose { }
         }
-        RestoreNovaBackupScreen()
+        RestoreNovaBackupScreen(viewModel = viewModel)
     }
 }
 
@@ -111,7 +113,15 @@ internal fun ColumnScope.RestoreNovaBackupContent(
                 .fillMaxWidth(),
             enabled = !state.isRestoring,
         ) {
-            Text(text = stringResource(id = R.string.action_restore))
+            if (state.isRestoring) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(20.dp),
+                    strokeWidth = 2.dp,
+                    color = LocalContentColor.current,
+                )
+            } else {
+                Text(text = stringResource(id = R.string.action_restore))
+            }
         }
     }
 }
@@ -203,8 +213,7 @@ fun restoreNovaBackupOpener(): () -> Unit {
             if (it.resultCode != Activity.RESULT_OK) return@rememberLauncherForActivityResult
             val uri = it.data?.data ?: return@rememberLauncherForActivityResult
 
-            val base64Uri = Base64.getEncoder().encodeToString(uri.toString().toByteArray())
-            navController.navigate(RestoreNovaBackup(base64Uri))
+            navController.navigate(RestoreNovaBackup(encodeBackupUri(uri)))
         }
 
     return {

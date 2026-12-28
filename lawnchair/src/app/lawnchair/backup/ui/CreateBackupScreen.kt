@@ -15,17 +15,24 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Visibility
 import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -39,14 +46,19 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.lawnchair.backup.LawnchairBackup
 import app.lawnchair.ui.preferences.LocalIsExpandedScreen
@@ -79,12 +91,18 @@ fun CreateBackupScreen(
     val scrollState = rememberScrollState()
 
     val context = LocalContext.current
+    val focusManager = LocalFocusManager.current
     val hasLiveWallpaper = remember { WallpaperManager.getInstance(context).wallpaperInfo != null }
     val allFilesAccessState by viewModel.allFilesAccessState.collectAsStateWithLifecycle()
     val wallpaperAccessState by viewModel.wallpaperAccessState.collectAsStateWithLifecycle()
     val hasWallpaperPermission = wallpaperAccessState == FileAccessState.Full
 
     var showPermissionDialog by remember { mutableStateOf(false) }
+
+    LifecycleResumeEffect(Unit) {
+        viewModel.refreshFilePermissionStates()
+        onPauseOrDispose { }
+    }
     var encryptBackup by remember { mutableStateOf(false) }
     var backupPassword by remember { mutableStateOf("") }
     var confirmPassword by remember { mutableStateOf("") }
@@ -114,8 +132,9 @@ fun CreateBackupScreen(
                 Log.e("CreateBackupScreen", "failed to create backup", t)
                 Toast.makeText(context, R.string.backup_create_error, Toast.LENGTH_SHORT).show()
                 runCatching { DocumentsContract.deleteDocument(context.contentResolver, uri) }
+            } finally {
+                creatingBackup = false
             }
-            creatingBackup = false
         }
     }
 
@@ -129,14 +148,14 @@ fun CreateBackupScreen(
 
     PreferenceLayout(
         label = stringResource(id = R.string.create_backup),
-        modifier = modifier,
-        isExpandedScreen = true,
+        modifier = modifier.imePadding(),
+        isExpandedScreen = LocalIsExpandedScreen.current,
         backArrowVisible = !LocalIsExpandedScreen.current,
-        scrollState = if (isPortrait) null else scrollState,
+        scrollState = scrollState,
     ) {
         DisposableEffect(contents, hasLiveWallpaper, hasWallpaperPermission) {
-            val canBackupWallpaper = hasLiveWallpaper || !hasWallpaperPermission
-            if (contents.hasFlag(LawnchairBackup.INCLUDE_WALLPAPER) && canBackupWallpaper) {
+            val cannotBackupWallpaper = hasLiveWallpaper || !hasWallpaperPermission
+            if (contents.hasFlag(LawnchairBackup.INCLUDE_WALLPAPER) && cannotBackupWallpaper) {
                 viewModel.setBackupContents(contents.removeFlag(LawnchairBackup.INCLUDE_WALLPAPER))
             }
             onDispose { }
@@ -149,7 +168,7 @@ fun CreateBackupScreen(
                 DummyLauncherBox(
                     modifier = Modifier
                         .padding(top = 8.dp)
-                        .weight(1f)
+                        .height(240.dp)
                         .align(Alignment.CenterHorizontally)
                         .clip(MaterialTheme.shapes.large),
                 ) {
@@ -201,6 +220,11 @@ fun CreateBackupScreen(
                 },
                 mask = LawnchairBackup.INCLUDE_WALLPAPER,
                 label = stringResource(id = R.string.backup_content_wallpaper),
+                description = if (hasLiveWallpaper) {
+                    stringResource(id = R.string.zx_backup_live_wallpaper_unavailable)
+                } else {
+                    null
+                },
                 enabled = !hasLiveWallpaper,
             )
         }
@@ -227,18 +251,28 @@ fun CreateBackupScreen(
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     val visual = if (showPassword) VisualTransformation.None else PasswordVisualTransformation()
+                    val togglePasswordDesc = stringResource(
+                        id = if (showPassword) R.string.zx_backup_hide_password else R.string.zx_backup_show_password,
+                    )
                     OutlinedTextField(
                         value = backupPassword,
                         onValueChange = { backupPassword = it },
                         label = { Text(stringResource(id = R.string.zx_backup_password_label)) },
                         singleLine = true,
                         visualTransformation = visual,
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = KeyboardType.Password,
+                            imeAction = ImeAction.Next,
+                        ),
+                        keyboardActions = KeyboardActions(
+                            onNext = { focusManager.moveFocus(FocusDirection.Down) },
+                        ),
                         shape = RoundedCornerShape(14.dp),
                         trailingIcon = {
                             IconButton(onClick = { showPassword = !showPassword }) {
                                 Icon(
                                     imageVector = if (showPassword) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
-                                    contentDescription = null,
+                                    contentDescription = togglePasswordDesc,
                                 )
                             }
                         },
@@ -256,6 +290,13 @@ fun CreateBackupScreen(
                         label = { Text(stringResource(id = R.string.zx_backup_password_confirm_label)) },
                         singleLine = true,
                         visualTransformation = visual,
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = KeyboardType.Password,
+                            imeAction = ImeAction.Done,
+                        ),
+                        keyboardActions = KeyboardActions(
+                            onDone = { focusManager.clearFocus() },
+                        ),
                         shape = RoundedCornerShape(14.dp),
                         isError = confirmPassword.isNotEmpty() && confirmPassword != backupPassword,
                         supportingText = if (confirmPassword.isNotEmpty() && confirmPassword != backupPassword) {
@@ -282,13 +323,21 @@ fun CreateBackupScreen(
                 enabled = contents != 0 && screenshotDone && !creatingBackup && passwordValid,
                 shapes = ButtonDefaults.shapes(),
             ) {
-                Text(text = stringResource(id = R.string.action_create))
+                if (creatingBackup) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(20.dp),
+                        strokeWidth = 2.dp,
+                        color = LocalContentColor.current,
+                    )
+                } else {
+                    Text(text = stringResource(id = R.string.action_create))
+                }
             }
         }
 
         if (showPermissionDialog) {
             WallpaperAccessPermissionDialog(
-                managedFilesChecked = allFilesAccessState == FileAccessState.Full,
+                managedFilesChecked = allFilesAccessState != FileAccessState.Denied,
                 onDismiss = {
                     showPermissionDialog = false
                 },

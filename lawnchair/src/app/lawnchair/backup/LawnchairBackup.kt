@@ -96,61 +96,113 @@ class LawnchairBackup(
             null
         }
 
-        if (restoreLayoutAndSettings) {
-            handlers.putAll(
+        val stagingDir = if (restoreLayoutAndSettings) {
+            File(context.cacheDir, "backup_tmp/restore_stage_${System.currentTimeMillis()}").apply {
+                mkdirs()
+            }
+        } else {
+            null
+        }
+
+        try {
+            val targetFiles = if (restoreLayoutAndSettings) {
                 getFiles(
                     context = context,
                     forRestore = true,
                     includeSensitiveData = !layoutProfileOnly,
                     layoutProfileOnly = layoutProfileOnly,
-                ).mapValues { entry ->
-                    {
-                        val file = entry.value
-                        file.parentFile?.mkdirs()
-                        file.outputStream().use { out -> it.copyTo(out) }
+                )
+            } else {
+                emptyMap()
+            }
+
+            if (restoreLayoutAndSettings && stagingDir != null) {
+                targetFiles.keys.forEach { entryName ->
+                    handlers[entryName] = { input ->
+                        val stagedFile = File(stagingDir, entryName)
+                        val stagingCanonical = stagingDir.canonicalPath + File.separator
+                        if (!stagedFile.canonicalPath.startsWith(stagingCanonical)) {
+                            throw IOException("Invalid backup entry path: $entryName")
+                        }
+                        stagedFile.parentFile?.mkdirs()
+                        stagedFile.outputStream().use { out -> input.copyTo(out) }
                     }
-                },
-            )
-        }
-        if (contents.hasFlag(INCLUDE_WALLPAPER)) {
-            handlers[WALLPAPER_FILE_NAME] = {
-                val wallpaperManager = WallpaperManager.getInstance(context)
-                BitmapFactory.decodeStream(it)?.let { bmp -> wallpaperManager.setBitmap(bmp) }
+                }
             }
-        }
-        if (restoreLayoutAndSettings) {
-            context.getDatabasePath(LAUNCHER_DB_FILE_NAME).parentFile?.deleteRecursively()
-        }
-        if (handlers.isNotEmpty()) {
-            readZip(handlers)
-        }
-        if (restoreLayoutAndSettings) {
-            // Written after the zip has been extracted: the backed up preferences file is one of
-            // the restored entries, so writing the grid state first would let it be overwritten.
-            DeviceGridState(info.gridState).writeToPrefs(context, true)
+            if (contents.hasFlag(INCLUDE_WALLPAPER)) {
+                handlers[WALLPAPER_FILE_NAME] = {
+                    val wallpaperManager = WallpaperManager.getInstance(context)
+                    BitmapFactory.decodeStream(it)?.let { bmp -> wallpaperManager.setBitmap(bmp) }
+                }
+            }
+            if (handlers.isNotEmpty()) {
+                readZip(handlers)
+            }
+            if (restoreLayoutAndSettings && stagingDir != null) {
+                withContext(Dispatchers.IO) {
+                    // Validate the staged launcher database before wiping the live databases directory.
+                    val stagedDb = File(stagingDir, LAUNCHER_DB_FILE_NAME)
+                    if (stagedDb.exists()) {
+                        verifyReadableSqliteDb(stagedDb)
+                    } else {
+                        throw IOException("Backup archive is missing $LAUNCHER_DB_FILE_NAME")
+                    }
 
-            val dbController = ModelDbController(context)
-            RestoreDbTask.performRestore(context, dbController)
+                    context.getDatabasePath(LAUNCHER_DB_FILE_NAME).parentFile?.deleteRecursively()
+                    targetFiles.forEach { (entryName, destination) ->
+                        val stagedFile = File(stagingDir, entryName)
+                        if (!stagedFile.exists()) return@forEach
+                        destination.parentFile?.mkdirs()
+                        stagedFile.copyTo(destination, overwrite = true)
+                    }
+                }
 
-            preservedExtras?.let { preserved ->
-                ZxBackupManager.restoreExtrasToPreferences(
-                    context = context,
-                    metadata = preserved,
-                    restoreDrawerTabs = !restoreDrawerTabs,
-                    restoreAppLock = !restoreAppLock,
-                )
+                // Written after the zip has been extracted: the backed up preferences file is one of
+                // the restored entries, so writing the grid state first would let it be overwritten.
+                DeviceGridState(info.gridState).writeToPrefs(context, true)
+
+                val dbController = ModelDbController(context)
+                val restoredOk = RestoreDbTask.performRestore(context, dbController)
+                if (!restoredOk) {
+                    throw IOException("Failed to verify restored launcher database")
+                }
+
+                preservedExtras?.let { preserved ->
+                    ZxBackupManager.restoreExtrasToPreferences(
+                        context = context,
+                        metadata = preserved,
+                        restoreDrawerTabs = !restoreDrawerTabs,
+                        restoreAppLock = !restoreAppLock,
+                    )
+                }
+            } else if (restoreDrawerTabs || restoreAppLock) {
+                zxMetadata?.let { metadata ->
+                    ZxBackupManager.restoreExtrasToPreferences(
+                        context = context,
+                        metadata = metadata,
+                        restoreDrawerTabs = restoreDrawerTabs,
+                        restoreAppLock = restoreAppLock,
+                    )
+                }
             }
-        } else if (restoreDrawerTabs || restoreAppLock) {
-            zxMetadata?.let { metadata ->
-                ZxBackupManager.restoreExtrasToPreferences(
-                    context = context,
-                    metadata = metadata,
-                    restoreDrawerTabs = restoreDrawerTabs,
-                    restoreAppLock = restoreAppLock,
-                )
-            }
+        } finally {
+            stagingDir?.let { runCatching { it.deleteRecursively() } }
+            clearCache()
         }
-        clearCache()
+    }
+
+    private fun verifyReadableSqliteDb(dbFile: File) {
+        SQLiteDatabase.openDatabase(
+            dbFile.path,
+            null,
+            SQLiteDatabase.OPEN_READONLY,
+        ).use { db ->
+            db.rawQuery("SELECT name FROM sqlite_master WHERE type='table' LIMIT 1", null)?.use { cursor ->
+                if (!cursor.moveToFirst()) {
+                    throw IOException("Restored launcher database has no tables")
+                }
+            } ?: throw IOException("Unable to query restored launcher database")
+        }
     }
 
     private suspend fun readZip(handlers: Map<String, suspend (InputStream) -> Unit>) {
@@ -181,6 +233,7 @@ class LawnchairBackup(
                             entry = zipIs.nextEntry
                             if (entry == null) break
                             handlers[entry.name]?.invoke(zipIs)
+                            zipIs.closeEntry()
                         }
                     }
                 }
@@ -195,6 +248,7 @@ class LawnchairBackup(
                                 entry = zipIs.nextEntry
                                 if (entry == null) break
                                 handlers[entry.name]?.invoke(zipIs)
+                                zipIs.closeEntry()
                             }
                         }
                     }
@@ -378,9 +432,11 @@ class LawnchairBackup(
                 fun writeZipEntries(out: ZipOutputStream) {
                     out.putNextEntry(ZipEntry(INFO_FILE_NAME))
                     info.writeTo(out)
+                    out.closeEntry()
 
                     out.putNextEntry(ZipEntry(ZxBackupManager.METADATA_FILE_NAME))
                     out.write(ZxBackupManager.encodeMetadata(zxMetadata))
+                    out.closeEntry()
 
                     if (contents.hasFlag(INCLUDE_WALLPAPER)) {
                         val wallpaperManager = WallpaperManager.getInstance(context)
@@ -388,11 +444,13 @@ class LawnchairBackup(
                         if (wallpaperBitmap != null) {
                             out.putNextEntry(ZipEntry(WALLPAPER_FILE_NAME))
                             wallpaperBitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
+                            out.closeEntry()
                         }
                     }
                     if (contents.hasFlag(INCLUDE_LAYOUT_AND_SETTINGS)) {
                         out.putNextEntry(ZipEntry(SCREENSHOT_FILE_NAME))
                         screenshotBitmap.compress(Bitmap.CompressFormat.PNG, 85, out)
+                        out.closeEntry()
 
                         getFiles(
                             context = context,
@@ -403,6 +461,7 @@ class LawnchairBackup(
                             if (!it.value.exists()) return@forEach
                             out.putNextEntry(ZipEntry(it.key))
                             it.value.inputStream().use { input -> input.copyTo(out) }
+                            out.closeEntry()
                         }
                     }
                 }

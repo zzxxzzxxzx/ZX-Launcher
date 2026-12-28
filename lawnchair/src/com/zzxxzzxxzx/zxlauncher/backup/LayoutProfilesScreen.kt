@@ -135,7 +135,7 @@ fun LayoutProfilesScreen(
             entranceIndex = 1,
         ) {
             val stateKey = when {
-                isLoading || isBusy -> "loading"
+                isLoading -> "loading"
                 registry.profiles.isEmpty() -> "empty"
                 else -> "list"
             }
@@ -208,23 +208,26 @@ fun LayoutProfilesScreen(
                 showCreateDialog = false
                 scope.launch {
                     isBusy = true
-                    runCatching {
-                        LayoutProfileManager.saveCurrentLayoutAsProfile(context, name)
-                    }.onSuccess { saved ->
-                        registry = LayoutProfileManager.loadRegistry(context)
-                        Toast.makeText(
-                            context,
-                            context.getString(R.string.zx_layout_profiles_saved_toast, saved.name),
-                            Toast.LENGTH_SHORT,
-                        ).show()
-                    }.onFailure {
-                        Toast.makeText(
-                            context,
-                            R.string.zx_layout_profiles_save_error,
-                            Toast.LENGTH_SHORT,
-                        ).show()
+                    try {
+                        runCatching {
+                            LayoutProfileManager.saveCurrentLayoutAsProfile(context, name)
+                        }.onSuccess { saved ->
+                            registry = LayoutProfileManager.loadRegistry(context)
+                            Toast.makeText(
+                                context,
+                                context.getString(R.string.zx_layout_profiles_saved_toast, saved.name),
+                                Toast.LENGTH_SHORT,
+                            ).show()
+                        }.onFailure {
+                            Toast.makeText(
+                                context,
+                                R.string.zx_layout_profiles_save_error,
+                                Toast.LENGTH_SHORT,
+                            ).show()
+                        }
+                    } finally {
+                        isBusy = false
                     }
-                    isBusy = false
                 }
             },
         )
@@ -250,27 +253,30 @@ fun LayoutProfilesScreen(
                         profileToSwitch = null
                         scope.launch {
                             isBusy = true
-                            val success = runCatching {
-                                LayoutProfileManager.switchProfile(context, target.id)
-                            }.getOrDefault(false)
-                            if (success) {
-                                Toast.makeText(
-                                    context,
-                                    context.getString(
-                                        R.string.zx_layout_profiles_switched_toast,
-                                        target.name,
-                                    ),
-                                    Toast.LENGTH_SHORT,
-                                ).show()
-                                restartLauncher(context)
-                            } else {
-                                Toast.makeText(
-                                    context,
-                                    R.string.zx_layout_profiles_switch_error,
-                                    Toast.LENGTH_SHORT,
-                                ).show()
+                            try {
+                                val success = runCatching {
+                                    LayoutProfileManager.switchProfile(context, target.id)
+                                }.getOrDefault(false)
+                                if (success) {
+                                    Toast.makeText(
+                                        context,
+                                        context.getString(
+                                            R.string.zx_layout_profiles_switched_toast,
+                                            target.name,
+                                        ),
+                                        Toast.LENGTH_SHORT,
+                                    ).show()
+                                    restartLauncher(context)
+                                } else {
+                                    Toast.makeText(
+                                        context,
+                                        R.string.zx_layout_profiles_switch_error,
+                                        Toast.LENGTH_SHORT,
+                                    ).show()
+                                }
+                            } finally {
+                                isBusy = false
                             }
-                            isBusy = false
                         }
                     },
                 ) {
@@ -293,8 +299,21 @@ fun LayoutProfilesScreen(
                 profileToRename = null
                 scope.launch {
                     isBusy = true
-                    registry = LayoutProfileManager.renameProfile(context, target.id, newName)
-                    isBusy = false
+                    try {
+                        runCatching {
+                            LayoutProfileManager.renameProfile(context, target.id, newName)
+                        }.onSuccess { updated ->
+                            registry = updated
+                        }.onFailure {
+                            Toast.makeText(
+                                context,
+                                R.string.zx_layout_profiles_action_error,
+                                Toast.LENGTH_SHORT,
+                            ).show()
+                        }
+                    } finally {
+                        isBusy = false
+                    }
                 }
             },
         )
@@ -320,16 +339,29 @@ fun LayoutProfilesScreen(
                         profileToDelete = null
                         scope.launch {
                             isBusy = true
-                            registry = LayoutProfileManager.deleteProfile(context, target.id)
-                            Toast.makeText(
-                                context,
-                                context.getString(
-                                    R.string.zx_layout_profiles_deleted_toast,
-                                    target.name,
-                                ),
-                                Toast.LENGTH_SHORT,
-                            ).show()
-                            isBusy = false
+                            try {
+                                runCatching {
+                                    LayoutProfileManager.deleteProfile(context, target.id)
+                                }.onSuccess { updated ->
+                                    registry = updated
+                                    Toast.makeText(
+                                        context,
+                                        context.getString(
+                                            R.string.zx_layout_profiles_deleted_toast,
+                                            target.name,
+                                        ),
+                                        Toast.LENGTH_SHORT,
+                                    ).show()
+                                }.onFailure {
+                                    Toast.makeText(
+                                        context,
+                                        R.string.zx_layout_profiles_action_error,
+                                        Toast.LENGTH_SHORT,
+                                    ).show()
+                                }
+                            } finally {
+                                isBusy = false
+                            }
                         }
                     },
                 ) {
@@ -381,6 +413,7 @@ private fun LayoutProfileCard(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Row(
+                        modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
@@ -391,6 +424,7 @@ private fun LayoutProfileCard(
                             color = MaterialTheme.colorScheme.onSurface,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f, fill = false),
                         )
                         if (isActive) {
                             Surface(
@@ -406,7 +440,7 @@ private fun LayoutProfileCard(
                                         imageVector = Icons.Rounded.CheckCircle,
                                         contentDescription = null,
                                         tint = MaterialTheme.colorScheme.onPrimary,
-                                        modifier = Modifier.height(14.dp),
+                                        modifier = Modifier.size(14.dp),
                                     )
                                     Text(
                                         text = stringResource(id = R.string.zx_layout_profiles_active_badge),

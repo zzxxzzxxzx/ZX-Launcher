@@ -12,11 +12,20 @@ import android.util.Log
 import androidx.annotation.Keep
 import app.lawnchair.backup.LawnchairBackup
 import java.io.File
+import java.io.IOException
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import android.widget.Toast
+import com.android.launcher3.R
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 @Keep
@@ -34,12 +43,43 @@ object AutoBackupExecutor {
     private const val FILE_SUFFIX = ".${LawnchairBackup.FILE_EXTENSION}"
     private const val MAX_RETAINED_FILES = 3
 
+    private val manualBackupScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val _isRunning = MutableStateFlow(false)
+    val isRunning: StateFlow<Boolean> = _isRunning.asStateFlow()
+
+    /**
+     * Launches a manual auto-backup on an application-lifetime scope so navigating away
+     * from the Backup settings screen cannot cancel an in-progress write.
+     */
+    fun triggerManualBackup(context: Context) {
+        if (_isRunning.value) return
+        val appContext = context.applicationContext
+        manualBackupScope.launch {
+            val result = performAutoBackup(appContext)
+            withContext(Dispatchers.Main) {
+                val message = if (result.success) {
+                    appContext.getString(R.string.zx_auto_backup_now_success, result.fileName)
+                } else {
+                    appContext.getString(R.string.zx_auto_backup_now_failed)
+                }
+                Toast.makeText(appContext, message, Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
     fun generateAutoBackupFileName(date: Date = Date()): String {
         val stamp = SimpleDateFormat("yyyyMMdd", Locale.US).format(date)
         return "$FILE_PREFIX$stamp$FILE_SUFFIX"
     }
 
     suspend fun performAutoBackup(context: Context): AutoBackupRunResult = withContext(Dispatchers.IO) {
+        if (!_isRunning.compareAndSet(expect = false, update = true)) {
+            return@withContext AutoBackupRunResult(
+                success = false,
+                fileName = "",
+                errorMessage = "Backup already in progress",
+            )
+        }
         val appContext = context.applicationContext
         val fileName = generateAutoBackupFileName()
         val contents = LawnchairBackup.INCLUDE_LAYOUT_AND_SETTINGS or
@@ -96,6 +136,7 @@ object AutoBackupExecutor {
             AutoBackupRunResult(success = false, fileName = fileName, errorMessage = err)
         } finally {
             placeholderBitmap.recycle()
+            _isRunning.value = false
         }
     }
 
@@ -145,7 +186,15 @@ object AutoBackupExecutor {
             val resolver = context.contentResolver
             val collection = MediaStore.Downloads.EXTERNAL_CONTENT_URI
             val newId = runCatching { ContentUris.parseId(uri) }.getOrNull()
-            // Remove any prior completed backup with the same day name before publishing the new one
+            // Publish the new file first so a failed update never deletes the prior valid backup.
+            val values = ContentValues().apply {
+                put(MediaStore.MediaColumns.IS_PENDING, 0)
+            }
+            val updated = resolver.update(uri, values, null, null)
+            if (updated <= 0) {
+                throw IOException("Failed to publish backup in Downloads")
+            }
+            // Remove any prior completed backup with the same day name after publishing succeeds.
             if (newId != null) {
                 runCatching {
                     resolver.delete(
@@ -155,23 +204,12 @@ object AutoBackupExecutor {
                     )
                 }
             }
-            val values = ContentValues().apply {
-                put(MediaStore.MediaColumns.IS_PENDING, 0)
-            }
-            runCatching {
-                resolver.update(uri, values, null, null)
-            }
         } else if (uri.scheme == "file") {
             val tempFile = uri.path?.let { File(it) } ?: return
             val finalFile = File(tempFile.parentFile, fileName)
-            if (finalFile.exists()) {
-                runCatching { finalFile.delete() }
-            }
             if (!tempFile.renameTo(finalFile)) {
-                runCatching {
-                    tempFile.copyTo(finalFile, overwrite = true)
-                    tempFile.delete()
-                }
+                tempFile.copyTo(finalFile, overwrite = true)
+                runCatching { tempFile.delete() }
             }
         }
     }

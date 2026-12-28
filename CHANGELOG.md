@@ -2,6 +2,13 @@
 
 All notable changes to **ZX Launcher** are listed here.
 
+## [16.7.3] - 2026-12-28
+### Fixed
+- **Backup & Restore UI & Layout Fixes:** Enabled scrolling and `imePadding()` in portrait mode on both **Create Backup** and **Restore Backup** screens with bounded `240.dp` previews so encryption password fields and action buttons are never clipped or hidden behind the keyboard, fixed `CreateBackupScreen` top app bar consistency on phones, refreshed wallpaper permissions on resume via `LifecycleResumeEffect`, added live-wallpaper unavailable description, and hid empty/1×1 placeholder previews when restoring Auto-Backups or Layout Profiles.
+- **Safer Restore & Archive Handling:** Staged extracted backup files and validated `launcher.db` before replacing live databases (with zip-slip path checks), checked `RestoreDbTask.performRestore(...)` result, called `closeEntry()` cleanly, cleared decrypted cache files in `finally` and `RestoreBackupViewModel.onCleared()`, fixed `Error.isLoading = false`, and added URL-safe Base64 encoding/decoding (with legacy fallback) for Backup & Nova Backup navigation routes.
+- **Auto-Backup & Encrypted Unlock Polish:** Published `IS_PENDING = 0` and verified row updates *before* deleting prior same-day backups in Downloads, ran manual **Back Up Now** on an application-lifetime scope with shared running state, surfaced failed auto-backup errors directly in settings, and added password keyboard options, visibility toggle accessibility labels, visible progress indicators, and stale error clearing on encrypted backup prompts.
+- **Layout Profiles Fixes:** Prevented long profile names from pushing the **Active** badge off-screen, fixed badge icon sizing, kept cards visible while busy, and added `runCatching` / `finally` guards across profile actions with 5 new synchronized EN/TH strings.
+
 ## [16.7.2] - 2026-12-28
 ### Added
 - **Launcher-Wide Glass & Blur (Upstream Lawnchair `#7809`):** Adopted Lawnchair's full frosted **Glass & blur** system (**Standard** & **Liquid glass**, blur radius, max opacity cap, optional fine grain texture, per-surface toggles, in-app wallpaper blur fallback, and optional **Shizuku** live wallpaper capture fallback), synced with **Preset Modes**, **Onboarding**, **Settings Search**, **Command Palette**, and `.zxbackup` / `.zxpreset` (keeping full backward compatibility).

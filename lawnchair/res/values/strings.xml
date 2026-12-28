@@ -1522,6 +1522,7 @@
     <string name="zx_layout_profiles_save_action">Save</string>
     <string name="zx_layout_profiles_saved_toast">Saved profile \"%1$s\"</string>
     <string name="zx_layout_profiles_save_error">Failed to save layout profile</string>
+    <string name="zx_layout_profiles_action_error">Failed to update layout profile</string>
     <string name="zx_layout_profiles_preset_work">Work Mode</string>
     <string name="zx_layout_profiles_preset_weekend">Weekend Mode</string>
     <string name="zx_layout_profiles_preset_minimal">Minimal Mode</string>
@@ -1652,6 +1653,7 @@
     <string name="zx_auto_backup_now_btn">Back Up Now</string>
     <string name="zx_auto_backup_now_success">Saved %1$s to Downloads</string>
     <string name="zx_auto_backup_now_failed">Auto-backup failed</string>
+    <string name="zx_auto_backup_last_failed">Last attempt failed: %1$s</string>
 
     <!-- Settings Search -->
     <string name="settings_search_placeholder">Search settings…</string>
@@ -1953,6 +1955,9 @@
     <string name="zx_backup_encrypted_prompt_desc">Enter the password used when creating this .zxbackup file to decrypt and preview it.</string>
     <string name="zx_backup_wrong_password">Incorrect password. Please try again.</string>
     <string name="zx_backup_decrypt_button">Unlock Backup</string>
+    <string name="zx_backup_show_password">Show password</string>
+    <string name="zx_backup_hide_password">Hide password</string>
+    <string name="zx_backup_live_wallpaper_unavailable">Live wallpapers cannot be backed up</string>
 
     <!-- Security Log & Panic Lock -->
     <string name="zx_security_log_title">Security Log &amp; Panic Lock</string>
